@@ -1,7 +1,7 @@
 {
   "name": "기드온미니스트리",
   "short_name": "기드온",
-  "description": "출석부, 연간계획, 회칙, 명부",
+  "description": "출석부, 연간계획, 회칙, 멤버",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
