@@ -1352,6 +1352,39 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word.none .word-set{background:rgb(255 255 255 / .08);color:#fff}
 :root[data-skin="mb"] .word.none .set-cap,:root[data-skin="mb"] .word.none .set-more,:root[data-skin="mb"] .word.none .word-set li i{color:rgb(255 255 255 / .7)}
 :root[data-skin="mb"] .word.none .word-l,:root[data-skin="mb"] .word.none .word-set{position:relative;z-index:1}
+:root[data-skin="mb"] details.nextwk>summary h2{font-size:18px}
+:root[data-skin="mb"] .nx-list{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+:root[data-skin="mb"] .nx-wk{padding:12px 14px 4px;background:var(--paper);border:1px solid var(--band);border-radius:16px}
+:root[data-skin="mb"] .nx-h{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--band)}
+:root[data-skin="mb"] .nx-d{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:50px;border-radius:12px;background:var(--ink);color:#fff;line-height:1.1}
+:root[data-skin="mb"] .nx-d small{font-size:11px;opacity:.8}
+:root[data-skin="mb"] .nx-d b{font-size:20px}
+:root[data-skin="mb"] .nx-wk.done .nx-d{background:var(--fill2);color:var(--ink2)}
+:root[data-skin="mb"] .nx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+:root[data-skin="mb"] .nx-t b{font-size:16px}
+:root[data-skin="mb"] .nx-t span{font-size:13px;color:var(--brand-tx);font-weight:600}
+:root[data-skin="mb"] .nx-wk.done .nx-t span{color:var(--mute);font-weight:500}
+:root[data-skin="mb"] .nx-pos{flex:none;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);font-size:12.5px;font-weight:600;color:var(--ink2)}
+:root[data-skin="mb"] .nx-wk .rrows .rrow:first-child{border-top:0}
+:root[data-skin="mb"] .nt-empty{display:flex;align-items:center;gap:12px;padding:16px;background:var(--paper);border:1px dashed var(--rule);border-radius:16px}
+:root[data-skin="mb"] .nt-empty>span:last-child{display:flex;flex-direction:column;gap:2px}
+:root[data-skin="mb"] .nt-empty b{font-size:15px}
+:root[data-skin="mb"] .nt-empty span span{font-size:13px;color:var(--mute)}
+:root[data-skin="mb"] .nt-empty .nt-ic{flex:none;width:36px;height:36px;border-radius:10px}
+:root[data-skin="mb"] #main.slide-l>*:not(.demo):not(.phead):not(.views){animation:slideL .28s ease-out}
+:root[data-skin="mb"] #main.slide-r>*:not(.demo):not(.phead):not(.views){animation:slideR .28s ease-out}
+@keyframes slideL{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes slideR{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mb"] #main.slide-l>*,:root[data-skin="mb"] #main.slide-r>*{animation:none!important}}
+:root[data-skin="mb"] .sec.nextwk>h2{margin-bottom:10px}
+:root[data-skin="mb"] .nx-tabs{display:flex;gap:0;margin:0 0 -1px;border-bottom:1px solid var(--band)}
+:root[data-skin="mb"] .nx-tabs button{position:relative;flex:1;min-height:44px;padding:0 8px;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+:root[data-skin="mb"] .nx-tabs button[aria-selected=true]{color:var(--ink);font-weight:700}
+:root[data-skin="mb"] .nx-tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--brand)}
+:root[data-skin="mb"] .nx-tabs button i{display:inline-block;width:7px;height:7px;margin:0 0 2px 5px;border-radius:50%;background:var(--brand);vertical-align:middle}
+:root[data-skin="mb"] .sec.nextwk .nx-wk{margin-top:12px}
+:root[data-skin="mb"] #main{overflow-x:clip}
+:root[data-skin="mb"] #main.slide-l>.topbar,:root[data-skin="mb"] #main.slide-r>.topbar{animation:none!important}
 </style>
 </head>
 <body>
@@ -1794,14 +1827,21 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
   if(me&&!dorm){let total=0,done=0;const tally=k=>{total++;if(respOf(k,me))done++;};
     const groups=upcomingDates(3).slice(1).map(d=>{const p=planOf(d);pracs.filter(e=>weekOf(e.date)===d).forEach(e=>tally(`pr-${e.id}`));if(!(p&&p.off))tally(d);
       const rows=[...pracRows(d),p&&p.off?null:respRow("sv",d,d,myPos(p,me).join(", "),me)].filter(Boolean);
-      return rows.length?[h("div",{class:"grp"},`${+d.slice(5,7)}월 ${+d.slice(8)}일 주일`,p&&p.off?h("span",{text:"쉬는 주"}):null),h("div",{class:"rrows"},rows)]:null;}).filter(Boolean);
-    if(groups.length){const fold=h("details",{class:"sec fold",open:!!S.foldNext},h("summary",{},h("h2",{text:"다음 연습 일정"}),h("span",{class:"cnt",text:done>=total?"모두 응답했어요":done?`${total}개 중 ${done}개 응답`:`${total}개, 아직 응답 전`}),icon("next","ic s chev")),
-        h("p",{class:"hint",style:"margin:2px 0 4px",text:"미리 알려 두면 리더가 편성할 때 봐요."}),h("div",{class:"rows"},groups));
-      fold.addEventListener("toggle",()=>{S.foldNext=fold.open;});m.append(fold);}}
+      /* 한 주에 흰 카드 한 장: 왼쪽 남색 날짜 조각 + 그 주의 연습 · 예배 줄 */
+      const left=[...pracs.filter(e=>weekOf(e.date)===d).map(e=>`pr-${e.id}`),...(p&&p.off?[]:[d])].filter(k=>!respOf(k,me)).length;
+      return rows.length?h("div",{class:"nx-wk"+(left?"":" done")},h("div",{class:"nx-h"},h("span",{class:"nx-d"},h("small",{text:`${+d.slice(5,7)}월`}),h("b",{text:String(+d.slice(8))})),
+          h("span",{class:"nx-t"},h("b",{text:`${daysTo(todayStr(),d)}일 뒤 주일`}),h("span",{text:p&&p.off?(p.label||"쉬는 주"):left?`응답 ${left}개 남음`:"모두 응답했어요"})),myPos(p,me).length?h("span",{class:"nx-pos",text:myPos(p,me).join(", ")}):null),
+        h("div",{class:"rrows"},rows)):null;}).filter(Boolean);
+    /* 다가오는 일정: 주마다 탭 하나. 한 번에 한 주만 보여요 (접지 않음) */
+    if(groups.length){const ds=upcomingDates(3).slice(1).filter((d,k)=>groups[k]!==undefined);const wi=Math.min(S.nxWeek||0,groups.length-1);
+      const tabs=h("div",{class:"nx-tabs",role:"tablist","aria-label":"다가오는 주일"},groups.map((g,k)=>{const d=upcomingDates(3).slice(1)[k];const left=!g.classList.contains("done");
+        return h("button",{type:"button",role:"tab","aria-selected":String(k===wi),class:left?"left":"",onclick:()=>{S.nxWeek=k;render();}},`${+d.slice(5,7)}월 ${+d.slice(8)}일`,left?h("i",{"aria-label":"응답 남음"}):null);}));
+      m.append(h("section",{class:"sec nextwk"},h("h2",{},"다가오는 일정",h("span",{class:"cnt",text:done>=total?"모두 응답했어요":done?`${total}개 중 ${done}개 응답`:`${total}개, 아직 응답 전`})),
+        tabs,groups[wi],h("p",{class:"hint",style:"margin-top:8px",text:"미리 알려 두면 리더가 편성할 때 봐요."})));}}
   /* 3. 공지 */
   const list=noticeList();const nrow=noticeRow;
   m.append(sec("공지",list.length?`${list.length}개`:"",
-    list.length?[nrow(list[0]),list.length>1?h("details",{class:"more"},h("summary",{text:`지난 공지 ${list.length-1}개 더 보기`}),list.slice(1).map(nrow)):null]:h("p",{class:"empty",text:"아직 공지가 없어요."})));
+    list.length?[nrow(list[0]),list.length>1?h("details",{class:"more"},h("summary",{text:`지난 공지 ${list.length-1}개 더 보기`}),list.slice(1).map(nrow)):null]:h("div",{class:"nt-empty"},h("span",{class:"nt-ic"},icon("bell","ic s")),h("span",{},h("b",{text:"아직 공지가 없어요"}),h("span",{text:"새 공지가 올라오면 여기에 맨 먼저 보여요."})))));
   /* 4. 일정: 이번 주부터 다섯 주 달력 (날짜를 누르면 그날 일정) */
   m.append(h("section",{class:"sec homecal card"},h("h2",{},`${today.slice(0,4)}년 ${+today.slice(5,7)}월`,h("span",{class:"act"},h("button",{class:"btn sm",text:"달력 크게 보기",onclick:()=>{S.sdate=today;setTab("month");}}))),homeCal(today)));
   /* 바로가기는 맨 아래 제작자 줄 밑으로 옮겼어요 (모든 화면) */
@@ -2124,8 +2164,17 @@ function dayModal(ds){const can=canTeam();const items=dayItems(ds);const hol=HOL
 const sdate=()=>S.sdate||(S.sdate=todayStr());
 const shiftMonth=(ds,n)=>{const d=parseD(ds);const t=new Date(d.getFullYear(),d.getMonth()+n,1);const mo=`${t.getFullYear()}-${pad(t.getMonth()+1)}`;const today=todayStr();return mo===today.slice(0,7)?today:`${mo}-01`;};
 const shiftYear=(ds,n)=>{const y=+ds.slice(0,4)+n,m=+ds.slice(5,7);const today=todayStr();const r=`${y}-${pad(m)}-${pad(Math.min(+ds.slice(8,10),dimOf(y,m)))}`;return r.slice(0,7)===today.slice(0,7)?today:r;};
-function renderSched(m){const v=["week","month","year"].includes(S.schedView)?S.schedView:"week";S.schedView=v;
+/* 일정: 좌우로 밀면 주간 ↔ 월간 ↔ 연간 (가로로 넘기는 칸 위에서는 그 칸만 넘어가요) */
+const SCHED_ORDER=["week","month","year"];
+function schedSwipe(m){if(m.dataset.swipe)return;m.dataset.swipe="1";let x0=0,y0=0,t0=0,on=false;
+  m.addEventListener("touchstart",e=>{on=S.tab==="sched"&&e.touches.length===1&&!e.target.closest(".cats,.scroll,.bl-toc,input,textarea,select,.modal");if(!on)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+  m.addEventListener("touchend",e=>{if(!on)return;on=false;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;
+    const i=SCHED_ORDER.indexOf(S.schedView);const j=i+(dx<0?1:-1);if(j<0||j>2)return;
+    S.slideDir=dx<0?"l":"r";setTab(SCHED_ORDER[j]);},{passive:true});}
+function renderSched(m){schedSwipe(m);const v=["week","month","year"].includes(S.schedView)?S.schedView:"week";S.schedView=v;
   m.append(phead("일정",null,true),viewTabs(v,[["week","주간"],["month","월간"],["year","연간"]],k=>setTab(k)));
+  if(S.slideDir){m.classList.remove("slide-l","slide-r");void m.offsetWidth;m.classList.add("slide-"+S.slideDir);S.slideDir="";setTimeout(()=>m.classList.remove("slide-l","slide-r"),400);}
   ({week:renderWeek,month:renderMonth,year:renderYear})[v](m);}
 
 /* ---------- 주간: 주일부터 토요일까지 일곱 줄 ---------- */
