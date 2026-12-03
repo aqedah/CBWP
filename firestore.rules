@@ -5,11 +5,15 @@ service cloud.firestore {
     function codes() { return get(/databases/$(database)/documents/secrets/codes).data; }
     function hasUnlock(key) { return exists(/databases/$(database)/documents/unlocks/$(request.auth.uid + '_' + key)); }
 
+    // 구글 로그인으로 들어와 승인받은 사람: joins/{uid}_{팀} 문서의 status가 'ok'이고 level이 member(팀원) · team(임원) · lead(리더)
+    function joinPath(team) { return /databases/$(database)/documents/joins/$(request.auth.uid + '_' + team); }
+    function joined(team, levels) { return signedIn() && exists(joinPath(team)) && get(joinPath(team)).data.status == 'ok' && get(joinPath(team)).data.get('level', 'member') in levels; }
+
     // 쓰기: 팀 비밀번호(인도자 · 서기 · 리더) 또는 관리자 · 좋은만남의축제는 어느 팀이든 팀 비밀번호
-    function canTeam(team) { return signedIn() && (hasUnlock(team) || hasUnlock('admin') || (team == 'festival' && hasUnlock('any'))); }
+    function canTeam(team) { return signedIn() && (hasUnlock(team) || hasUnlock('admin') || (team == 'festival' && hasUnlock('any')) || joined(team, ['team', 'lead'])); }
     // 보기: 위 + 팀원 비밀번호(팀이름_member) · 좋은만남의축제는 어느 팀이든 팀원 비밀번호
-    function canRead(team) { return canTeam(team) || (signedIn() && (hasUnlock(team + '_member') || (team == 'festival' && hasUnlock('anyread')))); }
-    function canLead(team) { return signedIn() && (hasUnlock(team + '_lead') || hasUnlock('admin')); }
+    function canRead(team) { return canTeam(team) || (signedIn() && (hasUnlock(team + '_member') || (team == 'festival' && hasUnlock('anyread')))) || joined(team, ['member']); }
+    function canLead(team) { return signedIn() && (hasUnlock(team + '_lead') || hasUnlock('admin') || joined(team, ['lead'])); }
     // 교회 공용(곡 · 악보): 보기는 팀원도, 고치기는 팀 비밀번호
     function canSharedRead() { return signedIn() && (hasUnlock('any') || hasUnlock('anyread') || hasUnlock('admin')); }
     function canSharedWrite() { return signedIn() && (hasUnlock('any') || hasUnlock('admin')); }
@@ -31,6 +35,29 @@ service cloud.firestore {
           || (!(request.resource.data.team in ['any', 'anyread']) && request.resource.data.code == codes()[request.resource.data.team])
         );
       allow update, delete: if false;
+    }
+
+    // 들어오기 신청: 구글 계정으로만, 자기 문서 하나(uid_팀)만, '기다림 · 팀원'으로만 만들어요.
+    // 승인 · 거절 · 권한 바꾸기는 그 팀 리더(또는 관리자). 리더로 올리고 내리는 일은 관리자만.
+    match /joins/{id} {
+      allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid || canLead(resource.data.team));
+      allow list: if canLead(resource.data.team);
+      allow create: if signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && id == request.auth.uid + '_' + request.resource.data.team
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'wait'
+        && request.resource.data.level == 'member'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20;
+      allow update: if canLead(resource.data.team)
+        && request.resource.data.team == resource.data.team
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.status in ['wait', 'ok', 'no']
+        && request.resource.data.level in ['member', 'team', 'lead']
+        && ((request.resource.data.level != 'lead' && resource.data.get('level', 'member') != 'lead') || hasUnlock('admin'));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || canLead(resource.data.team));
     }
 
     match /users/{uid} {
