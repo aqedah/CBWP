@@ -1642,7 +1642,9 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .invite .hstack{gap:8px}
 :root[data-skin="mb"] .invite input{flex:2;min-width:0}
 :root[data-skin="mb"] .invite .lvsel{flex:1}
-:root[data-skin="mb"] #splash .sp-sym{transform-box:view-box;transform-origin:261px 231px;animation:spSpin 2.4s linear infinite}
+:root[data-skin="mb"] #splash .sp-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(46vw,200px);margin:0 0 6vh;color:var(--brand)}
+:root[data-skin="mb"] #splash .sp-sym{width:92%;height:auto;overflow:visible;animation:spSpin 2.4s linear infinite}
+:root[data-skin="mb"] #splash .sp-word{width:99%;height:auto}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mb"] #splash .sp-sym{animation:none}}
 @media (min-width:900px){:root[data-skin="mb"] #bnav::before{display:flex;align-items:center;min-height:30px;padding-left:46px;background:var(--logo-sym) 12px 2px/28px 27px no-repeat}}
@@ -1706,10 +1708,13 @@ function logoSvg(kind,cls){const g=LOGO[kind];const s=document.createElementNS("
   const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",g.d);p.setAttribute("fill","currentColor");p.setAttribute("fill-rule","evenodd");s.append(p);return s;}
 /* 앱을 열 때 잠깐 보이는 첫 화면: 기드온 로고와 영문 표기. 자료가 준비되고, 적어도 0.9초는 보인 뒤에 걷혀요 */
 function showSplash(){const el=document.createElement("div");el.id="splash";el.setAttribute("role","img");el.setAttribute("aria-label","GIDEON MINISTRY");
-  /* 로고의 동그라미(심볼)만 시계 방향으로 천천히 돌아요(불러오는 중). 글자는 그대로 */
-  const NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox",`0 0 ${LOGO.full.w} ${LOGO.full.h}`);sv.setAttribute("class","logo full");sv.setAttribute("aria-hidden","true");
-  for(const[k,c]of[["symf","sp-sym"],["word","sp-word"]]){const p=document.createElementNS(NS,"path");p.setAttribute("d",LOGO[k].d);p.setAttribute("fill","currentColor");p.setAttribute("fill-rule","evenodd");p.setAttribute("class",c);sv.append(p);}
-  el.append(sv);document.body.append(el);
+  /* 로고의 동그라미(심볼)만 시계 방향으로 천천히 돌아요(불러오는 중). 돌 때 잘리거나 글자에 닿지 않게, 심볼은 돌아가는 원 크기의 칸에 따로 그리고 글자는 그 아래에 둬요 */
+  const NS="http://www.w3.org/2000/svg",CX=261.5,CY=231.5,R=268;
+  const mk=(vb,k,cls)=>{const sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox",vb);sv.setAttribute("class",cls);sv.setAttribute("aria-hidden","true");
+    const p=document.createElementNS(NS,"path");p.setAttribute("d",LOGO[k].d);p.setAttribute("fill","currentColor");p.setAttribute("fill-rule","evenodd");sv.append(p);return sv;};
+  const box=document.createElement("div");box.className="sp-box";
+  box.append(mk(`${CX-R} ${CY-R} ${2*R} ${2*R}`,"symf","sp-sym"),mk("4 484 576 216","word","sp-word"));
+  el.append(box);document.body.append(el);
   const t0=Date.now();let gone=false;return{done(){if(gone)return;gone=true;setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),320);},Math.max(0,900-(Date.now()-t0)));}};}
 
 /* PC 왼쪽 탭 맨 위에 쓰는 파란 로고 심볼 */
@@ -2215,7 +2220,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       h("p",{class:"dr-g",text:"바로가기"}),LINKS.map(link)),
     h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),
       /* 구글로 들어온 사람은 이름 · 권한이 계정에 붙어 있어서 비밀번호 · 이름 고르기가 필요 없어요. 비밀번호로 들어온 기기에만 보여요 */
-      DEMO||!isGoogle()?item("lock","비밀번호 · 권한","팀 · 리더 · 관리자 비밀번호 넣기",keyModal):null,
+      /* 승인받아 들어온 사람에게는 숨겨요. 비밀번호로 들어온 기기(목사님 포함)에는 남겨 둬요 */
+      DEMO||!joinLevel()?item("lock","비밀번호 · 권한","팀 · 리더 · 관리자 비밀번호 넣기",keyModal):null,
       !DEMO&&!isGoogle()&&me?item("me","내 이름 다시 고르기","처음에 이름을 잘못 골랐을 때",nameModal):null,
       !DEMO&&!isGoogle()?item("me","구글 계정 잇기","다른 기기에서도 같은 계정으로 들어오기",async()=>{try{if(await googleLogin())toast(`${P.user.email||"구글 계정"}과 이었어요`);}catch(e){console.error(e);toast(loginErr(e));}}):null,
       !DEMO&&isGoogle()?h("p",{class:"dr-c",text:`${P.user.email||"구글 계정"}으로 로그인했어요`}):null,
@@ -3127,7 +3133,7 @@ null):null];
     can?h("p",{class:"hint mc-tip",text:"멤버를 누르면 정보를 고칠 수 있어요. 고친 내용은 워십플래너에도 그대로 보여요."}):null,
     groups.map(gl=>{const ga=arr.filter(mb=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(card))];}),
     can?null:
-      h("div",{class:"hstack",style:"margin-top:14px;justify-content:space-between"},h("span",{class:"hint",text:"멤버를 넣고 고치는 일은 리더가 해요."}),DEMO?null:h("button",{class:"btn sm",text:"리더 비밀번호 넣기",onclick:()=>setTab("me")})));rosterSec.classList.add("roster");m.append(rosterSec);}
+      h("div",{class:"hstack",style:"margin-top:14px;justify-content:space-between"},h("span",{class:"hint",text:"멤버를 넣고 고치는 일은 리더가 해요."}),DEMO||joinLevel()?null:h("button",{class:"btn sm",text:"리더 · 관리자 비밀번호 넣기",onclick:keyModal})));rosterSec.classList.add("roster");m.append(rosterSec);}
 
 /* 앱 권한 바꾸기: 팀원 · 임원은 리더도, 리더로 올리고 내리는 일은 목사님만 */
 function lvSelect(jn,mb){const lv=jn.level||"member";const can=canApprove()&&(isAdmin()||lv!=="lead");
