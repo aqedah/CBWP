@@ -1608,6 +1608,21 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .grid3>:first-child{grid-column:auto}}
 :root[data-skin="mb"] button.rs-p{font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit}
 :root[data-skin="mb"] .rs-px{display:block;font-size:11px;color:var(--brand-tx)}
+:root[data-skin="mb"] .notice{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:root[data-skin="mb"] .nt-h .nt-edit{margin-left:8px;font:inherit;font-size:12.5px;font-weight:700;color:var(--brand-tx);background:none;border:0;padding:0;cursor:pointer}
+:root[data-skin="mb"] .nt-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+:root[data-skin="mb"] .nt-like{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border:1px solid var(--band);border-radius:999px;background:var(--paper);color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+:root[data-skin="mb"] .nt-like .ic{width:16px;height:16px}
+:root[data-skin="mb"] .nt-like.on{border-color:var(--brand);background:var(--brand-wash);color:var(--brand-tx)}
+:root[data-skin="mb"] .nt-like.on .ic path{fill:currentColor}
+:root[data-skin="mb"] .nt-like .avs{display:flex;margin-left:2px}
+:root[data-skin="mb"] .nt-like .avs .av{width:20px;height:20px;font-size:9px;margin-left:-5px;box-shadow:0 0 0 2px var(--paper)}
+:root[data-skin="mb"] .nt-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);color:var(--brand);pointer-events:none;animation:ntpop .7s ease forwards}
+:root[data-skin="mb"] .nt-pop .ic{width:56px;height:56px}
+:root[data-skin="mb"] .nt-pop .ic path{fill:currentColor}
+@keyframes ntpop{30%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mb"] .nt-pop{animation:none;opacity:0}}
+:root[data-skin="mb"] .nt-f .nt-by{margin-top:0}
 </style>
 </head>
 <body>
@@ -1701,7 +1716,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8.5 14.5l2.5 2.5 4.5-5",sched:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2",
   me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
   team:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16.5 4.4a3.5 3.5 0 0 1 0 6.3M18 14.8c2 .7 3.2 2.5 3.6 5.2",
-  menu:"M4 7h16M4 12h16M4 17h16",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
+  menu:"M4 7h16M4 12h16M4 17h16",heart:"M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
   note:"M9 18V5.5l10-2v12.5M9 18a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0zM19 16a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0z",play:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.4l5.6 3.6-5.6 3.6z",
   link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
   /* 출석부 기호: ○ 출석 · △ 지각 · × 무단결석 (공결은 글자 「공」) */
@@ -2043,10 +2058,27 @@ function noticeModal(n){const isNew=!n;const ta=h("textarea",{id:"nt-text",rows:
   const x=modal(isNew?"공지 쓰기":"공지 고치기",h("div",{class:"panel-body"},h("div",{class:"field"},h("label",{for:"nt-text",text:"공지 내용"}),ta),
     h("label",{class:"chk",for:"nt-pin"},pin,h("span",{text:"맨 위에 고정하기 (고정은 하나만 돼요)"})),st),
     [del,h("button",{class:"btn pri",text:isNew?"올리기":"저장",onclick:save})].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>ta.focus(),80);}
-const noticeRow=n=>h(canNotice()?"button":"div",{class:"notice"+(n.pin?" pin":""),...(canNotice()?{type:"button","aria-label":"공지 고치기",onclick:()=>noticeModal(n)}:{})},
-  h("div",{class:"nt-h"},h("span",{class:"nt-ic"},icon("bell","ic s")),n.pin?h("span",{class:"nt-pin",text:"고정"}):null,h("span",{class:"nt-when",text:ago(n.at)})),
-  h("p",{class:"nt-tx",text:n.text}),
-  n.name?h("div",{class:"nt-by"},avatar(n.name),h("span",{text:n.name})):null);
+/* 공지 반응: 공지를 두 번 톡톡 누르거나 하트를 누르면 「봤어요」 하트. 누가 눌렀는지는 하트 옆 얼굴로.
+   저장은 팀원도 쓸 수 있는 응답 문서에(events/avail_팀_nt-공지id, resp[이름]) — 워십플래너 규칙 그대로 */
+const ntKey=n=>`nt-${n.id}`;
+const ntLikes=n=>Object.entries(availOf(ntKey(n))).filter(([,v])=>v).map(([k])=>resolveName(k));
+async function toggleLike(n,force){const me=myName();if(!me)return nameModal();const mine=ntLikes(n).some(x=>samePerson(x,me));if(force&&mine)return;
+  const resp={};Object.keys(availOf(ntKey(n))).filter(x=>samePerson(x,me)).forEach(x=>{resp[x]=delField();});if(!mine)resp[me]={ok:true,at:Date.now(),like:true};
+  try{await DB.set(`events/avail_${TEAM}_${ntKey(n)}`,{team:TEAM,post:"avail",date:ntKey(n),resp,updatedAt:Date.now()},true);render();}catch(e){console.error(e);toast("반응을 저장하지 못했어요");}}
+const noticeRow=n=>{const likes=ntLikes(n);const mine=likes.some(x=>samePerson(x,myName()));
+  const el=h("div",{class:"notice"+(n.pin?" pin":"")},
+    h("div",{class:"nt-h"},h("span",{class:"nt-ic"},icon("bell","ic s")),n.pin?h("span",{class:"nt-pin",text:"고정"}):null,h("span",{class:"nt-when",text:ago(n.at)}),
+      canNotice()?h("button",{type:"button",class:"lnk nt-edit",text:"고치기",onclick:e=>{e.stopPropagation();noticeModal(n);}}):null),
+    h("p",{class:"nt-tx",text:n.text}),
+    h("div",{class:"nt-f"},n.name?h("div",{class:"nt-by"},avatar(n.name),h("span",{text:n.name})):h("span",{}),
+      h("button",{type:"button",class:"nt-like"+(mine?" on":""),"aria-pressed":String(mine),"aria-label":`봤어요 ${likes.length}명${mine?", 나도 눌렀어요":""}`,title:likes.join(", "),onclick:e=>{e.stopPropagation();toggleLike(n);}},
+        icon("heart","ic s"),likes.length?h("span",{text:String(likes.length)}):null,
+        likes.length?h("span",{class:"avs"},likes.slice(0,3).map(x=>avatar(x,"",1))):null)));
+  /* 두 번 톡톡: 하트 켜기 (이미 켰으면 그대로) + 하트가 잠깐 떠올라요 */
+  let last=0;el.addEventListener("pointerup",e=>{if(e.target.closest("button,a"))return;const t=Date.now();if(t-last<320){last=0;
+      const pop=h("span",{class:"nt-pop","aria-hidden":"true"},icon("heart","ic"));el.append(pop);setTimeout(()=>pop.remove(),700);toggleLike(n,true);}else last=t;});
+  el.addEventListener("dblclick",e=>e.preventDefault());
+  return el;};
 function noticeSheet(){const list=noticeList();const x=modal("공지",h("div",{class:"panel-body"},list.length?list.map(noticeRow):h("p",{class:"empty",text:"아직 공지가 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* ☰ 메뉴: 오른쪽에서 왼쪽으로 미끄러져 들어오는 서랍. 바깥(어두운 곳)을 누르거나 ✕, Esc로 닫아요 */
 function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=myName();const mb=meMember();const opener=document.activeElement;
@@ -2065,6 +2097,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"PC에서 고쳐요. 여기서는 보기만",()=>openPlan()):null,
       h("p",{class:"dr-g",text:"바로가기"}),LINKS.map(link)),
     h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),item("lock","비밀번호 · 권한","팀 · 리더 · 관리자 비밀번호 넣기",keyModal),
+      /* 이 기기가 누구인지(이름) 다시 고르기: 처음에 이름을 잘못 골랐을 때만. 나 탭에서는 뺐어요 */
+      !DEMO&&me?item("me","내 이름 다시 고르기","처음에 이름을 잘못 골랐을 때",nameModal):null,
       DEMO?item("out","로그아웃","체험판에서는 로그인 화면으로 가요",()=>{S.demoGate="login";render();}):item("out","로그아웃","이 기기에서 나가요",async()=>{await logout();setTab("home");}),
       h("p",{class:"dr-c",text:"휴대폰 브라우저 메뉴에서 「홈 화면에 추가」를 누르면 앱처럼 열 수 있어요."}),
       h("a",{class:"dr-c",href:CREDIT.url,target:"_blank",rel:"noopener",text:CREDIT.text})));
@@ -2994,7 +3028,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
           h("button",{class:"btn sm pc-edit",text:"고치기","aria-label":"내 정보 고치기",onclick:profileModal})),
         mb?null:h("p",{class:"hint",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
         run>=2?h("div",{class:"pc-run"},h("b",{class:"num",text:String(run)}),h("span",{},"주째 빠짐없이",h("br"),"함께하고 있어요")):null,
-        mb?h("p",{class:"hint pc-hint"},"역할과 자리는 리더가 정해요. ",DEMO?null:h("button",{type:"button",class:"lnk",text:"다른 사람으로 보기",onclick:nameModal})):null)));}
+        null)));}
   /* 목사님 전용: 주일 말씀 작업실로 */
   /* 설교 계획 작업대는 맨 위 ☰ 메뉴로 옮겼어요 */
   /* 2. 다음 내 자리: 다가오는 주일 하나만 (누르면 그 주 예배 창) */
