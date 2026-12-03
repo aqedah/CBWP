@@ -1405,6 +1405,43 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .xl-r i{font-style:normal;font-size:11px;font-weight:700;color:var(--seal)}
 :root[data-skin="mb"] .xl-r.off{color:var(--mute)}
 :root[data-skin="mb"] .wb-d{padding-left:18px}
+:root[data-skin="mb"] .set-lab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+:root[data-skin="mb"] .set-lab label{margin:0}
+:root[data-skin="mb"] .set-pic{flex:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+:root[data-skin="mb"] .set-pic.busy{opacity:.55;pointer-events:none}
+:root[data-skin="mb"] .xl-file:focus-visible+.set-pic{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-skin="mb"] .mc-note{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--fill2);border:1px solid var(--band);color:var(--ink2);font-size:11px;font-weight:600;line-height:18px;vertical-align:1px}
+:root[data-skin="mb"] .btn.pri.danger{background:var(--seal);border-color:var(--seal);color:#fff}
+:root[data-skin="mb"] button.notice{display:block;width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer}
+:root[data-skin="mb"] .chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;cursor:pointer}
+:root[data-skin="mb"] .chk input{width:18px;height:18px;accent-color:var(--brand)}
+:root[data-skin="mb"] .nx-d b,:root[data-skin="mb"] .ns-date b{line-height:1}
+:root[data-skin="mb"] .nx-d b{font-size:22px}
+:root[data-skin="mb"] .pe-box{margin:0 0 16px}
+:root[data-skin="mb"] .pe{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border:1px solid var(--band);border-radius:16px;background:var(--fill2)}
+:root[data-skin="mb"] .pe-frame{position:relative;width:240px;height:240px;border-radius:12px;overflow:hidden;background:#fff;touch-action:none}
+:root[data-skin="mb"] .pe-cv{display:block;width:240px;height:240px;cursor:grab}
+:root[data-skin="mb"] .pe-cv:active{cursor:grabbing}
+:root[data-skin="mb"] .pe-cv:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+:root[data-skin="mb"] .pe-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 200px rgb(15 47 71 / .45);outline:2px solid #fff;outline-offset:-2px;pointer-events:none}
+:root[data-skin="mb"] .pe-row{display:flex;align-items:center;gap:10px;width:240px}
+:root[data-skin="mb"] .pe-zoom{flex:1;accent-color:var(--brand)}
+:root[data-skin="mb"] .pe-ic{font-size:12px;color:var(--mute)}
+:root[data-skin="mb"] .pe-act{display:flex;align-items:center;gap:6px;width:100%}
+:root[data-skin="mb"] .ry-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+:root[data-skin="mb"] .ry-bar .opt{min-height:36px;padding:0 14px}
+:root[data-skin="mb"] .mcard.past{cursor:default}
+:root[data-skin="mb"] .ry-bar .opt small{font-size:12px;font-weight:600;opacity:.75}
+:root[data-skin="mb"] .dr-start{display:flex;flex-direction:column;gap:10px;margin:4px 0 8px;padding:16px;border:1px dashed var(--rule);border-radius:16px;background:var(--paper)}
+:root[data-skin="mb"] .mc-new{color:var(--brand-tx)!important;font-weight:700}
+:root[data-skin="mb"] .mcard{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"av n r" "av p p" "av b b";column-gap:10px;row-gap:1px;align-items:center;align-content:start;padding:12px 12px 11px;height:auto}
+:root[data-skin="mb"] .mcards{grid-auto-rows:1fr}
+:root[data-skin="mb"] .mcard>.av{grid-area:av;align-self:start;width:40px;height:40px;font-size:12.5px}
+:root[data-skin="mb"] .mcard .mc-n{grid-area:n;margin:0;font-size:15px}
+:root[data-skin="mb"] .mcard .mc-role{grid-area:r;align-self:center}
+:root[data-skin="mb"] .mcard .mc-p{grid-area:p;padding:0;font-size:12.5px}
+:root[data-skin="mb"] .mcard .mc-b{grid-area:b;margin:2px 0 0;padding:0;border:0;font-size:12px;color:var(--mute)}
+:root[data-skin="mb"] .mcard .mc-role.lead{padding:1px 8px;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -1545,7 +1582,7 @@ async function setMyName(name){name=String(name||"").trim();if(!name)return;if(D
   if(!DEMO&&P.fs&&P.uid){try{await P.fs.doc(`users/${P.uid}`).set({name,at:Date.now()},{merge:true});}catch(e){}}}
 
 /* ---------- 자료 ---------- */
-const S={tab:"home",ready:false,failed:false,members:[],all:[],events:[],posts:[],cfg:{},offs:[],demoRole:"lead",words:{},photos:{},joins:[],demoGate:false};
+const S={tab:"home",ready:false,failed:false,members:[],all:[],events:[],posts:[],cfg:{},offs:[],demoRole:"lead",words:{},contis:[],photos:{},joins:[],demoGate:false};
 function split(){S.events=S.all.filter(e=>!e.post);S.posts=S.all.filter(e=>e.post);}
 /* 문서 안의 한 칸만 지울 때 쓰는 표시 (내 응답 취소) */
 const delField=()=>DEMO?{__del:1}:firebase.firestore.FieldValue.delete();
@@ -1568,6 +1605,8 @@ function subscribe(){if(DEMO||S.offs.length)return;const db=P.fs;let n=0;
   let f1=0,f2=0,f3=0;
   S.offs.push(db.collection("members").where("team","==",TEAM).onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));f1++?renderSoft():first();},onErr));
   S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.all=s.docs.map(d=>({id:d.id,...d.data()}));split();f2++?renderSoft():first();},onErr));
+  /* 워십플래너(CBWP)의 이 팀 콘티: 홈 그림의 곡 순서에 써요. 못 읽어도 앱은 그대로 열려요 */
+  S.offs.push(db.collection("contis").where("team","==",TEAM).onSnapshot(s=>{S.contis=s.docs.map(d=>({id:d.id,...d.data()}));if(S.ready)renderSoft();},e=>console.warn("contis",e)));
   S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=d.exists?d.data():{};syncSermons();f3++?renderSoft():first();},onErr));}
 
 /* ---------- 멤버 ---------- */
@@ -1743,7 +1782,22 @@ function todoSheet(){const list=todoList();
 /* 공지 모두 보기 (☰ 메뉴에서) */
 const noticeList=()=>(S.cfg.notices||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.at||0)-(a.at||0));
 /* 공지 한 장: 종 그림, 고정 표, 쓴 사람 얼굴, 「3일 전」 */
-const noticeRow=n=>h("div",{class:"notice"+(n.pin?" pin":"")},
+/* 공지는 리더 · 목사님이 홈의 「공지 쓰기」로 올려요 (워십플래너에서 올린 공지도 같은 자리에 보여요). 공지를 누르면 고치거나 지울 수 있어요 */
+const canNotice=()=>isAdmin()||canLead();
+async function saveNotices(list){try{const r=await DB.set(`teams/${TEAM}`,{notices:list.slice(0,30),updatedAt:Date.now()},true);if(r==="wait")toast("인터넷이 연결되면 저장돼요");return true;}
+  catch(e){console.error(e);toast("저장하지 못했어요. 리더 비밀번호가 열려 있는지 확인해 주세요",4200);return false;}}
+function noticeModal(n){const isNew=!n;const ta=h("textarea",{id:"nt-text",rows:"5",placeholder:"예: 이번 주 연습은 토요일 오전 11시, 본당이에요.",value:n?n.text:""});
+  const pin=h("input",{type:"checkbox",id:"nt-pin",checked:n?!!n.pin:true});const st=h("p",{class:"hint",role:"status"});
+  const save=async()=>{const t=ta.value.trim();if(!t){st.textContent="공지 내용을 써 주세요.";return ta.focus();}
+    let list=(S.cfg.notices||[]).slice();const item=isNew?{id:uid(8),text:t,by:P.uid||null,name:myName()||"",at:Date.now(),pin:pin.checked}:{...n,text:t,pin:pin.checked};
+    if(pin.checked)list=list.map(x=>({...x,pin:false}));list=isNew?[item,...list]:list.map(x=>x.id===n.id?item:x);
+    if(await saveNotices(list)){x.clean();x.close();toast(isNew?"공지를 올렸어요. 팀원들 홈에 보여요":"공지를 고쳤어요");render();}};
+  let armed=false;const del=isNew?null:h("button",{class:"btn txt danger",text:"지우기",onclick:async()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}
+    if(await saveNotices((S.cfg.notices||[]).filter(x=>x.id!==n.id))){x.clean();x.close();toast("공지를 지웠어요");render();}}});
+  const x=modal(isNew?"공지 쓰기":"공지 고치기",h("div",{class:"panel-body"},h("div",{class:"field"},h("label",{for:"nt-text",text:"공지 내용"}),ta),
+    h("label",{class:"chk",for:"nt-pin"},pin,h("span",{text:"맨 위에 고정하기 (고정은 하나만 돼요)"})),st),
+    [del,h("button",{class:"btn pri",text:isNew?"올리기":"저장",onclick:save})].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>ta.focus(),80);}
+const noticeRow=n=>h(canNotice()?"button":"div",{class:"notice"+(n.pin?" pin":""),...(canNotice()?{type:"button","aria-label":"공지 고치기",onclick:()=>noticeModal(n)}:{})},
   h("div",{class:"nt-h"},h("span",{class:"nt-ic"},icon("bell","ic s")),n.pin?h("span",{class:"nt-pin",text:"고정"}):null,h("span",{class:"nt-when",text:ago(n.at)})),
   h("p",{class:"nt-tx",text:n.text}),
   n.name?h("div",{class:"nt-by"},avatar(n.name),h("span",{text:n.name})):null);
@@ -1849,7 +1903,7 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
       const rows=[...pracRows(d),p&&p.off?null:respRow("sv",d,d,myPos(p,me).join(", "),me)].filter(Boolean);
       /* 한 주에 흰 카드 한 장: 왼쪽 남색 날짜 조각 + 그 주의 연습 · 예배 줄 */
       const left=[...pracs.filter(e=>weekOf(e.date)===d).map(e=>`pr-${e.id}`),...(p&&p.off?[]:[d])].filter(k=>!respOf(k,me)).length;
-      return rows.length?h("div",{class:"nx-wk"+(left?"":" done")},h("div",{class:"nx-h"},h("span",{class:"nx-d"},h("small",{text:`${+d.slice(5,7)}월`}),h("b",{text:String(+d.slice(8))})),
+      return rows.length?h("div",{class:"nx-wk"+(left?"":" done")},h("div",{class:"nx-h"},h("span",{class:"nx-d","aria-label":`${+d.slice(5,7)}월 ${+d.slice(8)}일`},h("b",{text:String(+d.slice(8))})),
           h("span",{class:"nx-t"},h("b",{text:`${daysTo(todayStr(),d)}일 뒤 주일`}),h("span",{text:p&&p.off?(p.label||"쉬는 주"):left?`응답 ${left}개 남음`:"모두 응답했어요"})),myPos(p,me).length?h("span",{class:"nx-pos",text:myPos(p,me).join(", ")}):null),
         h("div",{class:"rrows"},rows)):null;}).filter(Boolean);
     /* 다가오는 일정: 주마다 탭 하나. 한 번에 한 주만 보여요 (접지 않음) */
@@ -1860,8 +1914,8 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
         tabs,groups[wi],h("p",{class:"hint",style:"margin-top:8px",text:"미리 알려 두면 리더가 편성할 때 봐요."})));}}
   /* 3. 공지 */
   const list=noticeList();const nrow=noticeRow;
-  m.append(sec("공지",list.length?`${list.length}개`:"",
-    list.length?[nrow(list[0]),list.length>1?h("details",{class:"more"},h("summary",{text:`지난 공지 ${list.length-1}개 더 보기`}),list.slice(1).map(nrow)):null]:h("div",{class:"nt-empty"},h("span",{class:"nt-ic"},icon("bell","ic s")),h("span",{},h("b",{text:"아직 공지가 없어요"}),h("span",{text:"새 공지가 올라오면 여기에 맨 먼저 보여요."})))));
+  m.append(sec("공지",canNotice()?h("button",{type:"button",class:"btn sm",id:"nt-add",text:"공지 쓰기",onclick:()=>noticeModal()}):list.length?`${list.length}개`:"",
+    list.length?[nrow(list[0]),list.length>1?h("details",{class:"more"},h("summary",{text:`지난 공지 ${list.length-1}개 더 보기`}),list.slice(1).map(nrow)):null]:h("div",{class:"nt-empty"},h("span",{class:"nt-ic"},icon("bell","ic s")),h("span",{},h("b",{text:"아직 공지가 없어요"}),h("span",{text:canNotice()?"「공지 쓰기」로 올리면 팀원들 홈에 맨 먼저 보여요.":"새 공지가 올라오면 여기에 맨 먼저 보여요."})))));
   /* 4. 일정: 이번 주부터 다섯 주 달력 (날짜를 누르면 그날 일정) */
   m.append(h("section",{class:"sec homecal card"},h("h2",{},`${today.slice(0,4)}년 ${+today.slice(5,7)}월`,h("span",{class:"act"},h("button",{class:"btn sm",text:"달력 크게 보기",onclick:()=>{S.sdate=today;setTab("month");}}))),homeCal(today)));
   /* 바로가기는 맨 아래 제작자 줄 밑으로 옮겼어요 (모든 화면) */
@@ -2466,6 +2520,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const nameIn=h("input",{type:"text",id:"mb-name",autocomplete:"off",placeholder:"이름",value:mb?mb.name:""});
   const curTier=mb?tierOf(mb):"정회원";
   const tierIn=h("input",{type:"text",id:"mb-tiercustom","aria-label":"구분 이름",placeholder:"구분 이름",value:(mb&&mb.tierCustom)||"",style:"margin-top:6px"});tierIn.hidden=curTier!=="직접입력";
+  const noteIn=h("input",{type:"text",id:"mb-tiernote",autocomplete:"off",placeholder:"예: 수능, 군 복무 (없으면 비워 둬요)",value:(mb&&mb.tierNote)||""});
   const tierSel=h("select",{id:"mb-tier",value:curTier,onchange:()=>{tierIn.hidden=tierSel.value!=="직접입력";if(!tierIn.hidden)tierIn.focus();}},TIERS.map(t=>h("option",{value:t,text:t})));
   const titleSel=h("select",{id:"mb-title",value:(mb&&mb.title)||""},[["","없음"],...[...new Set([...TITLES,...(mb&&mb.title?[mb.title]:[])])].map(x=>[x,x])].map(([v,t])=>h("option",{value:v,text:t})));
   const curRole=mb&&mb.role?(ROLES.includes(mb.role)?mb.role:"직접입력"):"";
@@ -2490,7 +2545,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
     const ex=extra.value.trim();if(ex&&!f.positions.includes(ex))f.positions.push(ex);
     const body={name,tier:tierSel.value,tierCustom:tierSel.value==="직접입력"?tierIn.value.trim():"",positions:f.positions,title:titleSel.value,
       role:roleSel.value==="직접입력"&&!dutyIn.value.trim()?"":roleSel.value,duty:roleSel.value==="직접입력"?dutyIn.value.trim():"",
-      birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
+      tierNote:noteIn.value.trim(),birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
     /* 같은 이름이 있으면 한 번 물어봄: 다른 사람이면 따로 넣기 (합치기는 워십플래너에서) */
     const same=S.members.filter(x=>x.id!==(mb&&mb.id)&&sameKey(x.name)===sameKey(name)&&!(mb&&mb.distinct&&x.distinct));
     if(same.length&&!asDistinct){asDistinct=true;st.textContent=`「${name}」 님이 명단에 이미 있어요. 다른 사람이면 한 번 더 눌러 주세요.`;saveBtn.textContent="다른 사람으로 "+(isNew?"넣기":"저장");return;}
@@ -2498,40 +2553,122 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
     try{const r=isNew?await DB.add("members",{...body,team:TEAM,by:P.uid||null,createdAt:Date.now()}):await DB.update(`members/${mb.id}`,body);
       /* 목사님이 리더로 올리거나 내리면 앱 권한도 같이 바뀌어요 */
       if(jn&&isAdmin()){const lv=body.role==="리더"?"lead":"member";if(jn.level!==lv)await DB.update("joins/"+jn.id,{level:lv});}
-      x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":isNew?`${name} 님을 명단에 넣었어요`:"저장했어요");render();}
+      x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":isNew?`${name} 님을 명단에 넣었어요`:"저장했어요");render();keepRoster();}
     catch(e){console.error(e);saveBtn.disabled=false;st.textContent="저장하지 못했어요. 리더 비밀번호가 열려 있는지, 인터넷이 되는지 확인해 주세요.";}};
-  let armed=false;const del=!isNew?h("button",{class:"btn txt danger",text:"명단에서 빼기",onclick:async()=>{if(!armed){armed=true;del.textContent="정말 뺄까요?";setTimeout(()=>{armed=false;del.textContent="명단에서 빼기";},3000);return;}
-    try{await DB.del(`members/${mb.id}`);x.close();toast(`${mb.name} 님을 명단에서 뺐어요`);render();}catch(e){console.error(e);st.textContent="빼지 못했어요. 인터넷 연결을 확인해 주세요.";}}}):null;
+  /* 빼기는 두 단계: 「명단에서 빼기」를 누르면 아래 단추가 「취소 / 빼기」로 바뀌어요 (저장 단추와 섞이지 않게) */
+  const delOk=h("button",{class:"btn pri danger",text:"빼기",hidden:true,onclick:async()=>{delOk.disabled=true;
+    try{await DB.del(`members/${mb.id}`);x.close();toast(`${mb.name} 님을 명단에서 뺐어요. ${thisYear()}년 기록에서도 빠져요`,3600);render();keepRoster();}catch(e){console.error(e);delOk.disabled=false;st.textContent="빼지 못했어요. 인터넷 연결을 확인해 주세요.";}}});
+  let armed=false;const arm=on=>{armed=on;del.textContent=on?"취소":"명단에서 빼기";del.classList.toggle("danger",!on);saveBtn.hidden=on;delOk.hidden=!on;st.textContent=on?`${mb.name} 님을 명단에서 뺄까요? 빼면 되돌릴 수 없어요.`:"";if(on)delOk.focus();};
+  const del=!isNew?h("button",{class:"btn txt danger",text:"명단에서 빼기",onclick:()=>arm(!armed)}):null;
   const x=modal(isNew?"멤버 넣기":"멤버 고치기",h("div",{class:"panel-body"},
     fld("mb-name","이름",nameIn,!isNew?h("span",{class:"hint",text:"이름을 바꾸면 지난 출결은 예전 이름으로 남아요."}):null),
     h("div",{class:"grid2"},fld("mb-tier","구분",tierSel,tierIn),fld("mb-title","직분",titleSel)),
     fld("mb-role","역할",roleSel,dutyIn,roleHint),
+    fld("mb-tiernote","형편 메모 (멤버 카드에 작게 보여요)",noteIn),
     h("div",{class:"field"},h("span",{class:"flab",text:"생일 (넣어 두면 그 달에 홈에서 알려 줘요)"}),h("div",{class:"grid2"},bM,bD)),
     h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리 (여러 개 고를 수 있어요)"}),posBox,extra),DEMO?appLine:null,st),
-    [del,saveBtn],{guard:true});
+    [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});
   if(isNew)setTimeout(()=>nameIn.focus(),60);}
 
 function renderTeam(m){const v=S.teamView==="bylaws"?"bylaws":"members";
   m.append(phead("팀",null,true),viewTabs(v,[["members","멤버"],["bylaws","회칙"]],k=>setTab(k==="bylaws"?"bylaws":"team")));
   (v==="bylaws"?renderBylaws:renderMembers)(m);}
-function renderMembers(m){const can=canMembers();{/* 먼저 처리할 것(승인 대기)과 이번 달 생일은 흰 띠 하나에, 멤버 목록은 그 아래 바탕 위에 */const js=joinSection(),bs=bdaySection();if(js||bs)m.append(h("div",{class:"team-ctx"},js,bs));}
+/* 해마다 멤버 기록: 올해 명단을 팀 문서(rosters.연도)에 그대로 적어 둬요. 해가 바뀌면 그해 기록은 그대로 남고, 새해 명단은 새로 쌓여요.
+   멤버를 넣고 고치고 뺄 때마다 올해 기록을 맞춰요 (리더 · 목사님 기기에서) */
+const thisYear=()=>todayStr().slice(0,4);
+const snapOf=mb=>{const o={name:mb.name};for(const k of ["tier","tierCustom","tierNote","positions","role","duty","title"])if(mb[k]&&(!Array.isArray(mb[k])||mb[k].length))o[k]=mb[k];return o;};
+let rosterTimer=0;
+function keepRoster(){if(!canMembers())return;clearTimeout(rosterTimer);rosterTimer=setTimeout(async()=>{const Y=thisYear();const list=S.members.map(snapOf).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  const cur=(S.cfg.rosters||{})[Y];if(cur&&(cur.draft||JSON.stringify(cur.list)===JSON.stringify(list)))return;
+  try{await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[Y]:{at:Date.now(),list}}},true);}catch(e){console.warn("roster",e);}},1500);}
+/* 다음 해 멤버 미리 꾸리기 (리더 · 목사님): 지금 명단(올해 기록)은 건드리지 않고, 팀 문서 rosters.다음해 {draft:true,list}에 따로 적어 둬요.
+   해가 바뀐 뒤 「명단 적용하기」를 누르면 그때 멤버 명단(워십플래너와 함께 쓰는 것)을 이 명단으로 바꿔요. 올해 기록은 그대로 남아요 */
+const nextYear=()=>String(+thisYear()+1);
+async function saveDraft(Y,list){try{const r=await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[Y]:{draft:true,at:Date.now(),list}}},true);if(r==="wait")toast("인터넷이 연결되면 저장돼요");return true;}
+  catch(e){console.error(e);toast("저장하지 못했어요. 리더 비밀번호가 열려 있는지 확인해 주세요",4200);return false;}}
+const draftOf=Y=>{const r=(S.cfg.rosters||{})[Y];return r&&r.draft?r:null;};
+function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();const isNew=idx==null;const mb=isNew?{positions:[]}:list[idx];const f={positions:[...(mb.positions||[])]};
+  const fld=(id,l,...el)=>h("div",{class:"field"},h("label",{for:id,text:l}),el);
+  const nameIn=h("input",{type:"text",id:"dr-name",autocomplete:"off",placeholder:"이름",value:mb.name||""});
+  const tierSel=h("select",{id:"dr-tier",value:tierOf(mb)},TIERS.filter(t=>t!=="직접입력").map(t=>h("option",{value:t,text:t})));
+  const roleSel=h("select",{id:"dr-role",value:ROLES.includes(mb.role)?mb.role:""},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||mb.role==="리더").map(x=>[x,x])].map(([v,t])=>h("option",{value:v,text:t})));
+  const noteIn=h("input",{type:"text",id:"dr-note",autocomplete:"off",placeholder:"예: 수능, 군 복무",value:mb.tierNote||""});
+  const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});
+  const allPos=()=>[...new Set([...POSITIONS,...S.members.flatMap(x=>x.positions||[]),...f.positions])];
+  const drawPos=()=>posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));drawPos();
+  const st=h("p",{class:"hint",role:"status"});
+  const save=async()=>{const name=nameIn.value.trim();if(!name){st.textContent="이름을 써 주세요.";return nameIn.focus();}
+    if(list.some((o,i)=>i!==idx&&sameKey(o.name)===sameKey(name))){st.textContent=`「${name}」 님이 ${Y}년 명단에 이미 있어요.`;return nameIn.focus();}
+    const keep=isNew?{}:{...mb};delete keep.tierCustom;
+    const e={...keep,name,tier:tierSel.value,positions:f.positions};if(roleSel.value)e.role=roleSel.value;else{delete e.role;delete e.duty;}if(noteIn.value.trim())e.tierNote=noteIn.value.trim();else delete e.tierNote;
+    if(isNew)list.push(e);else list[idx]=e;if(await saveDraft(Y,list)){x.clean();x.close();toast(isNew?`${name} 님을 ${Y}년 명단에 넣었어요`:"저장했어요");render();}};
+  const delOk=h("button",{class:"btn pri danger",text:"빼기",hidden:true,onclick:async()=>{list.splice(idx,1);if(await saveDraft(Y,list)){x.clean();x.close();toast(`${mb.name} 님을 ${Y}년 명단에서 뺐어요`);render();}}});
+  const saveBtn=h("button",{class:"btn pri",text:isNew?"넣기":"저장",onclick:save});
+  let armed=false;const del=isNew?null:h("button",{class:"btn txt danger",text:`${Y}년 명단에서 빼기`,onclick:()=>{armed=!armed;del.textContent=armed?"취소":`${Y}년 명단에서 빼기`;saveBtn.hidden=armed;delOk.hidden=!armed;st.textContent=armed?`${mb.name} 님을 ${Y}년 명단에서 뺄까요? 지금 명단과 ${thisYear()}년 기록은 그대로예요.`:"";}});
+  const x=modal(isNew?`${Y}년 멤버 넣기`:`${Y}년 멤버 고치기`,h("div",{class:"panel-body"},fld("dr-name","이름",nameIn),
+    h("div",{class:"grid2"},fld("dr-tier","구분",tierSel),fld("dr-role","역할",roleSel)),
+    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리"}),posBox),fld("dr-note","형편 메모",noteIn),
+    h("p",{class:"hint",text:`${Y}년 명단에만 적혀요. 지금 명단과 ${thisYear()}년 기록은 바뀌지 않아요.`}),st),
+    [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>nameIn.focus(),60);}
+/* 새해가 되면: 멤버 명단을 미리 꾸린 명단으로 바꿔요 (같은 사람은 고치고, 새 사람은 넣고, 빠진 사람은 명단에서 빼요. 생일 · 사진은 그대로) */
+async function applyDraft(Y){const d=draftOf(Y);if(!d)return;const list=d.list||[];const prevY=String(+Y-1);
+  const orig=S.members.slice();const byId=new Map(orig.map(x=>[x.id,x]));const used=new Set();let add=0,upd=0,del=0;
+  try{if(!((S.cfg.rosters||{})[prevY]||{}).list){await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[prevY]:{at:Date.now(),list:S.members.map(snapOf)}}},true);}
+    for(const e of list){const live=(e.mid&&byId.get(e.mid))||orig.find(x=>!used.has(x.id)&&sameKey(x.name)===sameKey(e.name));
+      const body={name:e.name,tier:e.tier||"정회원",positions:e.positions||[],role:e.role||"",duty:e.duty||"",tierNote:e.tierNote||"",title:e.title||"",updatedAt:Date.now()};
+      if(live){used.add(live.id);await DB.update(`members/${live.id}`,body);upd++;}else{await DB.add("members",{...body,team:TEAM,by:P.uid||null,createdAt:Date.now()});add++;}}
+    for(const x of orig)if(!used.has(x.id)){await DB.del(`members/${x.id}`);del++;}
+    const after=list.map(e=>snapOf(e)).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+    await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[Y]:{at:Date.now(),list:after}}},true);
+    toast(`${Y}년 명단으로 바꿨어요. 고침 ${upd}명, 새로 ${add}명, 빠짐 ${del}명`,4200);S.rosterY=Y;render();}
+  catch(e){console.error(e);toast("명단을 다 바꾸지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요",4200);}}
+function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S.cfg.rosters||{};
+  if(can&&S.members.length&&!(ros[Y0]&&ros[Y0].list))keepRoster();
+  const Y1=nextYear();
+  const years=[...new Set([Y0,...Object.keys(ros).filter(y=>ros[y]&&((ros[y].list||[]).length||ros[y].draft)&&(!ros[y].draft||can)),...(can?[Y1]:[])])].sort().reverse();const RY=years.includes(S.rosterY)?S.rosterY:Y0;{/* 먼저 처리할 것(승인 대기)과 이번 달 생일은 흰 띠 하나에, 멤버 목록은 그 아래 바탕 위에 */const js=joinSection(),bs=bdaySection();if(js||bs)m.append(h("div",{class:"team-ctx"},js,bs));}
+  const yearBar=years.length>1?h("div",{class:"ry-bar",role:"group","aria-label":"어느 해 멤버를 볼까요"},years.map(y=>h("button",{type:"button",class:"opt","aria-pressed":String(y===RY),onclick:()=>{S.rosterY=y;render();}},`${y}년`,ros[y]&&ros[y].draft||(y>Y0&&!ros[y])?h("small",{text:" 준비"}):null))):null;
+  /* 미리 꾸리는 명단 (다음 해, 또는 해가 바뀌었는데 아직 적용하지 않은 올해) */
+  const dr=draftOf(RY);
+  if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
+    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
+      avatar(mb.name),
+      h("b",{class:"mc-n"},mb.name,!mb.mid?h("small",{class:"mc-new",text:"새로"}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+    let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
+    const startBtns=!dr?h("div",{class:"dr-start"},h("p",{class:"note",text:`${RY}년 멤버를 미리 꾸려 둘 수 있어요. 지금 명단과 ${Y0}년 기록은 바뀌지 않아요.`}),
+      h("div",{class:"hstack",style:"gap:8px;flex-wrap:wrap"},h("button",{class:"btn pri",text:`${Y0}년 멤버로 시작하기`,onclick:async()=>{if(await saveDraft(RY,S.members.map(x=>({...snapOf(x),mid:x.id})).sort((a,b)=>a.name.localeCompare(b.name,"ko")))){toast(`${Y0}년 멤버를 옮겨 왔어요. 빠질 사람은 빼고, 새 사람은 넣어 주세요`,4200);render();}}}),
+        h("button",{class:"btn",text:"빈 명단으로 시작하기",onclick:async()=>{if(await saveDraft(RY,[]))render();}}))):null;
+    const gs=[...new Set(list.map(tierLabel))];const order=list.map((mb,i)=>[mb,i]).sort((a,b)=>tierRank(a[0])-tierRank(b[0])||a[0].name.localeCompare(b[0].name,"ko"));
+    const ps=sec(`${RY}년 멤버 (준비)`,dr?h("button",{class:"btn sm pri",onclick:()=>draftModal(RY,null)},icon("plus","ic s"),"멤버 넣기"):"",yearBar,startBtns,
+      dr?h("p",{class:"hint mc-tip",text:due?`해가 바뀌었어요. 아래 단추를 누르면 멤버 명단(워십플래너와 함께 쓰는 것)이 이 명단으로 바뀌어요. ${String(+RY-1)}년 기록은 그대로 남아요.`:`${RY}년 1월 1일이 되면 「명단 적용하기」 단추가 생겨요. 그 전까지는 지금 명단과 ${Y0}년 기록에 아무 영향이 없어요. 카드를 누르면 고치거나 뺄 수 있어요.`}):null,
+      dr&&!list.length?h("p",{class:"empty",text:"아직 아무도 없어요. 「멤버 넣기」로 넣어 주세요."}):null,
+      gs.map(gl=>{const ga=order.filter(([mb])=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(([mb,i])=>dcard(mb,i)))];}),
+      dr&&due&&list.length?h("div",{style:"margin-top:18px"},apply):null);
+    ps.classList.add("roster");m.append(ps);return;}
+  if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
+    const pc=mb=>h("div",{class:"mcard mrow past"},avatar(mb.name),
+      h("b",{class:"mc-n"},mb.name,mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+    const at=snap.at?new Date(snap.at):null;
+    const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
+      gs.map(gl=>{const ga=list.filter(mb=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(pc))];}));
+    ps.classList.add("roster");m.append(ps);return;}
   const addBtn=can?h("button",{class:"btn sm pri",onclick:()=>memberModal(null)},icon("plus","ic s"),"멤버 넣기"):null;
-  if(!S.members.length){m.append(sec("멤버",addBtn,h("p",{class:"empty",text:can?"아직 멤버가 없어요. 「멤버 넣기」로 첫 팀원을 넣어 주세요.":"아직 등록된 멤버가 없어요."})));return;}
+  if(!S.members.length){m.append(sec(`${Y0}년 멤버`,addBtn,yearBar,h("p",{class:"empty",text:can?"아직 멤버가 없어요. 「멤버 넣기」로 첫 팀원을 넣어 주세요.":"아직 등록된 멤버가 없어요."})));return;}
   const meN=normName(myName());const isMe=mb=>!!meN&&normName(mb.name)===meN;
   const rk=mb=>mb.role==="리더"?0:isLeadSinger(mb)?.5:mb.role?1+(ROLES.indexOf(mb.role)<0?ROLES.length:ROLES.indexOf(mb.role))/10:9;
   const arr=S.members.slice().sort((a,b)=>tierRank(a)-tierRank(b)||rk(a)-rk(b)||a.name.localeCompare(b.name,"ko"));
   const groups=[...new Set(arr.map(tierLabel))];
   /* 멤버는 CBWP처럼 한 사람에 카드 하나. 휴대폰에서는 두 줄로 나란히 */
   const card=mb=>{const me=isMe(mb);const kids=[
-      h("span",{class:"mc-top"},avatar(mb.name),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null),
+      /* 낮은 카드: 왼쪽 얼굴, 오른쪽에 이름(+역할) · 자리 · 생일 세 줄 */
+      avatar(mb.name),
       h("b",{class:"mc-n"},mb.name,me?h("span",{class:"mc-me",text:"나"}):mb.nick?h("small",{text:mb.nick}):mb.title?h("small",{text:mb.title}):null),
-      h("span",{class:"mc-p",text:[(mb.positions||[]).join(", ")||"맡은 자리 없음",mb.tierNote||""].filter(Boolean).join("  ")}),
-      /* 생일은 맨 아래 얇은 선 밑. 없어도 자리는 남겨 카드 높이를 맞춤 */
-      h("span",{class:"mc-b"+(bdayText(mb)?"":" none"),"aria-hidden":bdayText(mb)?null:"true"},bdayText(mb)?[icon("cake","ic xs"),bdayText(mb)]:"\u00a0")];
+      mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
+      h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
+      bdayText(mb)?h("span",{class:"mc-b"},icon("cake","ic xs"),bdayText(mb)):null];
     const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"");
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
-  const rosterSec=sec("멤버",addBtn||`${arr.length}명`,
+  const rosterSec=sec(`${Y0}년 멤버`,addBtn||`${arr.length}명`,yearBar,
     can?h("p",{class:"hint mc-tip",text:"멤버를 누르면 정보를 고칠 수 있어요. 고친 내용은 워십플래너에도 그대로 보여요."}):null,
     groups.map(gl=>{const ga=arr.filter(mb=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(card))];}),
     can?null:
@@ -2561,7 +2698,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
   /* 2. 다음 내 자리: 다가오는 주일 하나만 (누르면 그 주 예배 창) */
   if(me){const d=upcomingDates(1)[0];const pl=planOf(d);const pos=myPos(pl,me);const r=respOf(d,me);const off=!!(pl&&pl.off);
     m.append(h("button",{type:"button",class:"card nextseat","aria-label":`다음 내 자리, ${fmtDate(d)}`,onclick:()=>serviceModal(d)},
-      h("span",{class:"ns-date"},h("small",{text:`${+d.slice(5,7)}월`}),h("b",{text:String(+d.slice(8))}),h("small",{text:"주일"})),
+      h("span",{class:"ns-date","aria-label":`${+d.slice(5,7)}월 ${+d.slice(8)}일 주일`},h("b",{text:String(+d.slice(8))}),h("small",{text:"주일"})),
       h("span",{class:"ns-b"},h("span",{class:"ns-k",text:"다음 내 자리"}),h("b",{text:off?"쉬는 주":pos.length?pos.join(", "):!pl?"편성 전":"편성에 없어요"}),
         off&&pl.label?h("span",{text:pl.label}):pl&&pl.practice&&!off?h("span",{text:`연습 ${pl.practice}`}):null),
       off?null:h("span",{class:"ns-r"+(r?(r.ok?" yes":" no"):""),text:r?(r.ok?"참여":"불참"):"응답 전"}),icon("next","ic s")));}
@@ -2827,6 +2964,26 @@ function shrinkPhoto(file,size=256){return new Promise((res,rej)=>{const img=new
   img.onload=()=>{const s=Math.min(img.naturalWidth,img.naturalHeight);const c=document.createElement("canvas");c.width=c.height=size;
     c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,size,size);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.84));};
   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("photo"));};img.src=url;});}
+/* 사진 편집: 둥근 틀 안에서 끌어서 자리를 옮기고, 막대로 키우고, 돌리기로 90도씩 돌려요. 「이대로 쓰기」를 누르면 256칸 사진으로 만들어요 */
+function photoEditor(src,onDone,onCancel){const V=240;const img=new Image();let z=1,ox=0,oy=0,rot=0,ready=false;const dpr=Math.min(2,window.devicePixelRatio||1);
+  const cv=h("canvas",{class:"pe-cv",width:String(V*dpr),height:String(V*dpr),"aria-label":"사진 자리 옮기기: 끌어서 옮겨요"});const ctx=cv.getContext("2d");
+  const dims=()=>{const w=rot%2?img.naturalHeight:img.naturalWidth,hh=rot%2?img.naturalWidth:img.naturalHeight;const base=V/Math.min(w,hh);return{W:w*base*z,H:hh*base*z,base};};
+  const clamp=()=>{const{W,H}=dims();const mx=Math.max(0,(W-V)/2),my=Math.max(0,(H-V)/2);ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));};
+  const drawTo=(c2,size)=>{const k=size/V;const{base}=dims();c2.save();c2.fillStyle="#fff";c2.fillRect(0,0,size,size);c2.translate(size/2+ox*k,size/2+oy*k);c2.rotate(rot*Math.PI/2);c2.scale(base*z*k,base*z*k);c2.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);c2.restore();};
+  const draw=()=>{if(!ready)return;clamp();drawTo(ctx,V*dpr);};
+  const zoom=h("input",{type:"range",min:"1",max:"4",step:"0.01",value:"1","aria-label":"사진 크기",class:"pe-zoom"});zoom.addEventListener("input",()=>{z=+zoom.value;draw();});
+  let drag=null;cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;ox=drag.ox+(e.clientX-drag.x);oy=drag.oy+(e.clientY-drag.y);draw();});
+  const end=()=>{drag=null;};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("wheel",e=>{e.preventDefault();z=Math.max(1,Math.min(4,z*(e.deltaY<0?1.08:1/1.08)));zoom.value=String(z);draw();},{passive:false});
+  cv.tabIndex=0;cv.addEventListener("keydown",e=>{const st=10;const m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(m){e.preventDefault();ox+=m[0];oy+=m[1];draw();}});
+  const done=()=>{const c=document.createElement("canvas");c.width=c.height=256;drawTo(c.getContext("2d"),256);onDone(c.toDataURL("image/jpeg",.86));};
+  const el=h("div",{class:"pe"},h("div",{class:"pe-frame"},cv,h("span",{class:"pe-ring","aria-hidden":"true"})),
+    h("div",{class:"pe-row"},h("span",{class:"pe-ic","aria-hidden":"true",text:"작게"}),zoom,h("span",{class:"pe-ic","aria-hidden":"true",text:"크게"})),
+    h("p",{class:"hint",style:"text-align:center",text:"사진을 끌어서 얼굴을 동그라미 가운데에 맞춰요."}),
+    h("div",{class:"pe-act"},h("button",{type:"button",class:"btn sm",text:"돌리기",onclick:()=>{rot=(rot+1)%4;ox=oy=0;draw();}}),h("span",{class:"grow"}),
+      h("button",{type:"button",class:"btn sm txt",text:"취소",onclick:onCancel}),h("button",{type:"button",class:"btn sm pri",text:"이대로 쓰기",onclick:done})));
+  img.onload=()=>{ready=true;draw();};img.onerror=()=>{toast("이 사진은 읽지 못했어요. 다른 사진으로 해 주세요.");onCancel();};img.src=src;return el;}
 const photoOf=mb=>(mb&&S.photos&&S.photos[mb.id])||"";
 const callName=name=>{const k=normName(name);const mb=S.members.find(x=>normName(x.name)===k);return(mb&&mb.nick)||given(name);};
 function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=photoOf(mb);let photoTouched=false;
@@ -2837,8 +2994,14 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
   const face=h("span",{class:"av xl","aria-hidden":"true"});
   const paintFace=()=>{face.style.backgroundImage=photo?`url("${photo}")`:"";face.classList.toggle("pic",!!photo);face.dataset.c=String(nameHue(mb.name)%6);face.textContent=photo?"":given(nameIn.value.trim()||mb.name).slice(0,2);};
   const file=h("input",{type:"file",accept:"image/*",id:"pf-file",class:"sr"});
-  const drop=h("button",{type:"button",class:"btn sm txt",text:"사진 빼기",onclick:()=>{photo="";photoTouched=true;x.touch();paintFace();drop.hidden=true;}});drop.hidden=!photo;
-  file.addEventListener("change",async()=>{const f=file.files&&file.files[0];if(!f)return;try{photo=await shrinkPhoto(f);photoTouched=true;x.touch();paintFace();drop.hidden=false;}catch(e){toast("이 사진은 읽지 못했어요. 다른 사진으로 해 주세요.");}file.value="";});
+  const drop=h("button",{type:"button",class:"btn sm txt",text:"사진 빼기",onclick:()=>{photo="";photoTouched=true;x.touch();paintFace();drop.hidden=true;fix.hidden=true;}});drop.hidden=!photo;
+  /* 사진을 고르면(또는 「사진 고치기」를 누르면) 아래에 편집 칸이 열려요 */
+  const edBox=h("div",{class:"pe-box"});edBox.hidden=true;
+  const edit=src=>{const close=()=>{edBox.hidden=true;edBox.replaceChildren();top.hidden=false;};
+    edBox.replaceChildren(photoEditor(src,data=>{photo=data;photoTouched=true;x.touch();paintFace();drop.hidden=false;fix.hidden=false;close();},close));edBox.hidden=false;top.hidden=true;};
+  const fix=h("button",{type:"button",class:"btn sm txt",text:"사진 고치기",onclick:()=>photo&&edit(photo)});fix.hidden=!photo;
+  file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>edit(rd.result);rd.onerror=()=>toast("이 사진은 읽지 못했어요. 다른 사진으로 해 주세요.");rd.readAsDataURL(f);file.value="";});
+  const top=h("div",{class:"pf-top"},face,h("div",{class:"hstack",style:"gap:6px;flex-wrap:wrap"},h("label",{for:"pf-file",class:"btn sm",text:photo?"사진 바꾸기":"사진 넣기"}),file,fix,drop));
   const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const name=nameIn.value.trim();if(!name){st.textContent="이름을 적어 주세요.";return nameIn.focus();}
     if(S.members.some(o=>o.id!==mb.id&&normName(o.name)===normName(name))){st.textContent="같은 이름이 명단에 이미 있어요. 리더에게 말해 주세요.";return nameIn.focus();}
@@ -2849,7 +3012,7 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
       x.clean();x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":"내 정보를 고쳤어요");render();}
     catch(e){console.error(e);st.textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";}};
   const x=modal("내 정보 고치기",h("div",{class:"panel-body"},
-    h("div",{class:"pf-top"},face,h("div",{class:"vstack",style:"gap:6px;align-items:flex-start"},h("label",{for:"pf-file",class:"btn sm",text:"사진 바꾸기"}),file,drop)),
+    top,edBox,
     h("div",{class:"field"},h("label",{for:"pf-name",text:"이름"}),nameIn,mb.name?h("p",{class:"hint",text:"이름을 바꾸면 지난 출결은 예전 이름으로 남아요."}):null),
     h("div",{class:"field"},h("label",{for:"pf-nick",text:"별명 (홈에서 이 이름으로 불러요)"}),nickIn),
     h("div",{class:"field"},h("span",{class:"flab",text:"생일 (그 달에 홈에서 알려 줘요)"}),h("div",{class:"grid2"},bM,bD)),
@@ -2936,9 +3099,21 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
 /* =========================================================
    이번 주 콘티(셋리스트): 인도자가 카톡방에 올린 글을 그대로 붙여 넣으면 홈 그림 오른쪽에 곡 순서가 떠요.
    올리고 고치는 사람: 그 주 편성의 인도자 · 리더 · 목사님.  문서: events/set_팀_날짜 {post:"set",date,raw,songs:[{t,tag,note}],msg,name,by,at}
+   글 대신 사진(카톡 캡처)을 올리면 사진 속 글자를 읽어서 글 칸에 넣어요. 읽은 글자는 고쳐서 올려요.
+   워십플래너(CBWP)와 이어져 있어요: CBWP에 그 주 콘티가 있으면 홈에 그 곡 순서가 뜨고, 여기서 올리면 CBWP 콘티에도 들어가요.
+   둘 다 있으면 나중에 고친 쪽을 보여 줘요.
    ========================================================= */
 const setId=d=>`set_${TEAM}_${d}`;
-const setOf=d=>S.posts.find(p=>p.id===setId(d))||null;
+const ownSet=d=>S.posts.find(p=>p.id===setId(d))||null;
+/* CBWP 콘티 → 곡 순서. 여는 찬양 · 말씀 전 · 말씀 후 칸을 차례로 */
+const contiItems=c=>[...(c.opening||[]).map((x,i)=>[x,i?"":"여는 찬양"]),...(c.before||[]).map(x=>[x,""]),...(c.after||[]).map((x,i)=>[x,i?"":"말씀 후 찬양"])].filter(([x])=>x&&x.title);
+function contiOf(d){const cs=(S.contis||[]).filter(c=>c.date===d&&!c.noService&&contiItems(c).length);if(!cs.length)return null;
+  return cs.sort((a,b)=>(b.status==="final")-(a.status==="final")||(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];}
+const setFromConti=c=>({id:"cbwp_"+c.id,src:"cbwp",contiId:c.id,date:c.date,songs:contiItems(c).map(([x,tag])=>({t:String(x.title).trim(),tag,note:String(x.memo||"").trim()})),msg:String(c.memo||"").trim(),name:c.authorName||"",at:c.updatedAt||c.createdAt||0});
+/* 그 주 콘티: 여기서 올린 것과 CBWP 것 가운데 나중에 고친 쪽 */
+function setOf(d){const own=ownSet(d);const c=contiOf(d);if(!c)return own;const cs=setFromConti(c);if(!own)return cs;return (cs.at||0)>(own.at||0)+5000?cs:own;}
+/* 고칠 때 글 칸에 넣는 글: CBWP에서 온 콘티는 번호 붙은 글로 바꿔서 */
+const setText=st=>st?(st.src==="cbwp"||!st.raw?[...st.songs.map((x,i)=>`${i+1}. ${x.t}${x.tag?` (${x.tag})`:""}${x.note?"\n"+x.note:""}`),st.msg?"\n"+st.msg:""].join("\n").trim():st.raw):"";
 function canSet(d){if(isAdmin()||canLead())return true;const me=myName();if(!me)return false;const pl=planOf(d);
   if(pl&&!pl.off&&(pl.roster||[]).some(r=>r.pos==="인도자"&&(r.people||[]).length))return myPos(pl,me).includes("인도자");
   const mb=meMember();return !!(mb&&isLeadSinger(mb));}
@@ -2956,8 +3131,22 @@ function parseSet(raw){const lines=String(raw||"").replace(/\r/g,"").split("\n")
   const num=/^(\d{1,2})(?:\s*[.)]\s*|\s+)(?!\d)(.+)$/;const songs=[],msg=[];let last=null;
   for(const ln of lines){if(!ln){last=null;continue;}if(head(ln))continue;const m=ln.match(num);
     if(m){last=songOf(m[2]);songs.push(last);}else if(last)last.note=last.note?`${last.note} ${ln}`:ln;else msg.push(ln);}
-  if(!songs.length)return{songs:lines.filter(x=>x&&!head(x)).map(songOf),msg:"",plain:true};
+  if(!songs.length)return flowSet(lines.filter(x=>x&&!head(x)));
   return{songs,msg:msg.join("\n"),plain:false};}
+/* 번호 없는 글 (카톡 캡처를 읽은 글 같은): 곡 이름은 짧고, 바로 아래 설명은 길어서 줄이 넘어가요.
+   "여는 찬양 - 영접송"처럼 표시가 붙은 줄은, 다음 줄이 길면(설명) 뒤쪽을 곡으로, 짧으면(곡) 표시의 일부로 봐요 */
+const nsLen=x=>x.replace(/\s/g,"").length;
+const TAGWORD=/찬양|봉헌|결단|초청|파송|송영|영접/;
+function flowSet(ls){const songs=[];let last=null,state="",prevLen=0,tag="",notes=0;
+  const isTag=x=>{const q=x.match(/^(.{2,10}?)\s*[-–—:]\s*(.+)$/);if(q&&TAGWORD.test(q[1]))return{tag:tagName(q[1]),rest:q[2].trim()};if(nsLen(x)<=8&&/^(여는|말씀|봉헌|결단|파송|초청|영접|헌금|마침|시작)/.test(x)&&/찬양$|송$/.test(x))return{tag:tagName(x),rest:""};return null;};
+  ls.forEach((ln,i)=>{const tg=isTag(ln);
+    if(tg){const nx=ls[i+1]||"";if(!tg.rest){tag=tg.tag;state="";return;}
+      if(!(nsLen(tg.rest)<=5&&/송$|찬양$/.test(tg.rest))||(nsLen(nx)>=14&&!isTag(nx))){last={t:tg.rest,tag:tg.tag,note:""};songs.push(last);tag="";state="title";}else{tag=`${tg.tag}, ${tg.rest}`;state="";}return;}
+    const L=nsLen(ln);
+    if(last&&state==="title"&&L>=14){last.note=ln;notes++;state="desc";prevLen=L;return;}
+    if(last&&state==="desc"&&prevLen>=14&&L<prevLen){last.note+=" "+ln;state="desc2";prevLen=L;return;}
+    last={...songOf(ln)};if(!last.tag&&tag)last.tag=tag;tag="";songs.push(last);state="title";});
+  return{songs,msg:"",plain:!notes&&songs.length===ls.length};}
 /* 홈 그림 오른쪽 칸 */
 const SET_MAX=7;
 function setPanel(d){const st=setOf(d);const songs=st?(st.songs||[]):[];if(!songs.length)return null;const show=songs.length>SET_MAX?songs.slice(0,SET_MAX-1):songs;const cut=show.findIndex(isAfter);
@@ -2970,27 +3159,60 @@ function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티`,h("div",{class:"panel-body"},
     h("ol",{class:"setlist"},songs.map((s,i)=>h("li",{},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
     st.msg?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
-      st.name?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null),
+      st.name?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
+    st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null),
     [canSet(d)?h("button",{class:"btn",text:"고치기",onclick:()=>{x.close();setModal(d);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
-/* 올리기 · 고치기: 카톡방에 올린 글을 그대로 붙여 넣어요 */
-function setModal(d){const st=setOf(d);
-  const ta=h("textarea",{id:"set-raw",rows:"9",spellcheck:"false",placeholder:"[12/6 기드온 셋리]\n1. 나는 보기 원하네 (여는 찬양)\n2. 내 맘의 눈을 여소서\n3. 주 없인 살 수 없네 (말씀 후 찬양)\n\n이번 주 셋리스트 공유드립니다!",value:st?(st.raw||""):""});
+/* 사진 속 글자 읽기 (워십플래너와 같은 도구). 처음엔 글자 자료를 받느라 30초쯤 걸려요 */
+const TESS_URL="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+let tessP=null;
+const loadTess=()=>window.Tesseract?Promise.resolve(window.Tesseract):(tessP=tessP||new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=TESS_URL;sc.onload=()=>window.Tesseract?ok(window.Tesseract):no(new Error("tess"));sc.onerror=()=>{tessP=null;no(new Error("tess"));};document.head.append(sc);}));
+/* 읽은 글: 한글 사이에 낀 빈칸과 깨진 기호를 다듬어요 */
+const tidyOcr=t=>String(t||"").replace(/\r/g,"").split("\n").map(x=>x.replace(/[|_~`'"“”‘’]/g," ").replace(/([가-힣])\s(?=[가-힣]\s[가-힣]\s)/g,"$1 ").replace(/\s{2,}/g," ").trim()).filter(x=>x&&!/^[\W\d_]{1,3}$/.test(x)&&(x.match(/[ㄱ-ㅣ]/g)||[]).length<=x.replace(/\s/g,"").length*.3).join("\n");
+async function readSetImage(file,onStatus){onStatus("사진 속 글자를 읽는 중이에요. 처음엔 30초쯤 걸려요.");const T=await loadTess();
+  const w=await T.createWorker("kor+eng");try{const url=URL.createObjectURL(file);const r=await w.recognize(url);URL.revokeObjectURL(url);return tidyOcr(r.data.text);}finally{try{await w.terminate();}catch(e){}}}
+/* 여기서 올린 콘티를 워십플래너(CBWP)에도: 그 주 콘티가 있으면 곡을 바꿔 넣고(같은 곡은 악보 · 키를 그대로 둠), 없으면 새로 만들어요 */
+const nkT=x=>String(x||"").replace(/\s|[(（].*?[)）]/g,"").toLowerCase();
+function contiSections(songs,old){const pool=old?contiItems(old).map(([x])=>x):[];const sec={opening:[],before:[],after:[]};let zone="opening";
+  songs.forEach((x,i)=>{const tg=x.tag||"";if(/여는|영접/.test(tg))zone="opening";else if(/말씀\s*후|결단|봉헌|파송|송영/.test(tg))zone="after";else if(/말씀\s*전/.test(tg)||(zone==="opening"&&i>0&&!tg))zone=zone==="opening"&&i>0&&!tg&&!sec.opening.length?"opening":"before";
+    const hit=pool.find(y=>nkT(y.title)===nkT(x.t));sec[zone].push(hit?{...hit,memo:x.note||hit.memo||""}:{title:x.t,songId:null,key:"",flow:"",memo:x.note||"",yt:"",dur:"",pages:[]});});
+  return sec;}
+async function syncConti(d,r){if(DEMO){const old=contiOf(d);const sec=contiSections(r.songs,old);const now=Date.now();
+    if(old)Object.assign(old,sec,{memo:r.msg||old.memo||"",updatedAt:now});else S.contis=[...(S.contis||[]),{id:"c"+uid(5),team:TEAM,date:d,status:"final",...sec,memo:r.msg,authorName:myName()||"",from:"gideon-app",createdAt:now,updatedAt:now}];return"ok";}
+  const old=contiOf(d)||(S.contis||[]).find(c=>c.date===d&&!c.noService)||null;const sec=contiSections(r.songs,old);const now=Date.now();
+  if(old)return DB.update(`contis/${old.id}`,{...sec,memo:r.msg||old.memo||"",updatedAt:now});
+  const w=wordOf(d)||{};
+  return DB.add("contis",{past:false,date:d,wtype:"",wtypeCustom:"",passage:w.passage||"",sermonTitle:w.title||"",preacher:w.preacher||"",playlist:"",roster:[],...sec,memo:r.msg||"",note:"",status:"final",team:TEAM,authorId:P.uid||null,authorName:myName()||"",from:"gideon-app",createdAt:now,updatedAt:now});}
+/* 올리기 · 고치기: 카톡방에 올린 글을 붙여 넣거나, 캡처 사진을 올려요 */
+function setModal(d){const st=setOf(d);const own=ownSet(d);
+  const ta=h("textarea",{id:"set-raw",rows:"9",spellcheck:"false",placeholder:"[12/6 기드온 셋리]\n1. 나는 보기 원하네 (여는 찬양)\n2. 내 맘의 눈을 여소서\n3. 주 없인 살 수 없네 (말씀 후 찬양)\n\n이번 주 셋리스트 공유드립니다!",value:setText(st)});
   const pv=h("div",{class:"setpv","aria-live":"polite"});const stt=h("p",{class:"hint",role:"status"});
   const paint=()=>{const r=parseSet(ta.value);if(!ta.value.trim()){pv.replaceChildren(h("p",{class:"hint",text:"붙여 넣으면 여기에 곡 순서가 보여요."}));return;}
     pv.replaceChildren(...[h("p",{class:"flab",text:`${r.songs.length}곡으로 읽었어요`}),
       h("ol",{class:"setlist sm"},r.songs.map((s,i)=>h("li",{},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
       r.msg?h("p",{class:"hint",style:"white-space:pre-wrap",text:`한마디: ${r.msg}`}):null,
-      r.plain?h("p",{class:"hint",text:"번호가 없어서 한 줄을 한 곡으로 읽었어요. 곡 앞에 1. 2. 처럼 번호를 붙이면 설명 줄과 한마디를 따로 읽어요."}):null].filter(Boolean));};
+      r.plain?h("p",{class:"hint",text:"한 줄을 한 곡으로 읽었어요. 곡 앞에 1. 2. 처럼 번호를 붙이면 설명 줄과 한마디를 따로 읽어요."}):null].filter(Boolean));};
   ta.addEventListener("input",()=>{stt.textContent="";paint();});paint();
-  const save=async()=>{const r=parseSet(ta.value);if(!r.songs.length){stt.textContent="곡이 한 곡도 없어요. 카톡방에 올린 글을 붙여 넣어 주세요.";return ta.focus();}
+  /* 사진으로 올리기 */
+  const file=h("input",{type:"file",id:"set-img",accept:"image/*",class:"xl-file"});
+  const pick=h("label",{for:"set-img",class:"btn sm set-pic"},icon("plus","ic s"),"사진으로 올리기");
+  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;pick.classList.add("busy");ta.disabled=true;
+    try{const t=await readSetImage(f,m=>stt.textContent=m);if(!t.trim()){stt.textContent="사진에서 글자를 찾지 못했어요. 글이 또렷한 캡처로 다시 올려 주세요.";}
+      else{ta.value=t;x.touch&&x.touch();paint();stt.textContent="사진 속 글자를 읽었어요. 잘못 읽은 글자가 있으면 고친 뒤 올려 주세요.";}}
+    catch(e){console.error(e);stt.textContent=String(e&&e.message)==="tess"?"글자 읽기 도구를 받지 못했어요. 인터넷 연결을 확인해 주세요.":"사진을 읽지 못했어요. 다른 사진으로 해 주세요.";}
+    finally{pick.classList.remove("busy");ta.disabled=false;file.value="";}});
+  const save=async()=>{const r=parseSet(ta.value);if(!r.songs.length){stt.textContent="곡이 한 곡도 없어요. 카톡방에 올린 글을 붙여 넣거나 캡처 사진을 올려 주세요.";return ta.focus();}
     try{const res=await DB.set(`events/${setId(d)}`,{team:TEAM,post:"set",date:d,raw:ta.value.trim(),songs:r.songs,msg:r.msg,name:myName(),by:P.uid||"",at:Date.now()});
-      x.clean();x.close();toast(res==="wait"?"인터넷이 연결되면 올라가요":"콘티를 올렸어요. 팀원들 홈에 보여요");render();}
+      let synced=true;try{await syncConti(d,r);}catch(e){console.warn("cbwp",e);synced=false;}
+      x.clean();x.close();toast(res==="wait"?"인터넷이 연결되면 올라가요":synced?"콘티를 올렸어요. 워십플래너에도 들어갔어요":"콘티를 올렸어요. 워십플래너에는 넣지 못했어요",3600);render();}
     catch(e){console.error(e);stt.textContent="올리지 못했어요. 인터넷 연결을 확인해 주세요.";}};
-  let armed=false;const del=st?h("button",{class:"btn txt danger",text:"지우기",onclick:async()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}
-    try{await DB.del(`events/${setId(d)}`);x.clean();x.close();toast("콘티를 지웠어요");render();}catch(e){console.error(e);stt.textContent="지우지 못했어요.";}}}):null;
+  let armed=false;const del=own?h("button",{class:"btn txt danger",text:"지우기",onclick:async()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}
+    /* 여기서 올려서 생긴 CBWP 콘티는 같이 지우고, CBWP에서 만든 콘티는 그대로 둬요 */
+    try{await DB.del(`events/${setId(d)}`);const mine=(S.contis||[]).filter(c=>c.date===d&&c.from==="gideon-app");
+      for(const c of mine){if(DEMO)S.contis=S.contis.filter(y=>y.id!==c.id);else{try{await DB.del(`contis/${c.id}`);}catch(e){console.warn(e);}}}
+      const left=contiOf(d);x.clean();x.close();toast(left?"콘티를 지웠어요. 워십플래너에서 만든 콘티는 그대로 있어서 그 곡 순서가 보여요":"콘티를 지웠어요",3800);render();}catch(e){console.error(e);stt.textContent="지우지 못했어요.";}}}):null;
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티 ${st?"고치기":"올리기"}`,h("div",{class:"panel-body"},
-    h("div",{class:"field"},h("label",{for:"set-raw",text:"카톡방에 올린 글을 그대로 붙여 넣어 주세요"}),ta,
-      h("p",{class:"hint",text:"번호가 붙은 줄을 곡으로 읽어요. (여는 찬양)처럼 괄호에 적은 것은 표시로, 곡 바로 아랫줄은 그 곡의 설명으로, 나머지 글은 한마디로 읽어요."})),pv,stt),
+    h("div",{class:"field"},h("div",{class:"set-lab"},h("label",{for:"set-raw",text:"카톡방에 올린 글을 붙여 넣거나, 캡처 사진을 올려 주세요"}),file,pick),ta,
+      h("p",{class:"hint",text:"번호가 붙은 줄을 곡으로 읽어요. 번호가 없으면 짧은 줄은 곡, 그 아래 긴 줄은 설명으로 읽어요. 올리면 워십플래너(CBWP)의 그 주 콘티에도 들어가요."})),pv,stt),
     [del,h("button",{class:"btn pri",text:st?"저장":"올리기",onclick:save})],{guard:true});
   if(!st)setTimeout(()=>ta.focus(),80);}
 
@@ -3050,6 +3272,10 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
   {const ds=upcomingDates(3);const ex=[["요한복음 15:1–8","내 안에 거하라","g26_12"],["이사야 9:1–7","어둠 속에 비친 큰 빛","g01_15"],["빌립보서 2:1–11","그리스도의 마음","g24_07"]];
     S.words={};ds.slice(0,2).forEach((d,i)=>{S.words[d]={date:d,passage:ex[i][0],title:ex[i][1],img:ex[i][2],preacher:"이삭 목사",updatedAt:Date.now()};});
     const hn=S.members.find(mb=>mb.name==="김하늘");if(hn)hn.nick="";}
+  /* 워십플래너(CBWP)에 둘째 주 콘티가 있는 것처럼 */
+  {const d2=upcomingDates(3)[1];S.contis=[{id:"cdemo",team:TEAM,date:d2,status:"final",opening:[{title:"기뻐하며 왕께 노래 부르리",memo:"하나님을 기쁨으로 찬양하며 영원히 다스리시는 주님을 높임"}],before:[{title:"내 마음을 가득 채운",memo:""},{title:"주의 사랑을 주의 선하심을",memo:""}],after:[{title:"기쁨으로",memo:"오직 하나님께 소망을 둔 우리의 기쁨으로 찬양"}],memo:"",authorName:"이서준",createdAt:Date.now()-864e5,updatedAt:Date.now()-864e5}];
+    const od=S.members.find(mb=>mb.name==="오수아");if(od)od.tierNote="수능";}
+
   const act=S.members.filter(mb=>!["게스트","휴면"].includes(mb.tier)).map(mb=>mb.name);
   const all=[];const ev=(date,title,kind,o={})=>all.push({id:"e"+uid(6),team:TEAM,date,endDate:"",time:"",title,kind,kindName:"",place:"",memo:"",...o});
   /* 일정: 토요일마다 연습 + 한 해 행사 몇 개 */
@@ -3086,6 +3312,8 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
       {id:"n2",text:"12월 정기총회 안건을 서기에게 보내 주세요.",name:"이서준",at:Date.now()-5*864e5,pin:false},{id:"n3",text:"새 악보집이 나왔어요. 필요한 사람은 리더에게 말씀해 주세요.",name:"김하늘",at:Date.now()-12*864e5,pin:false},
       {id:"n4",text:"지난 수련회 사진을 톡방에 올렸어요.",name:"최민서",at:Date.now()-40*864e5,pin:false}],
     probation:[{id:"p1",name:"강예린",from:addDays(today,-16),to:"",checks:[true,true,false,false],note:"지각 3회"},{id:"p2",name:"오수아",from:`${Y}-05-03`,to:`${Y}-05-31`,checks:[true,true,true,true],note:"무단결석 1회"}]};
+  /* 지난해 멤버 기록 예시 */
+  {const py=String(+today.slice(0,4)-1);S.cfg.rosters={[py]:{at:new Date(+py,11,28).getTime(),list:[{name:"김하늘",tier:"정회원",positions:["인도자","싱어"],role:"리더"},{name:"박지우",tier:"정회원",positions:["싱어"]},{name:"정다온",tier:"정회원",positions:["드럼"]},{name:"이서준",tier:"준회원",positions:["베이스"]},{name:"한예솔",tier:"정회원",positions:["메인건반"],title:"집사"}]}};}
   /* 들어오기 신청 예시: 명단에 있는 사람 하나, 처음 온 사람 하나. 나머지 팀원은 이미 승인된 것으로 */
   S.joins=[{id:"j1",team:TEAM,name:"문가은",email:"gaeun@example.com",at:Date.now()-52*6e4,status:"wait"},{id:"j2",team:TEAM,name:"신유나",email:"yuna@example.com",at:Date.now()-26*36e5,status:"wait"},
     ...S.members.filter(mb=>!["문가은","조하준","권나윤"].includes(mb.name)).map((mb,i)=>({id:"k"+i,team:TEAM,name:mb.name,email:`member${i+1}@example.com`,at:Date.now()-90*864e5,status:"ok",level:mb.role==="리더"?"lead":"member",memberId:mb.id,by:mb.role==="리더"?"목사님":"김하늘 님"}))];
