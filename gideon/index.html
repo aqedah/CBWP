@@ -1450,9 +1450,6 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .po .ic{opacity:.7}
 :root[data-skin="mb"] .po.on{background:var(--brand);cursor:grabbing;box-shadow:0 0 0 3px var(--brand-wash)}
 :root[data-skin="mb"] .po:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-:root[data-skin="mb"] .av:not(.pic):not(.rest){--av:var(--sun-wash);--av-ink:var(--brand);background:var(--sun-wash);color:var(--brand);font-weight:700;box-shadow:inset 0 0 0 1px #EFEBB4}
-:root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:#fff}
-:root[data-skin="mb"] .nt-by .av:not(.pic),:root[data-skin="mb"] .rs-p .av:not(.pic),:root[data-skin="mb"] .avs .av:not(.pic):not(.rest),:root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:var(--brand);color:#fff;box-shadow:none}
 :root[data-skin="mb"] .av.pic{background-size:cover;background-position:center;background-repeat:no-repeat;background-color:var(--avatar,#E8E8E8)}
 :root[data-skin="mb"] .pc-body{padding:0 16px 14px}
 :root[data-skin="mb"] .pc-top{align-items:flex-end;gap:12px;margin-top:-34px;margin-bottom:0}
@@ -1484,6 +1481,60 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .att-split summary::after{content:"";width:7px;height:7px;margin-left:4px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
 :root[data-skin="mb"] .att-split[open] summary::after{transform:rotate(225deg) translateY(-1px)}
 :root[data-skin="mb"] .att-split .views.in{margin-top:6px}
+:root[data-skin="mb"] .dr-f .dr-g{border-top:0;margin-top:0;padding-top:4px}
+:root[data-skin="mb"] .ck-nums{grid-template-columns:repeat(4,minmax(0,1fr))}
+:root[data-skin="mb"] .ck-n.unk.on b{color:var(--brand-tx)}
+:root[data-skin="mb"] .ck-blank{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--brand-wash);color:var(--brand-tx);font-size:13px;font-weight:600}
+:root[data-skin="mb"] .ck-lead{margin:-4px 0 10px}
+:root[data-skin="mb"] .ck-gap{height:20px}
+:root[data-skin="mb"] .ck-warn{margin:0;padding:10px 12px;border-radius:12px;background:#FFF4E5;color:#8A4B00;font-size:13px;font-weight:600}
+:root[data-skin="mb"] .ck-warn .lnk{font:inherit;color:inherit;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+:root[data-skin="mb"] .svc-set{margin-top:12px}
+:root[data-skin="mb"] .bl-hit-h{font-weight:800;font-size:15px;margin-top:14px}
+:root[data-skin="mb"] .bl-ch{display:block;font-size:11.5px;font-weight:700;color:var(--mute);margin-bottom:2px}
+:root[data-skin="mb"] .wb-st.err b{color:var(--seal)}
+:root[data-skin="mb"] .wb-st.err{display:flex;align-items:center;gap:10px}
+:root[data-skin="mb"] .att-st.saving{color:var(--mute)}
+:root[data-skin="mb"] .att-st.saved{color:var(--brand-tx)}
+:root[data-skin="mb"] .att-st.err{color:var(--seal);font-weight:700}
+:root[data-skin="mb"] .att-st .lnk{font:inherit;color:inherit;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+:root[data-skin="mb"] table.reg tr.me th,:root[data-skin="mb"] table.reg tr.me td{background:var(--brand-wash)}
+:root[data-skin="mb"] table.reg tr.me th .mc-me{margin-left:4px;font-size:11px;color:var(--brand-tx)}
+:root[data-skin="mb"] table.reg tr.flash th,:root[data-skin="mb"] table.reg tr.flash td{animation:regflash 1.4s ease}
+@keyframes regflash{0%,40%{background:#FFF3B0}100%{background:var(--brand-wash)}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mb"] table.reg tr.flash th,:root[data-skin="mb"] table.reg tr.flash td{animation:none}}
+@media (max-width:599px){:root[data-skin="mb"] .mcard{grid-template-columns:40px auto minmax(0,1fr);grid-template-areas:"av n n" "av p p" "av r b"}
+:root[data-skin="mb"] .mcard{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"av n" "av p" "av b";column-gap:9px;padding-left:11px;padding-right:10px}
+:root[data-skin="mb"] .mcard>.av{position:relative;width:40px;height:40px}
+:root[data-skin="mb"] .mcard .mc-x{display:contents}
+:root[data-skin="mb"] .mcard .mc-role{grid-area:av;align-self:end;justify-self:center;position:relative;z-index:1;transform:translateY(9px);margin:0;padding:0 6px!important;font-size:10.5px!important;line-height:17px;white-space:nowrap;border-radius:999px}
+:root[data-skin="mb"] .mcard .mc-role.plain{background:var(--paper);box-shadow:0 0 0 1px var(--band);color:var(--ink2);font-weight:700}
+:root[data-skin="mb"] .mcard .mc-b{grid-area:b;justify-self:start;margin:2px 0 0}
+:root[data-skin="mb"] .mcard:has(.mc-role){padding-bottom:16px}
+:root[data-skin="mb"] .who:not(.one){grid-template-columns:minmax(0,1fr);row-gap:8px}
+:root[data-skin="mb"] .who:not(.one) .who-n{flex-direction:row;align-items:baseline;gap:6px}
+:root[data-skin="mb"] .who:not(.one) .markline{display:flex;align-items:center}
+:root[data-skin="mb"] .who:not(.one) .markline .mk{flex:1;max-width:72px}}
+:root[data-skin="mb"] .tally{position:sticky;top:var(--tb-h,56px);z-index:3;background:var(--paper);margin-left:-4px;margin-right:-4px;padding:8px 4px;box-shadow:0 1px 0 var(--band)}
+:root[data-skin="mb"] .btn,:root[data-skin="mb"] .btn.sm{min-height:44px}
+:root[data-skin="mb"] .duo button,:root[data-skin="mb"] .rrow .btn,:root[data-skin="mb"] .rrow button{min-height:44px}
+:root[data-skin="mb"] .mk{min-height:44px}
+:root[data-skin="mb"] .step button,:root[data-skin="mb"] .panel-h button,:root[data-skin="mb"] .tb-ic{min-width:44px;min-height:44px}
+:root[data-skin="mb"] .addday{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+:root[data-skin="mb"] .bl-toc a,:root[data-skin="mb"] .bl-toc button{min-height:44px;display:inline-flex;align-items:center}
+:root[data-skin="mb"] .views.in button{min-height:44px}
+:root[data-skin="mb"] .sec>h2,:root[data-skin="mb"] .sec>.sec-h h2,:root[data-skin="mb"] details.fold>summary h2{font-size:18px}
+:root[data-skin="mb"] .note{font-size:15px;line-height:1.55}
+:root[data-skin="mb"] .hint{font-size:13px}
+:root[data-skin="mb"] .sec+.sec{margin-top:28px}
+:root[data-skin="mb"] .mc-x{display:contents}
+:root[data-skin="mb"] .av:not(.pic):not(.rest){--av:var(--brand-wash);--av-ink:var(--brand-tx);background:var(--brand-wash);color:var(--brand-tx);font-weight:700;box-shadow:inset 0 0 0 1px #CFE6F3}
+:root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:#fff}
+:root[data-skin="mb"] .wday.today,:root[data-skin="mb"] .wday.today.empty{background:transparent}
+:root[data-skin="mb"] .wday.today .when b{background:#fff;box-shadow:inset 0 0 0 1.5px var(--brand);color:var(--brand-tx)}
+:root[data-skin="mb"] .cd.today b{background:#fff;box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand-tx);font-weight:800}
+:root[data-skin="mb"] .notice.pin{background:var(--paper)}
+:root[data-skin="mb"] .week-main .pos{background:linear-gradient(transparent 62%,var(--brand-wash) 62%)}
 </style>
 </head>
 <body>
@@ -1559,6 +1610,7 @@ function toast(msg,ms=2600){document.querySelectorAll(".toast").forEach(x=>x.rem
 /* 휴대폰에서 자판이 올라와도 뜨는 창의 제목과 완료 단추가 보이게: 보이는 높이를 CSS에 알려 줘요 */
 if(window.visualViewport){const vv=window.visualViewport;const fit=()=>{const r=document.documentElement;r.style.setProperty("--vvh",vv.height+"px");r.style.setProperty("--vvt",vv.offsetTop+"px");};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit();}
 /* 뜨는 창. guard를 켠 입력창은 쓰던 내용이 있으면 바깥을 눌러도 닫히지 않고, 닫기(✕ · Esc) 때 한 번 물어봐요 */
+/* 닫기 단추 · × · Esc · 바깥은 모두 같은 보호: 쓰던 내용이 있으면 버릴지 물어요 (guard 창) */
 function modal(title,body,foot,opt){let dirty=false;const guard=!!(opt&&opt.guard);
   const esc=e=>{if(e.key!=="Escape")return;const all=document.querySelectorAll(".modal");if(all[all.length-1]===wrap)ask();};
   const close=()=>{wrap.remove();document.removeEventListener("keydown",esc);};
@@ -1571,12 +1623,12 @@ function modal(title,body,foot,opt){let dirty=false;const guard=!!(opt&&opt.guar
     h("div",{class:"panel-h"},h("b",{text:title}),h("button",{type:"button","aria-label":"닫기",onclick:()=>ask()},icon("close"))),body,f.length?h("div",{class:"panel-f"},f):null);
   const wrap=h("div",{class:"modal",onclick:e=>{if(e.target===wrap&&!(guard&&dirty))close();}},panel);
   if(guard){panel.addEventListener("input",()=>{dirty=true;});panel.addEventListener("change",()=>{dirty=true;});}
-  document.body.append(wrap);document.addEventListener("keydown",esc);return{close,el:panel,touch(){dirty=true;},clean(){dirty=false;}};}
+  document.body.append(wrap);document.addEventListener("keydown",esc);return{close,dismiss:ask,el:panel,touch(){dirty=true;},clean(){dirty=false;}};}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8.5 14.5l2.5 2.5 4.5-5",sched:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2",
   me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
   team:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16.5 4.4a3.5 3.5 0 0 1 0 6.3M18 14.8c2 .7 3.2 2.5 3.6 5.2",
-  menu:"M4 7h16M4 12h16M4 17h16",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
+  menu:"M4 7h16M4 12h16M4 17h16",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
   note:"M9 18V5.5l10-2v12.5M9 18a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0zM19 16a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0z",play:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.4l5.6 3.6-5.6 3.6z",
   link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
   /* 출석부 기호: ○ 출석 · △ 지각 · × 무단결석 (공결은 글자 「공」) */
@@ -1670,8 +1722,19 @@ const mbName=mb=>mb.title?`${mb.name} ${mb.title}`:mb.name;
 const isLeadSinger=mb=>(mb.positions||[]).includes("인도자");
 const meMember=()=>{const k=normName(myName());return k?S.members.find(mb=>normName(mb.name)===k)||null:null;};
 /* 짧은 이름(서연)도 명단의 온이름(우서연)으로 */
+/* 사람과 기록 잇기: 출결 · 응답 · 편성은 이름으로 묶여 있어요 (워십플래너와 같은 방식).
+   이름을 바꾸면 옛 이름을 멤버의 aka(예전 이름) 목록에 남기고, 기록을 찾을 때 예전 이름도 그 사람으로 쳐요 */
+const akaOf=mb=>(mb&&Array.isArray(mb.aka)?mb.aka:[]);
+const withAka=(mb,old,name)=>{const n=normName(name);return[...new Set([...akaOf(mb),old].filter(x=>x&&normName(x)!==n))];};
 function resolveName(n){const k=normName(n);if(!k)return "";const ex=S.members.find(mb=>normName(mb.name)===k);if(ex)return ex.name;
+  const al=S.members.find(mb=>akaOf(mb).some(a=>normName(a)===k));if(al)return al.name;
   const c=S.members.filter(mb=>normName(mb.name).slice(1)===k);return c.length===1?c[0].name:String(n).trim();}
+const pkey=n=>normName(resolveName(n));
+const samePerson=(a,b)=>!!a&&!!b&&pkey(a)===pkey(b);
+/* 출석부 하루치에서 그 사람 줄 (예전 이름으로 적힌 것도) */
+const dayRow=(day,name)=>{if(!day||!name)return null;if(day[name])return day[name];const k=Object.keys(day).find(x=>samePerson(x,name));return k?day[k]:null;};
+/* 이름이 이미 쓰이는지 (다른 사람의 이름이나 예전 이름과 같으면 막아요) */
+const nameTaken=(name,exceptId)=>{const k=normName(name);return S.members.find(mb=>mb.id!==exceptId&&(normName(mb.name)===k||akaOf(mb).some(a=>normName(a)===k)))||null;};
 /* 출결 체크: 팀 비밀번호가 있고 (관리자 · 리더 비밀번호 · 명단에서 리더/서기) */
 const canCheck=()=>canTeam()&&(isAdmin()||canLead()||!!(meMember()&&["리더","서기"].includes(meMember().role)));
 const canProb=()=>canTeam()&&canLead();
@@ -1692,7 +1755,7 @@ const nameHue=n=>{let x=7;for(const c of String(n||""))x=(x*31+c.charCodeAt(0))>
 /* 프로필 사진: 워십플래너와 같은 자리(events/ph_팀_이름, post:"photo")에 이름별로 한 장. 두 앱 어디서 바꿔도 같이 보여요 */
 const photoDocId=name=>`ph_${TEAM}_${normName(name)}`;
 const photoByName=name=>{const n=normName(name);if(!n)return"";const p=S.posts.find(x=>x.post==="photo"&&normName(x.name)===n);return(p&&p.photo)||"";};
-const avatar=(name,cls,len=2)=>{const k=normName(name);const mb=S.members.find(x=>normName(x.name)===k);const ph=(mb&&S.photos&&S.photos[mb.id])||photoByName(name);
+const avatar=(name,cls,len=2)=>{const k=pkey(name);const mb=S.members.find(x=>normName(x.name)===k);const ph=(mb&&S.photos&&S.photos[mb.id])||photoByName(name);
   return h("span",{class:"av"+(cls?" "+cls:"")+(ph?" pic":""),"data-c":String(nameHue(name)%6),"aria-hidden":"true",style:ph?`background-image:url("${ph}")`:null,text:ph?"":given(name).slice(0,len)});};
 const josaRo=w=>{const c=String(w).charCodeAt(String(w).length-1);if(!(c>=0xAC00&&c<=0xD7A3))return "로";const j=(c-0xAC00)%28;return j===0||j===8?"로":"으로";};
 /* 인사말: 시간대 · 요일 · 지난번 방문에 맞춰 한 줄 (2026-12-02 다시 짬) */
@@ -1707,10 +1770,13 @@ function lastSeen(){if(S.prevSeen===undefined){S.prevSeen=store.get("gdn-seen",n
 const bdayOf=mb=>/^\d\d-\d\d$/.test((mb&&mb.birthday)||"")?mb.birthday:"";
 const bdayText=mb=>{const b=bdayOf(mb);return b?`${+b.slice(0,2)}월 ${+b.slice(3)}일`:"";};
 /* 주일을 몇 주째 빠짐없이 함께했는지 (쉬는 주 · 아직 체크하지 않은 주는 건너뛰고, 지각이나 무단결석에서 끊김) */
-function streakOf(name){const n=normName(name);if(!n)return 0;const days=[];
+/* 「N주째 빠짐없이」: 최근 주부터 거꾸로, 연습과 주일이 둘 다 출석인 주만 셉니다.
+   공결은 끊지도 세지도 않고, 지각 · 무단결석 · 아직 체크 안 한 칸이 나오면 멈춰요. 쉬는 주와 오늘 이후는 빼요 */
+function streakOf(name){if(!normName(name))return 0;const today=todayStr();const days=[];
   for(const doc of S.posts.filter(p=>p.post==="attend")){const off=new Set((doc.dates||[]).filter(x=>x.off).map(x=>x.d));
-    for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d))continue;const k=Object.keys(day).find(x=>normName(x)===n);if(k)days.push([d,(day[k]||[]).filter(Boolean)]);}}
-  days.sort((a,b)=>b[0].localeCompare(a[0]));let c=0;for(const[,v]of days){if(v.some(x=>x==="지각"||x==="무단"))break;if(v.includes("출석"))c++;}return c;}
+    for(const x of attDates(doc,doc.month||"")){if(x.off||off.has(x.d)||x.d>=today)continue;days.push([x.d,dayRow((doc.marks||{})[x.d],name)||[]]);}}
+  days.sort((a,b)=>b[0].localeCompare(a[0]));let c=0;
+  for(const[,v]of days){const a=[v[0]||"",v[1]||""];if(a.every(x=>x==="공결"))continue;if(a.every(x=>x==="출석"||x==="공결"))c++;else break;}return c;}
 /* 누른 자리에서 작은 조각이 톡 터져요 (움직임 줄이기를 켠 기기에서는 쉼) */
 function cheer(el){if(!el||!el.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
   const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -1733,11 +1799,11 @@ function respOf(k,name){const r=availOf(k);const n=normName(name);for(const[x,v]
 /* 다음 예배 날짜: 기드온은 주일 (오늘이 주일이면 오늘) */
 function nextSunday(){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));return ymd(d);}
 function upcomingDates(n){const out=[];const d=parseD(nextSunday());for(let i=0;i<n;i++){out.push(ymd(d));d.setDate(d.getDate()+7);}return out;}
-const myPos=(pl,me)=>pl?(pl.roster||[]).filter(x=>(x.people||[]).some(p=>normName(p.name)===normName(me))).map(x=>x.pos):[];
+const myPos=(pl,me)=>pl?(pl.roster||[]).filter(x=>(x.people||[]).some(p=>samePerson(p.name,me))).map(x=>x.pos):[];
 async function setAvail(k,ok,note,what){const name=myName();if(!name)return nameModal();
   const v={ok,note:note||"",at:Date.now()};const id=`avail_${TEAM}_${k}`;
   try{const r=await DB.set(`events/${id}`,{team:TEAM,post:"avail",date:k,resp:{[name]:v},updatedAt:Date.now()},true);
-    toast(r==="wait"?"인터넷이 연결되면 저장돼요":`${what?what+" ":""}${ok?"참여":"불참"}으로 응답했어요. 한 번 더 누르면 취소돼요`);}
+    toast(r==="wait"?"인터넷이 연결되면 저장돼요":`${what?what+" ":""}${ok?"참여로 응답했어요. 다시 누르면 취소돼요":"불참으로 응답했어요. 다시 누르면 사유를 고치거나 취소할 수 있어요"}`,3600);}
   catch(e){console.error(e);return toast("응답을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.");}
   S.cheer=ok?k:null;render();S.cheer=null;
   if(ok)cheer([...document.querySelectorAll(".duo .btn.yes")].find(b=>b.dataset.k===k));}
@@ -1751,9 +1817,9 @@ async function clearAvail(k,what){const name=myName();if(!name)return;const n=no
   render();}
 function noModal(title,k,r,what){const was=!!(r&&!r.ok);const ni=h("input",{type:"text",id:"av-note","aria-label":"불참 사유",placeholder:"예: 가족 일정, 시험",value:r&&!r.ok?r.note||"":""});
   const go=()=>{m.close();setAvail(k,false,ni.value.trim(),what);};ni.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
-  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,h("p",{class:"hint",style:"margin-top:8px",text:"사유는 리더가 편성할 때 함께 봐요."})),
+  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,h("p",{class:"hint",style:"margin-top:8px",text:"내 사유는 나와 리더만 볼 수 있어요. 리더가 편성할 때 함께 봐요."})),
     was?[h("button",{class:"btn",text:"응답 취소",onclick:()=>{m.close();clearAvail(k,what);}}),h("button",{class:"btn pri",text:"사유 고치기",onclick:go})]:
-      [h("button",{class:"btn",text:"닫기",onclick:()=>m.close()}),h("button",{class:"btn pri",text:"불참으로 응답하기",onclick:go})]);if(!was)setTimeout(()=>ni.focus(),60);}
+      [h("button",{class:"btn",text:"닫기",onclick:()=>m.dismiss()}),h("button",{class:"btn pri",text:"불참으로 응답하기",onclick:go})]);if(!was)setTimeout(()=>ni.focus(),60);}
 /* 참여 · 불참 두 단추 (누른 쪽이 채워짐) */
 function duo(k,r,title,short,what){const yes=!!(r&&r.ok),no=!!(r&&!r.ok);const pre=what?what+" ":"";
   return h("div",{class:"duo",role:"group","aria-label":title},h("button",{type:"button",class:"btn"+(yes?" yes":"")+(yes&&S.cheer===k?" pop":""),"data-k":k,"aria-pressed":String(yes),"aria-label":pre+"참여",text:short?"참여":"참여해요",onclick:()=>yes?clearAvail(k,what):setAvail(k,true,"",what)}),
@@ -1769,8 +1835,9 @@ function eventModal(e){const rs=e.kind==="practice"?Object.entries(availOf(`pr-$
   const m=modal(e.title||evKindName(e),h("div",{class:"panel-body"},
     kv([["종류",evKindName(e)],["날짜",evSpan(e)?`${fmtDate(e.date)} ~ ${fmtDate(evEnd(e))}`:fmtDate(e.date)],["시간",e.time],["장소",e.place]]),
     e.memo?h("p",{class:"note",style:"margin-top:12px",text:e.memo}):null,
-    rs.length?h("div",{class:"resp"},rs.map(([n,v])=>h("span",{class:v.ok?"":"no",text:`${resolveName(n)} ${v.ok?"참여":"불참"}${!v.ok&&v.note?` (${v.note})`:""}`}))):null),
-    [h("button",{class:"btn pri",text:"닫기",onclick:()=>m.close()})]);}
+    /* 불참 사유는 본인과 리더 · 목사님만 (홈의 예배 응답과 같은 기준) */
+    rs.length?h("div",{class:"resp"},rs.map(([n,v])=>{const see=isAdmin()||canLead()||samePerson(n,myName());return h("span",{class:v.ok?"":"no",text:`${resolveName(n)} ${v.ok?"참여":"불참"}${!v.ok&&v.note&&see?` (${v.note})`:""}`});})):null),
+    [h("button",{class:"btn pri",text:"닫기",onclick:()=>m.dismiss()})]);}
 
 /* 이번 달 생일: 팀 탭에 한 줄로 */
 /* 생일: 휴면이 아닌 사람 가운데 생일을 적어 둔 사람 */
@@ -1796,7 +1863,7 @@ function bdaySection(){const today=todayStr();const y=+today.slice(0,4);const mm
   const allSheet=()=>{const x=modal("생일 모두 보기",h("div",{class:"panel-body"},
       months.length?h("dl",{class:"bd-yr"},months.flatMap(([m2,ps])=>[h("dt",{class:m2===mm?"cur":null,text:`${+m2}월`}),h("dd",{text:ps.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")})])):h("p",{class:"empty",text:"아직 생일을 적은 사람이 없어요."}),
       none.length?h("p",{class:"hint",style:"margin-top:12px",text:`아직 생일을 적지 않은 사람: ${none.map(mb=>mb.name).join(", ")}. 나 탭의 「내 정보 고치기」에서 적어요.`}):null),
-    [(isAdmin()||canLead())?h("button",{class:"btn",text:"출석부에서 가져오기",onclick:()=>{x.close();bdayImport();}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})].filter(Boolean));};
+    [(isAdmin()||canLead())?h("button",{class:"btn",text:"출석부에서 가져오기",onclick:()=>{x.close();bdayImport();}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})].filter(Boolean));};
   return h("section",{class:"sec bdays"},
     h("h2",{},h("span",{class:"bd-mark"},icon("cake","ic s")),`${+mm}월 생일`,bds.length?h("span",{class:"cnt",text:`${bds.length}명`}):null,
       h("button",{type:"button",class:"go bd-go",onclick:allSheet},"모두 보기",icon("next","ic s"))),
@@ -1834,7 +1901,7 @@ function bdayImport(){let map=null;
   const x=modal("출석부에서 생일 가져오기",h("div",{class:"panel-body"},
     h("p",{class:"note",style:"margin-bottom:12px",text:"출석부 파일에서 이름이 같은 멤버의 생일(월 · 일)만 채워요. 파일은 이 기기에서만 읽고 어디에도 올리지 않아요."}),
     file,pick,h("label",{class:"chk",for:"bd-over"},over,h("span",{text:"이미 적힌 생일도 출석부 것으로 바꾸기"})),st,list),
-    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),btn]);}
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),btn]);}
 function bdayBanner(){const me=normName(myName());const ps=bdayToday().filter(mb=>normName(mb.name)!==me);if(!ps.length)return null;
   const names=ps.map(mb=>mb.name+" 님").join(", ");
   return h("button",{type:"button",class:"bday-now",onclick:()=>{S.teamView="members";setTab("team");}},
@@ -1861,7 +1928,7 @@ function todoList(){const me=myName();const out=[];const today=todayStr();const 
   return out;}
 function todoSheet(){const list=todoList();
   const x=modal("할 일",h("div",{class:"panel-body"},list.length?h("div",{class:"rows"},list.map(it=>h("button",{type:"button",class:"li mrow",onclick:()=>{x.close();it.go();}},h("div",{class:"body"},h("b",{text:it.t}),it.s?h("span",{text:it.s}):null),h("span",{class:"tail"},icon("next","ic s"))))):
-    h("p",{class:"empty",text:"지금 할 일이 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
+    h("p",{class:"empty",text:"지금 할 일이 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* 공지 모두 보기 (☰ 메뉴에서) */
 const noticeList=()=>(S.cfg.notices||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.at||0)-(a.at||0));
 /* 공지 한 장: 종 그림, 고정 표, 쓴 사람 얼굴, 「3일 전」 */
@@ -1884,7 +1951,7 @@ const noticeRow=n=>h(canNotice()?"button":"div",{class:"notice"+(n.pin?" pin":""
   h("div",{class:"nt-h"},h("span",{class:"nt-ic"},icon("bell","ic s")),n.pin?h("span",{class:"nt-pin",text:"고정"}):null,h("span",{class:"nt-when",text:ago(n.at)})),
   h("p",{class:"nt-tx",text:n.text}),
   n.name?h("div",{class:"nt-by"},avatar(n.name),h("span",{text:n.name})):null);
-function noticeSheet(){const list=noticeList();const x=modal("공지",h("div",{class:"panel-body"},list.length?list.map(noticeRow):h("p",{class:"empty",text:"아직 공지가 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
+function noticeSheet(){const list=noticeList();const x=modal("공지",h("div",{class:"panel-body"},list.length?list.map(noticeRow):h("p",{class:"empty",text:"아직 공지가 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* ☰ 메뉴: 오른쪽에서 왼쪽으로 미끄러져 들어오는 서랍. 바깥(어두운 곳)을 누르거나 ✕, Esc로 닫아요 */
 function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=myName();const mb=meMember();const opener=document.activeElement;
   const close=then=>{wrap.classList.remove("in");document.removeEventListener("keydown",onKey);const done=()=>{wrap.remove();if(typeof then==="function")then();else if(opener&&opener.focus)opener.focus();};
@@ -1901,7 +1968,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
       canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"PC에서 고쳐요. 여기서는 보기만",()=>openPlan()):null,
       h("p",{class:"dr-g",text:"바로가기"}),LINKS.map(link)),
-    h("div",{class:"dr-f"},DEMO?item("out","로그아웃","체험판에서는 로그인 화면으로 가요",()=>{S.demoGate="login";render();}):null,
+    h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),item("lock","비밀번호 · 권한","팀 · 리더 · 관리자 비밀번호 넣기",keyModal),
+      DEMO?item("out","로그아웃","체험판에서는 로그인 화면으로 가요",()=>{S.demoGate="login";render();}):item("out","로그아웃","이 기기에서 나가요",async()=>{await logout();setTab("home");}),
       h("p",{class:"dr-c",text:"휴대폰 브라우저 메뉴에서 「홈 화면에 추가」를 누르면 앱처럼 열 수 있어요."}),
       h("a",{class:"dr-c",href:CREDIT.url,target:"_blank",rel:"noopener",text:CREDIT.text})));
   const wrap=h("div",{class:"drawer-wrap"},h("div",{class:"dr-scrim",onclick:()=>close()}),panel);
@@ -2020,26 +2088,32 @@ const attNotice=()=>S.cfg.attendNotice!=null?S.cfg.attendNotice:ATT_NOTICE;
 function sundaysOf(mo){const[y,m]=mo.split("-").map(Number);const out=[];const d=new Date(y,m-1,1);while(d.getMonth()===m-1){if(d.getDay()===0)out.push(ymd(d));d.setDate(d.getDate()+1);}return out;}
 function attDates(doc,mo){return doc&&doc.dates&&doc.dates.length?doc.dates.slice().sort((a,b)=>a.d.localeCompare(b.d)):sundaysOf(mo).map(d=>({d,label:""}));}
 function attPeople(doc){const mem=S.members.filter(mb=>tierOf(mb)!=="게스트").sort((a,b)=>tierRank(a)-tierRank(b)||a.name.localeCompare(b.name,"ko")).map(mb=>mb.name);const extra=new Set();
-  if(doc)for(const day of Object.values(doc.marks||{}))for(const n of Object.keys(day))if(!mem.some(x=>normName(x)===normName(n)))extra.add(n);
+  if(doc)for(const day of Object.values(doc.marks||{}))for(const n of Object.keys(day))if(!mem.some(x=>samePerson(x,n))&&![...extra].some(x=>samePerson(x,n)))extra.add(n);
   return [...mem,...[...extra].sort((a,b)=>a.localeCompare(b,"ko"))];}
 function attCount(docs,name){const z=()=>({"출석":0,"지각":0,"공결":0,"무단":0});const c={...z(),p:z(),s:z()};const n=normName(name);
   for(const doc of docs){const off=new Set((doc.dates||[]).filter(x=>x.off).map(x=>x.d));for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d))continue;
-    for(const[k,v]of Object.entries(day))if(normName(k)===n)(v||[]).forEach((x,i)=>{if(c[x]!=null){c[x]++;(i?c.s:c.p)[x]++;}});}}return c;}
+    {const v=dayRow(day,name);if(v)(v||[]).forEach((x,i)=>{if(c[x]!=null){c[x]++;(i?c.s:c.p)[x]++;}});}}}return c;}
 /* 최근 n번의 내 출결 (쉬는 주는 뺌): [[날짜,[연습,주일]], ...] 오래된 것부터 */
 function recentMarks(name,n){const k=normName(name);const days=[];
   for(const doc of S.posts.filter(p=>p.post==="attend")){const off=new Set((doc.dates||[]).filter(x=>x.off).map(x=>x.d));
-    for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d))continue;const key=Object.keys(day).find(x=>normName(x)===k);if(key&&(day[key]||[]).some(Boolean))days.push([d,day[key]]);}}
+    for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d))continue;const v=dayRow(day,name);if(v&&v.some(Boolean))days.push([d,v]);}}
   return days.sort((a,b)=>a[0].localeCompare(b[0])).slice(-n);}
 const attYearDocs=y=>S.posts.filter(p=>p.post==="attend"&&(p.month||"").startsWith(String(y)));
 const rateOf=c=>{const t=ATT.reduce((a,k)=>a+c[k],0);return t?Math.round(c["출석"]/t*100):null;};
 /* 한 달 지각 · 무단 셈 (쉬는 주 빼고) + 언제였는지 */
 function monthTally(doc,mo,name){const act=attDates(doc,mo).filter(x=>!x.off);const out={late:0,abs:0,when:[]};
-  for(const x of act){const v=(((doc&&doc.marks)||{})[x.d]||{})[name]||[];v.forEach((s,i)=>{if(s==="지각"){out.late++;out.when.push(`${dnum(x.d)} ${i?"주일":"연습"} 지각`);}if(s==="무단"){out.abs++;out.when.push(`${dnum(x.d)} ${i?"주일":"연습"} 무단결석`);}});}return out;}
-let attT=null,attPending=null;
-function attFlush(){if(!attPending)return;const{pid,body}=attPending;attPending=null;clearTimeout(attT);
-  DB.set(`events/${pid}`,body).catch(e=>{console.error(e);toast("출석을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.");});}
+  for(const x of act){const v=dayRow(((doc&&doc.marks)||{})[x.d],name)||[];v.forEach((s,i)=>{if(s==="지각"){out.late++;out.when.push(`${dnum(x.d)} ${i?"주일":"연습"} 지각`);}if(s==="무단"){out.abs++;out.when.push(`${dnum(x.d)} ${i?"주일":"연습"} 무단결석`);}});}return out;}
+/* 출석 저장: 달마다 따로 기다렸다가(0.5초) 저장해요. 달을 바꿔도 앞 달 것이 덮이지 않아요.
+   저장 상태(저장하는 중 / 저장했어요 / 저장하지 못했어요 · 다시 저장)는 「몇 명 확인」과 따로 보여요 */
+let attT=null;const attPending=new Map();let attState="idle",attFailed=new Map();
+function attPaint(){const el=document.querySelector(".att-st");if(!el)return;el.className="att-st "+attState;
+  el.replaceChildren(...(attState==="saving"?["저장하는 중"]:attState==="saved"?["저장했어요"]:attState==="err"?["저장하지 못했어요 ",h("button",{type:"button",class:"lnk",text:"다시 저장",onclick:()=>{for(const[k,v]of attFailed)attPending.set(k,v);attFailed.clear();attFlush();}})]:["누르면 바로 저장돼요"]));}
+async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const jobs=[...attPending];attPending.clear();attState="saving";attPaint();
+  const res=await Promise.all(jobs.map(([pid,body])=>DB.set(`events/${pid}`,body).then(()=>null).catch(e=>{console.error(e);return[pid,body];})));
+  const bad=res.filter(Boolean);for(const[k,v]of bad)attFailed.set(k,v);attState=bad.length?"err":attPending.size?"saving":"saved";attPaint();
+  if(bad.length)toast("출석을 저장하지 못했어요. 인터넷 연결을 확인하고 「다시 저장」을 눌러 주세요.",4200);}
 function attSave(doc){const pid=doc.id;const body={...doc};delete body.id;body.updatedAt=Date.now();
-  patchLocal(pid,body);attPending={pid,body};clearTimeout(attT);attT=setTimeout(attFlush,500);}
+  patchLocal(pid,body);attPending.set(pid,body);attFailed.delete(pid);attState="saving";attPaint();clearTimeout(attT);attT=setTimeout(attFlush,500);}
 addEventListener("pagehide",attFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)attFlush();});
 const monthStep=(mo,go)=>{const[Y,M]=mo.split("-").map(Number);const to=n=>{const d=new Date(Y,M-1+n,1);go(`${d.getFullYear()}-${pad(d.getMonth()+1)}`);};
   return stepper(h("b",{text:`${Y}.${pad(M)}`}),()=>to(-1),()=>to(1),"달");};
@@ -2054,7 +2128,9 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   if(!S.attDay||!dates.some(x=>x.d===S.attDay))S.attDay=(dates.filter(x=>x.d<=today&&!x.off).pop()||dates.find(x=>!x.off)||dates[0]||{}).d;
   const day=S.attDay;const cur=dates.find(x=>x.d===day);
   const edit=fn=>{if(!can)return;const d=clone(doc);d.id=doc.id;if(!d.dates||!d.dates.length)d.dates=dates.map(x=>({...x}));d.marks=d.marks||{};d.notes=d.notes||{};fn(d);attSave(d);render();};
-  const val=(d,n,i)=>(((doc.marks||{})[d]||{})[n]||[])[i]||"";
+  const val=(d,n,i)=>(dayRow((doc.marks||{})[d],n)||[])[i]||"";
+  /* 쓸 때는 지금 이름으로, 같은 날 예전 이름 줄은 합쳐서 지워요 */
+  const rowFor=(dm,n)=>{const r=(dayRow(dm,n)||["",""]).slice();for(const k of Object.keys(dm))if(k!==n&&samePerson(k,n))delete dm[k];return r;};
   const me=myName();const meFull=me?resolveName(me):"";
   const c=me?attCount(attYearDocs(Y),meFull):null;const rate=c?rateOf(c):null;
   const kind=can?(["pr","sv","both"].includes(S.attKind)?S.attKind:"both"):"both";const kinds=kind==="both"?[0,1]:[kind==="pr"?0:1];
@@ -2064,21 +2140,22 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const pop=S.pop;S.pop=null;
   const line=(n,i)=>h("div",{class:"markline"},h("span",{text:i?"주일":"연습"}),ATT.map(st=>{const on=val(day,n,i)===st;const key=`${day}|${n}|${i}|${st}`;
     return h("button",{type:"button",class:`mk ${ATTC[st]}`+(on?" on":"")+(pop===key?" pop":""),"aria-pressed":String(on),"aria-label":`${n} ${i?"주일":"연습"} ${attWord(st)}`,disabled:!can,
-      onclick:()=>edit(d=>{const row=((d.marks[day]=d.marks[day]||{})[n]=(d.marks[day][n]||["",""]).slice());row[i]=on?"":st;d.marks[day][n]=row;if(!on)S.pop=key;})},st==="공결"?"공":icon(ATTC[st]));}));
+      onclick:()=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);row[i]=on?"":st;dm[n]=row;if(!on)S.pop=key;})},st==="공결"?"공":icon(ATTC[st]));}));
   const offAsk=()=>{const lb=h("input",{type:"text",id:"att-off","aria-label":"쉬는 까닭",placeholder:"예: 수련회, 다른 팀 담당"});
     const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크한 것도 지워져요.`})),
-      [h("button",{class:"btn",text:"취소",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);delete d.marks[day];});}})]);};
+      [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);delete d.marks[day];});}})]);};
   /* 팀원은 내 줄만, 체크하는 사람(리더 · 서기)은 모두 */
   const rows=can?people:people.filter(n=>me&&normName(n)===normName(meFull));
   /* 빈칸 채우기는 연습과 주일을 따로 (한 번에 둘 다 채워 아직 확인 안 한 쪽까지 출석이 되는 일을 막음). 휴면은 건너뜀 */
   const active=people.filter(n=>tierOf(S.members.find(x=>x.name===n))!=="휴면");
   const blanks=i=>active.filter(n=>!val(day,n,i)).length;
-  const fill=i=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};for(const n of active){const r=(dm[n]||["",""]).slice();if(!r[i]){r[i]="출석";dm[n]=r;}}});
+  const fill=i=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};for(const n of active){const r=rowFor(dm,n);if(!r[i])r[i]="출석";dm[n]=r;}});
   const done=i=>active.filter(n=>val(day,n,i)).length;
   /* 기본은 연습 · 주일을 함께. 「펼쳐 보기」에서 연습만 · 주일만 모아 볼 수 있어요 */
   const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in");
     const d=h("details",{class:"att-split"},h("summary",{},kind==="both"?"연습이나 주일만 모아 보기":`${kind==="pr"?"연습":"주일"}만 보는 중`),t);if(kind!=="both")d.open=true;return d;})():null;
-  const tally=!cur||cur.off?null:h("p",{class:"tally",role:"status"},can?[h("b",{text:kind==="both"?`출결 대상 ${active.length}명 중 연습 ${done(0)}명, 주일 ${done(1)}명 확인`:`출결 대상 ${active.length}명 중 ${done(kinds[0])}명 확인`}),h("span",{text:"누르면 바로 저장돼요"})]:h("span",{text:"체크는 리더와 서기가 해요"}));
+  const tally=!cur||cur.off?null:h("p",{class:"tally",role:"status"},can?[h("b",{text:kind==="both"?`출결 대상 ${active.length}명 중 연습 ${done(0)}명, 주일 ${done(1)}명 확인`:`출결 대상 ${active.length}명 중 ${done(kinds[0])}명 확인`}),h("span",{class:"att-st "+attState},attState==="saving"?"저장하는 중":attState==="saved"?"저장했어요":attState==="err"?"저장하지 못했어요":"누르면 바로 저장돼요")]:h("span",{text:"체크는 리더와 서기가 해요"}));
+  if(attState==="err")setTimeout(attPaint,0);
   const main=sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-4px 0 10px -10px"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
       mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null),chips,kindTabs,tally,
     !cur?h("p",{class:"empty",text:"이 달에 예배 날짜가 없어요."}):cur.off?h("div",{class:"offweek"},stamp(cur.label||"쉬는 주","plain"),h("p",{class:"hint",text:"찬양이 없는 주라 출결을 세지 않아요."}),
@@ -2099,8 +2176,10 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const tbl=h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{rowspan:"2",text:"이름"}),act.map(x=>h("th",{colspan:"2",class:"dh",text:dnum(x.d)})),h("th",{rowspan:"2",text:"지각"}),h("th",{rowspan:"2",text:"무단"}),h("th",{rowspan:"2",text:"비고"})),
       h("tr",{},act.flatMap(()=>[h("th",{text:"연습"}),h("th",{text:"주일"})]))),
     h("tbody",{},people.map(n=>{const t=monthTally(doc,mo,n);const hit=t.late>=rule.late||t.abs>=rule.absent;
-      return h("tr",{class:hit?"hit":""},h("th",{text:n}),act.flatMap(x=>[0,1].map(i=>h("td",{class:"c"},glyph(val(x.d,n,i))))),
+      const mine=samePerson(n,myName());return h("tr",{class:(hit?"hit":"")+(mine?" me":""),id:mine?"reg-me":null},h("th",{},n,mine?h("span",{class:"mc-me",text:"나"}):null),act.flatMap(x=>[0,1].map(i=>h("td",{class:"c"},glyph(val(x.d,n,i))))),
         h("td",{class:"n",text:t.late||""}),h("td",{class:"n",text:t.abs||""}),h("td",{class:"memo",text:(doc.notes||{})[n]||""}));})));
+  /* 나 탭에서 왔으면: 이번 달 표를 펼치고 내 줄로 데려가요 */
+  if(S.findMe){S.findMe=false;setTimeout(()=>{const r=document.getElementById("reg-me");if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("flash");}},120);}
   m.append(foldSec("foldReg",`${M}월 출석부`,"한 달 표",h("p",{class:"hint",style:"margin:4px 0 12px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이고, 붉은 줄로 보여요.`}),h("div",{class:"scroll"},tbl)));
   /* 3. 올해 누계 */
   const yd=attYearDocs(Y);const yr=people.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
@@ -2127,6 +2206,11 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   /* 휴면은 셈에서 빼요 (출석부의 「출결 대상」과 같은 사람들) */
   const tally=people.filter(n=>tierOf(S.members.find(x=>x.name===n))!=="휴면").map(n=>({n,...monthTally(doc,mo,n)}));
   const hit=tally.filter(x=>x.late>=rule.late||x.abs>=rule.absent);const near=tally.filter(x=>!hit.includes(x)&&(x.late||x.abs));
+  /* 확인 안 됨: 이미 지난 연습 · 주일인데 칸이 비어 있는 사람 (아직 안 온 날은 빼요). 「이상 없음」은 다 확인했고 지각 · 결석이 없는 사람만 */
+  const pastSlots=attDates(doc,mo).filter(x=>!x.off&&x.d<=today).map(x=>({d:x.d,idx:x.d<today?[0,1]:[0]}));
+  const blankOf=n=>pastSlots.reduce((a,x)=>{const r=dayRow(((doc&&doc.marks)||{})[x.d],n)||[];return a+x.idx.filter(i=>!r[i]).length;},0);
+  tally.forEach(x=>x.blank=blankOf(x.n));
+  const unk=tally.filter(x=>!hit.includes(x)&&!near.includes(x)&&x.blank);const blankAll=tally.reduce((a,x)=>a+x.blank,0);
   const me=myName();const mine=me?tally.find(x=>normName(x.n)===normName(resolveName(me))):null;
   const lead=canProb();const list=probations().sort((a,b)=>(b.from||"").localeCompare(a.from||""));
   const doneP=p=>(p.checks||[]).slice(0,4).filter(Boolean).length>=4;
@@ -2139,17 +2223,19 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
       h("p",{class:"hint",text:x.when.join(", ")}),
       isHit&&lead&&!running(x.n)?h("button",{type:"button",class:"btn sm ck-go",onclick:()=>startFor(x.n)},"수습 시작하기"):null));
   /* 1. 이번 달 한눈에 (리더에게는 「나는 수습 대상 아님」 줄을 두지 않음. 내 상태는 나 탭에) */
-  const top=sec(null,null,h("div",{class:"hstack ck-mo"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
+  const top=sec(`${M}월 출결 점검`,null,h("p",{class:"hint ck-lead",text:`${Y}년 ${M}월 출결로 판정해요.`}),h("div",{class:"hstack ck-mo"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
       mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null),
     doc?h("div",{class:"ck-nums"},
       h("div",{class:"ck-n abs"+(hit.length?" on":"")},h("b",{text:String(hit.length)}),h("span",{text:"수습 대상"})),
       h("div",{class:"ck-n late"+(near.length?" on":"")},h("b",{text:String(near.length)}),h("span",{text:"지각·결석"})),
-      h("div",{class:"ck-n ok"},h("b",{text:String(tally.length-hit.length-near.length)}),h("span",{text:"이상 없음"}))):null,
+      h("div",{class:"ck-n unk"+(unk.length?" on":"")},h("b",{text:String(unk.length)}),h("span",{text:"확인 안 됨"})),
+      h("div",{class:"ck-n ok"},h("b",{text:String(tally.length-hit.length-near.length-unk.length)}),h("span",{text:"이상 없음"}))):null,
+    doc&&blankAll?h("p",{class:"ck-blank"},`지난 날짜에 아직 체크하지 않은 칸이 ${blankAll}개 있어요. 다 체크해야 점검이 끝나요.`):null,
     !lead&&mine?h("p",{class:"mine"+(hit.includes(mine)?" hit":"")},h("b",{text:`${mine.n} 님`}),`은 ${M}월에 지각 ${mine.late}회, 무단결석 ${mine.abs}회예요. ${hit.includes(mine)?"수습 대상이에요.":"수습 대상이 아니에요."}`):null,
     h("p",{class:"hint",text:`출결 대상 ${tally.length}명 (휴면은 빼요). 지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
   top.classList.add("card","ck-top");m.append(top);
   /* 2. 수습 대상과 지각 · 무단결석이 있는 사람 */
-  const ppl=sec("수습 대상",doc?`${hit.length}명`:"",
+  const ppl=sec(`${M}월 수습 대상`,doc?`${hit.length}명`:"",
     !doc?h("p",{class:"empty",text:`${M}월 출결 기록이 아직 없어요.`}):
     [hit.length?hit.map(x=>kase(x,true)):h("p",{class:"empty",text:`${M}월은 수습 대상이 없어요.`}),
      near.length?[h("div",{class:"grp",text:"지각이나 무단결석이 있는 사람"}),near.map(x=>kase(x,false))]:null]);
@@ -2158,10 +2244,14 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   const cnt={};for(const p of list){const n=resolveName(p.name);cnt[n]=(cnt[n]||0)+1;}
   const act=S.members.filter(mb=>!["게스트","휴면"].includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
   if(lead){const nameSel=h("select",{id:"pb-name","aria-label":"이름"},[...hit.map(x=>x.n),...act.map(mb=>mb.name).filter(n=>!hit.some(x=>x.n===n))].map(n=>h("option",{value:n,text:n})));
-    const fromIn=h("input",{type:"date",id:"pb-from","aria-label":"시작 날짜",value:today});const noteIn=h("input",{type:"text",id:"pb-note","aria-label":"사유",placeholder:"사유 (선택)"});
-    const st=sec("수습 시작하기","4주 동안 매주 한 번 체크",h("div",{class:"form"},h("div",{class:"grid2"},nameSel,fromIn),noteIn,
-      h("button",{class:"btn pri",text:"수습 시작",onclick:()=>saveProb([...probations(),{id:uid(6),name:nameSel.value,from:fromIn.value,to:"",checks:[false,false,false,false],note:noteIn.value.trim()}])})));
-    st.classList.add("card","ck-start");m.append(st);}
+    const fromIn=h("input",{type:"date",id:"pb-from","aria-label":"시작 날짜",value:today});
+    /* 이미 진행 중인 사람을 고르면 새로 만들지 않고 알려 줘요 */
+    const warn=h("p",{class:"ck-warn",role:"status",hidden:true});const paintWarn=()=>{const on=running(nameSel.value);warn.hidden=!on;warn.replaceChildren(...(on?[`${nameSel.value} 님은 진행 중인 수습이 있어요. `,h("button",{type:"button",class:"lnk",text:"기록 보기",onclick:()=>{const el=document.querySelector(".ck-probs");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}})]:[]));};
+    nameSel.addEventListener("change",paintWarn);setTimeout(paintWarn,0);const noteIn=h("input",{type:"text",id:"pb-note","aria-label":"사유",placeholder:"사유 (선택)"});
+    const st=sec("새 수습 시작하기","4주 동안 매주 한 번 체크",h("div",{class:"form"},h("div",{class:"grid2"},nameSel,fromIn),noteIn,
+      warn,h("button",{class:"btn pri",text:"수습 시작",onclick:()=>{const n=nameSel.value;if(running(n)){paintWarn();return;}
+        saveProb([...probations(),{id:uid(6),name:n,from:fromIn.value,to:"",checks:[false,false,false,false],note:noteIn.value.trim()}]);toast(`${n} 님의 수습을 시작했어요`);}})));
+    st.classList.add("card","ck-start");m.append(h("div",{class:"ck-gap","aria-hidden":"true"}),st);}
   /* 4. 수습 기록: 진행 중 먼저, 끝난 것은 접어 둠. 주마다 날짜를 붙임 */
   const probRow=p=>{const n=resolveName(p.name);const checks=(p.checks||[]).slice(0,4);while(checks.length<4)checks.push(false);const done=checks.every(Boolean);const k=checks.filter(Boolean).length;
       let armed=false;const del=h("button",{class:"btn sm txt danger",text:"지우기",onclick:()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}saveProb(probations().filter(x=>x.id!==p.id));}});
@@ -2170,12 +2260,14 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
         h("div",{class:"case-h"},avatar(n),h("div",{class:"pr-n"},h("b",{text:n}),h("span",{class:"num",text:`${p.from?dnum(p.from):""} ~ ${p.to?dnum(p.to):""}${cnt[n]>1?`, ${cnt[n]}번째`:""}`})),
           h("span",{class:"pr-k",text:`${k}/4주`}),stamp(done?"수습 완료":"진행 중",done?"ok":"late")),
         h("div",{class:"weeks"},checks.map((v,i)=>h("label",{class:"wk"+(v?" on":"")},h("input",{type:"checkbox",checked:!!v,disabled:!lead,onchange:e=>{const nx=checks.map((c,k)=>k===i?e.target.checked:c);
-          saveProb(probations().map(x=>x.id===p.id?{...x,checks:nx,to:x.to||(nx.every(Boolean)?todayStr():"")}:x));}}),h("span",{class:"wk-t"},h("b",{text:`${i+1}주`}),wr(i)?h("small",{text:wr(i)}):null)))),
+          /* 4주를 다 채운 순간에 끝난 날을 적고, 하나라도 풀면 끝난 날도 지워요 */
+          const fin=nx.every(Boolean);saveProb(probations().map(x=>x.id===p.id?{...x,checks:nx,to:fin?(done&&x.to?x.to:todayStr()):""}:x));
+          if(fin&&!done)toast("4주 확인을 마쳤어요. 끝난 수습으로 옮겼어요",3600);}}),h("span",{class:"wk-t"},h("b",{text:`${i+1}주`}),wr(i)?h("small",{text:wr(i)}):null)))),
         p.note||lead?h("div",{class:"hstack",style:"margin-top:6px;justify-content:space-between"},h("span",{class:"hint",text:p.note||""}),lead?del:null):null);};
   const runL=list.filter(p=>!doneP(p)),doneL=list.filter(doneP);
-  const probs=sec("수습 기록",runL.length?`진행 중 ${runL.length}건`:"",
+  const probs=sec("진행 중인 수습",runL.length?`${runL.length}건`:"",h("p",{class:"hint ck-lead",text:"시작한 달과 관계없이 보여요."}),
     runL.length?runL.map(probRow):h("p",{class:"empty",text:"진행 중인 수습이 없어요."}),
-    doneL.length?h("details",{class:"more ck-done"},h("summary",{text:`끝난 수습 ${doneL.length}건 보기`}),doneL.map(probRow)):null,
+    doneL.length?h("details",{class:"more ck-done"},h("summary",{text:`끝난 수습 기록 ${doneL.length}건 보기`}),doneL.map(probRow)):null,
     lead?null:h("p",{class:"hint",style:"margin-top:12px",text:"수습 기록은 리더만 고칠 수 있어요."}));
   probs.classList.add("card","ck-probs");m.append(probs);
   /* 5. 올해 지각 · 무단결석 (접어 둠) */
@@ -2214,7 +2306,9 @@ const itWhen=it=>{const d=it.date||"";if(d.length<10)return "날짜 미정";cons
 const itSort=(a,b)=>(a.date.length<10?a.date+"-99":a.date).localeCompare(b.date.length<10?b.date+"-99":b.date)||a.title.localeCompare(b.title,"ko");
 async function saveYear(y,items,msg){const prev=yplanDoc(y);const body={...(prev?(({id,...r})=>r)(prev):{}),team:TEAM,post:"yearplan",year:y,items:items.slice().sort(itSort),by:P.uid||null,updatedAt:Date.now()};
   patchLocal(yplanId(y),body);
-  try{const r=await DB.set(`events/${yplanId(y)}`,body);toast(r==="wait"?"인터넷이 연결되면 저장돼요":msg||"저장했어요");}catch(e){console.error(e);toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");}render();}
+  /* 저장했는지 알려 줘요 (실패하면 부른 창이 닫히지 않고 입력이 남아요) */
+  try{const r=await DB.set(`events/${yplanId(y)}`,body);toast(r==="wait"?"인터넷이 연결되면 저장돼요":msg||"저장했어요");render();return true;}
+  catch(e){console.error(e);if(prev)patchLocal(yplanId(y),(({id,...r})=>r)(prev));else patchLocal(yplanId(y),null);toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.",4200);render();return false;}}
 /* 붙여 넣기 한 줄 읽기: "3/14 봄 수련회" · "3/14~15 …" · "3/28~4/1 …" · "5월 정기총회" · "2027-03-14 …" · 엑셀에서 복사한 줄(탭으로 나뉜 날짜 · 제목 · 분류 · 메모) */
 function parseWhen(s,year){s=String(s).trim();let m,y=year,mo,d=0,rest;
   if((m=s.match(/^(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*일?\.?/))){y=+m[1];mo=+m[2];d=+m[3];rest=s.slice(m[0].length);}
@@ -2223,9 +2317,12 @@ function parseWhen(s,year){s=String(s).trim();let m,y=year,mo,d=0,rest;
   else return null;
   if(mo<1||mo>12)return{err:`${mo}월은 없는 달이에요`};
   if(d>dimOf(y,mo))return{err:`${y}년 ${mo}월은 ${dimOf(y,mo)}일까지 있어요`};let endDate="";
-  if(d&&(m=rest.match(/^\s*[~\-–∼]\s*(?:(\d{1,2})\s*[\/.월]\s*)?(\d{1,2})\s*일?/))){const em=m[1]?+m[1]:mo,ed=+m[2];
-    if(em<1||em>12||ed<1||ed>dimOf(y,em))return{err:`끝나는 날 ${em}월 ${ed}일은 없는 날짜예요`};endDate=`${y}-${pad(em)}-${pad(ed)}`;rest=rest.slice(m[0].length);}
-  const date=`${y}-${pad(mo)}`+(d?`-${pad(d)}`:"");if(endDate&&endDate<=date)endDate="";
+  /* 끝나는 날: ~5, ~4/7, ~2027-1-2. 달이 시작보다 앞이면(12/30~1/2) 다음 해로 봐요. 같은 달인데 날이 앞서면 잘못 쓴 것 */
+  if(d&&(m=rest.match(/^\s*[~\-–∼]\s*(?:(\d{4})\s*[-.\/년]\s*)?(?:(\d{1,2})\s*[\/.월\-]\s*)?(\d{1,2})\s*일?(?!\d)/))){const em=m[2]?+m[2]:mo,ed=+m[3];
+    const ey=m[1]?+m[1]:(em<mo?y+1:y);
+    if(em<1||em>12||ed<1||ed>dimOf(ey,em))return{err:`끝나는 날 ${em}월 ${ed}일은 없는 날짜예요`};endDate=`${ey}-${pad(em)}-${pad(ed)}`;rest=rest.slice(m[0].length);}
+  const date=`${y}-${pad(mo)}`+(d?`-${pad(d)}`:"");
+  if(endDate&&endDate<date)return{err:"끝나는 날이 시작하는 날보다 앞서요"};if(endDate===date)endDate="";
   return{y,date,endDate,rest:rest.replace(/^\s*(\([^)]{1,3}\))?\s*[:：\-–·]?\s*/,"")};}
 /* 여러 줄 읽기: 읽은 줄(out)과 못 읽은 줄(bad: 몇 번째 줄 · 원문 · 까닭)을 나눠 돌려줘요 */
 function parsePlanLines(text,year){const out=[],bad=[];let n=0;
@@ -2250,7 +2347,7 @@ const HOLIDAYS={"2026-01-01":"신정","2026-02-16":"설날 연휴","2026-02-17":
 function yItemModal(y,it,preMonth,preDay){const can=canTeam();const isNew=!it;it=it?{...it}:{id:uid(6),date:`${y}-${pad(preMonth||new Date().getMonth()+1)}`+(preDay?`-${pad(preDay)}`:""),endDate:"",title:"",cat:"",memo:""};
   const fld=(id,l,el)=>h("div",{class:"field"},h("label",{for:id,text:l}),el);
   if(!can){const x=modal(it.title,h("div",{class:"panel-body"},kv([["날짜",it.date.length<10?`${+it.date.slice(5,7)}월, 날짜 미정`:itEnd(it)!==it.date?`${fmtDate(it.date)} ~ ${fmtDate(itEnd(it))}`:fmtDate(it.date)],["분류",catOf(it.cat)[1]]]),it.memo?h("p",{class:"note",style:"margin-top:12px",text:it.memo}):null),
-    [h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);return;}
+    [h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);return;}
   const title=h("input",{type:"text",id:"yi-title",value:it.title,placeholder:"예: 봄 수련회"});
   const mSel=h("select",{id:"yi-m",value:String(+it.date.slice(5,7))},Array.from({length:12},(_,i)=>h("option",{value:String(i+1),text:`${i+1}월`})));
   /* 날짜 칸은 고른 달에 실제로 있는 날만 (요일도 함께) */
@@ -2261,10 +2358,13 @@ function yItemModal(y,it,preMonth,preDay){const can=canTeam();const isNew=!it;it
   const end=h("input",{type:"date",id:"yi-end",value:it.endDate||""});
   const cat=h("select",{id:"yi-cat",value:it.cat||""},[h("option",{value:"",text:"제목 보고 저절로"}),...CATS.map(([k,l])=>h("option",{value:k,text:l}))]);
   const memo=h("textarea",{id:"yi-memo",value:it.memo||"",placeholder:"장소, 담당, 예산, 준비할 것"});
-  const save=()=>{const t=title.value.trim();if(!t){title.focus();return toast("제목을 써 주세요");}
-    const date=`${y}-${pad(+mSel.value)}`+(dSel.value?`-${pad(+dSel.value)}`:"");const e=date.length>=10&&end.value>date?end.value:"";
-    const nb={id:it.id,date,endDate:e,title:t,cat:cat.value||guessCat(t),memo:memo.value.trim()};x.close();
-    saveYear(y,[...yItems(y).filter(z=>z.id!==it.id),nb],isNew?"계획에 넣었어요":"고쳤어요");};
+  const save=async()=>{const t=title.value.trim();if(!t){title.focus();return toast("제목을 써 주세요");}
+    const date=`${y}-${pad(+mSel.value)}`+(dSel.value?`-${pad(+dSel.value)}`:"");
+    /* 끝나는 날이 시작보다 앞서면 막아요 (해를 넘기는 일정은 그대로 둬요) */
+    if(end.value&&date.length>=10&&end.value<date){dHint.textContent="끝나는 날이 시작하는 날보다 앞서요. 끝나는 날을 다시 골라 주세요.";end.focus();return;}
+    const e=date.length>=10&&end.value>date?end.value:"";
+    const nb={id:it.id,date,endDate:e,title:t,cat:cat.value||guessCat(t),memo:memo.value.trim()};
+    if(await saveYear(y,[...yItems(y).filter(z=>z.id!==it.id),nb],isNew?"계획에 넣었어요":"고쳤어요")){x.clean();x.close();}};
   let armed=false;const del=!isNew?h("button",{class:"btn txt danger",text:"지우기",onclick:()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";return;}x.close();saveYear(y,yItems(y).filter(z=>z.id!==it.id),"지웠어요");}}):null;
   const x=modal(isNew?`${y}년 계획 넣기`:"계획 고치기",h("div",{class:"panel-body"},fld("yi-title","제목",title),
     h("div",{class:"grid2"},fld("yi-m","달",mSel),fld("yi-d","날짜",dSel)),dHint,h("div",{class:"grid2"},fld("yi-end","끝나는 날 (여러 날이면)",end),fld("yi-cat","분류",cat)),fld("yi-memo","메모",memo)),
@@ -2280,16 +2380,18 @@ function yPasteModal(y){const ta=h("textarea",{id:"yp-text","aria-label":"계획
       p.bad.length?h("ul",{class:"badlines"},p.bad.map(b=>h("li",{},h("b",{text:`${b.n}번째 줄`}),` ${b.why} `,h("span",{class:"hint",text:`「${b.raw}」`})))):"");
     go.disabled=!p.out.length;go.textContent=p.out.length?`읽은 ${p.out.length}개 넣기`:"계획에 넣기";return p;};
   ta.addEventListener("input",()=>{const p=draw();st.textContent=!ta.value.trim()?"날짜를 못 정한 건 「5월 정기총회」처럼 달만 써요.":`${p.out.length}줄을 읽었어요.`+(p.bad.length?` 못 읽은 줄이 ${p.bad.length}개 있어요.`:"");});
-  go.onclick=async()=>{const p=parsePlanLines(ta.value,y);if(!p.out.length)return;go.disabled=true;await saveYear(y,[...yItems(y),...p.out],`${p.out.length}개를 계획에 넣었어요`);
-    if(!p.bad.length)return x.close();
+  go.onclick=async()=>{const p=parsePlanLines(ta.value,y);if(!p.out.length)return;go.disabled=true;const ok=await saveYear(y,[...yItems(y),...p.out],`${p.out.length}개를 계획에 넣었어요`);
+    if(!ok){go.disabled=false;return;}
+    if(!p.bad.length){x.clean();return x.close();}
     /* 못 읽은 줄만 남겨서 고쳐 다시 넣을 수 있게 */
     ta.value=p.bad.map(b=>b.raw).join("\n");draw();st.textContent=`${p.out.length}개를 넣었어요. 못 읽은 ${p.bad.length}줄은 남겨 두었으니 고쳐서 다시 넣거나 닫아 주세요.`;ta.focus();};
-  const x=modal(`${y}년 계획 여러 줄 넣기`,h("div",{class:"panel-body"},ta,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),go],{guard:true});setTimeout(()=>ta.focus(),60);}
+  const x=modal(`${y}년 계획 여러 줄 넣기`,h("div",{class:"panel-body"},ta,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});setTimeout(()=>ta.focus(),60);}
 
 /* ---------- 하루에 걸린 것 모으기 (주간 · 월간이 함께 씀) ---------- */
 const weekStartOf=ds=>{const d=parseD(ds);d.setDate(d.getDate()-d.getDay());return ymd(d);};
 function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
-  const plans=yItems(y).filter(it=>it.date.length>=10&&it.date<=ds&&itEnd(it)>=ds);
+  /* 지난해에 시작해 올해로 이어지는 계획(송구영신 등)도 넣어요 */
+  const plans=[...yItems(y),...yItems(y-1).filter(it=>itEnd(it).slice(0,4)>=String(y))].filter(it=>it.date.length>=10&&it.date<=ds&&itEnd(it)>=ds);
   /* 같은 제목이 계획에도 있으면 워십플래너 일정은 한 번만 */
   const pt=new Set(plans.map(it=>normName(it.title)));
   for(const it of plans)out.push({type:"plan",y,it,title:it.title,time:"",sub:[itEnd(it)!==it.date?`${md(it.date)}~${md(itEnd(it))}`:"",it.memo].filter(Boolean).join(", "),color:catOf(it.cat)[2]});
@@ -2307,9 +2409,11 @@ function serviceModal(ds){const pl=planOf(ds);const me=myName();const mb=meMembe
   const x=modal(`${dnum(ds)} 주일 예배`,h("div",{class:"panel-body"},
     pl&&pl.off?h("p",{class:"week-main",text:`쉬는 주예요${pl.label?`. ${pl.label}`:""}`}):
       [!pl?h("p",{class:"hint",style:"margin-bottom:8px",text:"편성이 아직 나오지 않았어요."}):null,kv([["내 자리",pos.join(", ")],["연습",pl&&pl.practice]]),pl&&pl.note?h("p",{class:"note",style:"margin-top:10px",text:pl.note}):null,
+       /* 그 주 콘티: 있으면 「콘티 보기」, 없으면 아직이라고 */
+       (()=>{const st=setOf(ds);return h("div",{class:"svc-set"},st?h("button",{type:"button",class:"btn sm",onclick:()=>{x.close();setSheet(ds);}},`콘티 보기 (${st.songs.length}곡)`):h("p",{class:"hint",text:"콘티를 아직 올리지 않았어요."}));})(),
        pl&&(pl.roster||[]).some(q=>(q.people||[]).length)?[h("div",{class:"grp",text:"편성"}),kv(pl.roster.filter(q=>(q.people||[]).length).map(q=>[q.pos,q.people.map(p=>p.name).join(", ")]))]:null,
        r?h("p",{class:"hint ans-now",style:"margin-top:12px"},r.ok?"참여한다고 알렸어요.":`어렵다고 알렸어요${r.note?` (${r.note})`:""}.`,pl&&pl.off||(mb&&tierOf(mb)==="휴면")?null:h("button",{type:"button",class:"lnk",text:"응답 취소",onclick:()=>{x.close();clearAvail(ds,`${md(ds)} 예배`);}})):null]),
-    pl&&pl.off||!me||(mb&&tierOf(mb)==="휴면")?[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]:
+    pl&&pl.off||!me||(mb&&tierOf(mb)==="휴면")?[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]:
       [h("button",{class:"btn"+(r&&!r.ok?" no":""),text:"어려워요",onclick:()=>ans(false)}),h("button",{class:"btn pri",text:"참여해요",onclick:()=>ans(true)})]);}
 function openItem(x,before){if(before)before();if(x.type==="plan")yItemModal(x.y,x.it);else if(x.type==="ev")eventModal(x.e);else if(x.type==="bday"){S.teamView="members";setTab("team");}else serviceModal(x.d);}
 const itemRow=(x,before)=>h("button",{type:"button",class:"ev"+(x.off?" off":""),onclick:()=>openItem(x,before)},itemMark(x),
@@ -2317,7 +2421,7 @@ const itemRow=(x,before)=>h("button",{type:"button",class:"ev"+(x.off?" off":"")
 function dayModal(ds){const can=canTeam();const items=dayItems(ds);const hol=HOLIDAYS[ds];
   const x=modal(fmtDate(ds),h("div",{class:"panel-body"},hol?h("p",{class:"hint",style:"color:var(--seal);margin-bottom:8px",text:hol}):null,
     items.length?h("div",{class:"evs"},items.map(i=>itemRow(i,()=>x.close()))):h("p",{class:"empty",text:"이 날은 일정이 없어요."})),
-    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),can?h("button",{class:"btn pri",text:"이 날에 계획 넣기",onclick:()=>{x.close();yItemModal(+ds.slice(0,4),null,+ds.slice(5,7),+ds.slice(8,10));}}):null]);}
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),can?h("button",{class:"btn pri",text:"이 날에 계획 넣기",onclick:()=>{x.close();yItemModal(+ds.slice(0,4),null,+ds.slice(5,7),+ds.slice(8,10));}}):null]);}
 
 /* 주간 · 월간 · 연간은 보던 날짜 하나(S.sdate)를 함께 써요: 2027년 7월을 보다가 주간으로 바꾸면 그 달의 주가 열려요 */
 const sdate=()=>S.sdate||(S.sdate=todayStr());
@@ -2583,8 +2687,14 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
     function drawBody(){const qq=bylQ.trim();if(!qq){body.innerHTML=bylawHTML(b.text,dif)||'<p class="hint">본문이 없어요.</p>';cardify();
         body.querySelectorAll("[data-bltoc]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=body.querySelector("#"+a.dataset.bltoc);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));return;}
       const words=qq.split(/\s+/).filter(Boolean);const re=new RegExp(words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
-      const hits=bylawParas(b.text).filter(x=>!x.head&&words.every(w=>x.full.includes(w)));
-      body.innerHTML=`<p class="hint">「${blEsc(qq)}」 ${hits.length}곳</p>`+(hits.length?hits.map(x=>`<p class="bl-hit">${x.lab?`<span class="art">${blEsc(x.lab)}</span> `:""}${blEsc(x.txt).replace(re,mm=>`<mark>${mm}</mark>`)}</p>`).join(""):'<p class="empty">찾는 말이 없어요. 다른 낱말로 찾아보세요.</p>');}
+      /* 장 · 절 제목도 찾아요. 장 제목이 맞으면 그 장의 조문을 함께 보여 주고, 결과마다 어느 장인지 붙여요 */
+      const ps=bylawParas(b.text).map(x=>x.head!=null?{...x,full:String(x.head).replace(/^(제\s*\d+\s*[편장절관])\s*/,"$1 ")}:x);let ch="";const tagged=ps.map(x=>{if(x.head!=null)ch=x.full;return{...x,ch};});
+      const out=[];const seen=new Set();
+      tagged.forEach((x,i)=>{if(x.head!=null&&words.every(w=>x.full.replace(/\s/g,"").includes(w.replace(/\s/g,"")))){out.push({...x,isHead:true});for(let j=i+1;j<tagged.length&&tagged[j].head==null;j++){out.push({...tagged[j],under:true});seen.add(j);}}
+        else if(x.head==null&&!seen.has(i)&&words.every(w=>x.full.includes(w)))out.push(x);});
+      const cnt=out.filter(x=>x.isHead||(!x.under&&words.every(w=>x.full.includes(w)))).length;
+      body.innerHTML=`<p class="hint">「${blEsc(qq)}」 ${cnt}곳</p>`+(out.length?out.map(x=>x.isHead?`<p class="bl-hit bl-hit-h">${blEsc(x.full).replace(re,mm=>`<mark>${mm}</mark>`)}</p>`:
+        `<p class="bl-hit">${x.ch&&!x.under?`<span class="bl-ch">${blEsc(x.ch)}</span>`:""}${x.lab?`<span class="art">${blEsc(x.lab)}</span> `:""}${blEsc(x.txt).replace(re,mm=>`<mark>${mm}</mark>`)}</p>`).join(""):'<p class="empty">찾는 말이 없어요. 다른 낱말로 찾아보세요.</p>');}
     drawBody();
     const chg=o.pv?(()=>{const groups=[];o.changes.forEach(x=>{let g=groups.find(y=>y.art===x.art);if(!g)groups.push(g={art:x.art,items:[]});g.items.push(x);});
       const d=h("div",{style:"margin-top:10px"});d.innerHTML=groups.length?groups.map(g=>`<div class="bl-cg"><div class="bl-cg-h">${blEsc(g.art)} ${(o.full&&o.full.has(g.art)?["전면 개정"]:[...new Set(g.items.map(x=>x.kind))]).map(k=>`<span class="blpill ${k==="빠짐"?"bad":k==="신설"?"ok":"warn"}">${k}</span>`).join(" ")}</div>${g.items.map(x=>`<div class="bl-cg-b">${x.html}</div>`).join("")}</div>`).join(""):'<p class="hint">앞 판과 글자가 같아요.</p>';
@@ -2624,17 +2734,18 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});const extra=h("input",{type:"text",id:"mb-extra","aria-label":"다른 자리",placeholder:"목록에 없는 자리 (예: 바이올린)",style:"margin-top:8px"});
   const allPos=()=>sortPos([...POSITIONS,...S.members.flatMap(x=>x.positions||[]).filter(p=>!POS_HIDE.includes(p)),...f.positions]);
   const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=sortPos(f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p]);x.touch();drawPos();}})));};drawPos();
-  const st=h("p",{class:"hint",role:"status"});let asDistinct=false;
+  const st=h("p",{class:"hint",role:"status"});
   const saveBtn=h("button",{class:"btn pri",text:isNew?"멤버로 넣기":"저장"});
   saveBtn.onclick=async()=>{const name=nameIn.value.trim();if(!name){nameIn.focus();st.textContent="이름을 써 주세요.";return;}
     const ex=extra.value.trim();if(ex&&!f.positions.includes(ex))f.positions.push(ex);
     const body={name,tier:tierSel.value,tierCustom:tierSel.value==="직접입력"?tierIn.value.trim():"",positions:sortPos(f.positions),title:titleSel.value,
       role:roleSel.value==="직접입력"&&!dutyIn.value.trim()?"":roleSel.value,duty:roleSel.value==="직접입력"?dutyIn.value.trim():"",
       tierNote:noteIn.value.trim(),birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
-    /* 같은 이름이 있으면 한 번 물어봄: 다른 사람이면 따로 넣기 (합치기는 워십플래너에서) */
-    const same=S.members.filter(x=>x.id!==(mb&&mb.id)&&sameKey(x.name)===sameKey(name)&&!(mb&&mb.distinct&&x.distinct));
-    if(same.length&&!asDistinct){asDistinct=true;st.textContent=`「${name}」 님이 명단에 이미 있어요. 다른 사람이면 한 번 더 눌러 주세요.`;saveBtn.textContent="다른 사람으로 "+(isNew?"넣기":"저장");return;}
-    if(asDistinct)body.distinct=true;saveBtn.disabled=true;
+    /* 같은 이름은 넣지 않아요 (출결이 이름으로 묶여서, 같은 이름이면 두 사람 기록이 섞여요) */
+    const tk=nameTaken(name,mb&&mb.id);
+    if(tk){st.textContent=normName(tk.name)===normName(name)?`「${name}」 님이 명단에 이미 있어요. 다른 사람이면 구별해서 적어 주세요. 예: ${name}(청년)`:`「${name}」은 ${tk.name} 님의 예전 이름이에요. 다른 이름으로 적어 주세요.`;return nameIn.focus();}
+    if(!isNew&&normName(name)!==normName(mb.name))body.aka=withAka(mb,mb.name,name);
+    saveBtn.disabled=true;
     try{const r=isNew?await DB.add("members",{...body,team:TEAM,by:P.uid||null,createdAt:Date.now()}):await DB.update(`members/${mb.id}`,body);
       /* 목사님이 리더로 올리거나 내리면 앱 권한도 같이 바뀌어요 */
       if(jn&&isAdmin()){const lv=body.role==="리더"?"lead":"member";if(jn.level!==lv)await DB.update("joins/"+jn.id,{level:lv});}
@@ -2646,7 +2757,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   let armed=false;const arm=on=>{armed=on;del.textContent=on?"취소":"명단에서 빼기";del.classList.toggle("danger",!on);saveBtn.hidden=on;delOk.hidden=!on;st.textContent=on?`${mb.name} 님을 명단에서 뺄까요? 빼면 되돌릴 수 없어요.`:"";if(on)delOk.focus();};
   const del=!isNew?h("button",{class:"btn txt danger",text:"명단에서 빼기",onclick:()=>arm(!armed)}):null;
   const x=modal(isNew?"멤버 넣기":"멤버 고치기",h("div",{class:"panel-body"},
-    fld("mb-name","이름",nameIn,!isNew?h("span",{class:"hint",text:"이름을 바꾸면 지난 출결은 예전 이름으로 남아요."}):null),
+    fld("mb-name","이름",nameIn,!isNew?h("span",{class:"hint",text:(akaOf(mb).length?`예전 이름: ${akaOf(mb).join(", ")}. `:"")+"이름을 바꿔도 이번 주 자리, 응답, 지난 출결은 그대로 이어져요."}):null),
     h("div",{class:"grid2"},fld("mb-tier","구분",tierSel,tierIn),fld("mb-title","직분",titleSel)),
     fld("mb-role","역할",roleSel,dutyIn,roleHint),
     fld("mb-tiernote","형편 메모 (멤버 카드에 작게 보여요)",noteIn),
@@ -2750,9 +2861,10 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       /* 낮은 카드: 왼쪽 얼굴, 오른쪽에 이름(+역할) · 자리 · 생일 세 줄 */
       avatar(mb.name),
       h("b",{class:"mc-n"},mb.name,me?h("span",{class:"mc-me",text:"나"}):mb.nick?h("small",{text:mb.nick}):mb.title?h("small",{text:mb.title}):null),
-      mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
       h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
-      bdayText(mb)?h("span",{class:"mc-b","aria-label":`생일 ${bdayText(mb)}`},icon("cake","ic xs"),bdayText(mb).replace(/(\d+)월\s*(\d+)일/,"$1.$2")):null];
+      /* 역할 · 생일: PC에서는 각자 자리(이름 줄 오른쪽, 자리 줄 오른쪽), 휴대폰에서는 셋째 줄에 나란히 (넘치면 다음 줄) */
+      (mb.role||bdayText(mb))?h("span",{class:"mc-x"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
+        bdayText(mb)?h("span",{class:"mc-b","aria-label":`생일 ${bdayText(mb)}`},icon("cake","ic xs"),bdayText(mb).replace(/(\d+)월\s*(\d+)일/,"$1.$2")):null):null];
     const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"");
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
@@ -2763,7 +2875,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       h("div",{class:"hstack",style:"margin-top:14px;justify-content:space-between"},h("span",{class:"hint",text:"멤버를 넣고 고치는 일은 리더가 해요."}),DEMO?null:h("button",{class:"btn sm",text:"리더 비밀번호 넣기",onclick:()=>setTab("me")})));rosterSec.classList.add("roster");m.append(rosterSec);}
 
 /* =========================================================
-   나: 내 정보 · 다가오는 내 자리 · 내 출결 · 비밀번호(권한) · 로그아웃
+   나: 내 정보 · 다가오는 내 자리 · 내 출결  (비밀번호 · 권한, 로그아웃은 ☰ 메뉴)
    ========================================================= */
 function renderMe(m){const me=myName();const mb=meMember();const today=todayStr();const Y=+today.slice(0,4);
   m.append(phead("나",null,true));
@@ -2804,21 +2916,21 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
       probs.length?probs.map(p=>{const checks=(p.checks||[]).slice(0,4);while(checks.length<4)checks.push(false);const done=checks.every(Boolean);
         return h("div",{class:"case"},h("div",{class:"case-h"},h("b",{text:"수습"}),stamp(done?"수습 완료":"진행 중",done?"ok":"late"),h("span",{class:"tally num",style:"font-size:16px",text:`${p.from?dnum(p.from):""} ~ ${p.to?dnum(p.to):""}`})),
           h("p",{class:"hint",text:`${checks.filter(Boolean).length}주 확인됨 (모두 4주)${p.note?`, ${p.note}`:""}`}));}):null,
-      h("button",{class:"btn sm",style:"margin-top:14px",text:"출석부 보기",onclick:()=>{S.attView="book";S.foldReg=true;setTab("attend");}}));attSec.classList.add("card","myatt");m.append(attSec);}
-  /* 4. 비밀번호 */
-  const pw=h("input",{type:"password",id:"me-pw",autocomplete:"off",placeholder:"팀, 리더, 관리자 비밀번호"});const st=h("p",{class:"hint",role:"status",style:"margin-top:6px"});
-  const add=async()=>{const c=pw.value.trim();if(!c)return pw.focus();st.textContent="확인하는 중이에요.";try{const got=await unlockAll(c);pw.value="";if(!got.length){st.textContent="새로 열린 권한이 없어요. 비밀번호를 확인해 주세요.";return;}toast(`${got.map(k=>KEY_LABEL[k].split(" ")[0]).join(", ")} 권한이 열렸어요`);render();}catch(e){st.textContent="연결하지 못했어요. 인터넷 연결을 확인해 주세요.";}};
-  pw.addEventListener("keydown",e=>{if(e.key==="Enter")add();});
-  /* 「내 권한」 묶음은 뺐어요 (권한은 ☰ 메뉴 맨 위와 멤버 카드의 역할 표로 충분) */
-  if(!DEMO)m.append(sec("비밀번호",null,h("div",{class:"field"},h("span",{class:"flab",text:"이 기기에 열려 있는 권한"}),h("ul",{class:"rules"},KEYS.filter(has).map(k=>h("li",{text:KEY_LABEL[k]})))),
-    DEMO?h("p",{class:"hint",text:"체험판에서는 맨 위에서 리더와 팀원을 바꿔 볼 수 있어요."}):
-      h("div",{class:"field",style:"margin-bottom:0"},h("label",{for:"me-pw",text:"다른 비밀번호 넣기"}),h("div",{class:"hstack"},pw,h("button",{class:"btn",text:"열기",onclick:add})),st,
-        h("p",{class:"hint",text:"출결 체크와 연간계획은 팀 비밀번호, 멤버 고치기와 수습 기록은 리더 비밀번호가 있어야 해요."}))));
-  /* 5. 앱 */
-  let armed=false;const out=h("button",{class:"btn danger",text:"로그아웃",onclick:async()=>{if(!armed){armed=true;out.textContent="정말 로그아웃할까요?";setTimeout(()=>{armed=false;out.textContent="로그아웃";},3000);return;}await logout();setTab("home");}});
-  /* 「홈 화면에 추가」 안내는 ☰ 메뉴로 옮겼어요. 실제 앱의 나가기 단추만 여기 남겨요 */
-  if(!DEMO)m.append(sec("앱",null,out));
+      h("button",{class:"btn sm",style:"margin-top:14px",text:"이번 달 출석부에서 내 기록 보기",onclick:()=>{S.attView="book";S.attTab="book";S.attMonth=todayStr().slice(0,7);S.attDay=null;S.foldReg=true;S.findMe=true;setTab("attend");}}));attSec.classList.add("card","myatt");m.append(attSec);}
+  /* 비밀번호 · 권한과 로그아웃은 ☰ 메뉴로 옮겼어요 (나 탭은 나에 대한 것만) */
 }
+
+/* ☰ 메뉴 → 비밀번호 · 권한: 이 기기에 열린 권한을 보고, 다른 비밀번호를 넣어 더 열어요 */
+function keyModal(){const pw=h("input",{type:"password",id:"me-pw",autocomplete:"off",placeholder:"팀, 리더, 관리자 비밀번호"});const st=h("p",{class:"hint",role:"status",style:"margin-top:6px"});
+  const list=h("ul",{class:"rules"});const paint=()=>{const ks=DEMO?[]:KEYS.filter(has);list.replaceChildren(...(ks.length?ks.map(k=>h("li",{text:KEY_LABEL[k]})):[h("li",{text:DEMO?"체험판에서는 맨 위에서 누구로 볼지 골라요":"팀원 (보기와 응답)"})]));};paint();
+  const add=async()=>{const c=pw.value.trim();if(!c)return pw.focus();if(DEMO){st.textContent="체험판에서는 비밀번호를 쓰지 않아요.";return;}st.textContent="확인하는 중이에요.";
+    try{const got=await unlockAll(c);pw.value="";if(!got.length){st.textContent="새로 열린 권한이 없어요. 비밀번호를 확인해 주세요.";return;}st.textContent="";toast(`${got.map(k=>KEY_LABEL[k].split(" ")[0]).join(", ")} 권한이 열렸어요`);paint();render();}
+    catch(e){st.textContent="연결하지 못했어요. 인터넷 연결을 확인해 주세요.";}};
+  pw.addEventListener("keydown",e=>{if(e.key==="Enter")add();});
+  const x=modal("비밀번호 · 권한",h("div",{class:"panel-body"},h("div",{class:"field"},h("span",{class:"flab",text:"이 기기에 열려 있는 권한"}),list),
+    h("div",{class:"field",style:"margin-bottom:0"},h("label",{for:"me-pw",text:"다른 비밀번호 넣기"}),h("div",{class:"hstack"},pw,h("button",{class:"btn",text:"열기",onclick:add})),st,
+      h("p",{class:"hint",text:"출결 체크와 연간계획은 팀 비밀번호, 멤버 고치기와 수습 기록은 리더 비밀번호가 있어야 해요."}))),
+    [h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 
 /* =========================================================
    주일 말씀: 본문 · 제목 · 그림
@@ -2876,11 +2988,11 @@ const sermonsFromList=a=>{const o={};for(const x of a||[])if(x&&x.date){const{da
 const yearSundays=y=>Array.from({length:12},(_,i)=>sundaysOf(`${y}-${pad(i+1)}`));
 let wbTimer=0;
 /* 고칠 때마다 1초쯤 뒤에 저장해요 (글자를 칠 때마다 저장하지 않게) */
-const wbPut=(d,x)=>{wbDraft();if(wbEmpty(x))delete WB.draft[d];else WB.draft[d]=x;WB.wait=true;clearTimeout(wbTimer);wbTimer=setTimeout(wbSave,1000);};
+const wbPut=(d,x)=>{wbDraft();if(wbEmpty(x))delete WB.draft[d];else WB.draft[d]=x;WB.wait=true;WB.err=false;clearTimeout(wbTimer);wbTimer=setTimeout(wbSave,1000);};
 async function wbSave(){clearTimeout(wbTimer);if(WB.busy){wbTimer=setTimeout(wbSave,600);return;}WB.busy=true;WB.wait=false;
   const clean=wbClean(WB.draft||{});S.words=clean;
-  try{const r=await DB.set(`teams/${TEAM}`,{sermons:sermonsToList(clean),sermonsAt:Date.now()},true);WB.at=Date.now();WB.busy=false;if(r==="wait")toast("인터넷이 연결되면 저장돼요");}
-  catch(e){console.error(e);WB.busy=false;WB.wait=true;toast("저장하지 못했어요. 잠시 뒤 다시 고쳐 주세요",4200);}
+  try{const r=await DB.set(`teams/${TEAM}`,{sermons:sermonsToList(clean),sermonsAt:Date.now()},true);WB.at=Date.now();WB.busy=false;WB.err=false;if(r==="wait")toast("인터넷이 연결되면 저장돼요");}
+  catch(e){console.error(e);WB.busy=false;WB.wait=false;WB.err=true;toast("저장하지 못했어요. 「다시 저장」을 눌러 주세요",4200);}
   if(WB.paint)WB.paint();}
 /* 팀 문서가 바뀌면(다른 기기에서 저장) 홈 자료도 바꿔요. 작업대에서 고치는 중이면 그대로 둬요 */
 function syncSermons(){if(Array.isArray(S.cfg.sermons)){S.words=sermonsFromList(S.cfg.sermons);if(!WB.wait&&!WB.busy)WB.draft=null;}}
@@ -2952,7 +3064,7 @@ function excelModal(){let rows=[];
   const x=modal("엑셀 입력",h("div",{class:"panel-body"},
     h("p",{class:"note",style:"margin-bottom:12px",text:"첫 시트의 네 칸을 읽어요: 주차 · 본문 · 제목 · 설교자. 주차는 날짜(2027-01-03, 1/3)나 몇째 주(1주차, 1월 첫째 주)로 적어요. 본문은 \"잠언\"처럼 책 이름만 적어도 돼요."}),
     file,pick,st,list),
-    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),go],{guard:true});}
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});}
 /* 한꺼번에 붙여넣기: 엑셀에서 여러 줄을 복사해 본문 칸에 붙이면 열려요. 주차 칸까지 복사했으면 그 날짜에, 아니면 고른 주일부터 차례로 */
 function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=WB.year;y<=WB.year+3;y++)all.push(...yearSundays(y).flat());
   const firstEmpty=all.find(d=>d>=(WB.year===+next.slice(0,4)?next:`${WB.year}-01-01`)&&wbEmpty(WB.draft[d]))||all[0];
@@ -2975,7 +3087,7 @@ function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=
     h("p",{class:"note",style:"margin-bottom:14px",text:"한 줄에 한 주일씩 적어요. 칸 사이에는 빗금(/)을 넣거나, 엑셀에서 본문 · 제목 · 설교자 칸을 복사해 그대로 붙여도 돼요. 주차 칸까지 복사하면 그 날짜에 들어가요. 빈 줄은 그 주를 건너뛰어요."}),
     h("div",{class:"field"},h("label",{for:"ps-from",text:"어느 주일부터 채울까요?"}),from),
     h("div",{class:"field",style:"margin-bottom:8px"},h("label",{for:"ps-text",text:"본문 / 제목 / 설교자"}),ta),st),
-    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"채우기",onclick:go})],{guard:true});
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"채우기",onclick:go})],{guard:true});
   if(text){x.touch();paint();}}
 /* 작업대는 PC에서만 써요 (왼쪽에 메뉴 기둥이 서는 너비부터) */
 const isPC=()=>!!(window.matchMedia&&matchMedia("(min-width:900px)").matches);
@@ -2994,7 +3106,8 @@ function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type
   /* 위에 붙어 있는 띠: 저장 상태 + 엑셀 넣기 · 양식 받기 */
   const bar=h("div",{class:"wb-bar"});
   const paintBar=()=>{const t=WB.at?new Date(WB.at):null;const busy=WB.busy||WB.wait;
-    bar.replaceChildren(h("p",{class:"wb-st"+(busy?" on":""),role:"status"},h("b",{text:busy?"저장하는 중이에요":t?`${t.getHours()}시 ${pad(t.getMinutes())}분에 저장했어요`:"적으면 바로 저장돼요"}),
+    bar.replaceChildren(WB.err?h("p",{class:"wb-st err",role:"status"},h("b",{text:"저장하지 못했어요"}),h("button",{type:"button",class:"btn sm",text:"다시 저장",onclick:wbSave})):
+      h("p",{class:"wb-st"+(busy?" on":""),role:"status"},h("b",{text:busy?"저장하는 중이에요":t?`${t.getHours()}시 ${pad(t.getMinutes())}분에 저장했어요`:"적으면 바로 저장돼요"}),
         h("span",{text:"팀원들 홈에 곧바로 보여요"})),
       h("button",{type:"button",class:"btn sm",id:"wb-export",text:"엑셀 출력",onclick:wbExport}),
       h("button",{type:"button",class:"btn sm pri",id:"wb-excel",text:"엑셀 입력",onclick:excelModal}));};
@@ -3094,8 +3207,9 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
   const top=h("div",{class:"pf-top"},face,h("div",{class:"hstack",style:"gap:6px;flex-wrap:wrap"},h("label",{for:"pf-file",class:"btn sm",text:photo?"사진 바꾸기":"사진 넣기"}),file,fix,drop));
   const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const name=nameIn.value.trim();if(!name){st.textContent="이름을 적어 주세요.";return nameIn.focus();}
-    if(S.members.some(o=>o.id!==mb.id&&normName(o.name)===normName(name))){st.textContent="같은 이름이 명단에 이미 있어요. 리더에게 말해 주세요.";return nameIn.focus();}
+    if(nameTaken(name,mb.id)){st.textContent="같은 이름이 명단에 이미 있어요. 구별해서 적어 주세요. 예: 박지우(청년)";return nameIn.focus();}
     const body={name,nick:nickIn.value.trim(),birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
+    if(mb.name&&normName(name)!==normName(mb.name))body.aka=withAka(mb,mb.name,name);
     try{const r=await DB.update(`members/${mb.id}`,body);
       /* 사진은 이름별 문서에. 이름을 바꾸면 사진도 새 이름으로 옮겨요 */
       const moved=normName(name)!==normName(mb.name);
@@ -3109,11 +3223,11 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
     catch(e){console.error(e);st.textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";}};
   const x=modal("내 정보 고치기",h("div",{class:"panel-body"},
     top,edBox,
-    h("div",{class:"field"},h("label",{for:"pf-name",text:"이름"}),nameIn,mb.name?h("p",{class:"hint",text:"이름을 바꾸면 지난 출결은 예전 이름으로 남아요."}):null),
+    h("div",{class:"field"},h("label",{for:"pf-name",text:"이름"}),nameIn,mb.name?h("p",{class:"hint",text:"이름을 바꿔도 이번 주 자리, 응답, 지난 출결은 그대로 이어져요."}):null),
     h("div",{class:"field"},h("label",{for:"pf-nick",text:"별명 (홈에서 이 이름으로 불러요)"}),nickIn),
     h("div",{class:"field"},h("span",{class:"flab",text:"생일 (그 달에 홈에서 알려 줘요)"}),h("div",{class:"grid2"},bM,bD)),
     h("p",{class:"hint",text:"역할과 맡는 자리는 리더가 팀 탭에서 정해요."}),st),
-    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri grow",text:"저장",onclick:save})],{guard:true});
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),h("button",{class:"btn pri grow",text:"저장",onclick:save})],{guard:true});
   [nameIn,nickIn,bM,bD].forEach(el=>el.addEventListener("input",()=>{x.touch();if(el===nameIn)paintFace();}));paintFace();}
 
 /* =========================================================
@@ -3257,7 +3371,7 @@ function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
     st.msg?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
       st.name?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
     st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null),
-    [canSet(d)?h("button",{class:"btn",text:"고치기",onclick:()=>{x.close();setModal(d);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
+    [canSet(d)?h("button",{class:"btn",text:"고치기",onclick:()=>{x.close();setModal(d);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* 사진 속 글자 읽기 (워십플래너와 같은 도구). 처음엔 글자 자료를 받느라 30초쯤 걸려요 */
 const TESS_URL="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 let tessP=null;
