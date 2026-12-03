@@ -1720,7 +1720,10 @@ const has=k=>P.keys.has(k);
 const isAdmin=()=>has("admin");
 const canRead=()=>isAdmin()||has(TEAM)||has(TEAM+"_member");
 const canTeam=()=>isAdmin()||has(TEAM);
-const canLead=()=>isAdmin()||has(TEAM+"_lead");
+/* 리더 권한: 관리자 · 리더 비밀번호, 그리고 다음 해 준비 명단에서 리더로 정해진 사람(2027 리더가 지금부터 리더 일을 익히고 새 명단을 꾸릴 수 있게) */
+const nextLeader=()=>{try{const Y=String(+todayStr().slice(0,4)+1);const r=((S.cfg||{}).rosters||{})[Y];const me=myName();
+  return !!(r&&r.draft&&me&&(r.list||[]).some(x=>x.role==="리더"&&samePerson(x.name,me)));}catch(e){return false;}};
+const canLead=()=>isAdmin()||has(TEAM+"_lead")||nextLeader();
 const signIn=()=>new Promise((res,rej)=>{const off=P.auth.onAuthStateChanged(u=>{if(u){P.uid=u.uid;off();res();}});P.auth.signInAnonymously().catch(rej);});
 function fbInit(){if(P.ready)return P.ready;
   P.ready=(async()=>{if(!FB_CFG||!window.firebase)throw new Error("firebase");
