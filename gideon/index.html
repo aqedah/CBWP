@@ -2247,12 +2247,9 @@ const noticeRow=n=>{const likes=ntLikes(n);const mine=likes.some(x=>samePerson(x
       canNotice()?h("button",{type:"button",class:"lnk nt-edit",text:"고치기",onclick:e=>{e.stopPropagation();noticeModal(n);}}):null),
     h("p",{class:"nt-tx",text:n.text}),
     h("div",{class:"nt-f"},n.name?h("div",{class:"nt-by"},avatar(n.name),h("span",{text:n.name})):h("span",{}),
-      h("button",{type:"button",class:"nt-like"+(mine?" on":""),"aria-pressed":String(mine),"aria-label":`확인 ${likes.length}명${mine?", 나도 확인했어요":""}`,title:likes.join(", "),onclick:e=>{e.stopPropagation();toggleLike(n);}},
-        icon("heart","ic s"),h("span",{class:"nt-lk-t",text:mine?"확인했어요":"확인"}),likes.length?h("b",{text:String(likes.length)}):null,
-        likes.length?h("span",{class:"avs"},likes.slice(0,3).map(x=>avatar(x,"",1))):null)),
-    /* 리더 · 목사님: 아직 확인하지 않은 사람 수, 누르면 이름 */
-    canLead()?(()=>{const not=S.members.filter(mb=>!["게스트","휴면"].includes(tierOf(mb))&&!likes.some(x=>samePerson(x,mb.name))).map(mb=>mb.name);
-      return not.length?h("button",{type:"button",class:"lnk nt-not",text:`아직 확인 안 한 사람 ${not.length}명`,onclick:e=>{e.stopPropagation();toast(not.join(", "),5200);}}):h("p",{class:"nt-not all",text:"모두 확인했어요"});})():null);
+      h("button",{type:"button",class:"nt-like"+(mine?" on":""),"aria-pressed":String(mine),"aria-label":`반응 ${likes.length}명${mine?", 나도 눌렀어요":""}`,title:likes.join(", "),onclick:e=>{e.stopPropagation();toggleLike(n);}},
+        icon("heart","ic s"),likes.length?h("b",{text:String(likes.length)}):null,
+        likes.length?h("span",{class:"avs"},likes.slice(0,3).map(x=>avatar(x,"",1))):null)));
   /* 두 번 톡톡: 하트 켜기 (이미 켰으면 그대로) + 하트가 잠깐 떠올라요 */
   let last=0;el.addEventListener("pointerup",e=>{if(e.target.closest("button,a"))return;const t=Date.now();if(t-last<320){last=0;
       const pop=h("span",{class:"nt-pop","aria-hidden":"true"},icon("heart","ic"));el.append(pop);setTimeout(()=>pop.remove(),700);toggleLike(n,true);}else last=t;});
