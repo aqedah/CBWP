@@ -1679,6 +1679,9 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .resp-line .body{display:flex;flex-direction:column;text-align:left}
 :root[data-skin="mb"] .resp-line .body span{font-size:13px;color:var(--ink2)}
 :root[data-skin="mb"] .resp-line .go{font-size:13px;color:var(--brand-tx);font-weight:600;margin-right:2px}
+:root[data-skin="mb"] .who-id{display:flex;align-items:center;gap:10px;min-width:0}
+:root[data-skin="mb"] .who-id .av{width:32px;height:32px;flex:none;font-size:11px}
+:root[data-skin="mb"] .who.dorm .who-id .av{opacity:.55}
 </style>
 </head>
 <body>
@@ -2419,7 +2422,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
         can?h("button",{class:"btn sm",text:"보통 주로 되돌리기",onclick:()=>edit(d=>{d.dates=d.dates.map(x=>x.d===cur.d?{...x,off:false}:x);})}):null):
       [h("div",{class:"hstack",style:"justify-content:space-between;margin-bottom:4px"},legend(),can?h("button",{class:"btn sm txt",text:"쉬는 주로 표시",onclick:offAsk}):null),
        rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const dm=mb&&tierOf(mb)==="휴면";const firstDorm=can&&dm&&!rows.slice(0,ri).some(x=>tierOf(S.members.find(y=>y.name===x))==="휴면");
-          return [firstDorm?h("div",{class:"grp dorm-h",text:`휴면 멤버 ${rows.length-active.filter(x=>rows.includes(x)).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(mb&&tierOf(mb)==="휴면"?" dorm":"")},h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
+          return [firstDorm?h("div",{class:"grp dorm-h",text:`휴면 멤버 ${rows.length-active.filter(x=>rows.includes(x)).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(mb&&tierOf(mb)==="휴면"?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
          h("p",{class:"empty",text:me?"이 날 내 출결 기록이 없어요.":"이름을 고르면 내 출결이 보여요."}),
        can&&rows.length?h("div",{class:"fill"},h("p",{class:"hint",text:"아직 체크하지 않은 칸만 출석으로 채워요."}),
          h("div",{class:"duo"},kinds.map(i=>{const b=blanks(i);const w=i?"주일":"연습";return h("button",{type:"button",class:"btn"+(b?" pri":""),disabled:!b,text:b?`${w} 빈칸 ${b}개 출석`:`${w} ${active.length}명 체크 완료`,onclick:()=>fill(i)});}))):null]);main.classList.add("card");m.append(main);
