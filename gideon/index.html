@@ -1442,6 +1442,17 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .mcard .mc-p{grid-area:p;padding:0;font-size:12.5px}
 :root[data-skin="mb"] .mcard .mc-b{grid-area:b;margin:2px 0 0;padding:0;border:0;font-size:12px;color:var(--mute)}
 :root[data-skin="mb"] .mcard .mc-role.lead{padding:1px 8px;font-size:11.5px}
+:root[data-skin="mb"] .po-wrap{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+:root[data-skin="mb"] .po-wrap:has(.pos-order[hidden]){display:none}
+:root[data-skin="mb"] .pos-order{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px dashed var(--rule);border-radius:12px;background:var(--fill2);touch-action:none;user-select:none}
+:root[data-skin="mb"] .po{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px 0 6px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;cursor:grab}
+:root[data-skin="mb"] .po i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgb(255 255 255 / .18);font-style:normal;font-size:11px}
+:root[data-skin="mb"] .po .ic{opacity:.7}
+:root[data-skin="mb"] .po.on{background:var(--brand);cursor:grabbing;box-shadow:0 0 0 3px var(--brand-wash)}
+:root[data-skin="mb"] .po:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-skin="mb"] .av:not(.pic):not(.rest){--av:var(--sun-wash);--av-ink:var(--brand);background:var(--sun-wash);color:var(--brand);font-weight:700;box-shadow:inset 0 0 0 1px #EFEBB4}
+:root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:#fff}
+:root[data-skin="mb"] .nt-by .av:not(.pic),:root[data-skin="mb"] .rs-p .av:not(.pic),:root[data-skin="mb"] .avs .av:not(.pic):not(.rest),:root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:var(--brand);color:#fff;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1641,7 +1652,10 @@ const phead=(title,extra,hide)=>h("header",{class:"phead"+(hide?" sr":"")},h("h1
 /* 사람 얼굴 동그라미 · 이름 부르기 · 조사(로/으로) */
 const given=n=>{n=String(n||"").trim();return n.length===3?n.slice(1):n.length>3?n.slice(-2):n;};
 const nameHue=n=>{let x=7;for(const c of String(n||""))x=(x*31+c.charCodeAt(0))>>>0;return x;};
-const avatar=(name,cls,len=2)=>{const k=normName(name);const mb=S.members.find(x=>normName(x.name)===k);const ph=mb&&S.photos?S.photos[mb.id]:"";
+/* 프로필 사진: 워십플래너와 같은 자리(events/ph_팀_이름, post:"photo")에 이름별로 한 장. 두 앱 어디서 바꿔도 같이 보여요 */
+const photoDocId=name=>`ph_${TEAM}_${normName(name)}`;
+const photoByName=name=>{const n=normName(name);if(!n)return"";const p=S.posts.find(x=>x.post==="photo"&&normName(x.name)===n);return(p&&p.photo)||"";};
+const avatar=(name,cls,len=2)=>{const k=normName(name);const mb=S.members.find(x=>normName(x.name)===k);const ph=(mb&&S.photos&&S.photos[mb.id])||photoByName(name);
   return h("span",{class:"av"+(cls?" "+cls:"")+(ph?" pic":""),"data-c":String(nameHue(name)%6),"aria-hidden":"true",style:ph?`background-image:url("${ph}")`:null,text:ph?"":given(name).slice(0,len)});};
 const josaRo=w=>{const c=String(w).charCodeAt(String(w).length-1);if(!(c>=0xAC00&&c<=0xD7A3))return "로";const j=(c-0xAC00)%28;return j===0||j===8?"로":"으로";};
 /* 인사말: 시간대 · 요일 · 지난번 방문에 맞춰 한 줄 (2026-12-02 다시 짬) */
@@ -2515,6 +2529,17 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
    문서 모양(CBWP와 같음): {team,name,tier,tierCustom,positions[],title,role,duty,birthday,updatedAt,by,createdAt}
    ========================================================= */
 const sameKey=s=>String(s||"").toLowerCase().replace(/\s+/g,"");
+/* 고른 자리 순서: 끌어서 바꿔요 (손가락 · 마우스). 칸을 고른 뒤 ← → 키로도 옮겨요. 맨 앞 자리가 카드와 편성에 먼저 보여요 */
+function orderBox(f,onChange){const box=h("div",{class:"pos-order",role:"list","aria-label":"고른 자리 순서"});
+  const draw=()=>{box.hidden=f.positions.length<2;box.replaceChildren(...f.positions.map((p,i)=>h("span",{class:"po",role:"listitem",tabindex:"0","data-p":p,"aria-label":`${i+1}번째 ${p}. 왼쪽 오른쪽 화살표로 옮겨요`},h("i",{text:String(i+1)}),p,icon("menu","ic xs"))));};
+  const move=(from,to)=>{if(to<0||to>=f.positions.length||from===to)return;const a=f.positions.slice();const [x]=a.splice(from,1);a.splice(to,0,x);f.positions=a;onChange();};
+  let drag=null;
+  box.addEventListener("pointerdown",e=>{const el=e.target.closest(".po");if(!el)return;e.preventDefault();drag={p:el.dataset.p,id:e.pointerId};el.classList.add("on");box.setPointerCapture(e.pointerId);});
+  box.addEventListener("pointermove",e=>{if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY);const el=t&&t.closest&&t.closest(".po");if(!el||el.dataset.p===drag.p)return;
+    move(f.positions.indexOf(drag.p),f.positions.indexOf(el.dataset.p));const me=box.querySelector(`.po[data-p="${CSS.escape(drag.p)}"]`);if(me)me.classList.add("on");});
+  const end=()=>{if(!drag)return;drag=null;box.querySelectorAll(".po.on").forEach(x=>x.classList.remove("on"));};box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
+  box.addEventListener("keydown",e=>{const el=e.target.closest(".po");if(!el)return;const i=f.positions.indexOf(el.dataset.p);const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!d)return;e.preventDefault();move(i,i+d);const n=box.querySelector(`.po[data-p="${CSS.escape(el.dataset.p)}"]`);if(n)n.focus();});
+  draw();return{el:box,draw};}
 function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positions)||[])]};
   const fld=(id,l,...el)=>h("div",{class:"field"},h("label",{for:id,text:l}),el);
   const nameIn=h("input",{type:"text",id:"mb-name",autocomplete:"off",placeholder:"이름",value:mb?mb.name:""});
@@ -2538,7 +2563,8 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const bD=h("select",{id:"mb-bd","aria-label":"생일 일",value:b0?String(+b0.slice(3)):""},[["","일"],...Array.from({length:31},(_,i)=>[String(i+1),`${i+1}일`])].map(([v,t])=>h("option",{value:v,text:t})));
   const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});const extra=h("input",{type:"text",id:"mb-extra","aria-label":"다른 자리",placeholder:"목록에 없는 자리 (예: 바이올린)",style:"margin-top:8px"});
   const allPos=()=>[...new Set([...POSITIONS,...S.members.flatMap(x=>x.positions||[]),...f.positions])];
-  const drawPos=()=>posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));drawPos();
+  const ord=orderBox(f,()=>{x.touch();drawPos();});
+  const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));ord.draw();};drawPos();
   const st=h("p",{class:"hint",role:"status"});let asDistinct=false;
   const saveBtn=h("button",{class:"btn pri",text:isNew?"멤버로 넣기":"저장"});
   saveBtn.onclick=async()=>{const name=nameIn.value.trim();if(!name){nameIn.focus();st.textContent="이름을 써 주세요.";return;}
@@ -2566,7 +2592,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
     fld("mb-role","역할",roleSel,dutyIn,roleHint),
     fld("mb-tiernote","형편 메모 (멤버 카드에 작게 보여요)",noteIn),
     h("div",{class:"field"},h("span",{class:"flab",text:"생일 (넣어 두면 그 달에 홈에서 알려 줘요)"}),h("div",{class:"grid2"},bM,bD)),
-    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리 (여러 개 고를 수 있어요)"}),posBox,extra),DEMO?appLine:null,st),
+    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리 (여러 개 고를 수 있어요)"}),posBox,extra,h("div",{class:"po-wrap"},h("span",{class:"hint",text:"고른 자리 순서: 끌어서 바꿔요. 맨 앞 자리가 먼저 보여요."}),ord.el)),DEMO?appLine:null,st),
     [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});
   if(isNew)setTimeout(()=>nameIn.focus(),60);}
 
@@ -2595,7 +2621,8 @@ function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();c
   const noteIn=h("input",{type:"text",id:"dr-note",autocomplete:"off",placeholder:"예: 수능, 군 복무",value:mb.tierNote||""});
   const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});
   const allPos=()=>[...new Set([...POSITIONS,...S.members.flatMap(x=>x.positions||[]),...f.positions])];
-  const drawPos=()=>posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));drawPos();
+  const ord=orderBox(f,()=>{x.touch();drawPos();});
+  const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));ord.draw();};drawPos();
   const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const name=nameIn.value.trim();if(!name){st.textContent="이름을 써 주세요.";return nameIn.focus();}
     if(list.some((o,i)=>i!==idx&&sameKey(o.name)===sameKey(name))){st.textContent=`「${name}」 님이 ${Y}년 명단에 이미 있어요.`;return nameIn.focus();}
@@ -2607,7 +2634,7 @@ function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();c
   let armed=false;const del=isNew?null:h("button",{class:"btn txt danger",text:`${Y}년 명단에서 빼기`,onclick:()=>{armed=!armed;del.textContent=armed?"취소":`${Y}년 명단에서 빼기`;saveBtn.hidden=armed;delOk.hidden=!armed;st.textContent=armed?`${mb.name} 님을 ${Y}년 명단에서 뺄까요? 지금 명단과 ${thisYear()}년 기록은 그대로예요.`:"";}});
   const x=modal(isNew?`${Y}년 멤버 넣기`:`${Y}년 멤버 고치기`,h("div",{class:"panel-body"},fld("dr-name","이름",nameIn),
     h("div",{class:"grid2"},fld("dr-tier","구분",tierSel),fld("dr-role","역할",roleSel)),
-    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리"}),posBox),fld("dr-note","형편 메모",noteIn),
+    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리"}),posBox,h("div",{class:"po-wrap"},h("span",{class:"hint",text:"고른 자리 순서: 끌어서 바꿔요. 맨 앞 자리가 먼저 보여요."}),ord.el)),fld("dr-note","형편 메모",noteIn),
     h("p",{class:"hint",text:`${Y}년 명단에만 적혀요. 지금 명단과 ${thisYear()}년 기록은 바뀌지 않아요.`}),st),
     [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>nameIn.focus(),60);}
 /* 새해가 되면: 멤버 명단을 미리 꾸린 명단으로 바꿔요 (같은 사람은 고치고, 새 사람은 넣고, 빠진 사람은 명단에서 빼요. 생일 · 사진은 그대로) */
@@ -2622,6 +2649,9 @@ async function applyDraft(Y){const d=draftOf(Y);if(!d)return;const list=d.list||
     await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[Y]:{at:Date.now(),list:after}}},true);
     toast(`${Y}년 명단으로 바꿨어요. 고침 ${upd}명, 새로 ${add}명, 빠짐 ${del}명`,4200);S.rosterY=Y;render();}
   catch(e){console.error(e);toast("명단을 다 바꾸지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요",4200);}}
+/* 묶음 안 순서: 리더 → 인도자 → 부인도자 → 그 밖의 역할 → 나머지 (같으면 이름순) */
+const hasPos=(mb,p)=>(mb.positions||[]).includes(p);
+const memberRank=mb=>mb.role==="리더"?0:hasPos(mb,"인도자")||isLeadSinger(mb)?1:hasPos(mb,"부인도자")?2:mb.role?3+(ROLES.indexOf(mb.role)<0?ROLES.length:ROLES.indexOf(mb.role))/10:9;
 function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S.cfg.rosters||{};
   if(can&&S.members.length&&!(ros[Y0]&&ros[Y0].list))keepRoster();
   const Y1=nextYear();
@@ -2637,14 +2667,14 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
     const startBtns=!dr?h("div",{class:"dr-start"},h("p",{class:"note",text:`${RY}년 멤버를 미리 꾸려 둘 수 있어요. 지금 명단과 ${Y0}년 기록은 바뀌지 않아요.`}),
       h("div",{class:"hstack",style:"gap:8px;flex-wrap:wrap"},h("button",{class:"btn pri",text:`${Y0}년 멤버로 시작하기`,onclick:async()=>{if(await saveDraft(RY,S.members.map(x=>({...snapOf(x),mid:x.id})).sort((a,b)=>a.name.localeCompare(b.name,"ko")))){toast(`${Y0}년 멤버를 옮겨 왔어요. 빠질 사람은 빼고, 새 사람은 넣어 주세요`,4200);render();}}}),
         h("button",{class:"btn",text:"빈 명단으로 시작하기",onclick:async()=>{if(await saveDraft(RY,[]))render();}}))):null;
-    const gs=[...new Set(list.map(tierLabel))];const order=list.map((mb,i)=>[mb,i]).sort((a,b)=>tierRank(a[0])-tierRank(b[0])||a[0].name.localeCompare(b[0].name,"ko"));
+    const gs=[...new Set(list.map(tierLabel))];const order=list.map((mb,i)=>[mb,i]).sort((a,b)=>tierRank(a[0])-tierRank(b[0])||memberRank(a[0])-memberRank(b[0])||a[0].name.localeCompare(b[0].name,"ko"));
     const ps=sec(`${RY}년 멤버 (준비)`,dr?h("button",{class:"btn sm pri",onclick:()=>draftModal(RY,null)},icon("plus","ic s"),"멤버 넣기"):"",yearBar,startBtns,
       dr?h("p",{class:"hint mc-tip",text:due?`해가 바뀌었어요. 아래 단추를 누르면 멤버 명단(워십플래너와 함께 쓰는 것)이 이 명단으로 바뀌어요. ${String(+RY-1)}년 기록은 그대로 남아요.`:`${RY}년 1월 1일이 되면 「명단 적용하기」 단추가 생겨요. 그 전까지는 지금 명단과 ${Y0}년 기록에 아무 영향이 없어요. 카드를 누르면 고치거나 뺄 수 있어요.`}):null,
       dr&&!list.length?h("p",{class:"empty",text:"아직 아무도 없어요. 「멤버 넣기」로 넣어 주세요."}):null,
       gs.map(gl=>{const ga=order.filter(([mb])=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(([mb,i])=>dcard(mb,i)))];}),
       dr&&due&&list.length?h("div",{style:"margin-top:18px"},apply):null);
     ps.classList.add("roster");m.append(ps);return;}
-  if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
+  if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
     const pc=mb=>h("div",{class:"mcard mrow past"},avatar(mb.name),
       h("b",{class:"mc-n"},mb.name,mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
@@ -2654,7 +2684,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   const addBtn=can?h("button",{class:"btn sm pri",onclick:()=>memberModal(null)},icon("plus","ic s"),"멤버 넣기"):null;
   if(!S.members.length){m.append(sec(`${Y0}년 멤버`,addBtn,yearBar,h("p",{class:"empty",text:can?"아직 멤버가 없어요. 「멤버 넣기」로 첫 팀원을 넣어 주세요.":"아직 등록된 멤버가 없어요."})));return;}
   const meN=normName(myName());const isMe=mb=>!!meN&&normName(mb.name)===meN;
-  const rk=mb=>mb.role==="리더"?0:isLeadSinger(mb)?.5:mb.role?1+(ROLES.indexOf(mb.role)<0?ROLES.length:ROLES.indexOf(mb.role))/10:9;
+  const rk=memberRank;
   const arr=S.members.slice().sort((a,b)=>tierRank(a)-tierRank(b)||rk(a)-rk(b)||a.name.localeCompare(b.name,"ko"));
   const groups=[...new Set(arr.map(tierLabel))];
   /* 멤버는 CBWP처럼 한 사람에 카드 하나. 휴대폰에서는 두 줄로 나란히 */
@@ -2984,7 +3014,7 @@ function photoEditor(src,onDone,onCancel){const V=240;const img=new Image();let 
     h("div",{class:"pe-act"},h("button",{type:"button",class:"btn sm",text:"돌리기",onclick:()=>{rot=(rot+1)%4;ox=oy=0;draw();}}),h("span",{class:"grow"}),
       h("button",{type:"button",class:"btn sm txt",text:"취소",onclick:onCancel}),h("button",{type:"button",class:"btn sm pri",text:"이대로 쓰기",onclick:done})));
   img.onload=()=>{ready=true;draw();};img.onerror=()=>{toast("이 사진은 읽지 못했어요. 다른 사진으로 해 주세요.");onCancel();};img.src=src;return el;}
-const photoOf=mb=>(mb&&S.photos&&S.photos[mb.id])||"";
+const photoOf=mb=>(mb&&((S.photos&&S.photos[mb.id])||photoByName(mb.name)))||"";
 const callName=name=>{const k=normName(name);const mb=S.members.find(x=>normName(x.name)===k);return(mb&&mb.nick)||given(name);};
 function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=photoOf(mb);let photoTouched=false;
   const nameIn=h("input",{type:"text",id:"pf-name",value:mb.name,maxlength:"20",autocomplete:"name"});
@@ -3007,7 +3037,13 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
     if(S.members.some(o=>o.id!==mb.id&&normName(o.name)===normName(name))){st.textContent="같은 이름이 명단에 이미 있어요. 리더에게 말해 주세요.";return nameIn.focus();}
     const body={name,nick:nickIn.value.trim(),birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
     try{const r=await DB.update(`members/${mb.id}`,body);
-      if(photoTouched){await DB.set(`mphoto/${mb.id}`,{team:TEAM,data:photo,updatedAt:Date.now(),by:P.uid||""});const next={...S.photos};if(photo)next[mb.id]=photo;else delete next[mb.id];S.photos=next;}
+      /* 사진은 이름별 문서에. 이름을 바꾸면 사진도 새 이름으로 옮겨요 */
+      const moved=normName(name)!==normName(mb.name);
+      if(photoTouched||moved){const pid=photoDocId(name);
+        if(photo){const doc={team:TEAM,post:"photo",name,photo,by:P.uid||null,updatedAt:Date.now()};await DB.set(`events/${pid}`,doc);if(DEMO)patchLocal(pid,doc);}
+        else{await DB.del(`events/${pid}`);if(DEMO)patchLocal(pid,null);}
+        if(moved){await DB.del(`events/${photoDocId(mb.name)}`).catch(()=>{});if(DEMO)patchLocal(photoDocId(mb.name),null);}
+        const next={...S.photos};delete next[mb.id];S.photos=next;}
       if(normName(name)!==normName(mb.name))await setMyName(name);
       x.clean();x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":"내 정보를 고쳤어요");render();}
     catch(e){console.error(e);st.textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";}};
