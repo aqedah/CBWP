@@ -1573,6 +1573,21 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .mc-bd .ic{width:12px;height:12px;margin:0 1px 1px}
 :root[data-skin="mb"] .mc-bd{gap:2px;margin-left:2px}
 :root[data-skin="mb"] .mc-bd .ic{margin:0 0 1px}
+:root[data-skin="mb"] .nx-note{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;padding-bottom:10px;border-bottom:1px solid var(--band);font-size:13px;color:var(--mute)}
+:root[data-skin="mb"] .nx-note b{font-size:15px;color:var(--brand-tx)}
+:root[data-skin="mb"] .nx-wk.bare{padding-top:4px;padding-bottom:4px}
+:root[data-skin="mb"] .mk{min-height:0;height:36px}
+:root[data-skin="mb"] .markline{gap:0}
+:root[data-skin="mb"] .markline .mk{border-radius:0;margin-left:-1px}
+:root[data-skin="mb"] .markline .mk:first-of-type{border-radius:10px 0 0 10px;margin-left:0}
+:root[data-skin="mb"] .markline .mk:last-of-type{border-radius:0 10px 10px 0}
+:root[data-skin="mb"] .markline .mk.on{position:relative;z-index:1;border-radius:0}
+:root[data-skin="mb"] .markline .mk.on:first-of-type{border-radius:10px 0 0 10px}
+:root[data-skin="mb"] .markline .mk.on:last-of-type{border-radius:0 10px 10px 0}
+:root[data-skin="mb"] .marks{gap:6px}
+:root[data-skin="mb"] .who{padding:10px 0}
+@media (max-width:599px){:root[data-skin="mb"] .who:not(.one){row-gap:6px}
+:root[data-skin="mb"] .who:not(.one) .markline .mk{max-width:none}}
 </style>
 </head>
 <body>
@@ -2092,9 +2107,9 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
       const rows=[...pracRows(d),p&&p.off?null:respRow("sv",d,d,myPos(p,me).join(", "),me)].filter(Boolean);
       /* 한 주에 흰 카드 한 장: 왼쪽 남색 날짜 조각 + 그 주의 연습 · 예배 줄 */
       const left=[...pracs.filter(e=>weekOf(e.date)===d).map(e=>`pr-${e.id}`),...(p&&p.off?[]:[d])].filter(k=>!respOf(k,me)).length;
-      return rows.length?h("div",{class:"nx-wk"+(left?"":" done")},h("div",{class:"nx-h"},h("span",{class:"nx-d","aria-label":`${+d.slice(5,7)}월 ${+d.slice(8)}일`},h("b",{text:String(+d.slice(8))})),
-          h("span",{class:"nx-t"},h("b",{text:`${daysTo(todayStr(),d)}일 뒤 주일`}),h("span",{text:p&&p.off?(p.label||"쉬는 주"):left?`응답 ${left}개 남음`:"모두 응답했어요"})),myPos(p,me).length?h("span",{class:"nx-pos",text:myPos(p,me).join(", ")}):null),
-        h("div",{class:"rrows"},rows)):null;}).filter(Boolean);
+      /* 날짜는 탭에, 응답 상태는 제목 옆과 탭의 점에 있으니 카드에는 되풀이하지 않아요. 내 자리나 쉬는 주일 때만 한 줄 */
+      const pos=myPos(p,me);const top=p&&p.off?h("p",{class:"nx-note",text:p.label||"쉬는 주예요"}):pos.length?h("p",{class:"nx-note"},h("span",{text:"내 자리"}),h("b",{text:pos.join(", ")})):null;
+      return rows.length?h("div",{class:"nx-wk"+(left?"":" done")+(top?"":" bare")},top,h("div",{class:"rrows"},rows)):null;}).filter(Boolean);
     /* 다가오는 일정: 주마다 탭 하나. 한 번에 한 주만 보여요 (접지 않음) */
     if(groups.length){const ds=upcomingDates(3).slice(1).filter((d,k)=>groups[k]!==undefined);const wi=Math.min(S.nxWeek||0,groups.length-1);
       const tabs=h("div",{class:"nx-tabs",role:"tablist","aria-label":"다가오는 주일"},groups.map((g,k)=>{const d=upcomingDates(3).slice(1)[k];const left=!g.classList.contains("done");
