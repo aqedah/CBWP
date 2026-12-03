@@ -1504,13 +1504,17 @@ label.btn{cursor:pointer}
 @keyframes regflash{0%,40%{background:#FFF3B0}100%{background:var(--brand-wash)}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mb"] table.reg tr.flash th,:root[data-skin="mb"] table.reg tr.flash td{animation:none}}
 @media (max-width:599px){:root[data-skin="mb"] .mcard{grid-template-columns:40px auto minmax(0,1fr);grid-template-areas:"av n n" "av p p" "av r b"}
-:root[data-skin="mb"] .mcard{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"av n" "av p" "av b";column-gap:9px;padding-left:11px;padding-right:10px}
-:root[data-skin="mb"] .mcard>.av{position:relative;width:40px;height:40px}
+:root[data-skin="mb"] .mcard{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"av n r" "av p p" "av b b";column-gap:8px;align-items:center;padding:12px 10px}
+:root[data-skin="mb"] .mcard .mc-face{grid-area:av;align-self:center}
+:root[data-skin="mb"] .mcard .mc-face>.av,:root[data-skin="mb"] .mcard>.av{width:36px;height:36px;font-size:11.5px}
+:root[data-skin="mb"] .mcard .mc-role-m{display:none!important}
 :root[data-skin="mb"] .mcard .mc-x{display:contents}
-:root[data-skin="mb"] .mcard .mc-role{grid-area:av;align-self:end;justify-self:center;position:relative;z-index:1;transform:translateY(9px);margin:0;padding:0 6px!important;font-size:10.5px!important;line-height:17px;white-space:nowrap;border-radius:999px}
-:root[data-skin="mb"] .mcard .mc-role.plain{background:var(--paper);box-shadow:0 0 0 1px var(--band);color:var(--ink2);font-weight:700}
-:root[data-skin="mb"] .mcard .mc-b{grid-area:b;justify-self:start;margin:2px 0 0}
-:root[data-skin="mb"] .mcard:has(.mc-role){padding-bottom:16px}
+:root[data-skin="mb"] .mcard .mc-x .mc-role{grid-area:r;justify-self:end;align-self:center;margin:0 0 0 4px}
+:root[data-skin="mb"] .mcard .mc-role.lead{padding:0 6px!important;font-size:10.5px!important;line-height:18px}
+:root[data-skin="mb"] .mcard .mc-role.plain{font-size:11.5px;color:var(--ink2);font-weight:700}
+:root[data-skin="mb"] .mcard .mc-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-skin="mb"] .mcard:has(.mc-x .mc-role) .mc-me{display:none}
+:root[data-skin="mb"] .mcard .mc-b{grid-area:b;justify-self:start;margin:1px 0 0}
 :root[data-skin="mb"] .who:not(.one){grid-template-columns:minmax(0,1fr);row-gap:8px}
 :root[data-skin="mb"] .who:not(.one) .who-n{flex-direction:row;align-items:baseline;gap:6px}
 :root[data-skin="mb"] .who:not(.one) .markline{display:flex;align-items:center}
@@ -1530,11 +1534,26 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .mc-x{display:contents}
 :root[data-skin="mb"] .av:not(.pic):not(.rest){--av:var(--brand-wash);--av-ink:var(--brand-tx);background:var(--brand-wash);color:var(--brand-tx);font-weight:700;box-shadow:inset 0 0 0 1px #CFE6F3}
 :root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:#fff}
-:root[data-skin="mb"] .wday.today,:root[data-skin="mb"] .wday.today.empty{background:transparent}
+:root[data-skin="mb"] .wday.today,:root[data-skin="mb"] .wday.today.empty{background:var(--brand-wash);border-radius:12px}
 :root[data-skin="mb"] .wday.today .when b{background:#fff;box-shadow:inset 0 0 0 1.5px var(--brand);color:var(--brand-tx)}
 :root[data-skin="mb"] .cd.today b{background:#fff;box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand-tx);font-weight:800}
 :root[data-skin="mb"] .notice.pin{background:var(--paper)}
 :root[data-skin="mb"] .week-main .pos{background:linear-gradient(transparent 62%,var(--brand-wash) 62%)}
+:root[data-skin="mb"] .mc-face{grid-area:av;display:flex;flex-direction:column;align-items:center;align-self:center}
+:root[data-skin="mb"] .mc-face>.av{width:40px;height:40px}
+:root[data-skin="mb"] .mc-role-m{display:none}
+:root[data-skin="mb"] .mc-face .mc-role-m{position:relative;z-index:1;margin:0 0 -5px;padding:0 7px!important;font-size:10.5px!important;line-height:16px;white-space:nowrap;border-radius:999px}
+:root[data-skin="mb"] .mc-face .mc-role-m.plain{background:var(--paper);box-shadow:0 0 0 1px var(--band);color:var(--ink2);font-weight:700}
+:root[data-skin="mb"] .mcard .mc-n{line-height:1.3}
+:root[data-skin="mb"] .mcard .mc-p{line-height:1.35}
+:root[data-skin="mb"] .mcard .mc-b{line-height:1.3}
+:root[data-skin="mb"] .rc-grid{display:grid;grid-template-columns:32px repeat(var(--n),minmax(0,1fr));gap:6px 4px;align-items:center;max-width:460px;margin-top:8px}
+:root[data-skin="mb"] .rc-l{font-size:12px;font-weight:600;color:var(--mute)}
+:root[data-skin="mb"] .rc-grid .rc-d{display:flex;justify-content:center}
+:root[data-skin="mb"] .rc-grid .rc-d .g{width:26px;height:26px}
+:root[data-skin="mb"] .rc-dt{text-align:center;font-size:11px;color:var(--mute)}
+:root[data-skin="mb"] .wday.today,:root[data-skin="mb"] .wday.today.empty{margin:0 -10px;padding-left:10px;padding-right:10px}
+:root[data-skin="mb"] .wday.today .when b{margin-left:-2px}
 </style>
 </head>
 <body>
@@ -2830,8 +2849,8 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   const dr=draftOf(RY);
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
     const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
-      avatar(mb.name),
-      h("b",{class:"mc-n"},mb.name,!mb.mid?h("small",{class:"mc-new",text:"새로"}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+      h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
+      h("b",{class:"mc-n"},mb.name,!mb.mid?h("small",{class:"mc-new",text:"새로"}):null),mb.role?h("span",{class:"mc-x"},h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)})):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
     const startBtns=!dr?h("div",{class:"dr-start"},h("p",{class:"note",text:`${RY}년 멤버를 미리 꾸려 둘 수 있어요. 지금 명단과 ${Y0}년 기록은 바뀌지 않아요.`}),
       h("div",{class:"hstack",style:"gap:8px;flex-wrap:wrap"},h("button",{class:"btn pri",text:`${Y0}년 멤버로 시작하기`,onclick:async()=>{if(await saveDraft(RY,S.members.map(x=>({...snapOf(x),mid:x.id})).sort((a,b)=>a.name.localeCompare(b.name,"ko")))){toast(`${Y0}년 멤버를 옮겨 왔어요. 빠질 사람은 빼고, 새 사람은 넣어 주세요`,4200);render();}}}),
@@ -2844,8 +2863,9 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       dr&&due&&list.length?h("div",{style:"margin-top:18px"},apply):null);
     ps.classList.add("roster");m.append(ps);return;}
   if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
-    const pc=mb=>h("div",{class:"mcard mrow past"},avatar(mb.name),
-      h("b",{class:"mc-n"},mb.name,mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+    const roleM=mb=>mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null;
+    const pc=mb=>h("div",{class:"mcard mrow past"},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
+      h("b",{class:"mc-n"},mb.name,mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-x"},h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)})):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
     const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
       gs.map(gl=>{const ga=list.filter(mb=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(pc))];}));
@@ -2858,8 +2878,9 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   const groups=[...new Set(arr.map(tierLabel))];
   /* 멤버는 CBWP처럼 한 사람에 카드 하나. 휴대폰에서는 두 줄로 나란히 */
   const card=mb=>{const me=isMe(mb);const kids=[
-      /* 낮은 카드: 왼쪽 얼굴, 오른쪽에 이름(+역할) · 자리 · 생일 세 줄 */
-      avatar(mb.name),
+      /* 낮은 카드: 왼쪽 얼굴, 오른쪽에 이름 · 자리 · 생일 세 줄.
+         역할 표: PC는 이름 줄 오른쪽, 휴대폰은 얼굴 동그라미 위에 붙여서 (얼굴+표 한 덩어리와 글 세 줄의 위아래를 맞춰요) */
+      h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
       h("b",{class:"mc-n"},mb.name,me?h("span",{class:"mc-me",text:"나"}):mb.nick?h("small",{text:mb.nick}):mb.title?h("small",{text:mb.title}):null),
       h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
       /* 역할 · 생일: PC에서는 각자 자리(이름 줄 오른쪽, 자리 줄 오른쪽), 휴대폰에서는 셋째 줄에 나란히 (넘치면 다음 줄) */
@@ -2907,11 +2928,14 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
   /* 3. 내 출결 */
   if(me){const full=resolveName(me);const c=attCount(attYearDocs(Y),full);const rate=rateOf(c);const mo=today.slice(0,7);const t=monthTally(attDoc(mo),mo,full);const rule=attRule();const hit=t.late>=rule.late||t.abs>=rule.absent;
     const probs=probations().filter(p=>normName(resolveName(p.name))===normName(full)).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
-    const rec=recentMarks(full,8);const worst=v=>["무단","지각","공결","출석"].find(k=>(v||[]).includes(k))||"";
+    const rec=recentMarks(full,8);
     const attSec=sec("내 출결",`${Y}년${rate!=null?`, 출석률 ${rate}%`:""}`,
       h("div",{class:"stats"},ATT.map(k=>h("div",{class:"stat "+ATTC[k]+(c[k]?"":" zero")},h("b",{text:c[k]}),h("span",{text:attWord(k)})))),
-      rec.length?h("div",{class:"recent"},h("span",{class:"rc-k",text:`최근 ${rec.length}주 (연습·주일 함께, 더 나빴던 쪽으로)`}),h("div",{class:"rc-row"},rec.map(([d,v])=>{const st=worst(v);
-        return h("span",{class:"rc-d "+(ATTC[st]||"none"),title:`${md(d)} ${st?attWord(st):"기록 없음"}`},glyph(st),h("small",{text:md(d)}));}))):null,
+      /* 최근 8주: 주마다 위는 연습, 아래는 주일 (둘을 합치지 않고 따로 보여요) */
+      rec.length?h("div",{class:"recent"},h("span",{class:"rc-k",text:`최근 ${rec.length}주`}),
+        h("div",{class:"rc-grid",style:`--n:${rec.length}`},h("span",{class:"rc-l",text:"연습"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[0]]||"none"),title:`${md(d)} 연습 ${v[0]?attWord(v[0]):"기록 없음"}`},glyph(v[0]||""))),
+          h("span",{class:"rc-l",text:"주일"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[1]]||"none"),title:`${md(d)} 주일 ${v[1]?attWord(v[1]):"기록 없음"}`},glyph(v[1]||""))),
+          h("span",{}),rec.map(([d])=>h("small",{class:"rc-dt",text:md(d)})))):null,
       h("p",{class:"mine"+(hit?" hit":""),style:"margin-top:14px",text:`${+mo.slice(5)}월에는 지각 ${t.late}회, 무단결석 ${t.abs}회예요. ${hit?"수습 대상이에요.":"수습 대상이 아니에요."}`}),
       probs.length?probs.map(p=>{const checks=(p.checks||[]).slice(0,4);while(checks.length<4)checks.push(false);const done=checks.every(Boolean);
         return h("div",{class:"case"},h("div",{class:"case-h"},h("b",{text:"수습"}),stamp(done?"수습 완료":"진행 중",done?"ok":"late"),h("span",{class:"tally num",style:"font-size:16px",text:`${p.from?dnum(p.from):""} ~ ${p.to?dnum(p.to):""}`})),
