@@ -1453,6 +1453,29 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .av:not(.pic):not(.rest){--av:var(--sun-wash);--av-ink:var(--brand);background:var(--sun-wash);color:var(--brand);font-weight:700;box-shadow:inset 0 0 0 1px #EFEBB4}
 :root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:#fff}
 :root[data-skin="mb"] .nt-by .av:not(.pic),:root[data-skin="mb"] .rs-p .av:not(.pic),:root[data-skin="mb"] .avs .av:not(.pic):not(.rest),:root[data-skin="mb"] .hello-card .whoami .av:not(.pic){background:var(--brand);color:#fff;box-shadow:none}
+:root[data-skin="mb"] .av.pic{background-size:cover;background-position:center;background-repeat:no-repeat;background-color:var(--avatar,#E8E8E8)}
+:root[data-skin="mb"] .pc-body{padding:0 16px 14px}
+:root[data-skin="mb"] .pc-top{align-items:flex-end;gap:12px;margin-top:-34px;margin-bottom:0}
+:root[data-skin="mb"] .pc-top .av.xl{width:72px;height:72px;font-size:19px}
+:root[data-skin="mb"] .pc-id{flex:1;min-width:0;padding-bottom:2px}
+:root[data-skin="mb"] .pcard .me-name{margin:0;font-size:20px;line-height:1.25}
+:root[data-skin="mb"] .pcard .me-name small{margin-left:6px;font-size:13px;font-weight:600;color:var(--mute)}
+:root[data-skin="mb"] .pc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--ink2)}
+:root[data-skin="mb"] .pc-meta .mc-role.lead{padding:1px 8px;font-size:11.5px}
+:root[data-skin="mb"] .pc-edit{flex:none;margin-bottom:4px}
+:root[data-skin="mb"] .pc-run{margin-top:14px;padding-top:12px}
+:root[data-skin="mb"] .pc-run b{font-size:34px}
+:root[data-skin="mb"] .pc-hint{margin-top:10px}
+:root[data-skin="mb"] .pc-top{align-items:flex-start}
+:root[data-skin="mb"] .pc-id{padding:44px 0 0}
+:root[data-skin="mb"] .pc-edit{margin:44px 0 0}
+:root[data-skin="mb"] .pcard .pc-top .av.xl{box-shadow:0 0 0 4px var(--paper)}
+:root[data-skin="mb"] .mcard{grid-template-areas:"av n r" "av p b";align-content:center;row-gap:2px}
+:root[data-skin="mb"] .mcard>.av{align-self:center}
+:root[data-skin="mb"] .mcard .mc-b{grid-area:b;justify-self:end;align-self:center;display:inline-flex;align-items:center;gap:3px;margin:0;white-space:nowrap;font-size:12px;color:var(--mute)}
+:root[data-skin="mb"] .mcard .mc-role{justify-self:end}
+@media (max-width:599px){:root[data-skin="mb"] .mcard{grid-template-areas:"av n r" "av p p" "av b b"}
+:root[data-skin="mb"] .mcard .mc-b{justify-self:start;margin-top:1px}}
 </style>
 </head>
 <body>
@@ -1622,7 +1645,13 @@ function subscribe(){if(DEMO||S.offs.length)return;const db=P.fs;let n=0;
 
 /* ---------- 멤버 ---------- */
 const TIERS=["정회원","준회원","임시","게스트","휴면","직접입력"];
-const POSITIONS=["인도자","싱어","드럼","베이스","일렉","어쿠스틱","메인건반","세컨건반","PPT","음향"];
+/* 맡는 자리: 교역자 → 인도자 → 부인도자 → 싱어 → 세션(영어 이름의 알파벳순: Acoustic, Bass, Drum, Electric, Keys, Piano). PPT · 음향은 고르는 목록에서 뺐어요 */
+const POSITIONS=["교역자","인도자","부인도자","싱어","어쿠스틱","베이스","드럼","일렉","메인건반","세컨건반"];
+const POS_HIDE=["PPT","음향"];
+const POS_HEAD=["교역자","인도자","부인도자","싱어"];
+const POS_EN={"어쿠스틱":"acoustic","어쿠스틱기타":"acoustic","통기타":"acoustic","베이스":"bass","드럼":"drum","일렉":"electric","일렉기타":"electric","메인건반":"keys 1","세컨건반":"keys 2","건반":"keys","신디":"keys synth","피아노":"piano","바이올린":"violin","첼로":"cello","플룻":"flute"};
+const posRank=p=>{const i=POS_HEAD.indexOf(p);if(i>=0)return[0,String(i)];if(POS_EN[p])return[1,POS_EN[p]];return[2,p];};
+const sortPos=a=>[...new Set(a||[])].sort((x,y)=>{const[a1,a2]=posRank(x),[b1,b2]=posRank(y);return a1-b1||a2.localeCompare(b2,"ko");});
 const TITLES=["목사","전도사","장로","권사","집사","청년"];
 const tierOf=mb=>({"정규":"정회원","수습":"준회원"})[mb&&mb.tier]||(mb&&mb.tier)||"정회원";
 const tierLabel=mb=>tierOf(mb)==="직접입력"?((mb&&mb.tierCustom)||"직접입력"):tierOf(mb);
@@ -2529,17 +2558,6 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
    문서 모양(CBWP와 같음): {team,name,tier,tierCustom,positions[],title,role,duty,birthday,updatedAt,by,createdAt}
    ========================================================= */
 const sameKey=s=>String(s||"").toLowerCase().replace(/\s+/g,"");
-/* 고른 자리 순서: 끌어서 바꿔요 (손가락 · 마우스). 칸을 고른 뒤 ← → 키로도 옮겨요. 맨 앞 자리가 카드와 편성에 먼저 보여요 */
-function orderBox(f,onChange){const box=h("div",{class:"pos-order",role:"list","aria-label":"고른 자리 순서"});
-  const draw=()=>{box.hidden=f.positions.length<2;box.replaceChildren(...f.positions.map((p,i)=>h("span",{class:"po",role:"listitem",tabindex:"0","data-p":p,"aria-label":`${i+1}번째 ${p}. 왼쪽 오른쪽 화살표로 옮겨요`},h("i",{text:String(i+1)}),p,icon("menu","ic xs"))));};
-  const move=(from,to)=>{if(to<0||to>=f.positions.length||from===to)return;const a=f.positions.slice();const [x]=a.splice(from,1);a.splice(to,0,x);f.positions=a;onChange();};
-  let drag=null;
-  box.addEventListener("pointerdown",e=>{const el=e.target.closest(".po");if(!el)return;e.preventDefault();drag={p:el.dataset.p,id:e.pointerId};el.classList.add("on");box.setPointerCapture(e.pointerId);});
-  box.addEventListener("pointermove",e=>{if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY);const el=t&&t.closest&&t.closest(".po");if(!el||el.dataset.p===drag.p)return;
-    move(f.positions.indexOf(drag.p),f.positions.indexOf(el.dataset.p));const me=box.querySelector(`.po[data-p="${CSS.escape(drag.p)}"]`);if(me)me.classList.add("on");});
-  const end=()=>{if(!drag)return;drag=null;box.querySelectorAll(".po.on").forEach(x=>x.classList.remove("on"));};box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
-  box.addEventListener("keydown",e=>{const el=e.target.closest(".po");if(!el)return;const i=f.positions.indexOf(el.dataset.p);const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!d)return;e.preventDefault();move(i,i+d);const n=box.querySelector(`.po[data-p="${CSS.escape(el.dataset.p)}"]`);if(n)n.focus();});
-  draw();return{el:box,draw};}
 function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positions)||[])]};
   const fld=(id,l,...el)=>h("div",{class:"field"},h("label",{for:id,text:l}),el);
   const nameIn=h("input",{type:"text",id:"mb-name",autocomplete:"off",placeholder:"이름",value:mb?mb.name:""});
@@ -2562,14 +2580,13 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const b0=bdayOf(mb);const bM=h("select",{id:"mb-bm","aria-label":"생일 월",value:b0?String(+b0.slice(0,2)):""},[["","월"],...Array.from({length:12},(_,i)=>[String(i+1),`${i+1}월`])].map(([v,t])=>h("option",{value:v,text:t})));
   const bD=h("select",{id:"mb-bd","aria-label":"생일 일",value:b0?String(+b0.slice(3)):""},[["","일"],...Array.from({length:31},(_,i)=>[String(i+1),`${i+1}일`])].map(([v,t])=>h("option",{value:v,text:t})));
   const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});const extra=h("input",{type:"text",id:"mb-extra","aria-label":"다른 자리",placeholder:"목록에 없는 자리 (예: 바이올린)",style:"margin-top:8px"});
-  const allPos=()=>[...new Set([...POSITIONS,...S.members.flatMap(x=>x.positions||[]),...f.positions])];
-  const ord=orderBox(f,()=>{x.touch();drawPos();});
-  const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));ord.draw();};drawPos();
+  const allPos=()=>sortPos([...POSITIONS,...S.members.flatMap(x=>x.positions||[]).filter(p=>!POS_HIDE.includes(p)),...f.positions]);
+  const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=sortPos(f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p]);x.touch();drawPos();}})));};drawPos();
   const st=h("p",{class:"hint",role:"status"});let asDistinct=false;
   const saveBtn=h("button",{class:"btn pri",text:isNew?"멤버로 넣기":"저장"});
   saveBtn.onclick=async()=>{const name=nameIn.value.trim();if(!name){nameIn.focus();st.textContent="이름을 써 주세요.";return;}
     const ex=extra.value.trim();if(ex&&!f.positions.includes(ex))f.positions.push(ex);
-    const body={name,tier:tierSel.value,tierCustom:tierSel.value==="직접입력"?tierIn.value.trim():"",positions:f.positions,title:titleSel.value,
+    const body={name,tier:tierSel.value,tierCustom:tierSel.value==="직접입력"?tierIn.value.trim():"",positions:sortPos(f.positions),title:titleSel.value,
       role:roleSel.value==="직접입력"&&!dutyIn.value.trim()?"":roleSel.value,duty:roleSel.value==="직접입력"?dutyIn.value.trim():"",
       tierNote:noteIn.value.trim(),birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
     /* 같은 이름이 있으면 한 번 물어봄: 다른 사람이면 따로 넣기 (합치기는 워십플래너에서) */
@@ -2592,7 +2609,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
     fld("mb-role","역할",roleSel,dutyIn,roleHint),
     fld("mb-tiernote","형편 메모 (멤버 카드에 작게 보여요)",noteIn),
     h("div",{class:"field"},h("span",{class:"flab",text:"생일 (넣어 두면 그 달에 홈에서 알려 줘요)"}),h("div",{class:"grid2"},bM,bD)),
-    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리 (여러 개 고를 수 있어요)"}),posBox,extra,h("div",{class:"po-wrap"},h("span",{class:"hint",text:"고른 자리 순서: 끌어서 바꿔요. 맨 앞 자리가 먼저 보여요."}),ord.el)),DEMO?appLine:null,st),
+    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리 (여러 개 고를 수 있어요)"}),posBox,extra),DEMO?appLine:null,st),
     [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});
   if(isNew)setTimeout(()=>nameIn.focus(),60);}
 
@@ -2620,21 +2637,20 @@ function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();c
   const roleSel=h("select",{id:"dr-role",value:ROLES.includes(mb.role)?mb.role:""},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||mb.role==="리더").map(x=>[x,x])].map(([v,t])=>h("option",{value:v,text:t})));
   const noteIn=h("input",{type:"text",id:"dr-note",autocomplete:"off",placeholder:"예: 수능, 군 복무",value:mb.tierNote||""});
   const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});
-  const allPos=()=>[...new Set([...POSITIONS,...S.members.flatMap(x=>x.positions||[]),...f.positions])];
-  const ord=orderBox(f,()=>{x.touch();drawPos();});
-  const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p];x.touch();drawPos();}})));ord.draw();};drawPos();
+  const allPos=()=>sortPos([...POSITIONS,...S.members.flatMap(x=>x.positions||[]).filter(p=>!POS_HIDE.includes(p)),...f.positions]);
+  const drawPos=()=>{posBox.replaceChildren(...allPos().map(p=>h("button",{type:"button",class:"opt","aria-pressed":String(f.positions.includes(p)),text:p,onclick:()=>{f.positions=sortPos(f.positions.includes(p)?f.positions.filter(x=>x!==p):[...f.positions,p]);x.touch();drawPos();}})));};drawPos();
   const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const name=nameIn.value.trim();if(!name){st.textContent="이름을 써 주세요.";return nameIn.focus();}
     if(list.some((o,i)=>i!==idx&&sameKey(o.name)===sameKey(name))){st.textContent=`「${name}」 님이 ${Y}년 명단에 이미 있어요.`;return nameIn.focus();}
     const keep=isNew?{}:{...mb};delete keep.tierCustom;
-    const e={...keep,name,tier:tierSel.value,positions:f.positions};if(roleSel.value)e.role=roleSel.value;else{delete e.role;delete e.duty;}if(noteIn.value.trim())e.tierNote=noteIn.value.trim();else delete e.tierNote;
+    const e={...keep,name,tier:tierSel.value,positions:sortPos(f.positions)};if(roleSel.value)e.role=roleSel.value;else{delete e.role;delete e.duty;}if(noteIn.value.trim())e.tierNote=noteIn.value.trim();else delete e.tierNote;
     if(isNew)list.push(e);else list[idx]=e;if(await saveDraft(Y,list)){x.clean();x.close();toast(isNew?`${name} 님을 ${Y}년 명단에 넣었어요`:"저장했어요");render();}};
   const delOk=h("button",{class:"btn pri danger",text:"빼기",hidden:true,onclick:async()=>{list.splice(idx,1);if(await saveDraft(Y,list)){x.clean();x.close();toast(`${mb.name} 님을 ${Y}년 명단에서 뺐어요`);render();}}});
   const saveBtn=h("button",{class:"btn pri",text:isNew?"넣기":"저장",onclick:save});
   let armed=false;const del=isNew?null:h("button",{class:"btn txt danger",text:`${Y}년 명단에서 빼기`,onclick:()=>{armed=!armed;del.textContent=armed?"취소":`${Y}년 명단에서 빼기`;saveBtn.hidden=armed;delOk.hidden=!armed;st.textContent=armed?`${mb.name} 님을 ${Y}년 명단에서 뺄까요? 지금 명단과 ${thisYear()}년 기록은 그대로예요.`:"";}});
   const x=modal(isNew?`${Y}년 멤버 넣기`:`${Y}년 멤버 고치기`,h("div",{class:"panel-body"},fld("dr-name","이름",nameIn),
     h("div",{class:"grid2"},fld("dr-tier","구분",tierSel),fld("dr-role","역할",roleSel)),
-    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리"}),posBox,h("div",{class:"po-wrap"},h("span",{class:"hint",text:"고른 자리 순서: 끌어서 바꿔요. 맨 앞 자리가 먼저 보여요."}),ord.el)),fld("dr-note","형편 메모",noteIn),
+    h("div",{class:"field"},h("span",{class:"flab",text:"맡는 자리"}),posBox),fld("dr-note","형편 메모",noteIn),
     h("p",{class:"hint",text:`${Y}년 명단에만 적혀요. 지금 명단과 ${thisYear()}년 기록은 바뀌지 않아요.`}),st),
     [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>nameIn.focus(),60);}
 /* 새해가 되면: 멤버 명단을 미리 꾸린 명단으로 바꿔요 (같은 사람은 고치고, 새 사람은 넣고, 빠진 사람은 명단에서 빼요. 생일 · 사진은 그대로) */
@@ -2662,7 +2678,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
     const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
       avatar(mb.name),
-      h("b",{class:"mc-n"},mb.name,!mb.mid?h("small",{class:"mc-new",text:"새로"}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+      h("b",{class:"mc-n"},mb.name,!mb.mid?h("small",{class:"mc-new",text:"새로"}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
     const startBtns=!dr?h("div",{class:"dr-start"},h("p",{class:"note",text:`${RY}년 멤버를 미리 꾸려 둘 수 있어요. 지금 명단과 ${Y0}년 기록은 바뀌지 않아요.`}),
       h("div",{class:"hstack",style:"gap:8px;flex-wrap:wrap"},h("button",{class:"btn pri",text:`${Y0}년 멤버로 시작하기`,onclick:async()=>{if(await saveDraft(RY,S.members.map(x=>({...snapOf(x),mid:x.id})).sort((a,b)=>a.name.localeCompare(b.name,"ko")))){toast(`${Y0}년 멤버를 옮겨 왔어요. 빠질 사람은 빼고, 새 사람은 넣어 주세요`,4200);render();}}}),
@@ -2676,7 +2692,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
     ps.classList.add("roster");m.append(ps);return;}
   if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
     const pc=mb=>h("div",{class:"mcard mrow past"},avatar(mb.name),
-      h("b",{class:"mc-n"},mb.name,mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+      h("b",{class:"mc-n"},mb.name,mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
     const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
       gs.map(gl=>{const ga=list.filter(mb=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(pc))];}));
@@ -2693,8 +2709,8 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       avatar(mb.name),
       h("b",{class:"mc-n"},mb.name,me?h("span",{class:"mc-me",text:"나"}):mb.nick?h("small",{text:mb.nick}):mb.title?h("small",{text:mb.title}):null),
       mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
-      h("span",{class:"mc-p",text:(mb.positions||[]).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
-      bdayText(mb)?h("span",{class:"mc-b"},icon("cake","ic xs"),bdayText(mb)):null];
+      h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
+      bdayText(mb)?h("span",{class:"mc-b","aria-label":`생일 ${bdayText(mb)}`},icon("cake","ic xs"),bdayText(mb).replace(/(\d+)월\s*(\d+)일/,"$1.$2")):null];
     const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"");
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
@@ -2717,10 +2733,12 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
     m.append(h("section",{class:"pcard"},
       h("div",{class:"pc-band"},logoSvg("sym","logo pc-mark")),
       h("div",{class:"pc-body"},
-        h("div",{class:"pc-top"},avatar(me,"xl"),h("button",{class:"btn sm",text:"내 정보 고치기",onclick:profileModal})),
-        h("p",{class:"me-name"},me,mb&&mb.nick?h("small",{text:mb.nick}):mb&&mb.title?h("small",{text:mb.title}):null),
-        mb?h("div",{class:"pc-tags"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":""),text:roleText(mb)}):null,h("span",{class:"mc-role",text:tierLabel(mb)}),(mb.positions||[]).map(x=>h("span",{class:"mc-role pos",text:x}))):
-          h("p",{class:"hint",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
+        /* 얼굴 옆에 이름과 한 줄 소개(구분 · 역할 · 자리). 표나 단추처럼 보이지 않게 글로만 */
+        h("div",{class:"pc-top"},avatar(me,"xl"),
+          h("div",{class:"pc-id"},h("p",{class:"me-name"},me,mb&&mb.nick?h("small",{text:mb.nick}):mb&&mb.title?h("small",{text:mb.title}):null),
+            mb?h("p",{class:"pc-meta"},mb.role==="리더"?h("span",{class:"mc-role lead",text:"리더"}):null,[tierLabel(mb),mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")):null),
+          h("button",{class:"btn sm pc-edit",text:"고치기","aria-label":"내 정보 고치기",onclick:profileModal})),
+        mb?null:h("p",{class:"hint",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
         run>=2?h("div",{class:"pc-run"},h("b",{class:"num",text:String(run)}),h("span",{},"주째 빠짐없이",h("br"),"함께하고 있어요")):null,
         mb?h("p",{class:"hint pc-hint"},"역할과 자리는 리더가 정해요. ",DEMO?null:h("button",{type:"button",class:"lnk",text:"다른 사람으로 보기",onclick:nameModal})):null)));}
   /* 목사님 전용: 주일 말씀 작업실로 */
