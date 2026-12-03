@@ -1476,6 +1476,14 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .mcard .mc-role{justify-self:end}
 @media (max-width:599px){:root[data-skin="mb"] .mcard{grid-template-areas:"av n r" "av p p" "av b b"}
 :root[data-skin="mb"] .mcard .mc-b{justify-self:start;margin-top:1px}}
+:root[data-skin="mb"] .grp{color:var(--ink2);font-weight:700}
+:root[data-skin="mb"] .av.pic{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+:root[data-skin="mb"] .att-split{margin:8px 0 2px}
+:root[data-skin="mb"] .att-split summary{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:13px;font-weight:600;color:var(--brand-tx);cursor:pointer;list-style:none}
+:root[data-skin="mb"] .att-split summary::-webkit-details-marker{display:none}
+:root[data-skin="mb"] .att-split summary::after{content:"";width:7px;height:7px;margin-left:4px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+:root[data-skin="mb"] .att-split[open] summary::after{transform:rotate(225deg) translateY(-1px)}
+:root[data-skin="mb"] .att-split .views.in{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1515,7 +1523,7 @@ function showSplash(){const el=document.createElement("div");el.id="splash";el.s
 "use strict";
 const TEAM="gideon",TEAM_NAME="기드온";
 const DEMO=!!window.GDN_DEMO||/[?&]demo\b/.test(location.search);
-const LINKS=[["워십플래너","https://aqedah.github.io/CBWP/","콘티, 악보, 가사 PPT","note"],["유튜브","https://www.youtube.com/@GideonMinistryy","기드온미니스트리 채널","play"],["링크트리","https://linktr.ee/gideon.team","기드온 링크 모음","link"]];
+const LINKS=[["워십플래너","https://aqedah.github.io/CBWP/","콘티, 악보, 가사 PPT","note"],["이야기통독","https://aqedah.github.io/CBSR/","CBSR, 성경 이야기를 따라 읽어요","book"],["유튜브","https://www.youtube.com/@GideonMinistryy","기드온미니스트리 채널","play"],["링크트리","https://linktr.ee/gideon.team","기드온 링크 모음","link"]];
 const CREDIT={text:"제작자: 이삭 목사 (중앙성서교회, 기드온미니스트리)",url:"https://www.centralbible.net/"};
 
 /* ---------- 작은 도구 ---------- */
@@ -1788,13 +1796,45 @@ function bdaySection(){const today=todayStr();const y=+today.slice(0,4);const mm
   const allSheet=()=>{const x=modal("생일 모두 보기",h("div",{class:"panel-body"},
       months.length?h("dl",{class:"bd-yr"},months.flatMap(([m2,ps])=>[h("dt",{class:m2===mm?"cur":null,text:`${+m2}월`}),h("dd",{text:ps.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")})])):h("p",{class:"empty",text:"아직 생일을 적은 사람이 없어요."}),
       none.length?h("p",{class:"hint",style:"margin-top:12px",text:`아직 생일을 적지 않은 사람: ${none.map(mb=>mb.name).join(", ")}. 나 탭의 「내 정보 고치기」에서 적어요.`}):null),
-    [h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);};
+    [(isAdmin()||canLead())?h("button",{class:"btn",text:"출석부에서 가져오기",onclick:()=>{x.close();bdayImport();}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})].filter(Boolean));};
   return h("section",{class:"sec bdays"},
     h("h2",{},h("span",{class:"bd-mark"},icon("cake","ic s")),`${+mm}월 생일`,bds.length?h("span",{class:"cnt",text:`${bds.length}명`}):null,
       h("button",{type:"button",class:"go bd-go",onclick:allSheet},"모두 보기",icon("next","ic s"))),
     bds.length?h("div",{class:"bdps"},bds.map(person)):
       h("p",{class:"bd-none"},`${+mm}월에는 생일인 사람이 없어요.`,nx?h("span",{text:` 다음 생일은 ${bdayText(nx)} ${nx.name} (${bdayWhen(daysTo(today,bdayNext(nx,today)))})`}):null));}
 /* 생일 당일에는 홈 맨 위에도 알려요 (누르면 팀 탭의 생일 카드) */
+/* 출석부(엑셀)에서 생일 가져오기 (리더 · 목사님): 「이름」과 「생년월일(생일)」 칸을 찾아, 이름이 같은 멤버의 생일(월-일)을 채워요.
+   출석부 파일은 기기 안에서만 읽고 어디에도 올리지 않아요. 저장하는 건 멤버의 월-일뿐 (태어난 해는 저장하지 않아요) */
+const bdayFromCell=v=>{if(v==null||v==="")return"";if(v instanceof Date)return isNaN(v)?"":`${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  if(typeof v==="number"&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return`${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;}
+  const t=String(v).trim();let m=t.match(/^(?:\d{2,4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)||t.match(/^(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?$/);
+  if(!m&&/^\d{6}$/.test(t))m=[t,t.slice(2,4),t.slice(4,6)];if(!m&&/^\d{8}$/.test(t))m=[t,t.slice(4,6),t.slice(6,8)];
+  if(!m)return"";const mo=+m[1],dd=+m[2];return mo>=1&&mo<=12&&dd>=1&&dd<=31?`${pad(mo)}-${pad(dd)}`:"";};
+function bdayRows(table){const rows=table.map(r=>r||[]);const hi=rows.findIndex(r=>r.some(c=>String(c).replace(/\s/g,"")==="이름")&&r.some(c=>/생년월일|생일/.test(String(c))));if(hi<0)return null;
+  const hr=rows[hi].map(c=>String(c).replace(/\s/g,""));const ni=hr.indexOf("이름"),bi=hr.findIndex(c=>/생년월일|생일/.test(c));const out={};
+  for(const r of rows.slice(hi+1)){const n=normName(r[ni]);const b=bdayFromCell(r[bi]);if(n&&b)out[n]=b;}return out;}
+function bdayImport(){let map=null;
+  const file=h("input",{type:"file",id:"bd-file",accept:".xlsx,.xls,.csv",class:"xl-file"});
+  const pick=h("label",{for:"bd-file",class:"xl-drop"},icon("cake"),h("b",{text:"출석부 엑셀 고르기"}),h("span",{text:"「이름」과 「생년월일」 칸이 있는 파일"}));
+  const over=h("input",{type:"checkbox",id:"bd-over"});const st=h("p",{class:"hint",role:"status"});const list=h("div",{class:"xl-list"});
+  const plan=()=>{if(!map)return[];return S.members.map(mb=>{const b=map[normName(mb.name)];if(!b)return null;const cur=bdayOf(mb);if(cur===b)return null;if(cur&&!over.checked)return{mb,b,cur,skip:true};return{mb,b,cur};}).filter(Boolean);};
+  const show=()=>{const ps=plan();const go=ps.filter(x=>!x.skip);const miss=S.members.filter(mb=>!map[normName(mb.name)]&&!bdayOf(mb));
+    btn.disabled=!go.length;btn.textContent=go.length?`${go.length}명 채우기`:"채우기";
+    st.textContent=[go.length?`${go.length}명의 생일을 채워요.`:"새로 채울 생일이 없어요.",ps.some(x=>x.skip)?`이미 다른 생일이 적힌 ${ps.filter(x=>x.skip).length}명은 그대로 둬요 (바꾸려면 아래 칸을 켜요).`:"",miss.length?`출석부에 없는 사람: ${miss.map(x=>x.name).join(", ")}.`:""].filter(Boolean).join(" ");
+    list.replaceChildren(...ps.map(x=>h("div",{class:"xl-r"+(x.skip?" off":"")},h("b",{text:x.mb.name}),h("span",{text:`${+x.b.slice(0,2)}월 ${+x.b.slice(3)}일`}),h("span",{text:x.cur?`지금 ${+x.cur.slice(0,2)}월 ${+x.cur.slice(3)}일`:"새로"}),h("span",{}),x.skip?h("i",{text:"그대로"}):null)));};
+  over.addEventListener("change",show);
+  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;pick.querySelector("b").textContent=f.name;st.textContent="읽는 중이에요.";
+    try{const X=await loadXlsx();const wb=X.read(await f.arrayBuffer(),{type:"array",cellDates:true});map=null;
+      for(const n of wb.SheetNames){const m=bdayRows(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}));if(m&&Object.keys(m).length){map=m;break;}}
+      if(!map){st.textContent="「이름」과 「생년월일」 칸을 찾지 못했어요.";btn.disabled=true;return;}show();}
+    catch(e){console.error(e);st.textContent="이 파일을 읽지 못했어요. 엑셀 파일인지, 인터넷이 연결됐는지 확인해 주세요.";}});
+  const btn=h("button",{class:"btn pri",text:"채우기",disabled:true,onclick:async()=>{const go=plan().filter(x=>!x.skip);btn.disabled=true;let n=0;
+    for(const x of go){try{await DB.update(`members/${x.mb.id}`,{birthday:x.b,updatedAt:Date.now()});n++;}catch(e){console.error(e);}}
+    x.close();toast(n===go.length?`${n}명의 생일을 채웠어요`:`${n}명만 채웠어요. 나머지는 다시 해 주세요`,3600);render();if(typeof keepRoster==="function")keepRoster();}});
+  const x=modal("출석부에서 생일 가져오기",h("div",{class:"panel-body"},
+    h("p",{class:"note",style:"margin-bottom:12px",text:"출석부 파일에서 이름이 같은 멤버의 생일(월 · 일)만 채워요. 파일은 이 기기에서만 읽고 어디에도 올리지 않아요."}),
+    file,pick,h("label",{class:"chk",for:"bd-over"},over,h("span",{text:"이미 적힌 생일도 출석부 것으로 바꾸기"})),st,list),
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),btn]);}
 function bdayBanner(){const me=normName(myName());const ps=bdayToday().filter(mb=>normName(mb.name)!==me);if(!ps.length)return null;
   const names=ps.map(mb=>mb.name+" 님").join(", ");
   return h("button",{type:"button",class:"bday-now",onclick:()=>{S.teamView="members";setTab("team");}},
@@ -2017,7 +2057,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const val=(d,n,i)=>(((doc.marks||{})[d]||{})[n]||[])[i]||"";
   const me=myName();const meFull=me?resolveName(me):"";
   const c=me?attCount(attYearDocs(Y),meFull):null;const rate=c?rateOf(c):null;
-  const kind=can?(["pr","sv","both"].includes(S.attKind)?S.attKind:"sv"):"both";const kinds=kind==="both"?[0,1]:[kind==="pr"?0:1];
+  const kind=can?(["pr","sv","both"].includes(S.attKind)?S.attKind:"both"):"both";const kinds=kind==="both"?[0,1]:[kind==="pr"?0:1];
   /* 1. 날짜 고르고 체크 */
   const chips=h("div",{class:"days"},dates.map(x=>h("button",{type:"button",class:"day"+(x.d===day?" on":"")+(x.off?" off":""),"aria-pressed":String(x.d===day),onclick:()=>{S.attDay=x.d;render();}},
     h("b",{text:dnum(x.d)}),h("span",{text:x.off?(x.label||"쉼"):x.label||(x.d===today?"오늘":wday(x.d))}))));
@@ -2035,7 +2075,9 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const blanks=i=>active.filter(n=>!val(day,n,i)).length;
   const fill=i=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};for(const n of active){const r=(dm[n]||["",""]).slice();if(!r[i]){r[i]="출석";dm[n]=r;}}});
   const done=i=>active.filter(n=>val(day,n,i)).length;
-  const kindTabs=can?viewTabs(kind,[["pr","연습"],["sv","주일"],["both","함께"]],k=>{S.attKind=k;render();}):null;if(kindTabs)kindTabs.classList.add("in");
+  /* 기본은 연습 · 주일을 함께. 「펼쳐 보기」에서 연습만 · 주일만 모아 볼 수 있어요 */
+  const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in");
+    const d=h("details",{class:"att-split"},h("summary",{},kind==="both"?"연습이나 주일만 모아 보기":`${kind==="pr"?"연습":"주일"}만 보는 중`),t);if(kind!=="both")d.open=true;return d;})():null;
   const tally=!cur||cur.off?null:h("p",{class:"tally",role:"status"},can?[h("b",{text:kind==="both"?`출결 대상 ${active.length}명 중 연습 ${done(0)}명, 주일 ${done(1)}명 확인`:`출결 대상 ${active.length}명 중 ${done(kinds[0])}명 확인`}),h("span",{text:"누르면 바로 저장돼요"})]:h("span",{text:"체크는 리더와 서기가 해요"}));
   const main=sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-4px 0 10px -10px"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
       mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null),chips,kindTabs,tally,
