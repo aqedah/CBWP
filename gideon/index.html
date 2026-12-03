@@ -1554,6 +1554,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .rc-dt{text-align:center;font-size:11px;color:var(--mute)}
 :root[data-skin="mb"] .wday.today,:root[data-skin="mb"] .wday.today.empty{margin:0 -10px;padding-left:10px;padding-right:10px}
 :root[data-skin="mb"] .wday.today .when b{margin-left:-2px}
+:root[data-skin="mb"] .mcard .mc-n{white-space:normal}
+:root[data-skin="mb"] .mc-bd{display:inline-block;margin-left:4px;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap;letter-spacing:-.01em}
+:root[data-skin="mb"] .mcard{grid-template-areas:"av n r" "av p p"}
+@media (max-width:599px){:root[data-skin="mb"] .mcard{grid-template-areas:"av n r" "av p p"}
+:root[data-skin="mb"] .mcard .mc-n{overflow:visible}
+:root[data-skin="mb"] .mc-bd{font-size:11px;margin-left:3px}}
+:root[data-skin="mb"] .mcard .mc-n{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;row-gap:0}
+:root[data-skin="mb"] .mc-nm{white-space:nowrap}
+:root[data-skin="mb"] .mc-bd{margin-left:0}
 </style>
 </head>
 <body>
@@ -2881,11 +2890,12 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       /* 낮은 카드: 왼쪽 얼굴, 오른쪽에 이름 · 자리 · 생일 세 줄.
          역할 표: PC는 이름 줄 오른쪽, 휴대폰은 얼굴 동그라미 위에 붙여서 (얼굴+표 한 덩어리와 글 세 줄의 위아래를 맞춰요) */
       h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
-      h("b",{class:"mc-n"},mb.name,me?h("span",{class:"mc-me",text:"나"}):mb.nick?h("small",{text:mb.nick}):mb.title?h("small",{text:mb.title}):null),
+      /* 생일은 이름 옆에 작게: 김하늘 (🎂3.14) */
+      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),bdayText(mb)?h("span",{class:"mc-bd","aria-label":`생일 ${bdayText(mb)}`,text:`(🎂${bdayText(mb).replace(/(\d+)월\s*(\d+)일/,"$1.$2")})`}):null,me?h("span",{class:"mc-me",text:"나"}):mb.nick?h("small",{text:mb.nick}):mb.title?h("small",{text:mb.title}):null),
       h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
       /* 역할 · 생일: PC에서는 각자 자리(이름 줄 오른쪽, 자리 줄 오른쪽), 휴대폰에서는 셋째 줄에 나란히 (넘치면 다음 줄) */
-      (mb.role||bdayText(mb))?h("span",{class:"mc-x"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
-        bdayText(mb)?h("span",{class:"mc-b","aria-label":`생일 ${bdayText(mb)}`},icon("cake","ic xs"),bdayText(mb).replace(/(\d+)월\s*(\d+)일/,"$1.$2")):null):null];
+      mb.role?h("span",{class:"mc-x"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
+null):null];
     const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"");
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
