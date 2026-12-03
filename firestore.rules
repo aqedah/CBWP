@@ -37,6 +37,21 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // 미리 초대: 리더(또는 관리자)가 invites/{팀}_{구글 메일}에 권한과 명단 사람을 적어 두면, 그 메일로 로그인한 사람이 신청 없이 바로 승인된 문서를 만들 수 있어요
+    function invitePath(team) { return /databases/$(database)/documents/invites/$(team + '_' + request.auth.token.email.lower()); }
+    function invited(d) { return d.status == 'ok' && request.auth.token.email_verified == true && exists(invitePath(d.team))
+      && get(invitePath(d.team)).data.level == d.level && get(invitePath(d.team)).data.memberId == d.memberId; }
+    match /invites/{id} {
+      allow get: if signedIn() && (resource == null || resource.data.email == request.auth.token.email.lower() || canLead(resource.data.team));
+      allow list: if canLead(resource.data.team);
+      allow create, update: if canLead(request.resource.data.team)
+        && id == request.resource.data.team + '_' + request.resource.data.email
+        && request.resource.data.level in ['member', 'team', 'lead']
+        && (request.resource.data.level != 'lead' || hasUnlock('admin'))
+        && (resource == null || resource.data.level != 'lead' || hasUnlock('admin'));
+      allow delete: if signedIn() && (resource.data.email == request.auth.token.email.lower() || canLead(resource.data.team));
+    }
+
     // 들어오기 신청: 구글 계정으로만, 자기 문서 하나(uid_팀)만, '기다림 · 팀원'으로만 만들어요.
     // 승인 · 거절 · 권한 바꾸기는 그 팀 리더(또는 관리자). 리더로 올리고 내리는 일은 관리자만.
     match /joins/{id} {
@@ -46,8 +61,7 @@ service cloud.firestore {
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && id == request.auth.uid + '_' + request.resource.data.team
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'wait'
-        && request.resource.data.level == 'member'
+        && ((request.resource.data.status == 'wait' && request.resource.data.level == 'member') || invited(request.resource.data))
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20;
