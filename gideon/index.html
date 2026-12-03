@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#151917" media="(prefers-color-scheme: dark)">
 <title>기드온미니스트리</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1022,11 +1023,12 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word-when .dday{background:var(--sun-wash)}
 :root[data-skin="mb"] #splash{background:var(--sun-wash)}
 :root[data-skin="mb"] body:has(.gate.login){background:var(--sun-wash)}
-:root[data-skin="mb"] .wb-r.now,:root[data-skin="mb"] .wb-r.now:hover{background:var(--sun-wash)}
+:root[data-skin="mb"] .wb-r.now,:root[data-skin="mb"] .wb-r.now:hover{background:var(--brand-wash)}
 :root[data-skin="mb"] .wb-r:hover{background:#F3F2EC}
 :root[data-skin="mb"] .setpv{background:var(--fill2)}
 :root[data-skin="mb"] .btn.sm.pri:disabled{background:var(--band);border-color:var(--band)}
-@media (min-width:900px){:root[data-skin="mb"] .navb.on{background:var(--sun-wash)}}
+@media (min-width:900px){:root[data-skin="mb"] #bnav .navb.on{background:var(--brand-wash);color:var(--brand-tx);font-weight:700}
+:root[data-skin="mb"] #bnav .navb.on .ic{color:var(--brand-tx)}}
 :root[data-skin="mb"] .topbar{position:sticky;top:0;z-index:35;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:calc(env(safe-area-inset-top,0px) + 4px) 10px 4px 16px;background:var(--paper);border-bottom:1px solid var(--band)}
 :root[data-skin="mb"] .tb-brand{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 0;border:0;background:none;color:var(--ink)}
 :root[data-skin="mb"] .tb-brand b{font-size:16px;font-weight:700;letter-spacing:-.02em}
@@ -1385,6 +1387,24 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .sec.nextwk .nx-wk{margin-top:12px}
 :root[data-skin="mb"] #main{overflow-x:clip}
 :root[data-skin="mb"] #main.slide-l>.topbar,:root[data-skin="mb"] #main.slide-r>.topbar{animation:none!important}
+:root[data-skin="mb"] .word-by{margin:6px 0 0;font-size:13px;font-weight:600;opacity:.88}
+:root[data-skin="mb"] .xl-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+:root[data-skin="mb"] .xl-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:112px;padding:16px;border:1.5px dashed var(--rule);border-radius:14px;background:var(--fill2);color:var(--ink);text-align:center;cursor:pointer}
+:root[data-skin="mb"] .xl-drop .ic{width:22px;height:22px;color:var(--brand-tx)}
+:root[data-skin="mb"] .xl-drop b{font-size:15px;word-break:break-all}
+:root[data-skin="mb"] .xl-drop span{font-size:13px;color:var(--mute)}
+:root[data-skin="mb"] .xl-drop:hover,:root[data-skin="mb"] .xl-drop.over{border-color:var(--brand);background:var(--brand-wash)}
+:root[data-skin="mb"] .xl-file:focus-visible+.xl-drop{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-skin="mb"] .xl-list{max-height:280px;overflow:auto;margin-top:8px;border-top:1px solid var(--band)}
+:root[data-skin="mb"] .xl-list:empty{display:none}
+:root[data-skin="mb"] .xl-r{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:8px;align-items:center;min-height:36px;border-bottom:1px solid var(--band);font-size:13px}
+:root[data-skin="mb"] .xl-r b{font-weight:700}
+:root[data-skin="mb"] .xl-r span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root[data-skin="mb"] .xl-r span:nth-of-type(3){color:var(--mute)}
+:root[data-skin="mb"] .xl-r span.bad{color:var(--seal)}
+:root[data-skin="mb"] .xl-r i{font-style:normal;font-size:11px;font-weight:700;color:var(--seal)}
+:root[data-skin="mb"] .xl-r.off{color:var(--mute)}
+:root[data-skin="mb"] .wb-d{padding-left:18px}
 </style>
 </head>
 <body>
@@ -1548,7 +1568,7 @@ function subscribe(){if(DEMO||S.offs.length)return;const db=P.fs;let n=0;
   let f1=0,f2=0,f3=0;
   S.offs.push(db.collection("members").where("team","==",TEAM).onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));f1++?renderSoft():first();},onErr));
   S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.all=s.docs.map(d=>({id:d.id,...d.data()}));split();f2++?renderSoft():first();},onErr));
-  S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=d.exists?d.data():{};f3++?renderSoft():first();},onErr));}
+  S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=d.exists?d.data():{};syncSermons();f3++?renderSoft():first();},onErr));}
 
 /* ---------- 멤버 ---------- */
 const TIERS=["정회원","준회원","임시","게스트","휴면","직접입력"];
@@ -2582,8 +2602,9 @@ const CBSR_BASE="https://aqedah.github.io/CBSR/img/g/";
 const picUrl=id=>id?((window.GDN_PICS&&window.GDN_PICS[id])||(CBSR_BASE+id+".jpg")):"";
 const canWord=()=>isAdmin();
 const wordOf=d=>(S.words&&S.words[d])||null;
-/* "요 15:1-8" · "요한복음 15장 1~8절" · "시 23" → {b:책 번호, ch:장, v1, v2, text:"요한복음 15:1–8"} */
+/* "요 15:1-8" · "요한복음 15장 1~8절" · "시 23" · "잠언"(책 이름만) → {b:책 번호, ch:장(책 이름만이면 0), v1, v2, text:"요한복음 15:1–8"} */
 function parseRef(s){s=String(s||"").trim().replace(/\s+/g," ");if(!s)return null;
+  const bk=s.match(/^([가-힣]+)$/);if(bk){let b=BOOKS.findIndex(x=>x[0]===bk[1]||x[1]===bk[1]);if(b<0&&bk[1].length>=2)b=BOOKS.findIndex(x=>x[0].startsWith(bk[1]));return b<0?null:{b,ch:0,v1:0,v2:0,text:BOOKS[b][0]};}
   const m=s.match(/^([가-힣]+)\s*(\d+)\s*(?:[:장편]\s*(\d+)?(?:\s*[-–~]\s*(\d+))?\s*절?)?(.*)$/);if(!m)return null;
   let b=BOOKS.findIndex(x=>x[0]===m[1]||x[1]===m[1]);if(b<0&&m[1].length>=2)b=BOOKS.findIndex(x=>x[0].startsWith(m[1]));if(b<0)return null;
   const ch=+m[2],v1=m[3]?+m[3]:0,v2=m[4]?+m[4]:0,rest=(m[5]||"").trim();
@@ -2591,7 +2612,7 @@ function parseRef(s){s=String(s||"").trim().replace(/\s+/g," ");if(!s)return nul
 /* 본문에 어울리는 CBSR 그림들: 그 장을 다룬 카드 → 그 장이 든 날의 다른 카드 → 같은 책의 가까운 장 → 두루 쓰는 배경 */
 function cbsrCands(ref){let out;const rows=ref?CBSR_IDX.filter(r=>r[0]===ref.b):[];
   if(!rows.length)out=CBSR_GENERIC.slice();
-  else{const gap=r=>ref.ch<r[1]?r[1]-ref.ch:ref.ch>r[2]?ref.ch-r[2]:0;const best=Math.min(...rows.map(gap));const exact=[],rest=[];
+  else{const gap=r=>!ref.ch?0:ref.ch<r[1]?r[1]-ref.ch:ref.ch>r[2]?ref.ch-r[2]:0;const best=Math.min(...rows.map(gap));const exact=[],rest=[];
     for(const r of rows.filter(r=>gap(r)===best))for(const t of r[3].split(",")){const[g,c]=t.split("@");(c&&+c===ref.ch?exact:rest).push(g);}
     out=[...new Set([...exact,...rest])];}
   /* 체험판은 넣어 둔 그림 몇 장만 써요. 맞는 그림이 없으면 본문에 따라 돌려 가며 보여 줘요 (실제 앱은 CBSR 그림 전체에서 골라요) */
@@ -2607,83 +2628,126 @@ function wordCard(d0,dleft){const w=wordOf(d0);const has=!!(w&&(w.passage||w.tit
     canWord()&&isPC()?h("button",{type:"button",class:"word-edit",text:has?"말씀 고치기":"말씀 넣기",onclick:()=>openPlan(d0)}):null].filter(Boolean);
   return h("section",{class:"word"+(has?"":" none")+(right?" split":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
-      has?h("div",{class:"word-tx"},w.passage?h("p",{class:"word-ref",text:w.passage}):null,w.title?h("h2",{class:"word-title",text:w.title}):null):h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"})),has?null:logoSvg("sym","logo word-mark"),right);}
+      has?h("div",{class:"word-tx"},w.passage?h("p",{class:"word-ref",text:w.passage}):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by",text:w.preacher||w.note}):null):h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"})),has?null:logoSvg("sym","logo word-mark"),right);}
 
 /* =========================================================
-   설교 계획 작업대 (목사님 전용)
-   CBSR 통독표 작업대와 같은 방식이에요. 주일마다 본문 · 제목을 몇 해 앞까지 적어 두고(이 기기에 임시로 남아요),
-   「커밋」을 누르면 GitHub의 gideon/sermons.json 한 파일에 올라가서 팀원들 홈에 적용돼요.
-   토큰이 있는 사람(목사님)만 커밋할 수 있으니, 리더 · 인도자 · 팀원은 고칠 수 없어요.
-   파일 모양: {plan:"gideon-sermons", updated:"…", sundays:{"2027-01-03":{passage,title,img?,note?}}}
+   설교 계획 작업대 (목사님 전용, PC)
+   주일마다 본문 · 제목 · 설교자를 몇 해 앞까지 적어 둬요. 엑셀(주차 / 본문 / 제목 / 설교자)로 출력하고, 고쳐서 다시 입력할 수 있어요.
+   적은 것은 바로 앱 저장소(teams/팀 문서의 sermons 목록)에 저장되고, 팀원들 홈에 곧바로 보여요. 커밋이나 토큰은 쓰지 않아요.
+   본문은 "잠언"처럼 책 이름만 적어도 돼요 (그림은 그 책에서 골라요).
+   저장 모양: sermons:[{date:"2027-01-03",passage,title,preacher?,img?}] (목록이라 통째로 바뀌어서, 지운 주일이 남지 않아요)
    ========================================================= */
-const SERMON={repo:"aqedah/CBWP",path:"gideon/sermons.json",branch:"main"};
-const WB={year:0,open:"",jump:"",focus:"",draft:null,busy:false,at:0};
-const WF=["passage","title","img","note"];
-const wbEmpty=x=>!x||!(x.passage||x.title||x.note);
-const wbSame=(a,b)=>(wbEmpty(a)&&wbEmpty(b))||WF.every(k=>((a&&a[k])||"")===((b&&b[k])||""));
-const wbRow=d=>{const x=(WB.draft&&WB.draft[d])||{};return{passage:x.passage||"",title:x.title||"",img:x.img||"",note:x.note||""};};
-function wbDraft(){if(!WB.draft){const saved=DEMO?null:store.get("gdn-sermon-draft",null);WB.draft=saved&&typeof saved==="object"?saved:clone(S.words||{});}return WB.draft;}
-const wbKeep=()=>{if(!DEMO)store.set("gdn-sermon-draft",WB.draft);};
-const wbChanged=()=>{const dr=wbDraft(),ws=S.words||{};return[...new Set([...Object.keys(dr),...Object.keys(ws)])].filter(d=>!wbSame(dr[d],ws[d])).sort();};
-const wbClean=o=>{const out={};for(const d of Object.keys(o).sort()){const x=o[d];if(wbEmpty(x))continue;const r={};for(const k of WF)if(x[k])r[k]=x[k];out[d]=r;}return out;};
-const wbPut=(d,x)=>{wbDraft();if(wbEmpty(x))delete WB.draft[d];else WB.draft[d]=x;wbKeep();};
+const WB={year:0,open:"",jump:"",focus:"",draft:null,busy:false,at:0,wait:false};
+const WF=["passage","title","preacher","img"];
+const wbEmpty=x=>!x||!(x.passage||x.title||x.preacher||x.note);
+const wbRow=d=>{const x=(WB.draft&&WB.draft[d])||{};return{passage:x.passage||"",title:x.title||"",preacher:x.preacher||x.note||"",img:x.img||""};};
+function wbDraft(){if(!WB.draft)WB.draft=clone(S.words||{});return WB.draft;}
+const wbClean=o=>{const out={};for(const d of Object.keys(o).sort()){const x=o[d];if(wbEmpty(x))continue;const r={};const v={...x,preacher:x.preacher||x.note||""};for(const k of WF)if(v[k])r[k]=v[k];out[d]=r;}return out;};
+/* 앱 저장소 ↔ 화면: 목록으로 저장하고, 화면에서는 날짜로 찾아 써요 */
+const sermonsToList=o=>Object.keys(o).sort().map(d=>({date:d,...o[d]}));
+const sermonsFromList=a=>{const o={};for(const x of a||[])if(x&&x.date){const{date,...rest}=x;o[date]=rest;}return o;};
 const yearSundays=y=>Array.from({length:12},(_,i)=>sundaysOf(`${y}-${pad(i+1)}`));
-const b64=s=>btoa(unescape(encodeURIComponent(s))),unb64=s=>decodeURIComponent(escape(atob(String(s||"").replace(/\n/g,""))));
-function openPlan(d){d=d||nextSunday();WB.year=+d.slice(0,4);WB.open=d;WB.jump=d;setTab("word");}
-/* GitHub 연결 값. 토큰은 이 기기에만 남고, 같은 주소(aqedah.github.io)의 CBSR 작업대에 넣어 둔 토큰이 있으면 그것을 같이 써요 */
-function gitCfg(){const c=store.get("gdn-git",{})||{};let tk=c.token||"";if(!tk){try{tk=localStorage.getItem("cbsr_git_token")||"";}catch(e){}}
-  return{repo:c.repo||SERMON.repo,path:c.path||SERMON.path,branch:c.branch||SERMON.branch,token:tk};}
-function gitModal(after){const c=gitCfg();const own=!!(store.get("gdn-git",{})||{}).token;
-  const F=(id,l,v,ph,type)=>{const el=h("input",{type:type||"text",id,value:DEMO&&id==="git-token"?"":v,placeholder:ph,autocomplete:"off",spellcheck:"false",disabled:DEMO});return[h("div",{class:"field"},h("label",{for:id,text:l}),el),el];};
-  const[f1,repo]=F("git-repo","저장소",c.repo,SERMON.repo),[f2,path]=F("git-path","파일",c.path,SERMON.path),[f3,br]=F("git-branch","가지",c.branch,SERMON.branch),[f4,tok]=F("git-token","토큰",c.token,"github_pat_…","password");
-  const st=h("p",{class:"hint",role:"status"});
-  const save=()=>{const v={repo:repo.value.trim()||SERMON.repo,path:path.value.trim()||SERMON.path,branch:br.value.trim()||SERMON.branch,token:tok.value.trim()};
-    if(!v.token){st.textContent="토큰 칸이 비어 있어요.";return tok.focus();}store.set("gdn-git",v);x.close();if(after)after();else toast("GitHub 연결을 저장했어요");};
-  const load=async()=>{st.textContent="불러오는 중이에요.";try{const got=await gitRead({...gitCfg(),token:tok.value.trim()||c.token});S.words=got.sundays;WB.draft=clone(S.words);wbKeep();store.set("gdn-sermons",{updated:got.updated,sundays:S.words});x.close();toast("GitHub에 있는 계획을 불러왔어요");render();}
-    catch(e){st.textContent=gitWhy(e);}};
-  const x=modal("GitHub 연결",h("div",{class:"panel-body"},
-    h("p",{class:"note",style:"margin-bottom:14px",text:DEMO?"체험판에서는 연결하지 않아요. 「커밋」을 누르면 이 창에서만 바로 적용돼요.\n실제 앱에서는 목사님이 여기에 토큰을 한 번 넣어 두면, 그 뒤로는 「커밋」만 누르면 돼요.":"토큰은 이 기기에만 남아요. 「커밋」을 누르면 아래 파일 하나에 설교 계획 전체를 올려요."}),
-    f1,f2,f3,f4,h("p",{class:"hint",text:DEMO?"CBSR 통독표 작업대에서 쓰는 토큰에 CBWP 저장소만 더 넣으면 같은 토큰으로 돼요.":!own&&c.token?"CBSR 작업대에 넣어 둔 토큰을 가져왔어요. 이 토큰에 CBWP 저장소(Contents: Read and write)가 들어 있어야 해요.":"GitHub → Settings → Developer settings → Fine-grained token에서 CBWP 저장소, Contents: Read and write로 만들어요."}),st),
-    DEMO?[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]:[h("button",{class:"btn",text:"GitHub에서 불러오기",onclick:load}),h("button",{class:"btn pri",text:after?"저장하고 커밋":"저장",onclick:save})]);}
-const gitWhy=e=>{const s=String((e&&e.message)||e);return s==="401"?"토큰이 맞지 않거나 기한이 지났어요. 「GitHub 연결」에서 토큰을 다시 넣어 주세요.":s==="403"||s==="404"?"이 토큰으로는 저장소에 쓸 수 없어요. 토큰에 CBWP 저장소(Contents: Read and write)를 넣어 주세요.":s==="409"?"다른 기기에서 먼저 커밋했어요. 한 번 더 눌러 주세요.":navigator.onLine===false?"인터넷에 연결되어 있지 않아요.":"GitHub에 닿지 못했어요. 잠시 뒤 다시 눌러 주세요.";};
-async function gitRead(c){const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${c.path}?ref=${encodeURIComponent(c.branch)}`,{headers:{Accept:"application/vnd.github+json",...(c.token?{Authorization:"Bearer "+c.token}:{})},cache:"no-store"});
-  if(r.status===404)return{sha:"",sundays:{},updated:""};if(!r.ok)throw new Error(String(r.status));const j=await r.json();let o={};try{o=JSON.parse(unb64(j.content));}catch(e){}
-  return{sha:j.sha,sundays:(o&&o.sundays)||{},updated:(o&&o.updated)||""};}
-/* 커밋: 내가 고친 주일만 내 것으로 덮고, 나머지는 GitHub에 있는 그대로 둬요 (다른 기기에서 고친 것을 지우지 않게) */
-async function wbCommit(){const ch=wbChanged();if(!ch.length||WB.busy)return;
-  if(DEMO){S.words=wbClean(WB.draft);WB.draft=clone(S.words);WB.at=Date.now();toast(`${ch.length}주를 커밋했어요. 홈에 바로 적용됐어요`);return render();}
-  const c=gitCfg();if(!c.token)return gitModal(wbCommit);
-  WB.busy=true;render();
-  try{const remote=await gitRead(c);const mine=wbClean(WB.draft);const out={...remote.sundays};for(const d of ch){if(mine[d])out[d]=mine[d];else delete out[d];}
-    const updated=new Date().toISOString();const body={message:`설교 계획 ${ch.length}주 (${updated.slice(0,16).replace("T"," ")})`,content:b64(JSON.stringify({plan:"gideon-sermons",updated,sundays:wbClean(out)},null,1)+"\n"),branch:c.branch};if(remote.sha)body.sha=remote.sha;
-    const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${c.path}`,{method:"PUT",headers:{Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});
-    if(!r.ok)throw new Error(String(r.status));
-    S.words=wbClean(out);WB.draft=clone(S.words);store.del("gdn-sermon-draft");store.set("gdn-sermons",{updated,sundays:S.words});WB.at=Date.now();WB.busy=false;
-    toast(`${ch.length}주를 커밋했어요. 1~2분 뒤 팀원들 홈에 보여요`,4200);render();}
-  catch(e){console.error(e);WB.busy=false;render();toast(gitWhy(e),4200);}}
-/* 팀원들 앱: 공개된 sermons.json을 읽어요 (이 기기에 남겨 둔 것보다 새것일 때만 바꿈) */
-async function loadSermons(){if(DEMO)return;const had=store.get("gdn-sermons",null);if(had&&had.sundays){S.words=had.sundays;}
-  try{const r=await fetch("sermons.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-    if(!had||String(j.updated||"")>=String(had.updated||"")){S.words=j.sundays||{};store.set("gdn-sermons",{updated:j.updated||"",sundays:S.words});renderSoft();}}catch(e){}}
-/* 한꺼번에 붙여넣기: 한 줄에 한 주일. 본문과 제목 사이는 탭(엑셀에서 복사) · 빗금(/) · 세로줄(|) */
+let wbTimer=0;
+/* 고칠 때마다 1초쯤 뒤에 저장해요 (글자를 칠 때마다 저장하지 않게) */
+const wbPut=(d,x)=>{wbDraft();if(wbEmpty(x))delete WB.draft[d];else WB.draft[d]=x;WB.wait=true;clearTimeout(wbTimer);wbTimer=setTimeout(wbSave,1000);};
+async function wbSave(){clearTimeout(wbTimer);if(WB.busy){wbTimer=setTimeout(wbSave,600);return;}WB.busy=true;WB.wait=false;
+  const clean=wbClean(WB.draft||{});S.words=clean;
+  try{const r=await DB.set(`teams/${TEAM}`,{sermons:sermonsToList(clean),sermonsAt:Date.now()},true);WB.at=Date.now();WB.busy=false;if(r==="wait")toast("인터넷이 연결되면 저장돼요");}
+  catch(e){console.error(e);WB.busy=false;WB.wait=true;toast("저장하지 못했어요. 잠시 뒤 다시 고쳐 주세요",4200);}
+  if(WB.paint)WB.paint();}
+/* 팀 문서가 바뀌면(다른 기기에서 저장) 홈 자료도 바꿔요. 작업대에서 고치는 중이면 그대로 둬요 */
+function syncSermons(){if(Array.isArray(S.cfg.sermons)){S.words=sermonsFromList(S.cfg.sermons);if(!WB.wait&&!WB.busy)WB.draft=null;}}
+const openPlan=d=>{d=d||nextSunday();WB.year=+d.slice(0,4);WB.open=d;WB.jump=d;setTab("word");};
+
+/* ---------- 주차 칸 읽기 ----------
+   2027-01-03 · 2027.1.3 · 1/3 · 1월 3일 · 엑셀 날짜 → 그 주의 주일 (주일이 아니면 그 주 주일로 맞춤)
+   1 · 1주 · 1주차 → 그해 첫째 주일부터 셈 · 1월 1주 / 1월 첫째 주 → 그달 첫째 주일 */
+const ORD={"첫":1,"첫째":1,"둘째":2,"셋째":3,"넷째":4,"다섯째":5};
+function snapSun(y,m,d){const dt=new Date(y,m-1,d);if(isNaN(dt)||dt.getMonth()!==m-1)return"";dt.setDate(dt.getDate()+((7-dt.getDay())%7));return ymd(dt);}
+function sunOfCell(v,year){if(v==null||v==="")return"";
+  if(v instanceof Date)return isNaN(v)?"":snapSun(v.getFullYear(),v.getMonth()+1,v.getDate());
+  if(typeof v==="number"){if(v>20000){const dt=new Date(Math.round((v-25569)*864e5));return snapSun(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate());}v=String(v);}
+  const s=String(v).trim().replace(/\s+/g," ");let m;
+  if((m=s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?(?:\s*\(.\))?$/)))return snapSun(+m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{1,2})\s*[./월]\s*(\d{1,2})\s*일?\.?(?:\s*\(.\))?$/)))return snapSun(year,+m[1],+m[2]);
+  if((m=s.match(/^(\d{1,2})\s*월\s*(\d|첫째|첫|둘째|셋째|넷째|다섯째)\s*(?:째\s*)?주(?:차|일)?$/))){const n=ORD[m[2]]||+m[2];const ds=sundaysOf(`${year}-${pad(+m[1])}`);return ds[n-1]||"";}
+  if((m=s.match(/^(\d{1,2})\s*(?:주\s*차?|주일)?$/))){const n=+m[1];const all=yearSundays(year).flat();return all[n-1]||"";}
+  return"";}
+/* 표(엑셀 · 붙여넣기)의 줄들 → 주일별 계획. 머리줄(주차 · 본문 · 제목 · 설교자)이 있으면 그 순서를 따르고, 없으면 그 순서로 봐요 */
+const HEAD={week:/^(주차|주|날짜|일자|주일)$/,passage:/^(본문|말씀|성경)$/,title:/^(제목|설교\s*제목)$/,preacher:/^(설교자|설교|강사)$/};
+function planRows(table,year){const rows=table.map(r=>(r||[]).map(c=>c instanceof Date||typeof c==="number"?c:String(c==null?"":c).trim()));
+  let col={week:0,passage:1,title:2,preacher:3},start=0;
+  const hi=rows.findIndex(r=>r.some(c=>typeof c==="string"&&(HEAD.week.test(c)||HEAD.passage.test(c))));
+  if(hi>=0&&hi<5){const r=rows[hi];const f=k=>r.findIndex(c=>typeof c==="string"&&HEAD[k].test(c.replace(/\s/g,"")));const c2={week:f("week"),passage:f("passage"),title:f("title"),preacher:f("preacher")};
+    if(c2.passage>=0||c2.title>=0){col=c2;start=hi+1;}}
+  /* 연도 없이 적은 줄(1/3, 1월 첫째 주, 4주차)은 바로 위에서 연도를 적은 줄의 해로 봐요. 그런 줄이 없으면 고른 해 */
+  const yOf=v=>v instanceof Date?v.getFullYear():typeof v==="number"&&v>20000?new Date(Math.round((v-25569)*864e5)).getUTCFullYear():(String(v).trim().match(/^(\d{4})\s*[-./년]/)||[])[1];
+  {const f=rows.slice(start).map(r=>col.week>=0?r[col.week]:"").find(v=>v!==""&&v!=null&&yOf(v));if(f)year=+yOf(f);}
+  const out=[];const seen={};
+  for(let i=start;i<rows.length;i++){const r=rows[i];const g=k=>col[k]>=0?r[col[k]]:"";const txt=k=>{const v=g(k);return v==null?"":String(v).trim();};
+    const wk=g("week"),raw=txt("passage"),title=txt("title"),preacher=txt("preacher");
+    if(!raw&&!title&&!preacher&&(wk===""||wk==null))continue;
+    if(wk!==""&&wk!=null&&yOf(wk))year=+yOf(wk);const d=sunOfCell(wk,year);const ref=parseRef(raw);
+    out.push({line:i+1,wk:wk instanceof Date?ymd(wk):String(wk==null?"":wk),d,passage:ref?ref.text:raw,title,preacher,badRef:!!raw&&!ref,badWeek:!d,dup:!!(d&&seen[d])});if(d)seen[d]=1;}
+  return out;}
+/* 엑셀 읽기 도구는 처음 쓸 때만 받아요 */
+let xlsxP=null;
+const loadXlsx=()=>window.XLSX?Promise.resolve(window.XLSX):(xlsxP=xlsxP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=()=>window.XLSX?ok(window.XLSX):no(new Error("xlsx"));s.onerror=()=>{xlsxP=null;no(new Error("xlsx"));};document.head.append(s);}));
+async function readSheet(file){const X=await loadXlsx();const buf=await file.arrayBuffer();const wb=X.read(buf,{type:"array",cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
+  return X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});}
+/* 엑셀 출력: 적어 둔 주일만 (모든 해). 아무것도 없으면 머리줄(주차 · 본문 · 제목 · 설교자)만 나와요. 받은 파일에 적어서 「엑셀 입력」으로 다시 넣을 수 있어요 */
+async function wbExport(){try{const X=await loadXlsx();const dr=wbDraft();const ds=Object.keys(dr).filter(d=>!wbEmpty(dr[d])).sort();
+    const aoa=[["주차","본문","제목","설교자"],...ds.map(d=>{const r=wbRow(d);return[d,r.passage,r.title,r.preacher];})];
+    const ws=X.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:12},{wch:22},{wch:30},{wch:14}];const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"설교 계획");
+    X.writeFile(wb,"기드온 설교 계획.xlsx");toast(ds.length?`${ds.length}주를 엑셀로 출력했어요`:"빈 양식을 출력했어요");}
+  catch(e){console.error(e);toast("엑셀을 만들지 못했어요. 인터넷 연결을 확인해 주세요",4200);}}
+/* 엑셀 입력: 파일을 고르면 무엇이 들어갈지 먼저 보여 주고, 「넣기」를 누르면 저장해요 */
+function excelModal(){let rows=[];
+  const file=h("input",{type:"file",id:"xl-file",accept:".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",class:"xl-file"});
+  const pick=h("label",{for:"xl-file",class:"xl-drop"},icon("plus"),h("b",{text:"엑셀 파일 고르기"}),h("span",{text:"또는 여기에 끌어다 놓기"}));
+  const st=h("p",{class:"hint",role:"status"});const list=h("div",{class:"xl-list"});
+  const go=h("button",{class:"btn pri",text:"넣기",disabled:true,onclick:()=>{const ok=rows.filter(r=>r.d&&!r.dup);if(!ok.length)return;
+    for(const r of ok){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,preacher:r.preacher||cur.preacher,img:r.passage===cur.passage?cur.img:""});}
+    wbSave();x.close();const ys=[...new Set(ok.map(r=>+r.d.slice(0,4)))];WB.year=ys[0];WB.open=ok[0].d;WB.jump=ok[0].d;
+    toast(`${ok.length}주를 넣었어요. 팀원들 홈에 바로 보여요`,3600);render();}});
+  const show=()=>{const ok=rows.filter(r=>r.d&&!r.dup);const badW=rows.filter(r=>!r.d).length;const dup=rows.filter(r=>r.dup).length;const badR=rows.filter(r=>r.d&&r.badRef).length;const over=ok.filter(r=>!wbEmpty(WB.draft[r.d])).length;
+    go.disabled=!ok.length;go.textContent=ok.length?`${ok.length}주 넣기`:"넣기";
+    st.textContent=!rows.length?"읽을 줄이 없어요. 첫 시트에 주차 / 본문 / 제목 / 설교자 순서로 적어 주세요.":
+      [`${ok.length}주를 넣어요.`,over?`이미 적힌 ${over}주는 엑셀 것으로 바꿔요.`:"",badW?`주차를 알아보지 못한 줄 ${badW}개는 빼요.`:"",dup?`같은 주일이 두 번 나온 줄 ${dup}개는 빼요.`:"",badR?`책 이름을 알아보지 못한 본문 ${badR}개는 적은 그대로 넣어요.`:""].filter(Boolean).join(" ");
+    list.replaceChildren(...rows.slice(0,80).map(r=>h("div",{class:"xl-r"+(r.d&&!r.dup?"":" off")},
+      h("b",{text:r.d?`${+r.d.slice(5,7)}.${pad(+r.d.slice(8))}`:r.wk||"주차 없음"}),h("span",{class:r.badRef?"bad":"",text:r.passage||"—"}),h("span",{text:r.title||"—"}),h("span",{text:r.preacher||""}),
+      r.d&&!r.dup?null:h("i",{text:r.dup?"겹침":"주차?"}))),rows.length>80?h("p",{class:"hint",text:`외 ${rows.length-80}줄`}):"");};
+  const take=async f=>{if(!f)return;pick.querySelector("b").textContent=f.name;st.textContent="읽는 중이에요.";list.replaceChildren();
+    try{rows=planRows(await readSheet(f),WB.year);show();}catch(e){console.error(e);rows=[];go.disabled=true;st.textContent=String(e&&e.message)==="xlsx"?"엑셀 읽기 도구를 받지 못했어요. 인터넷 연결을 확인해 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx)이나 CSV 파일인지 확인해 주세요.";}};
+  file.addEventListener("change",()=>take(file.files[0]));
+  pick.addEventListener("dragover",e=>{e.preventDefault();pick.classList.add("over");});pick.addEventListener("dragleave",()=>pick.classList.remove("over"));
+  pick.addEventListener("drop",e=>{e.preventDefault();pick.classList.remove("over");take(e.dataTransfer.files[0]);});
+  const x=modal("엑셀 입력",h("div",{class:"panel-body"},
+    h("p",{class:"note",style:"margin-bottom:12px",text:"첫 시트의 네 칸을 읽어요: 주차 · 본문 · 제목 · 설교자. 주차는 날짜(2027-01-03, 1/3)나 몇째 주(1주차, 1월 첫째 주)로 적어요. 본문은 \"잠언\"처럼 책 이름만 적어도 돼요."}),
+    file,pick,st,list),
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),go],{guard:true});}
+/* 한꺼번에 붙여넣기: 엑셀에서 여러 줄을 복사해 본문 칸에 붙이면 열려요. 주차 칸까지 복사했으면 그 날짜에, 아니면 고른 주일부터 차례로 */
 function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=WB.year;y<=WB.year+3;y++)all.push(...yearSundays(y).flat());
   const firstEmpty=all.find(d=>d>=(WB.year===+next.slice(0,4)?next:`${WB.year}-01-01`)&&wbEmpty(WB.draft[d]))||all[0];
   const from=h("select",{id:"ps-from",value:startD||firstEmpty},yearSundays(WB.year).flat().map(d=>h("option",{value:d,text:`${+d.slice(5,7)}월 ${+d.slice(8)}일${wbEmpty(WB.draft[d])?"":" (적혀 있음)"}`})));
-  const ta=h("textarea",{id:"ps-text",rows:"9",placeholder:"요 1:1-18 / 말씀이 육신이 되어\n요 1:19-34 / 하나님의 어린 양\n요 2:1-11 / 가나의 혼인 잔치",spellcheck:"false",value:text||""});
+  const ta=h("textarea",{id:"ps-text",rows:"9",placeholder:"요 1:1-18 / 말씀이 육신이 되어 / 이삭 목사\n요 1:19-34 / 하나님의 어린 양\n잠언 / 지혜의 길",spellcheck:"false",value:text||""});
   const st=h("p",{class:"hint",role:"status"});
-  const read=()=>{const start=all.indexOf(from.value);const lines=ta.value.replace(/\r/g,"").split("\n");while(lines.length&&!lines[lines.length-1].trim())lines.pop();
-    return lines.map((ln,i)=>{const d=all[start+i];if(!d||!ln.trim())return null;const parts=ln.split(/\t|\s*[\/|]\s*/);const raw=(parts[0]||"").trim();const r=parseRef(raw);
-      return{d,passage:r?r.text:raw,title:(parts[1]||"").trim(),note:parts.slice(2).join(" ").trim(),bad:!!raw&&!r};}).filter(Boolean);};
-  const paint=()=>{const rows=read();if(!rows.length){st.textContent="";return;}const over=rows.filter(x=>!wbEmpty(WB.draft[x.d])).length;const bad=rows.filter(x=>x.bad).length;const a=rows[0].d,z=rows[rows.length-1].d;
+  const read=()=>{const lines=ta.value.replace(/\r/g,"").split("\n");while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+    const cells=lines.map(ln=>ln.trim()?(ln.includes("\t")?ln.split("\t"):ln.split(/\s*[\/|]\s*/)):[]);
+    const dated=cells.filter(c=>c.length).every(c=>sunOfCell(c[0],WB.year)&&c.length>=2&&!parseRef((c[0]||"").trim()));
+    const start=all.indexOf(from.value);
+    return cells.map((c,i)=>{if(!c.length)return null;let d,p;if(dated){d=sunOfCell(c[0],WB.year);p=c.slice(1);}else{d=all[start+i];p=c;}if(!d)return null;
+      const raw=(p[0]||"").trim();const r=parseRef(raw);return{d,passage:r?r.text:raw,title:(p[1]||"").trim(),preacher:p.slice(2).join(" ").trim(),bad:!!raw&&!r,dated};}).filter(Boolean);};
+  const paint=()=>{const rows=read();from.disabled=!!(rows[0]&&rows[0].dated);if(!rows.length){st.textContent="";return;}const over=rows.filter(x=>!wbEmpty(WB.draft[x.d])).length;const bad=rows.filter(x=>x.bad).length;const a=rows[0].d,z=rows[rows.length-1].d;
     st.textContent=`${rows.length}주를 채워요 (${+a.slice(5,7)}월 ${+a.slice(8)}일부터 ${z.slice(0,4)!==a.slice(0,4)?z.slice(0,4)+"년 ":""}${+z.slice(5,7)}월 ${+z.slice(8)}일까지).${over?` 이미 적힌 ${over}주는 덮어써요.`:""}${bad?` 책 이름을 알아보지 못한 줄이 ${bad}개 있어요.`:""}`;};
   ta.addEventListener("input",paint);from.addEventListener("change",paint);
   const go=()=>{const rows=read();if(!rows.length){st.textContent="채울 줄이 없어요. 한 줄에 한 주일씩 적어 주세요.";return ta.focus();}
-    for(const r of rows){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,img:r.passage===cur.passage?cur.img:"",note:r.note||cur.note});}
-    x.clean();x.close();WB.open=rows[0].d;WB.jump=rows[0].d;toast(`${rows.length}주를 채웠어요. 살펴보고 커밋해 주세요`);render();};
+    for(const r of rows){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,img:r.passage===cur.passage?cur.img:"",preacher:r.preacher||cur.preacher});}
+    wbSave();x.clean();x.close();WB.open=rows[0].d;WB.jump=rows[0].d;toast(`${rows.length}주를 채웠어요. 팀원들 홈에 바로 보여요`);render();};
   const x=modal("한꺼번에 붙여넣기",h("div",{class:"panel-body"},
-    h("p",{class:"note",style:"margin-bottom:14px",text:"한 줄에 한 주일씩 적어요. 본문과 제목 사이에는 빗금(/)을 넣거나, 엑셀에서 본문 · 제목 두 칸을 복사해 그대로 붙여도 돼요. 빈 줄은 그 주를 건너뛰어요."}),
+    h("p",{class:"note",style:"margin-bottom:14px",text:"한 줄에 한 주일씩 적어요. 칸 사이에는 빗금(/)을 넣거나, 엑셀에서 본문 · 제목 · 설교자 칸을 복사해 그대로 붙여도 돼요. 주차 칸까지 복사하면 그 날짜에 들어가요. 빈 줄은 그 주를 건너뛰어요."}),
     h("div",{class:"field"},h("label",{for:"ps-from",text:"어느 주일부터 채울까요?"}),from),
-    h("div",{class:"field",style:"margin-bottom:8px"},h("label",{for:"ps-text",text:"본문 / 제목"}),ta),st),
+    h("div",{class:"field",style:"margin-bottom:8px"},h("label",{for:"ps-text",text:"본문 / 제목 / 설교자"}),ta),st),
     [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"채우기",onclick:go})],{guard:true});
   if(text){x.touch();paint();}}
 /* 작업대는 PC에서만 써요 (왼쪽에 메뉴 기둥이 서는 너비부터) */
@@ -2692,30 +2756,31 @@ function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type
   if(!canWord()){m.append(sec(null,null,h("p",{class:"week-main",text:"목사님만 들어오는 곳이에요"}),
     h("p",{class:"note",text:"주일 본문과 제목은 목사님이 직접 넣어요. 리더와 인도자, 팀원은 홈에서 볼 수 있어요."}),
     h("button",{class:"btn wide",style:"margin-top:16px",text:"홈으로 가기",onclick:()=>setTab("home")})));return;}
-  const dr=wbDraft();const today=todayStr();const next=nextSunday();const Y0=+next.slice(0,4);if(!WB.year)WB.year=Y0;const Y=WB.year;
-  /* 휴대폰: 고치지 않고, 커밋해 둔 계획만 봐요 */
+  wbDraft();const today=todayStr();const next=nextSunday();const Y0=+next.slice(0,4);if(!WB.year)WB.year=Y0;const Y=WB.year;
+  /* 휴대폰: 고치지 않고, 넣어 둔 계획만 봐요 */
   if(!isPC()){const ups=Object.keys(S.words||{}).filter(d=>d>=today&&!wbEmpty(S.words[d])).sort().slice(0,12);
-    m.append(sec(null,null,h("p",{class:"week-main",text:"작업대는 PC에서 열어요"}),h("p",{class:"note",text:"PC에서 같은 주소로 들어오면 이 자리에 작업대가 보여요. 휴대폰에서는 커밋해 둔 계획을 볼 수만 있어요."})),
-      sec("다가오는 주일",ups.length?`${ups.length}주`:"",ups.length?h("div",{class:"rows"},ups.map(d=>h("div",{class:"li"},h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:"주일"})),
-        h("div",{class:"body"},h("b",{text:S.words[d].passage||"본문 없음"}),h("span",{text:S.words[d].title||"제목 없음"}))))):h("p",{class:"empty",text:"아직 커밋한 계획이 없어요."})));return;}
+    m.append(sec(null,null,h("p",{class:"week-main",text:"작업대는 PC에서 열어요"}),h("p",{class:"note",text:"PC에서 같은 주소로 들어오면 이 자리에 작업대가 보여요. 휴대폰에서는 넣어 둔 계획을 볼 수만 있어요."})),
+      sec("다가오는 주일",ups.length?`${ups.length}주`:"",ups.length?h("div",{class:"rows"},ups.map(d=>{const w=S.words[d];return h("div",{class:"li"},h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:"주일"})),
+        h("div",{class:"body"},h("b",{text:w.passage||"본문 없음"}),h("span",{text:[w.title||"제목 없음",w.preacher||w.note].filter(Boolean).join(", ")})));})):h("p",{class:"empty",text:"아직 넣은 계획이 없어요."})));return;}
   const months=yearSundays(Y);const flat=months.flat();const order=[];for(let y=Y0;y<=Y0+3;y++)order.push(...yearSundays(y).flat());
   const count=ds=>ds.filter(d=>!wbEmpty(WB.draft[d])).length;
-  /* 위에 붙어 있는 띠: 고친 주일 수 + 되돌리기 + 커밋 */
-  const bar=h("div",{class:"wb-bar"});let armed=false;
-  const paintBar=()=>{const ch=wbChanged();const t=WB.at?new Date(WB.at):null;
-    bar.replaceChildren(...[h("p",{class:"wb-st"+(ch.length?" on":""),role:"status"},h("b",{text:ch.length?`고친 주일 ${ch.length}개`:"모두 적용돼 있어요"}),
-        h("span",{text:ch.length?"아직 커밋하지 않았어요. 적은 것은 이 PC에 남아 있어요.":t?`${t.getHours()}시 ${pad(t.getMinutes())}분에 커밋했어요`:"고친 주일이 생기면 여기서 커밋해요"})),
-      h("button",{type:"button",class:"btn sm",text:"한꺼번에 붙여넣기",onclick:()=>pasteModal("",flat.includes(WB.open)?WB.open:"")}),h("button",{type:"button",class:"btn sm",text:"GitHub 연결",onclick:()=>gitModal()}),
-      ch.length?h("button",{type:"button",class:"btn sm txt",text:armed?"정말 되돌릴까요?":"되돌리기",onclick:()=>{if(!armed){armed=true;paintBar();setTimeout(()=>{armed=false;paintBar();},3000);return;}WB.draft=clone(S.words||{});wbKeep();armed=false;toast("커밋한 때로 되돌렸어요");render();}}):null,
-      h("button",{type:"button",class:"btn sm pri",id:"wb-commit",disabled:!ch.length||WB.busy,text:WB.busy?"커밋하는 중":"커밋",onclick:wbCommit})].filter(Boolean));};
+  /* 위에 붙어 있는 띠: 저장 상태 + 엑셀 넣기 · 양식 받기 */
+  const bar=h("div",{class:"wb-bar"});
+  const paintBar=()=>{const t=WB.at?new Date(WB.at):null;const busy=WB.busy||WB.wait;
+    bar.replaceChildren(h("p",{class:"wb-st"+(busy?" on":""),role:"status"},h("b",{text:busy?"저장하는 중이에요":t?`${t.getHours()}시 ${pad(t.getMinutes())}분에 저장했어요`:"적으면 바로 저장돼요"}),
+        h("span",{text:"팀원들 홈에 곧바로 보여요"})),
+      h("button",{type:"button",class:"btn sm",id:"wb-export",text:"엑셀 출력",onclick:wbExport}),
+      h("button",{type:"button",class:"btn sm pri",id:"wb-excel",text:"엑셀 입력",onclick:excelModal}));};
+  WB.paint=()=>{if(document.body.contains(bar))paintBar();};
   /* 오른쪽: 지금 고치는 주일이 홈에서 어떻게 보이는지 */
   const pvCard=h("div",{class:"word pv"});const pvHint=h("p",{class:"hint",role:"status"});
-  const pvOther=h("button",{type:"button",class:"btn sm",text:"다른 그림",onclick:()=>cycle(WB.open)});const pvWipe=h("button",{type:"button",class:"btn sm txt",text:"이 주 비우기",onclick:()=>{const r=rows[WB.open];if(!r)return;r.ref.value=r.ttl.value=r.note.value="";r.put();r.ref.focus();}});
+  const pvOther=h("button",{type:"button",class:"btn sm",text:"다른 그림",onclick:()=>cycle(WB.open)});const pvWipe=h("button",{type:"button",class:"btn sm txt",text:"이 주 비우기",onclick:()=>{const r=rows[WB.open];if(!r)return;r.ref.value=r.ttl.value=r.prc.value="";r.put();r.ref.focus();}});
   const paintPv=()=>{const d=flat.includes(WB.open)?WB.open:(flat.includes(next)?next:flat[0]);const cur=wbRow(d);const img=wordImg(cur);const has=!!(cur.passage||cur.title);const bad=!!cur.passage&&!parseRef(cur.passage);
     pvCard.className="word pv"+(has?"":" none");pvCard.style.backgroundImage=has&&img?`url("${picUrl(img)}")`:"";
     pvCard.replaceChildren(h("div",{class:"word-l"},h("div",{class:"word-top"},h("p",{class:"word-when"},h("span",{text:`${+d.slice(5,7)}월 ${+d.slice(8)}일 주일`}))),
-      has?h("div",{class:"word-tx"},cur.passage?h("p",{class:"word-ref",text:cur.passage}):null,cur.title?h("p",{class:"word-title",text:cur.title}):null):h("p",{class:"word-none",text:"본문이나 제목을 적으면 홈에 이렇게 보여요"})));
-    pvHint.textContent=bad?"책 이름을 알아보지 못했어요. 적은 그대로 두고, 그림은 기본 그림을 써요.":has?(cur.img?"손으로 고른 그림이에요. 본문을 바꾸면 다시 자동으로 골라요.":"본문에 맞춰 CBSR 그림을 자동으로 골랐어요.")+(DEMO?" 체험판에는 그림이 열 장만 들어 있어서 본문과 안 맞을 수 있어요.":""):"";pvHint.classList.toggle("bad",bad);
+      has?h("div",{class:"word-tx"},cur.passage?h("p",{class:"word-ref",text:cur.passage}):null,cur.title?h("p",{class:"word-title",text:cur.title}):null,cur.preacher?h("p",{class:"word-by",text:cur.preacher}):null):h("p",{class:"word-none",text:"본문이나 제목을 적으면 홈에 이렇게 보여요"})));
+    const ref=parseRef(cur.passage);
+    pvHint.textContent=bad?"책 이름을 알아보지 못했어요. 적은 그대로 두고, 그림은 기본 그림을 써요.":has?(cur.img?"손으로 고른 그림이에요. 본문을 바꾸면 다시 자동으로 골라요.":ref&&!ref.ch?"책 이름만 적었어요. 그림은 그 책에서 골라요.":"본문에 맞춰 CBSR 그림을 자동으로 골랐어요.")+(DEMO?" 체험판에는 그림이 열 장만 들어 있어서 본문과 안 맞을 수 있어요.":""):"";pvHint.classList.toggle("bad",bad);
     pvOther.disabled=!has||d!==WB.open;pvWipe.disabled=wbEmpty(cur)||d!==WB.open;};
   const cycle=d=>{const r=rows[d];if(!r)return;const cur=wbRow(d);const c=cbsrCands(parseRef(cur.passage));if(c.length<2)return toast("이 본문에 맞는 그림이 하나뿐이에요");
     wbPut(d,{...cur,img:c[(c.indexOf(wordImg(cur))+1)%c.length]});WB.open=d;mark();r.paint();paintBar();paintPv();};
@@ -2726,34 +2791,34 @@ function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type
   const move=(d,k,step)=>{const nd=order[order.indexOf(d)+step];if(!nd)return;if(rows[nd])return rows[nd][k].focus();WB.year=+nd.slice(0,4);WB.open=nd;WB.jump=nd;WB.focus=k;render();};
   const rowEl=d=>{const x=wbRow(d);const lab=`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
     const mk=(k,ph)=>h("input",{type:"text",class:"wb-in k-"+k,value:x[k],placeholder:ph,maxlength:"80",autocomplete:"off",spellcheck:"false","aria-label":`${lab} ${ph}`});
-    const ref=mk("passage","본문"),ttl=mk("title","제목"),note=mk("note","메모");
+    const ref=mk("passage","본문 (책 이름만 적어도 돼요)"),ttl=mk("title","제목"),prc=mk("preacher","설교자");
     const im=h("img",{alt:"",loading:"lazy",decoding:"async"});const th=h("button",{type:"button",class:"wb-th",title:"다른 그림으로 바꾸기","aria-label":`${lab} 다른 그림으로 바꾸기`,onclick:()=>cycle(d)},im);
     const el=h("div",{class:"wb-r"+(d<today?" past":"")+(d===next?" now":""),id:"wb-"+d,role:"row"},
-      h("div",{class:"wb-d"},h("span",{class:"wb-dot","aria-hidden":"true"}),h("b",{text:`${+d.slice(5,7)}.${pad(+d.slice(8))}`}),d===next?h("i",{text:"이번 주"}):null),ref,ttl,note,th);
-    const paint=()=>{const cur=wbRow(d);const img=wordImg(cur);const src=img?picUrl(img):"";el.classList.toggle("chg",!wbSame(WB.draft[d],S.words[d]));
+      h("div",{class:"wb-d"},h("b",{text:`${+d.slice(5,7)}.${pad(+d.slice(8))}`}),d===next?h("i",{text:"이번 주"}):null),ref,ttl,prc,th);
+    const paint=()=>{const cur=wbRow(d);const img=wordImg(cur);const src=img?picUrl(img):"";
       if(src){if(im.getAttribute("src")!==src)im.src=src;th.hidden=false;}else{th.hidden=true;im.removeAttribute("src");}
       ref.classList.toggle("bad",!!cur.passage&&!parseRef(cur.passage));};
     const put=()=>{const cur=wbRow(d);const raw=ref.value.trim();const r=parseRef(raw);const passage=r?r.text:raw;
-      wbPut(d,{passage,title:ttl.value.trim(),img:passage===cur.passage?cur.img:"",note:note.value.trim()});paint();paintBar();paintPv();paintCounts();};
-    const F={passage:ref,title:ttl,note};
+      wbPut(d,{passage,title:ttl.value.trim(),preacher:prc.value.trim(),img:passage===cur.passage?cur.img:""});paint();paintBar();paintPv();paintCounts();};
+    const F={passage:ref,title:ttl,preacher:prc};
     for(const k in F){const el2=F[k];el2.addEventListener("input",put);
       el2.addEventListener("focus",()=>{if(WB.open!==d){WB.open=d;mark();paintPv();}});
       el2.addEventListener("keydown",e=>{if(e.isComposing)return;if(e.key==="Enter"||e.key==="ArrowDown"){e.preventDefault();move(d,k,e.shiftKey&&e.key==="Enter"?-1:1);}else if(e.key==="ArrowUp"){e.preventDefault();move(d,k,-1);}});
-      /* 엑셀에서 여러 줄을 붙이면 「한꺼번에 붙여넣기」로 넘기고, 한 줄에 탭이 있으면 본문 · 제목 두 칸으로 나눠 넣어요 */
+      /* 엑셀에서 여러 줄을 붙이면 「한꺼번에 붙여넣기」로 넘기고, 한 줄에 탭이 있으면 본문 · 제목 · 설교자 칸으로 나눠 넣어요 */
       el2.addEventListener("paste",e=>{const tx=(e.clipboardData&&e.clipboardData.getData("text"))||"";const body=tx.replace(/\r/g,"").replace(/\n+$/,"");
         if(body.includes("\n")){e.preventDefault();pasteModal(body,d);}
-        else if(k==="passage"&&body.includes("\t")){e.preventDefault();const[a,b2,...c]=body.split("\t");ref.value=a.trim();ttl.value=(b2||"").trim();if(c.length)note.value=c.join(" ").trim();put();ttl.focus();}});}
+        else if(k==="passage"&&body.includes("\t")){e.preventDefault();const[a,b2,...c]=body.split("\t");ref.value=a.trim();ttl.value=(b2||"").trim();if(c.length)prc.value=c.join(" ").trim();put();ttl.focus();}});}
     ref.addEventListener("blur",()=>{const r=parseRef(ref.value.trim());if(r&&ref.value!==r.text)ref.value=r.text;});
-    rows[d]={el,ref,passage:ref,ttl,title:ttl,note,paint,put};paint();return el;};
+    rows[d]={el,ref,passage:ref,ttl,title:ttl,prc,preacher:prc,paint,put};paint();return el;};
   paintBar();
   const side=h("aside",{class:"wb-side","aria-label":"홈에 보이는 모습"},h("p",{class:"wb-lab",text:"홈에 보이는 모습"}),pvCard,pvHint,h("div",{class:"wb-act"},pvOther,pvWipe),
-    h("p",{class:"hint wb-tip",text:"Enter나 ↓ 를 누르면 아래 주일로 내려가요. 엑셀에서 본문과 제목 칸을 여러 줄 복사해 본문 칸에 붙이면 아래 주일들까지 한꺼번에 채워요. 메모는 절기나 시리즈를 적어 두는 칸이고, 홈에는 보이지 않아요."}));
-  m.append(h("p",{class:"wb-help",text:"주일마다 본문과 제목을 미리 적어 두는 곳이에요. 「커밋」을 누르면 팀원들 홈 그림에 적용돼요."}),bar,
+    h("p",{class:"hint wb-tip",text:"Enter나 ↓ 를 누르면 아래 주일로 내려가요. 「엑셀 출력」으로 받은 파일에 적어서 「엑셀 입력」으로 넣으면 몇 해 치를 한꺼번에 채워요. 본문은 \"잠언\"처럼 책 이름만 적어도 돼요."}));
+  m.append(h("p",{class:"wb-help",text:"주일마다 본문 · 제목 · 설교자를 미리 적어 두는 곳이에요. 적은 것은 바로 저장되고 팀원들 홈 그림에 보여요."}),bar,
     h("div",{class:"wb-tools"},
       h("div",{class:"wb-years",role:"group","aria-label":"연도"},[Y0,Y0+1,Y0+2,Y0+3].map(y=>h("button",{type:"button",class:"opt","aria-pressed":String(y===Y),onclick:()=>{WB.year=y;WB.open="";scrollTo(0,0);render();}},h("b",{text:`${y}년`}),yearCnt[y]=h("small",{})))),
       h("div",{class:"wb-months",role:"group","aria-label":"달로 건너뛰기"},months.map((ds,i)=>h("button",{type:"button",text:`${i+1}월`,onclick:()=>{const el=document.getElementById(`wb-m${i+1}`);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});}})))),
     h("div",{class:"wb-wrap"},h("div",{class:"wb-table",role:"table","aria-label":`${Y}년 설교 계획`},
-        h("div",{class:"wb-r wb-head",role:"row"},h("span",{text:"주일"}),h("span",{text:"본문"}),h("span",{text:"제목"}),h("span",{text:"메모"}),h("span",{text:"그림"})),
+        h("div",{class:"wb-r wb-head",role:"row"},h("span",{text:"주일"}),h("span",{text:"본문"}),h("span",{text:"제목"}),h("span",{text:"설교자"}),h("span",{text:"그림"})),
         months.map((ds,i)=>[h("div",{class:"wb-mon",id:`wb-m${i+1}`},h("b",{text:`${i+1}월`}),monCnt[i]=h("span",{})),ds.map(rowEl)])),side));
   paintCounts();mark();paintPv();
   if(WB.jump){const j=WB.jump,k=WB.focus||"passage";WB.jump="";WB.focus="";setTimeout(()=>{const r=rows[j];if(!r)return;r.el.scrollIntoView({block:"center"});r[k].focus({preventScroll:true});},70);}}
@@ -2983,7 +3048,7 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
   {const mo=today.slice(5,7);const dd=+today.slice(8);const pick=(n,b)=>{const x=S.members.find(mb=>mb.name===n);if(x)x.birthday=b;};
     pick("박지우",`${mo}-${pad(Math.min(28,dd+3))}`);pick("임채원",`${mo}-${pad(dd>20?Math.max(1,dd-9):24)}`);pick("김하늘","03-14");pick("이서준","08-02");pick("최민서","05-21");pick("강예린","10-09");}
   {const ds=upcomingDates(3);const ex=[["요한복음 15:1–8","내 안에 거하라","g26_12"],["이사야 9:1–7","어둠 속에 비친 큰 빛","g01_15"],["빌립보서 2:1–11","그리스도의 마음","g24_07"]];
-    S.words={};ds.slice(0,2).forEach((d,i)=>{S.words[d]={date:d,passage:ex[i][0],title:ex[i][1],img:ex[i][2],updatedAt:Date.now()};});
+    S.words={};ds.slice(0,2).forEach((d,i)=>{S.words[d]={date:d,passage:ex[i][0],title:ex[i][1],img:ex[i][2],preacher:"이삭 목사",updatedAt:Date.now()};});
     const hn=S.members.find(mb=>mb.name==="김하늘");if(hn)hn.nick="";}
   const act=S.members.filter(mb=>!["게스트","휴면"].includes(mb.tier)).map(mb=>mb.name);
   const all=[];const ev=(date,title,kind,o={})=>all.push({id:"e"+uid(6),team:TEAM,date,endDate:"",time:"",title,kind,kindName:"",place:"",memo:"",...o});
@@ -3084,7 +3149,7 @@ function render(){const m=$("#main");if(!m)return;
   (VIEWS[S.tab]||renderHome)(m);
   /* 제작자 줄은 ☰ 메뉴 맨 아래로 옮겼어요 */}
 /* 들어온 뒤: 자료 받기 시작 · 이름이 없으면 먼저 고르기 */
-function start(){subscribe();loadSermons();render();const ask=()=>{if(!myName()&&S.ready&&!document.querySelector(".modal"))nameModal();};setTimeout(ask,900);setTimeout(ask,2500);}
+function start(){subscribe();render();const ask=()=>{if(!myName()&&S.ready&&!document.querySelector(".modal"))nameModal();};setTimeout(ask,900);setTimeout(ask,2500);}
 (async function boot(){const splash=showSplash();S.schedView=store.get("gdn-sched","week");applyRoute(location.hash.slice(1));
   if(DEMO){demoInit();S.ready=true;render();splash.done();return;}
   render();
