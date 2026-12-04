@@ -1966,6 +1966,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .att-tools .at-off{margin-left:auto;color:var(--sub,#465869)}
 :root[data-skin="mb"] .att-mo .att-st{margin-left:auto;font-size:13px}
 :root[data-skin="mb"] .att-mo .att-st:empty{display:none}
+:root[data-skin="mb"] .word-set li i.aft-n{width:auto;font-size:11px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4078,9 +4079,24 @@ function contiOf(d){const cs=(S.contis||[]).filter(c=>c.date===d&&!c.noService&&
   return cs.sort((a,b)=>(b.status==="final")-(a.status==="final")||(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];}
 const setFromConti=c=>({id:"cbwp_"+c.id,src:"cbwp",contiId:c.id,date:c.date,songs:contiItems(c).map(([x,tag])=>({t:String(x.title).trim(),tag,note:String(x.memo||"").trim()})),msg:String(c.memo||"").trim(),name:c.authorName||"",at:c.updatedAt||c.createdAt||0});
 /* 그 주 콘티: 여기서 올린 것과 CBWP 것 가운데 나중에 고친 쪽 */
-function setOf(d){const own=ownSet(d);const c=contiOf(d);if(!c)return own;const cs=setFromConti(c);if(!own)return cs;return (cs.at||0)>(own.at||0)+5000?cs:own;}
+function setOf(d){const own=ownSet(d);const c=contiOf(d);const st=!c?own:!own?setFromConti(c):((setFromConti(c).at||0)>(own.at||0)+5000?setFromConti(c):own);
+  return st?{...st,songs:fixTags(st.songs)}:st;}
+/* 첫 곡은 여는 찬양, 마지막 곡은 말씀 후 찬양 (기드온은 고정). 말씀 후 찬양은 번호를 매기지 않아요 */
+const AFTER="말씀 후 찬양",OPEN="여는 찬양";
+function fixTags(songs){songs=(songs||[]).map(x=>({...x}));if(!songs.length)return songs;
+  if(!songs[0].tag&&!(songs.length===1&&false))songs[0].tag=OPEN;
+  if(songs.length>=2&&!songs.some(isAfter)&&!songs[songs.length-1].tag)songs[songs.length-1].tag=AFTER;
+  return songs;}
+/* 번호: 말씀 후 찬양 앞까지만 1, 2, 3 … */
+const songNo=(songs,i)=>isAfter(songs[i])?"":String(songs.slice(0,i+1).filter(x=>!isAfter(x)).length);
 /* 고칠 때 글 칸에 넣는 글: CBWP에서 온 콘티는 번호 붙은 글로 바꿔서 */
-const setText=st=>st?(st.src==="cbwp"||!st.raw?[...st.songs.map((x,i)=>`${i+1}. ${x.t}${x.tag?` (${x.tag})`:""}${x.note?"\n"+x.note:""}`),st.msg?"\n"+st.msg:""].join("\n").trim():st.raw):"";
+/* 고칠 때 글 칸: 1~4번은 늘 보이게(빈 번호도), 마지막 줄은 「말씀 후 찬양:」 — 비어 있으면 새 콘티 틀 */
+const SET_TPL="1. \n2. \n3. \n4. \n말씀 후 찬양: ";
+function setText(st){if(!st||!(st.songs||[]).length)return SET_TPL;const songs=fixTags(st.songs);const L=[];let n=0;const aft=songs.filter(isAfter);
+  songs.forEach((x,i)=>{if(isAfter(x))return;n++;const tag=x.tag&&!(i===0&&x.tag===OPEN)?` (${x.tag})`:"";L.push(`${n}. ${x.t}${tag}`);if(x.note)L.push(x.note);});
+  while(n<4){n++;L.push(`${n}. `);}
+  if(aft.length)aft.forEach(x=>{L.push(`${AFTER}: ${x.t}`);if(x.note)L.push(x.note);});else L.push(`${AFTER}: `);
+  if(st.msg)L.push("",st.msg);return L.join("\n");}
 function canSet(d){if(isAdmin()||canLead())return true;const me=myName();if(!me)return false;const pl=planOf(d);
   if(pl&&!pl.off&&(pl.roster||[]).some(r=>r.pos==="인도자"&&(r.people||[]).length))return myPos(pl,me).includes("인도자");
   const mb=meMember();return !!(mb&&isLeadSinger(mb));}
@@ -4103,10 +4119,16 @@ function songOf(text){let t=stripKey(text),tag="";
 /* 카톡 글 읽기: 번호가 붙은 줄 = 곡, 곡 바로 아랫줄 = 그 곡의 설명, [ ]로 싼 줄 = 머리말(건너뜀), 나머지 = 한마디 */
 function parseSet(raw){const lines=String(raw||"").replace(/\r/g,"").split("\n").map(x=>x.trim());const head=x=>/^[\[【<].*[\]】>]$/.test(x);
   const num=/^(\d{1,2})(?:\s*[.)]\s*|\s+)(?!\d)(.+)$/;const songs=[],msg=[];let last=null;
-  for(const ln of lines){if(!ln){last=null;continue;}if(head(ln))continue;const m=ln.match(num);
+  const hasNum=lines.some(x=>num.test(x));/* 「말씀 후 찬양: 곡」 줄은 번호 글 안에서만 곡으로 */
+  const tagLine=/^(말씀\s*후\s*찬양|여는\s*찬양|말씀\s*전\s*찬양)\s*[:：\-–—]\s*(.*)$/;
+  for(const ln of lines){if(!ln){last=null;continue;}if(head(ln))continue;
+    /* 빈 틀 줄(「3.」 「말씀 후 찬양:」)은 건너뜀 */
+    if(/^\d{1,2}\s*[.)]?$/.test(ln)){last=null;continue;}
+    const tl=hasNum&&ln.match(tagLine);if(tl){if(!tl[2].trim()){last=null;continue;}last={...songOf(tl[2]),tag:tagName(tl[1])};songs.push(last);continue;}
+    const m=ln.match(num);
     if(m){last=songOf(m[2]);songs.push(last);}else if(last)last.note=last.note?`${last.note} ${ln}`:ln;else msg.push(ln);}
-  if(!songs.length)return flowSet(lines.filter(x=>x&&!head(x)));
-  return{songs,msg:msg.join("\n"),plain:false};}
+  if(!songs.length){const rest=lines.filter(x=>x&&!head(x)&&!/^\d{1,2}\s*[.)]?$/.test(x)&&!(x.match(tagLine)&&!x.match(tagLine)[2].trim()));if(!rest.length)return{songs:[],msg:"",plain:false};const f=flowSet(rest);f.songs=fixTags(f.songs);return f;}
+  return{songs:fixTags(songs),msg:msg.join("\n"),plain:false};}
 /* 번호 없는 글 (카톡 캡처를 읽은 글 같은): 곡 이름은 짧고, 바로 아래 설명은 길어서 줄이 넘어가요.
    "여는 찬양 - 영접송"처럼 표시가 붙은 줄은, 다음 줄이 길면(설명) 뒤쪽을 곡으로, 짧으면(곡) 표시의 일부로 봐요 */
 const nsLen=x=>x.replace(/\s/g,"").length;
@@ -4126,12 +4148,12 @@ const SET_MAX=7;
 function setPanel(d){const st=setOf(d);const songs=st?(st.songs||[]):[];if(!songs.length)return null;const show=songs.length>SET_MAX?songs.slice(0,SET_MAX-1):songs;const cut=show.findIndex(isAfter);
   return h("button",{type:"button",class:"word-set","aria-label":`콘티 ${songs.length}곡. 눌러서 자세히 보기`,onclick:()=>setSheet(d)},
     h("span",{class:"set-cap"},"콘티",icon("next","ic s")),
-    h("ol",{},show.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{text:String(i+1)}),h("b",{text:s.t})))),
+    h("ol",{},show.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{class:isAfter(s)?"aft-n":null,text:isAfter(s)?"말씀 후":songNo(show,i)}),h("b",{text:s.t})))),
     songs.length>show.length?h("span",{class:"set-more",text:`외 ${songs.length-show.length}곡`}):null);}
 /* 자세히 보기: 곡 순서 · 표시 · 설명 · 인도자의 한마디 */
 function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티`,h("div",{class:"panel-body"},
-    h("ol",{class:"setlist"},songs.map((s,i)=>h("li",{},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
+    h("ol",{class:"setlist"},songs.map((s,i)=>h("li",{},h("i",{text:songNo(songs,i)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
     st.msg?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
       st.name?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
     st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null,
@@ -4154,7 +4176,7 @@ async function ensureShare(d){let sid=shareOf(d);
 /* 카톡에 붙일 글: 날짜 · 말씀 · 곡 순서(표시 · 설명) · 한마디 · 보기 링크 */
 function contiText(d,link){const st=setOf(d)||{};const w=wordOf(d)||{};const L=[`[${+d.slice(5,7)}/${+d.slice(8)} 주일 기드온 콘티]`];
   if(w.passage||w.title)L.push([w.passage,w.title].filter(Boolean).join(" · "));L.push("");
-  (st.songs||[]).forEach((s,i)=>{L.push(`${i+1}. ${s.t}${s.tag?` (${s.tag})`:""}`);if(s.note)L.push(s.note);});
+  const ss=fixTags(st.songs);ss.forEach((s,i)=>{L.push(isAfter(s)?`${AFTER}: ${s.t}`:`${songNo(ss,i)}. ${s.t}${s.tag?` (${s.tag})`:""}`);if(s.note)L.push(s.note);});
   if(st.msg)L.push("",st.msg);if(link)L.push("",`콘티 보기 (로그인 없이): ${link}`);return L.join("\n");}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){}
   try{const ta=h("textarea",{style:"position:fixed;opacity:0;top:0;left:0"});ta.value=t;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;}catch(e){return false;}}
@@ -4168,12 +4190,12 @@ async function sendConti(d,mode,btn){if(btn)btn.disabled=true;
 /* 로그인하지 않은 사람이 링크로 열면: 콘티만 보이는 화면 */
 function guestPage(d){const m=$("#main");document.body.classList.add("guest-c");
   if(!d){m.replaceChildren(h("div",{class:"gc"},h("h1",{class:"gc-h",text:"콘티를 찾지 못했어요"}),h("p",{class:"hint",text:"주소가 잘못되었거나 지워진 콘티예요. 보내 준 분께 다시 물어봐 주세요."})));return;}
-  const songs=d.songs||[];const cut=songs.findIndex(isAfter);
+  const songs=fixTags(d.songs||[]);const cut=songs.findIndex(isAfter);
   m.replaceChildren(h("div",{class:"gc"},
     h("div",{class:"gc-top"},logoSvg("sym","logo gc-logo"),h("span",{text:"기드온미니스트리"})),
     h("p",{class:"gc-d",text:d.date?`${+d.date.slice(5,7)}월 ${+d.date.slice(8)}일 주일 콘티`:"콘티"}),
     d.passage||d.sermonTitle?h("p",{class:"gc-w"},d.passage?h("b",{text:d.passage}):null,d.sermonTitle?h("span",{text:d.sermonTitle}):null,d.preacher?h("span",{class:"gc-p",text:d.preacher}):null):null,
-    h("ol",{class:"setlist gc-list"},songs.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
+    h("ol",{class:"setlist gc-list"},songs.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{text:songNo(songs,i)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
     d.msg?h("div",{class:"notice pin gc-msg"},h("p",{text:d.msg}),d.name?h("div",{class:"hint",text:d.name}):null):null,
     h("p",{class:"hint gc-foot",text:`${d.updatedAt?`${dnum(ymd(new Date(d.updatedAt)))} 기준 · `:""}이 화면은 콘티만 보여요.`})));}
 /* 사진 속 글자 읽기 (워십플래너와 같은 도구). 처음엔 글자 자료를 받느라 30초쯤 걸려요 */
@@ -4202,7 +4224,7 @@ function setModal(d){const st=setOf(d);const own=ownSet(d);
   const pv=h("div",{class:"setpv","aria-live":"polite"});const stt=h("p",{class:"hint",role:"status"});
   const paint=()=>{const r=parseSet(ta.value);if(!ta.value.trim()){pv.replaceChildren(h("p",{class:"hint",text:"붙여 넣으면 여기에 곡 순서가 보여요."}));return;}
     pv.replaceChildren(...[h("p",{class:"flab",text:`${r.songs.length}곡으로 읽었어요`}),
-      h("ol",{class:"setlist sm"},r.songs.map((s,i)=>h("li",{},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
+      h("ol",{class:"setlist sm"},r.songs.map((s,i)=>h("li",{},h("i",{text:songNo(r.songs,i)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
       r.msg?h("p",{class:"hint",style:"white-space:pre-wrap",text:`한마디: ${r.msg}`}):null,
       r.plain?h("p",{class:"hint",text:"한 줄을 한 곡으로 읽었어요. 곡 앞에 1. 2. 처럼 번호를 붙이면 설명 줄과 한마디를 따로 읽어요."}):null].filter(Boolean));};
   ta.addEventListener("input",()=>{stt.textContent="";paint();});paint();
@@ -4227,9 +4249,9 @@ function setModal(d){const st=setOf(d);const own=ownSet(d);
       const left=contiOf(d);x.clean();x.close();toast(left?"콘티를 지웠어요. 워십플래너에서 만든 콘티는 그대로 있어서 그 곡 순서가 보여요":"콘티를 지웠어요",3800);render();}catch(e){console.error(e);stt.textContent="지우지 못했어요.";}}}):null;
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티 ${st?"고치기":"올리기"}`,h("div",{class:"panel-body"},
     h("div",{class:"field"},h("div",{class:"set-lab"},h("label",{for:"set-raw",text:"카톡방에 올린 글을 붙여 넣거나, 캡처 사진을 올려 주세요"}),file,pick),ta,
-      h("p",{class:"hint",text:"번호가 붙은 줄을 곡으로 읽어요. 번호가 없으면 짧은 줄은 곡, 그 아래 긴 줄은 설명으로 읽어요. 올리면 워십플래너(CBWP)의 그 주 콘티에도 들어가요."})),pv,stt),
+      h("p",{class:"hint",text:"1번은 여는 찬양, 맨 끝 「말씀 후 찬양:」 줄은 말씀 후 찬양이에요(번호 없음). 곡 아랫줄은 그 곡의 설명. 올리면 워십플래너(CBWP)의 그 주 콘티에도 들어가요."})),pv,stt),
     [del,h("button",{class:"btn pri",text:st?"저장":"올리기",onclick:save})],{guard:true});
-  if(!st)setTimeout(()=>ta.focus(),80);}
+  if(!st)setTimeout(()=>{ta.focus();try{ta.setSelectionRange(3,3);}catch(e){}},80);}
 
 /* =========================================================
    편성 고치기 (기드온에서 직접): 라인업 · 연습 날짜와 시간 · 편성 메모 · 쉬는 주
