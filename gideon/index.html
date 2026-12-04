@@ -2444,7 +2444,8 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
         h("span",{class:"wd-left",text:dleft===0?"오늘":dleft===1?"내일":`${dleft}일 뒤`}),
         canPlan()?h("button",{type:"button",class:"lnk pl-go",text:"편성 고치기",onclick:()=>planModal(d0)}):null),
       ...seat,
-      h("button",{type:"button",class:"hc-act"+(act.hot?" hot":""),onclick:act.go},h("span",{},act.hot&&left?[`이번 주 응답 `,h("b",{class:"hc-n",text:`${left}개`}),` 남았어요`]:act.t),icon("next","ic s")),
+      /* 할 일 한 칸은 없앴어요(남은 응답은 맨 위 종이 알려 줘요). 이름을 아직 안 골랐을 때만 */
+      !me?h("button",{type:"button",class:"hc-act",onclick:nameModal},h("span",{text:"내 이름을 골라 주세요"}),icon("next","ic s")):null,
       others.length?h("button",{type:"button",class:"hc-bd",onclick:()=>{S.teamView="members";setTab("team");}},icon("cake","ic s"),`오늘은 ${others.map(x=>x.name+" 님").join(", ")} 생일이에요`):null);
     m.insertBefore(card,m.childNodes[helloAt]||null);}
   /* 2. 그림 + 콘티 */
