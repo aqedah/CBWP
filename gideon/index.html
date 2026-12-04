@@ -1782,6 +1782,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pc-bo-n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand-tx);color:#fff;font-size:11px;line-height:18px;text-align:center}
 :root[data-skin="mb"] .pc-top .pc-id{min-width:0}
 :root[data-skin="mb"] .pc-top .me-name{word-break:keep-all}
+:root[data-skin="mb"] .pc-band .pc-run2{position:absolute;left:16px;top:14px;right:120px;margin:0;font-size:13px;color:rgb(255 255 255 / .86);line-height:1.4}
+:root[data-skin="mb"] .pc-band .pc-run2 b{color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -3328,7 +3330,8 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
   else{const run=streakOf(resolveName(me));
     /* 멤버 카드: 위에 남색 띠(로고 심볼), 띠에 걸친 얼굴, 이름, 구분 · 역할 · 자리 표, 몇 주째 함께하는지 (내 생일은 내가 아니까 적지 않아요) */
     m.append(h("section",{class:"pcard"},
-      h("div",{class:"pc-band"},logoSvg("sym","logo pc-mark")),
+      /* 몇 주째 함께하는지는 남색 띠 위에 흰 글자로 (자리를 따로 쓰지 않게) */
+      h("div",{class:"pc-band"},logoSvg("sym","logo pc-mark"),run>=2?h("p",{class:"pc-run2"},h("b",{text:`${run}주째`})," 빠짐없이 함께하고 있어요"):null),
       h("div",{class:"pc-body"},
         /* 얼굴 옆에 이름과 한 줄 소개(구분 · 역할 · 자리). 표나 단추처럼 보이지 않게 글로만 */
         h("div",{class:"pc-top"},avatar(me,"xl"),
@@ -3338,7 +3341,6 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
           h("div",{class:"pc-acts"},h("button",{class:"btn sm pc-edit",text:"고치기","aria-label":"내 정보 고치기",onclick:profileModal}),
             (()=>{const n=blockUp(me).length;return h("button",{class:"btn sm pc-bo","aria-label":`못 오는 날${n?` ${n}개`:""}`,onclick:()=>blockList(me)},"못 오는 날",n?h("b",{class:"pc-bo-n",text:String(n)}):null);})())),
         mb?null:h("p",{class:"hint",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
-        run>=2?h("p",{class:"pc-run1"},h("b",{text:`${run}주째`})," 빠짐없이 함께하고 있어요"):null,
         null)));}
   /* 목사님 전용: 주일 말씀 작업실로 */
   /* 설교 계획 작업대는 맨 위 ☰ 메뉴로 옮겼어요 */
