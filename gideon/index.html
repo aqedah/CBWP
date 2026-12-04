@@ -1858,6 +1858,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] body.dr-open{overflow:hidden;touch-action:none}
 :root[data-skin="mb"] body.dr-open .drawer{touch-action:pan-y}
 :root[data-skin="mb"] .drawer .dr-h{position:sticky;top:0;z-index:2;background:var(--paper)}
+:root[data-skin="mb"] .drawer .dr-h{background:var(--sun-wash);border-bottom:1px solid #EFEBB4}
 </style>
 </head>
 <body>
@@ -3214,7 +3215,10 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   /* 리더로 올리고 내리는 일은 목사님만. 리더는 그 밖의 역할(서기 · 회계 · 총무 · 직접 쓰기)을 정해요 */
   const leadLock=!isAdmin()&&curRole==="리더";
   const roleSel=h("select",{id:"mb-role",value:curRole,disabled:leadLock,onchange:()=>{dutyIn.hidden=roleSel.value!=="직접입력";if(!dutyIn.hidden)dutyIn.focus();}},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||leadLock).map(x=>[x,x]),["직접입력","직접 쓰기"]].map(([v,t])=>h("option",{value:v,text:t})));
-  const roleHint=h("span",{class:"hint",text:isAdmin()?"리더로 정하면 이 사람이 팀원을 승인하고 역할을 정할 수 있어요.":leadLock?"리더는 목사님이 정해요.":"리더는 목사님이 정해요. 그 밖의 역할은 여기서 정할 수 있어요."});
+  /* 리더 역할은 관리자(목사님)만. 이 기기에 관리자 권한이 없으면 어떻게 열지 바로 알려 줘요 */
+  const keyLink=h("button",{type:"button",class:"lnk",text:"관리자 비밀번호 넣기",onclick:()=>keyModal()});
+  const roleHint=h("span",{class:"hint"},isAdmin()?"리더로 정하면 이 사람이 팀원을 승인하고 역할을 정할 수 있어요.":
+    [leadLock?"리더는 목사님(관리자)만 바꿀 수 있어요. ":"리더는 목사님(관리자)이 정해요. 그 밖의 역할은 여기서 정할 수 있어요. ",joinLevel()?null:["목사님이시면 ",keyLink,"를 한 번 해 주세요."]]);
   /* 앱에 들어오는 계정 (승인된 사람만) */
   const jn=!isNew?joinOf(mb):null;let outArmed=false;
   const outBtn=jn&&canApprove()&&(isAdmin()||jn.level!=="lead")?h("button",{type:"button",class:"btn sm txt danger",text:"앱에서 내보내기",onclick:async()=>{if(!outArmed){outArmed=true;outBtn.textContent="정말 내보낼까요?";setTimeout(()=>{outArmed=false;outBtn.textContent="앱에서 내보내기";},3000);return;}
