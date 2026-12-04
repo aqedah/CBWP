@@ -1801,6 +1801,25 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pa-acts .btn{background:transparent;border:1px solid rgb(255 255 255 / .45);color:#fff;min-height:36px;white-space:nowrap;margin:0}
 :root[data-skin="mb"] .pa-acts .btn:hover{background:rgb(255 255 255 / .08)}
 :root[data-skin="mb"] .pa-acts .pc-bo-n{background:#fff;color:var(--ink)}
+:root[data-skin="mb"] .hello-card.asst{margin:14px 16px 0;padding:4px 2px 0;background:none;border:0;border-radius:0;overflow:visible}
+:root[data-skin="mb"] .hello-card.asst::after{display:none}
+:root[data-skin="mb"] .hello-card.asst .hc-t{font-size:15px;font-weight:600;color:var(--ink2)}
+:root[data-skin="mb"] .hello-card.asst .hc-ic{width:18px;height:18px}
+:root[data-skin="mb"] .hello-card.asst .week-date{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;margin:14px 0 2px;font-size:14px}
+:root[data-skin="mb"] .hello-card.asst .week-date b{color:var(--brand-tx);font-weight:700}
+:root[data-skin="mb"] .hello-card.asst .week-date .wd-d{font-weight:700;color:var(--ink)}
+:root[data-skin="mb"] .hello-card.asst .week-date .wd-left{font-size:12px;font-weight:600;color:var(--ink2)}
+:root[data-skin="mb"] .hello-card.asst .week-date .pl-go{margin-left:auto}
+:root[data-skin="mb"] .hello-card.asst .week-main{margin:2px 0 4px;font-size:23px;font-weight:800;line-height:1.3;letter-spacing:-.02em;color:var(--ink)}
+:root[data-skin="mb"] .hello-card.asst .week-main .pos{color:var(--ink);background:none;text-decoration:none;padding:0}
+:root[data-skin="mb"] .hello-card.asst .note,:root[data-skin="mb"] .hello-card.asst .week-sub{margin:0 0 2px;font-size:14px;color:var(--ink2)}
+:root[data-skin="mb"] .hello-card.asst .hc-act{margin-top:12px;min-height:48px;padding:0 12px 0 14px;border:1px solid var(--band);border-radius:14px;background:var(--paper);font-size:14.5px;font-weight:600;color:var(--ink)}
+:root[data-skin="mb"] .hello-card.asst .hc-act.hot{border-color:var(--band);color:var(--ink)}
+:root[data-skin="mb"] .hello-card.asst .hc-act.hot span::before{display:none}
+:root[data-skin="mb"] .hc-n{display:inline-block;margin:0 1px;padding:1px 8px;border-radius:10px;background:var(--sun-wash);border:1px solid #E6DF8F;font-size:13px;font-weight:700;color:var(--ink)}
+:root[data-skin="mb"] .hello-card.asst .hc-bd{border-top:0;padding:10px 2px 0;margin-top:0}
+:root[data-skin="mb"] .hello-card.asst.bd{background:var(--sun-wash);border:1px solid #EFEBB4;border-radius:16px;padding:12px 14px 12px}
+:root[data-skin="mb"] #main .hello-card.asst+.tw{margin-top:16px}
 </style>
 </head>
 <body>
@@ -2407,28 +2426,27 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
     const title=!me?"반가워요":myBd?`${name} 님, 생일 축하해요`:seen==null?`반가워요, ${name} 님`:gap>=30?`오랜만이에요, ${name} 님`:`${name} 님, ${ht.w}`;
     let act=null;
     if(!me)act={t:"내 이름을 골라 주세요",go:nameModal};
-    else if(seen==null)act={t:"이번 주 내 자리부터 확인해 볼까요?",go:toWeek};
     else if(left)act={t:`이번 주 응답이 ${left}개 남았어요`,go:toWeek,hot:1};
     else if(dleft===0)act={t:"오늘 예배에서 만나요",go:()=>setOf(d0)?setSheet(d0):toWeek()};
     else if(myPr&&myPr.ok&&nextPr.date>=today)act={t:`${nextPr.date===today?"오늘":wday(nextPr.date)+"요일"} ${nextPr.time||""} 연습에서 만나요`.replace(/\s+/g," "),go:()=>eventModal(nextPr)};
     else if(run>=10&&run%10===0)act={t:`${run}주째 빠짐없이 함께했어요`,go:()=>setTab("me"),star:1};
     else act={t:`주일까지 ${dleft}일 남았어요`,go:()=>setOf(d0)?setSheet(d0):toWeek()};
-    /* 두 줄로 낮게: 위는 그림 + 인사 + 얼굴, 아래는 지금 할 일 (콘티 그림이 첫 화면에 들어오도록) */
-    const card=h("section",{class:"hello-card"+(myBd?" bd":"")},
-      h("div",{class:"hc-top"},icon(myBd?"cake":ht.ic,"ic hc-ic"),h("h1",{class:"hc-t",text:title}),
-        h("button",{type:"button",class:"whoami","aria-label":me?`${me} 님으로 보는 중. 눌러서 내 정보 보기`:"내 이름 고르기",onclick:()=>me?setTab("me"):nameModal()},me?avatar(me):icon("me"))),
-      h("button",{type:"button",class:"hc-act"+(act.hot?" hot":""),onclick:act.go},h("span",{text:act.t}),icon("next","ic s")),
-      others.length?h("button",{type:"button",class:"hc-bd",onclick:()=>{S.teamView="members";setTab("team");}},icon("cake","ic s"),`오늘은 ${others.map(x=>x.name+" 님").join(", ")} 생일이에요`):null);
-    m.insertBefore(card,m.childNodes[helloAt]||null);}
-  /* 1. 이번 주일 안내: 인사말 바로 아래에 날짜와 내 자리 */
-  m.append(h("section",{class:"week-info thisweek tw"},
-    h("div",{class:"week-date"},h("b",{text:"이번 주일"}),h("span",{},`${+d0.slice(5,7)}월 ${+d0.slice(8)}일`,canPlan()?h("button",{type:"button",class:"lnk pl-go",text:"편성 고치기",onclick:()=>planModal(d0)}):null)),
-    pl&&pl.off?[h("p",{class:"week-main",text:"이번 주는 쉬어 가요"}),pl.label?h("p",{class:"note",text:pl.label}):null]:
+    /* 비서처럼: 인사 한 줄 → 이번 주일 날짜 → 내 자리(가장 큰 글자) → 준비 안내 → 지금 할 일 하나.
+       노란 면은 생일에만 (환영 · 축하) */
+    const seat=pl&&pl.off?[h("p",{class:"week-main",text:"이번 주는 쉬어 가요"}),pl.label?h("p",{class:"note",text:pl.label}):null]:
       [!pl?h("p",{class:"week-main",text:"편성을 기다리고 있어요"}):!me?h("p",{class:"week-main",text:"이름을 고르면 내 자리를 알려 드려요"}):!mine.length?h("p",{class:"week-main",text:"이번 주 편성에는 이름이 없어요"}):
          h("p",{class:"week-main"},h("b",{class:"pos",text:mine.join(", ")}),`${josaRo(mine[mine.length-1])} 섬겨요`),
-       /* 연습 날짜는 아래 응답 줄에 나오니, 응답 줄이 없을 때만 여기에 적어요 */
        pl&&pl.practice&&!ask0.some(x=>x.classList.contains("pr"))?h("p",{class:"week-sub"},h("span",{text:"연습"}),pl.practice):null,
-       pl&&pl.note?h("p",{class:"note",text:pl.note}):null]));
+       pl&&pl.note?h("p",{class:"note",text:pl.note}):null];
+    const card=h("section",{class:"hello-card asst thisweek"+(myBd||others.length?" bd":"")},
+      h("div",{class:"hc-top"},icon(myBd?"cake":ht.ic,"ic hc-ic"),h("h1",{class:"hc-t",text:title})),
+      h("div",{class:"week-date"},h("b",{text:"이번 주일"}),h("span",{class:"wd-d",text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일`}),
+        h("span",{class:"wd-left",text:dleft===0?"오늘":dleft===1?"내일":`${dleft}일 뒤`}),
+        canPlan()?h("button",{type:"button",class:"lnk pl-go",text:"편성 고치기",onclick:()=>planModal(d0)}):null),
+      ...seat,
+      h("button",{type:"button",class:"hc-act"+(act.hot?" hot":""),onclick:act.go},h("span",{},act.hot&&left?[`이번 주 응답 `,h("b",{class:"hc-n",text:`${left}개`}),` 남았어요`]:act.t),icon("next","ic s")),
+      others.length?h("button",{type:"button",class:"hc-bd",onclick:()=>{S.teamView="members";setTab("team");}},icon("cake","ic s"),`오늘은 ${others.map(x=>x.name+" 님").join(", ")} 생일이에요`):null);
+    m.insertBefore(card,m.childNodes[helloAt]||null);}
   /* 2. 그림 + 콘티 */
   /* 다가오는 주일의 그림 · 본문 · 제목 (목사님이 넣어요) */
   {const wc=wordCard(d0,dleft);wc.classList.add("tw");m.append(wc);}
