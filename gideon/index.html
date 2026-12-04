@@ -1274,7 +1274,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .grp.dorm-h+.who{border-top:0}
 :root[data-skin="mb"] .mc-tip{margin:-4px 0 4px}
 :root[data-skin="mb"] .legend .sq{width:10px;height:10px;border-radius:3px;display:inline-block}
-:root[data-skin="mb"] .ck-go{margin-top:10px;min-height:44px}
+:root[data-skin="mb"] .ck-go{margin:0 0 0 auto;min-height:40px;flex:none}
 :root[data-skin="mb"] .sec.card.ck-start .form{margin-top:4px;padding-top:0;border-top:0}
 :root[data-skin="mb"] .ck-start.flash{animation:ckflash 1.2s ease-out}
 @keyframes ckflash{0%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
@@ -1773,6 +1773,8 @@ label.btn{cursor:pointer}
 @media (min-width:600px){:root[data-skin="mb"] .who:not(.one) .markline>span{margin-left:14px}}
 :root[data-skin="mb"] .att-kind{margin:0 0 14px}
 :root[data-skin="mb"] .tm-l{min-width:4.6em}
+:root[data-skin="mb"] .card .views.in.att-kind{margin-bottom:16px}
+:root[data-skin="mb"] .ck-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -2531,22 +2533,14 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   /* 함께 / 연습만 / 주일만: 접지 않고 늘 보여요 */
   const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in","att-kind");return t;})():null;
   /* 체크 진행: 연습 · 주일마다 몇 명 했는지 막대로, 아래 한 줄은 지금 할 일(남은 사람 · 다 했음)과 저장 상태 */
-  const tally=!cur||cur.off?null:(()=>{if(!can)return h("p",{class:"tally ro"},h("span",{text:"체크는 리더와 서기가 해요"}));
-    const tot=active.length,ks=kind==="both"?[0,1]:kinds,L=["연습","주일"];const left=ks.map(i=>[L[i],tot-done(i)]).filter(x=>x[1]>0);const all=!left.length&&tot>0,none=ks.every(i=>!done(i));
-    const meter=i=>{const n=done(i),pct=tot?Math.round(n/tot*100):0;return h("div",{class:"tm"+(n>=tot&&tot?" full":"")},h("span",{class:"tm-l",text:`${L[i]} 체크`}),
-      h("span",{class:"tm-bar",role:"progressbar","aria-label":`${L[i]} 체크`,"aria-valuemin":"0","aria-valuemax":String(tot),"aria-valuenow":String(n)},h("i",{style:`width:${pct}%`})),
-      h("span",{class:"tm-n"},h("b",{text:String(n)}),`/${tot}명`));};
-    const msg=all?"모두 체크했어요. 수고했어요!":none?"아직 아무도 체크하지 않았어요. 칸을 누르면 바로 저장돼요":`체크 안 한 사람: ${left.map(([k,n])=>`${k} ${n}명`).join(", ")}`;
-    const st=attState==="saving"?"저장하는 중이에요":attState==="wait"?"저장 완료를 기다리고 있어요":attState==="saved"?"저장했어요":attState==="err"?"저장하지 못했어요":"";
-    const dd=parseD(S.attDay);const dl=`${dd.getMonth()+1}월 ${dd.getDate()}일 ${dd.getDay()===0?"주일":WDAY[dd.getDay()]+"요일"} 출결 체크`;
-    return h("div",{class:"tally"+(all?" all":""),role:"status"},h("p",{class:"tm-day",text:dl}),h("div",{class:"tm-row"},ks.map(meter)),
-      h("p",{class:"tm-msg"},all?icon("ok","ic s"):null,h("span",{text:msg}),h("span",{class:"att-st "+attState,text:st})));})();
+  /* 진행줄은 없앴어요. 저장 상태만 아래 기호 설명 줄 오른쪽에 조용히 (누를 때만) */
+  const tally=null;
   if(attState==="err")setTimeout(attPaint,0);
   const main=sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-4px 0 10px -10px"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
       mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null),chips,kindTabs,tally,
     !cur?h("p",{class:"empty",text:"이 달에 예배 날짜가 없어요."}):cur.off?h("div",{class:"offweek"},stamp(cur.label||"쉬는 주","plain"),h("p",{class:"hint",text:"찬양이 없는 주라 출결을 세지 않아요."}),
         can?h("button",{class:"btn sm",text:"보통 주로 되돌리기",onclick:()=>edit(d=>{d.dates=d.dates.map(x=>x.d===cur.d?{...x,off:false}:x);})}):null):
-      [h("div",{class:"hstack",style:"justify-content:space-between;margin-bottom:4px"},legend(),can?h("button",{class:"btn sm txt",text:"쉬는 주로 표시",onclick:offAsk}):null),
+      [h("div",{class:"hstack",style:"justify-content:space-between;margin-bottom:4px"},legend(),can?h("span",{class:"hstack",style:"gap:8px"},h("span",{class:"att-st "+attState,role:"status"}),h("button",{class:"btn sm txt",text:"쉬는 주로 표시",onclick:offAsk})):null),
        rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const dm=mb&&tierOf(mb)==="휴면";const firstDorm=can&&dm&&!rows.slice(0,ri).some(x=>tierOf(S.members.find(y=>y.name===x))==="휴면");
           return [firstDorm?h("div",{class:"grp dorm-h",text:`휴면 멤버 ${rows.length-active.filter(x=>rows.includes(x)).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(mb&&tierOf(mb)==="휴면"?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
          h("p",{class:"empty",text:me?"이 날 내 출결 기록이 없어요.":"이름을 고르면 내 출결이 보여요."}),
@@ -2585,7 +2579,7 @@ async function saveProb(next,okMsg){try{const r=await DB.set(`teams/${TEAM}`,{pr
 function foldSec(key,title,cnt,...kids){const f=h("details",{class:"sec fold",open:!!S[key]},h("summary",{},h("h2",{text:title}),cnt?h("span",{class:"cnt",text:cnt}):null,icon("next","ic s chev")),kids);f.addEventListener("toggle",()=>{S[key]=f.open;});return f;}
 /* 지각 · 무단결석 점: 기준(지각 3회, 무단결석 1회)까지 몇 개 찼는지 한눈에 */
 const meter=(label,n,max,cls)=>h("span",{class:"mt "+cls+(n>=max?" full":""),"aria-label":`${label} ${n}회, 기준 ${max}회`},h("em",{text:label}),
-  h("span",{class:"mt-d","aria-hidden":"true"},Array.from({length:Math.min(Math.max(max,n),6)},(_,i)=>h("i",{class:i<n?"on":""}))),h("b",{text:`${n}회`}));
+  h("span",{class:"mt-d","aria-hidden":"true"},Array.from({length:Math.min(Math.max(max,n),6)},(_,i)=>h("i",{class:i<n?"on":""}))),n>6?h("b",{text:`+${n-6}`}):null);
 /* 점검: 이번 달 한눈에(흰 면) → 수습 대상과 지각 · 무단결석이 있는 사람(흰 면) → 수습 기록(흰 면) → 올해 표와 규칙은 접어 둠 */
 function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;/* 출석부에서 보던 달 그대로 */const[Y,M]=mo.split("-").map(Number);
   const doc=attDoc(mo);const rule=attRule();const people=attPeople(doc);
@@ -2607,10 +2601,11 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   /* 수습 대상 줄에서 바로 시작: 아래 「수습 시작하기」 칸으로 가서 이름을 골라 둠 */
   const startFor=n=>{const sel=document.getElementById("pb-name");if(!sel)return;sel.value=n;const f=sel.closest(".ck-start");f.scrollIntoView({behavior:"smooth",block:"center"});f.classList.remove("flash");void f.offsetWidth;f.classList.add("flash");};
   const kase=(x,isHit)=>h("div",{class:"case ck-p"+(isHit?" hit":"")},avatar(x.n),
-    h("div",{class:"ck-b"},h("div",{class:"ck-h"},h("b",{text:x.n}),isHit?stamp(running(x.n)?"수습 중":"수습 대상",running(x.n)?"late":""):null),
+    h("div",{class:"ck-b"},h("div",{class:"ck-h"},h("b",{text:x.n}),isHit?stamp(running(x.n)?"수습 중":"수습 대상",running(x.n)?"late":""):null,
+        /* 이름 줄 오른쪽에 붙여 자리를 아껴요 */
+        isHit&&lead&&!running(x.n)?h("button",{type:"button",class:"btn sm ck-go",onclick:()=>startFor(x.n)},"수습 시작"):null),
       h("div",{class:"ck-m"},meter("지각",x.late,rule.late,"late"),meter("무단결석",x.abs,rule.absent,"abs")),
-      h("p",{class:"hint",text:x.when.join(", ")}),
-      isHit&&lead&&!running(x.n)?h("button",{type:"button",class:"btn sm ck-go",onclick:()=>startFor(x.n)},"수습 시작하기"):null));
+      h("p",{class:"hint",text:x.when.join(", ")})));
   /* 1. 이번 달 한눈에 (리더에게는 「나는 수습 대상 아님」 줄을 두지 않음. 내 상태는 나 탭에) */
   const top=sec(`${M}월 출결 점검`,null,h("p",{class:"hint ck-lead",text:`${Y}년 ${M}월 출결로 판정해요.`}),h("div",{class:"hstack ck-mo"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
       mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null),
