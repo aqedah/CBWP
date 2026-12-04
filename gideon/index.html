@@ -1879,6 +1879,21 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pa-yr b{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:700}
 :root[data-skin="mb"] .pa-yr span{font-size:12.5px;color:rgb(255 255 255 / .78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 :root[data-skin="mb"] .pa-foot .pa-yr{flex:1}
+:root[data-skin="mb"] .set-send{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#E5E5E5)}
+:root[data-skin="mb"] .set-send .btn{min-height:44px;gap:6px}
+:root[data-skin="mb"] body.guest-c .tabbar,:root[data-skin="mb"] body.guest-c .topbar,:root[data-skin="mb"] body.guest-c .side,:root[data-skin="mb"] body.guest-c nav{display:none!important}
+:root[data-skin="mb"] body.guest-c #main{padding:0;max-width:none}
+:root[data-skin="mb"] .gc{max-width:560px;margin:0 auto;padding:28px 20px 48px}
+:root[data-skin="mb"] .gc-top{display:flex;align-items:center;gap:8px;font-weight:700;color:#0F2F47;font-size:15px}
+:root[data-skin="mb"] .gc-top .gc-logo{width:28px;height:28px;color:#2D9ED6;fill:#2D9ED6}
+:root[data-skin="mb"] .gc-d{margin:22px 0 4px;font-size:24px;font-weight:800;color:#0F2F47;letter-spacing:-.01em}
+:root[data-skin="mb"] .gc-h{font-size:22px;margin:24px 0 8px;color:#0F2F47}
+:root[data-skin="mb"] .gc-w{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 18px;color:#465869;font-size:15px}
+:root[data-skin="mb"] .gc-w b{color:#1A729E}
+:root[data-skin="mb"] .gc-w .gc-p{font-size:13px}
+:root[data-skin="mb"] .gc-list{background:#fff;border:1px solid #E5E5E5;border-radius:14px;padding:6px 16px}
+:root[data-skin="mb"] .gc-msg{margin-top:16px}
+:root[data-skin="mb"] .gc-foot{margin-top:18px}
 </style>
 </head>
 <body>
@@ -1984,7 +1999,7 @@ const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 
   team:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16.5 4.4a3.5 3.5 0 0 1 0 6.3M18 14.8c2 .7 3.2 2.5 3.6 5.2",
   menu:"M4 7h16M4 12h16M4 17h16",heart:"M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
   note:"M9 18V5.5l10-2v12.5M9 18a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0zM19 16a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0z",play:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.4l5.6 3.6-5.6 3.6z",
-  link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
+  copy:"M9 9h11v11H9zM5 15H4V4h11v1",link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
   /* 출석부 기호: ○ 출석 · △ 지각 · × 무단결석 (공결은 글자 「공」) */
   ok:"M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z",late:"M12 5l7.5 13.5h-15z",abs:"M6 6l12 12M18 6L6 18"};
 const icon=(n,cls="ic")=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("class",cls);
@@ -2203,7 +2218,10 @@ const evEnd=e=>e.endDate&&e.endDate>e.date?e.endDate:e.date;
 const evSpan=e=>evEnd(e)!==e.date?`${md(e.date)}~${md(evEnd(e))}`:"";
 const planOf=d=>S.posts.find(p=>p.id===`plan_${TEAM}_${d}`)||null;
 const availOf=k=>(S.posts.find(p=>p.id===`avail_${TEAM}_${k}`)||{}).resp||{};
-function respOf(k,name){const r=availOf(k);const n=normName(name);for(const[x,v]of Object.entries(r))if(normName(x)===n||normName(resolveName(x))===n)return v;return null;}
+function respOf(k,name){const r=availOf(k);const n=normName(name);for(const[x,v]of Object.entries(r))if(normName(x)===n||normName(resolveName(x))===n)return v;return blockResp(k,name);}
+/* 직접 응답하지 않았어도 「못 오는 날」로 적어 둔 날이면 불참으로 봐요 (다시 묻지 않게). 본인이 참여를 누르면 그 응답이 앞서요 */
+function blockResp(k,name){let d=null;if(/^\d{4}-\d{2}-\d{2}$/.test(k))d=k;else if(k.startsWith("pr-")){const e=S.events.find(x=>x.id===k.slice(3));d=e&&e.date;}
+  if(!d||typeof blockOn!=="function")return null;const b=blockOn(name,d);return b?{ok:false,note:b.note?`못 오는 날 · ${b.note}`:"못 오는 날",block:true}:null;}
 /* 다음 예배 날짜: 기드온은 주일 (오늘이 주일이면 오늘) */
 function nextSunday(){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));return ymd(d);}
 function upcomingDates(n){const out=[];const d=parseD(nextSunday());for(let i=0;i<n;i++){out.push(ymd(d));d.setDate(d.getDate()+7);}return out;}
@@ -2231,7 +2249,7 @@ function respSheet(k,label){const edit=canProxy();let openNote="";
   const paint=()=>{const act=S.members.filter(mb=>!["게스트","휴면"].includes(tierOf(mb))).sort((a,b)=>memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));
     const rows=act.map(mb=>[mb,respOf(k,mb.name)]);const yes=rows.filter(x=>x[1]&&x[1].ok),no=rows.filter(x=>x[1]&&!x[1].ok),wait=rows.filter(x=>!x[1]);
     const row=([mb,r])=>{const bo=!r&&typeof blockOn==="function"?blockOn(mb.name,/^\d{4}-/.test(k)?k:""):null;
-      const sub=[r&&!r.ok?(r.note?`사유: ${r.note}`:"사유 없음"):"",r&&!r.ok&&r.sub?"대타 필요":"",bo?`못 오는 날${bo.note?`: ${bo.note}`:""}`:"",r&&r.proxy?`${r.proxy} 님이 넣음`:""].filter(Boolean).join(" · ");
+      const sub=[r&&!r.ok?(r.note?`사유: ${r.note}`:"사유 없음"):"",r&&!r.ok&&r.sub?"대타 필요":"",bo&&!(r&&r.block)?`못 오는 날${bo.note?`: ${bo.note}`:""}`:"",r&&r.proxy?`${r.proxy} 님이 넣음`:""].filter(Boolean).join(" · ");
       const set=async v=>{try{await putResp(k,mb.name,v,label);openNote=v&&!v.ok?mb.name:"";paint();}catch(e){console.error(e);toast("저장하지 못했어요");}};
       const btns=edit?h("span",{class:"rs-seg",role:"group","aria-label":`${mb.name} 응답`},
         h("button",{type:"button",class:"yes","aria-pressed":String(!!(r&&r.ok)),text:"참여",onclick:()=>set(r&&r.ok?null:{ok:true,note:""})}),
@@ -2252,7 +2270,7 @@ async function clearAvail(k,what){const name=myName();if(!name)return;const n=no
     toast(r==="wait"?"인터넷이 연결되면 저장돼요":`${what?what+" ":""}응답을 취소했어요`);}
   catch(e){console.error(e);return toast("응답을 취소하지 못했어요. 인터넷 연결을 확인해 주세요.");}
   render();}
-function noModal(title,k,r,what){const was=!!(r&&!r.ok);const ni=h("input",{type:"text",id:"av-note","aria-label":"불참 사유",placeholder:"예: 가족 일정, 시험",value:r&&!r.ok?r.note||"":""});
+function noModal(title,k,r,what){const was=!!(r&&!r.ok&&!r.block);const ni=h("input",{type:"text",id:"av-note","aria-label":"불참 사유",placeholder:"예: 가족 일정, 시험",value:r&&!r.ok?r.note||"":""});
   /* 저장이 끝난 뒤에 창을 닫아요. 못 보내면 적은 사유를 그대로 두고 알려 줘요 */
   const err=h("p",{class:"hint err",role:"alert"});
   /* 예배 불참이고 편성에 자리가 있으면: 「대신 설 사람이 필요해요」를 고를 수 있어요 (리더의 편성 창에 표시) */
@@ -2396,9 +2414,9 @@ async function saveNotices(list){try{const r=await DB.set(`teams/${TEAM}`,{notic
 function noticeModal(n){const isNew=!n;const ta=h("textarea",{id:"nt-text",rows:"5",placeholder:"예: 이번 주 연습은 토요일 오전 11시, 본당이에요.",value:n?n.text:""});
   const pin=h("input",{type:"checkbox",id:"nt-pin",checked:n?!!n.pin:true});const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const t=ta.value.trim();if(!t){st.textContent="공지 내용을 써 주세요.";return ta.focus();}
-    let list=(S.cfg.notices||[]).slice();const item=isNew?{id:uid(8),text:t,by:P.uid||null,name:myName()||"",at:Date.now(),pin:pin.checked}:{...n,text:t,pin:pin.checked};
+    let list=(S.cfg.notices||[]).slice();const item=isNew?{id:uid(8),text:t,by:P.uid||null,name:myName()||"",at:Date.now(),pin:pin.checked}:{...n,text:t,pin:pin.checked,...(t!==n.text?{rev:uid(4),edAt:Date.now()}:{})};
     if(pin.checked)list=list.map(x=>({...x,pin:false}));list=isNew?[item,...list]:list.map(x=>x.id===n.id?item:x);
-    if(await saveNotices(list)){x.clean();x.close();toast(isNew?"공지를 올렸어요. 팀원들 홈에 보여요":"공지를 고쳤어요");render();}};
+    if(await saveNotices(list)){x.clean();x.close();toast(isNew?"공지를 올렸어요. 팀원들 홈에 보여요":item.rev!==n.rev?"공지를 고쳤어요. 내용이 바뀌어서 하트는 새로 받아요":"공지를 고쳤어요",3600);render();}};
   let armed=false;const del=isNew?null:h("button",{class:"btn txt danger",text:"지우기",onclick:async()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}
     if(await saveNotices((S.cfg.notices||[]).filter(x=>x.id!==n.id))){x.clean();x.close();toast("공지를 지웠어요");render();}}});
   const x=modal(isNew?"공지 쓰기":"공지 고치기",h("div",{class:"panel-body"},h("div",{class:"field"},h("label",{for:"nt-text",text:"공지 내용"}),ta),
@@ -2406,14 +2424,15 @@ function noticeModal(n){const isNew=!n;const ta=h("textarea",{id:"nt-text",rows:
     [del,h("button",{class:"btn pri",text:isNew?"올리기":"저장",onclick:save})].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>ta.focus(),80);}
 /* 공지 반응: 공지를 두 번 톡톡 누르거나 하트를 누르면 「봤어요」 하트. 누가 눌렀는지는 하트 옆 얼굴로.
    저장은 팀원도 쓸 수 있는 응답 문서에(events/avail_팀_nt-공지id, resp[이름]) — 워십플래너 규칙 그대로 */
-const ntKey=n=>`nt-${n.id}`;
+/* 내용을 고치면 rev가 바뀌어서 하트를 새로 받아요 (예전 하트는 바뀐 내용을 봤다는 뜻이 아니라서) */
+const ntKey=n=>`nt-${n.id}${n.rev?"-"+n.rev:""}`;
 const ntLikes=n=>Object.entries(availOf(ntKey(n))).filter(([,v])=>v).map(([k])=>resolveName(k));
 async function toggleLike(n,force){const me=myName();if(!me)return nameModal();const mine=ntLikes(n).some(x=>samePerson(x,me));if(force&&mine)return;
   const resp={};Object.keys(availOf(ntKey(n))).filter(x=>samePerson(x,me)).forEach(x=>{resp[x]=delField();});if(!mine)resp[me]={ok:true,at:Date.now(),like:true};
   try{await DB.set(`events/avail_${TEAM}_${ntKey(n)}`,{team:TEAM,post:"avail",date:ntKey(n),resp,updatedAt:Date.now()},true);render();}catch(e){console.error(e);toast("반응을 저장하지 못했어요");}}
 const noticeRow=n=>{const likes=ntLikes(n);const mine=likes.some(x=>samePerson(x,myName()));
   const el=h("div",{class:"notice"+(n.pin?" pin":"")},
-    h("div",{class:"nt-h"},h("span",{class:"nt-ic"},icon("bell","ic s")),n.pin?h("span",{class:"nt-pin",text:"고정"}):null,h("span",{class:"nt-when",text:ago(n.at)}),
+    h("div",{class:"nt-h"},h("span",{class:"nt-ic"},icon("bell","ic s")),n.pin?h("span",{class:"nt-pin",text:"고정"}):null,h("span",{class:"nt-when",text:n.edAt?`${ago(n.edAt)} 고침`:ago(n.at)}),
       canNotice()?h("button",{type:"button",class:"lnk nt-edit",text:"고치기",onclick:e=>{e.stopPropagation();noticeModal(n);}}):null),
     h("p",{class:"nt-tx",text:n.text}),
     h("div",{class:"nt-f"},n.name?h("div",{class:"nt-by"},avatar(n.name),h("span",{text:n.name})):h("span",{}),
@@ -2670,15 +2689,16 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const rule=attRule();const act=dates.filter(x=>!x.off);
   const tbl=h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{rowspan:"2",text:"이름"}),act.map(x=>h("th",{colspan:"2",class:"dh",text:dnum(x.d)})),h("th",{rowspan:"2",text:"지각"}),h("th",{rowspan:"2",text:"무단"}),h("th",{rowspan:"2",text:"비고"})),
       h("tr",{},act.flatMap(()=>[h("th",{text:"연습"}),h("th",{text:"주일"})]))),
-    h("tbody",{},people.map(n=>{const t=monthTally(doc,mo,n);const hit=t.late>=rule.late||t.abs>=rule.absent;
+    h("tbody",{},rows.map(n=>{const t=monthTally(doc,mo,n);const hit=t.late>=rule.late||t.abs>=rule.absent;
       const mine=samePerson(n,myName());return h("tr",{class:(hit?"hit":"")+(mine?" me":""),id:mine?"reg-me":null},h("th",{},n,mine?h("span",{class:"mc-me",text:"나"}):null),act.flatMap(x=>[0,1].map(i=>h("td",{class:"c"},glyph(val(x.d,n,i))))),
         h("td",{class:"n",text:t.late||""}),h("td",{class:"n",text:t.abs||""}),h("td",{class:"memo",text:(doc.notes||{})[n]||""}));})));
   /* 나 탭에서 왔으면: 이번 달 표를 펼치고 내 줄로 데려가요 */
   if(S.findMe){S.findMe=false;setTimeout(()=>{const r=document.getElementById("reg-me");if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("flash");}},120);}
-  m.append(foldSec("foldReg",`${M}월 출석부`,"한 달 표",h("p",{class:"hint",style:"margin:4px 0 12px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이고, 붉은 줄로 보여요.`}),h("div",{class:"scroll"},tbl)));
+  /* 팀원은 한 달 표 · 올해 누계도 내 줄만 (출결은 체크하는 사람(임원 · 리더)만 모두 봐요) */
+  m.append(foldSec("foldReg",`${M}월 출석부`,can?"한 달 표":"내 기록",h("p",{class:"hint",style:"margin:4px 0 12px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이고, 붉은 줄로 보여요.`}),h("div",{class:"scroll"},tbl)));
   /* 3. 올해 누계 */
-  const yd=attYearDocs(Y);const yr=people.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
-  m.append(foldSec("foldYear",`${Y}년 누계`,"쉬는 주는 빼고 셈",
+  const yd=attYearDocs(Y);const yr=rows.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
+  m.append(foldSec("foldYear",`${Y}년 누계`,can?"쉬는 주는 빼고 셈":"내 기록",
     yr.length?h("div",{class:"scroll"},h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{text:"이름"}),ATT.map(k=>h("th",{class:ATTC[k],text:attWord(k)})),h("th",{text:"출석률"}))),
       h("tbody",{},yr.map(r=>h("tr",{},h("th",{text:r.n}),ATT.map(k=>h("td",{class:"n",text:r.c[k]||""})),h("td",{class:"n tot",text:`${rateOf(r.c)}%`})))))):
       h("p",{class:"empty",text:"아직 올해 출결 기록이 없어요."})));
@@ -2697,7 +2717,10 @@ const meter=(label,n,max,cls)=>h("span",{class:"mt "+cls+(n>=max?" full":""),"ar
   h("span",{class:"mt-d","aria-hidden":"true"},Array.from({length:Math.min(Math.max(max,n),6)},(_,i)=>h("i",{class:i<n?"on":""}))),n>6?h("b",{text:`+${n-6}`}):null);
 /* 점검: 이번 달 한눈에(흰 면) → 수습 대상과 지각 · 무단결석이 있는 사람(흰 면) → 수습 기록(흰 면) → 올해 표와 규칙은 접어 둠 */
 function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;/* 출석부에서 보던 달 그대로 */const[Y,M]=mo.split("-").map(Number);
-  const doc=attDoc(mo);const rule=attRule();const people=attPeople(doc);
+  const doc=attDoc(mo);const rule=attRule();
+  /* 팀원은 내 기록만 봐요. 모두의 점검은 출결을 체크하는 사람(임원 · 리더 · 목사님)만 */
+  const all=canCheck();const meN=myName()?resolveName(myName()):"";
+  const people=attPeople(doc).filter(n=>all||(meN&&samePerson(n,meN)));
   /* 휴면은 셈에서 빼요 (출석부의 「출결 대상」과 같은 사람들) */
   const tally=people.filter(n=>tierOf(S.members.find(x=>x.name===n))!=="휴면").map(n=>({n,...monthTally(doc,mo,n)}));
   const hit=tally.filter(x=>x.late>=rule.late||x.abs>=rule.absent);const near=tally.filter(x=>!hit.includes(x)&&(x.late||x.abs));
@@ -2710,7 +2733,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   const todaySlot=attDates(doc,mo).find(x=>!x.off&&x.d===today);
   const pend=todaySlot?tally.filter(x=>!hit.includes(x)&&!near.includes(x)&&!unk.includes(x)&&!(dayRow(((doc&&doc.marks)||{})[today],x.n)||[])[1]):[];
   const me=myName();const mine=me?tally.find(x=>normName(x.n)===normName(resolveName(me))):null;
-  const lead=canProb();const list=probations().sort((a,b)=>(b.from||"").localeCompare(a.from||""));
+  const lead=canProb();const list=probations().filter(p=>all||(meN&&samePerson(resolveName(p.name),meN))).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
   const doneP=p=>(p.checks||[]).slice(0,4).filter(Boolean).length>=4;
   const running=n=>list.some(p=>resolveName(p.name)===n&&!doneP(p));
   /* 수습 대상 줄에서 바로 시작: 아래 「수습 시작하기」 칸으로 가서 이름을 골라 둠 */
@@ -2724,22 +2747,23 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   /* 1. 이번 달 한눈에 (리더에게는 「나는 수습 대상 아님」 줄을 두지 않음. 내 상태는 나 탭에) */
   const top=sec(`${M}월 출결 점검`,null,h("p",{class:"hint ck-lead",text:`${Y}년 ${M}월 출결로 판정해요.`}),h("div",{class:"hstack ck-mo"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
       mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null),
-    doc?h("div",{class:"ck-nums"},
+    doc&&all?h("div",{class:"ck-nums"},
       h("div",{class:"ck-n abs"+(hit.length?" on":"")},h("b",{text:String(hit.length)}),h("span",{text:"수습 대상"})),
       h("div",{class:"ck-n late"+(near.length?" on":"")},h("b",{text:String(near.length)}),h("span",{text:"지각·결석"})),
       h("div",{class:"ck-n unk"+(unk.length?" on":"")},h("b",{text:String(unk.length)}),h("span",{text:"확인 안 됨"})),
       h("div",{class:"ck-n ok"},h("b",{text:String(tally.length-hit.length-near.length-unk.length-pend.length)}),h("span",{text:"이상 없음"}))):null,
-    doc&&pend.length?h("p",{class:"hint ck-pend",text:`오늘 주일 출결은 아직 확인 전이에요 (${pend.length}명). 체크하면 점검에 들어가요.`}):null,
-    doc&&blankAll?h("p",{class:"ck-blank"},`지난 날짜에 아직 체크하지 않은 칸이 ${blankAll}개 있어요. 다 체크해야 점검이 끝나요.`):null,
+    doc&&all&&pend.length?h("p",{class:"hint ck-pend",text:`오늘 주일 출결은 아직 확인 전이에요 (${pend.length}명). 체크하면 점검에 들어가요.`}):null,
+    doc&&all&&blankAll?h("p",{class:"ck-blank"},`지난 날짜에 아직 체크하지 않은 칸이 ${blankAll}개 있어요. 다 체크해야 점검이 끝나요.`):null,
     !lead&&mine?h("p",{class:"mine"+(hit.includes(mine)?" hit":"")},h("b",{text:`${mine.n} 님`}),`은 ${M}월에 지각 ${mine.late}회, 무단결석 ${mine.abs}회예요. ${hit.includes(mine)?"수습 대상이에요.":"수습 대상이 아니에요."}`):null,
-    h("p",{class:"hint",text:`출결 대상 ${tally.length}명 (휴면은 빼요). 지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
+    !all&&!mine?h("p",{class:"empty",text:me?`${M}월 내 출결 기록이 아직 없어요.`:"이름을 고르면 내 기록이 보여요."}):null,
+    h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
   top.classList.add("card","ck-top");m.append(top);
   /* 2. 수습 대상과 지각 · 무단결석이 있는 사람 */
   const ppl=sec(`${M}월 수습 대상`,doc?`${hit.length}명`:"",
     !doc?h("p",{class:"empty",text:`${M}월 출결 기록이 아직 없어요.`}):
     [hit.length?hit.map(x=>kase(x,true)):h("p",{class:"empty",text:`${M}월은 수습 대상이 없어요.`}),
      near.length?[h("div",{class:"grp",text:"지각이나 무단결석이 있는 사람"}),near.map(x=>kase(x,false))]:null]);
-  ppl.classList.add("card","ck-people");m.append(ppl);
+  ppl.classList.add("card","ck-people");if(all)m.append(ppl);else if(mine&&(mine.late||mine.abs)){const mc=sec("내 지각 · 무단결석",null,kase(mine,hit.includes(mine)));mc.classList.add("card","ck-people");m.append(mc);}
   /* 3. 수습 시작하기 (리더만): 대상 바로 아래, 기록보다 앞 */
   const cnt={};for(const p of list){const n=resolveName(p.name);cnt[n]=(cnt[n]||0)+1;}
   const act=S.members.filter(mb=>!["게스트","휴면"].includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
@@ -2765,14 +2789,14 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
           const fin=nx.every(Boolean);saveProb(probations().map(x=>x.id===p.id?{...x,checks:nx,to:fin?(done&&x.to?x.to:todayStr()):""}:x),fin&&!done?"4주 확인을 마쳤어요. 끝난 수습으로 옮겼어요":`${i+1}주 확인을 ${e.target.checked?"적었어요":"풀었어요"}`);}}),h("span",{class:"wk-t"},h("b",{text:`${i+1}주`}),wr(i)?h("small",{text:wr(i)}):null)))),
         p.note||lead?h("div",{class:"hstack",style:"margin-top:6px;justify-content:space-between"},h("span",{class:"hint",text:p.note||""}),lead?del:null):null);};
   const runL=list.filter(p=>!doneP(p)),doneL=list.filter(doneP);
-  const probs=sec("진행 중인 수습",runL.length?`${runL.length}건`:"",h("p",{class:"hint ck-lead",text:"시작한 달과 관계없이 보여요."}),
-    runL.length?runL.map(probRow):h("p",{class:"empty",text:"진행 중인 수습이 없어요."}),
+  const probs=sec(all?"진행 중인 수습":"내 수습 기록",runL.length?`${runL.length}건`:"",all?h("p",{class:"hint ck-lead",text:"시작한 달과 관계없이 보여요."}):null,
+    runL.length?runL.map(probRow):h("p",{class:"empty",text:all?"진행 중인 수습이 없어요.":"진행 중인 수습이 없어요."}),
     doneL.length?h("details",{class:"more ck-done"},h("summary",{text:`끝난 수습 기록 ${doneL.length}건 보기`}),doneL.map(probRow)):null,
     lead?null:h("p",{class:"hint",style:"margin-top:12px",text:"수습 기록은 리더만 고칠 수 있어요."}));
   probs.classList.add("card","ck-probs");m.append(probs);
   /* 5. 올해 지각 · 무단결석 (접어 둠) */
-  const yd=attYearDocs(Y);const yr=attPeople(null).map(n=>({n,c:attCount(yd,n)})).filter(r=>r.c["지각"]||r.c["무단"]).sort((a,b)=>b.c["무단"]-a.c["무단"]||b.c["지각"]-a.c["지각"]||a.n.localeCompare(b.n,"ko"));
-  m.append(foldSec("foldCkYear",`${Y}년 지각과 무단결석`,yr.length?`${yr.length}명`:"없음",
+  const yd=attYearDocs(Y);const yr=attPeople(null).filter(n=>all||(meN&&samePerson(n,meN))).map(n=>({n,c:attCount(yd,n)})).filter(r=>r.c["지각"]||r.c["무단"]).sort((a,b)=>b.c["무단"]-a.c["무단"]||b.c["지각"]-a.c["지각"]||a.n.localeCompare(b.n,"ko"));
+  m.append(foldSec("foldCkYear",all?`${Y}년 지각과 무단결석`:`${Y}년 내 지각과 무단결석`,yr.length?`${yr.length}명`:"없음",
     h("p",{class:"hint",style:"margin-bottom:8px",text:"쉬는 주는 빼고 셌어요."}),
     yr.length?h("div",{class:"scroll"},h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{text:"이름"}),h("th",{class:"late",text:"지각"}),h("th",{class:"abs",text:"무단결석"}),h("th",{class:"exc",text:"공결"}),h("th",{class:"ok",text:"출석"}))),
       h("tbody",{},yr.map(r=>h("tr",{},h("th",{text:r.n}),h("td",{class:"n",text:r.c["지각"]||""}),h("td",{class:"n",text:r.c["무단"]||""}),h("td",{class:"n",text:r.c["공결"]||""}),h("td",{class:"n",text:r.c["출석"]||""})))))):
@@ -3976,11 +4000,18 @@ const TAGS={"여는찬양":"여는 찬양","말씀전찬양":"말씀 전 찬양"
 const tagName=s=>{s=String(s||"").trim();return TAGS[s.replace(/\s+/g,"")]||s;};
 const isAfter=s=>/말씀\s*후/.test((s&&s.tag)||"");
 /* 한 줄 → 곡: "나는 보기 원하네(여는 찬양)" · "여는 찬양 - 나는 보기 원하네" */
-function songOf(text){let t=String(text||"").trim(),tag="";
+/* 키 표시는 읽어서 버려요 (키는 워십플래너 기준이라 기드온에는 안 보여요): "(G)" "- D" "Key G" "G→A" */
+const KEYP="(?:[Kk][Ee][Yy]\\s*:?\\s*)?[A-G][#♯b♭]?m?(?:\\s*(?:→|->|>|~|/)\\s*[A-G][#♯b♭]?m?)*";
+const KEY_RE=new RegExp(`^${KEYP}$`);
+function stripKey(t){t=String(t||"").trim();let m;
+  while((m=t.match(/^(.*?)\s*[(（\[]([^()（）\[\]]{1,14})[)）\]]\s*$/))&&m[1].trim()&&KEY_RE.test(m[2].trim()))t=m[1].trim();
+  if((m=t.match(new RegExp(`^(.+?)\\s*(?:[-–—:|]\\s*|\\s[Kk][Ee][Yy]\\s*:?\\s*)(${KEYP})$`)))&&m[1].trim())t=m[1].trim();
+  return t;}
+function songOf(text){let t=stripKey(text),tag="";
   const p=t.match(/^(.*?)\s*[(（]([^()（）]{1,14})[)）]\s*$/);
   if(p&&p[1].trim()){t=p[1].trim();tag=p[2];}
   else{const q=t.match(/^(.{2,10}?)\s*[-–—:]\s+(.+)$/);if(q&&/찬양|봉헌|결단|초청|파송|송영/.test(q[1])){tag=q[1];t=q[2].trim();}}
-  return{t,tag:tagName(tag),note:""};}
+  return{t:stripKey(t),tag:tagName(tag),note:""};}
 /* 카톡 글 읽기: 번호가 붙은 줄 = 곡, 곡 바로 아랫줄 = 그 곡의 설명, [ ]로 싼 줄 = 머리말(건너뜀), 나머지 = 한마디 */
 function parseSet(raw){const lines=String(raw||"").replace(/\r/g,"").split("\n").map(x=>x.trim());const head=x=>/^[\[【<].*[\]】>]$/.test(x);
   const num=/^(\d{1,2})(?:\s*[.)]\s*|\s+)(?!\d)(.+)$/;const songs=[],msg=[];let last=null;
@@ -3996,7 +4027,7 @@ function flowSet(ls){const songs=[];let last=null,state="",prevLen=0,tag="",note
   const isTag=x=>{const q=x.match(/^(.{2,10}?)\s*[-–—:]\s*(.+)$/);if(q&&TAGWORD.test(q[1]))return{tag:tagName(q[1]),rest:q[2].trim()};if(nsLen(x)<=8&&/^(여는|말씀|봉헌|결단|파송|초청|영접|헌금|마침|시작)/.test(x)&&/찬양$|송$/.test(x))return{tag:tagName(x),rest:""};return null;};
   ls.forEach((ln,i)=>{const tg=isTag(ln);
     if(tg){const nx=ls[i+1]||"";if(!tg.rest){tag=tg.tag;state="";return;}
-      if(!(nsLen(tg.rest)<=5&&/송$|찬양$/.test(tg.rest))||(nsLen(nx)>=14&&!isTag(nx))){last={t:tg.rest,tag:tg.tag,note:""};songs.push(last);tag="";state="title";}else{tag=`${tg.tag}, ${tg.rest}`;state="";}return;}
+      if(!(nsLen(tg.rest)<=5&&/송$|찬양$/.test(tg.rest))||(nsLen(nx)>=14&&!isTag(nx))){last={t:stripKey(tg.rest),tag:tg.tag,note:""};songs.push(last);tag="";state="title";}else{tag=`${tg.tag}, ${tg.rest}`;state="";}return;}
     const L=nsLen(ln);
     if(last&&state==="title"&&L>=14){last.note=ln;notes++;state="desc";prevLen=L;return;}
     if(last&&state==="desc"&&prevLen>=14&&L<prevLen){last.note+=" "+ln;state="desc2";prevLen=L;return;}
@@ -4015,8 +4046,48 @@ function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
     h("ol",{class:"setlist"},songs.map((s,i)=>h("li",{},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
     st.msg?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
       st.name?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
-    st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null),
+    st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null,
+    /* 카톡으로 보내기: 글을 다시 쓰지 않게 */
+    h("div",{class:"set-send"},h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"text",e.currentTarget)},icon("copy","ic s"),"카톡에 보낼 글 복사"),
+      canShare(d)?h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"link",e.currentTarget)},icon("link","ic s"),"보기 링크 복사"):null),
+    canShare(d)?h("p",{class:"hint",style:"margin-top:6px",text:"링크를 받은 사람은 로그인 없이 이 콘티만 볼 수 있어요. 콘티를 고치면 링크 내용도 바뀌어요."}):null),
     [canSet(d)?h("button",{class:"btn",text:"고치기",onclick:()=>{x.close();setModal(d);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
+/* ---------- 콘티 보내기: 카톡에 붙일 글 · 로그인 없이 콘티만 보는 링크 ----------
+   링크는 shares/{긴 번호} 보기 전용 사본(워십플래너 공유 콘티와 같은 자리, 누구나 한 장씩 읽기만). 사본에는 콘티와 그 주 말씀만, 키 · 악보 · 명단은 넣지 않아요.
+   번호는 팀 문서 conti_shares.{날짜}에 적어 두고, 콘티를 고치면 사본도 새로 고쳐요 */
+const shareOf=d=>((S.cfg&&S.cfg.conti_shares)||{})[d]||"";
+const guestUrl=sid=>`${location.origin}${location.pathname.replace(/index\.html$/,"")}?c=${sid}`;
+function contiSnap(d){const st=setOf(d)||{};const w=wordOf(d)||{};
+  return{team:TEAM,teamName:"기드온미니스트리",gideon:true,date:d,passage:w.passage||"",sermonTitle:w.title||"",preacher:w.preacher||"",
+    songs:(st.songs||[]).map(x=>({t:x.t||"",tag:x.tag||"",note:x.note||""})),msg:st.msg||"",name:st.name||"",at:st.at||Date.now(),updatedAt:Date.now()};}
+async function ensureShare(d){let sid=shareOf(d);
+  if(!sid){sid=uid(16);if(DEMO)S.cfg.conti_shares={...(S.cfg.conti_shares||{}),[d]:sid};else await DB.set(`teams/${TEAM}`,{conti_shares:{[d]:sid}},true);}
+  await DB.set(`shares/${sid}`,contiSnap(d));return sid;}
+/* 카톡에 붙일 글: 날짜 · 말씀 · 곡 순서(표시 · 설명) · 한마디 · 보기 링크 */
+function contiText(d,link){const st=setOf(d)||{};const w=wordOf(d)||{};const L=[`[${+d.slice(5,7)}/${+d.slice(8)} 주일 기드온 콘티]`];
+  if(w.passage||w.title)L.push([w.passage,w.title].filter(Boolean).join(" · "));L.push("");
+  (st.songs||[]).forEach((s,i)=>{L.push(`${i+1}. ${s.t}${s.tag?` (${s.tag})`:""}`);if(s.note)L.push(s.note);});
+  if(st.msg)L.push("",st.msg);if(link)L.push("",`콘티 보기 (로그인 없이): ${link}`);return L.join("\n");}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){}
+  try{const ta=h("textarea",{style:"position:fixed;opacity:0;top:0;left:0"});ta.value=t;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;}catch(e){return false;}}
+/* 링크를 만들 수 있는 사람: 콘티를 고칠 수 있는 사람 중 팀 쓰기 권한이 있는 사람. 이미 만든 링크는 누구나 복사 */
+const canShare=d=>!!shareOf(d)||(canSet(d)&&(DEMO||canTeam()));
+async function sendConti(d,mode,btn){if(btn)btn.disabled=true;
+  try{let link="";if(canShare(d)){try{link=guestUrl(await ensureShare(d));}catch(e){console.warn("share",e);if(shareOf(d))link=guestUrl(shareOf(d));}}
+    const t=mode==="link"?link:contiText(d,link);if(!t){toast("링크를 만들지 못했어요. 인터넷 연결을 확인해 주세요.");return;}
+    toast(await copyText(t)?(mode==="link"?"보기 링크를 복사했어요. 카톡방에 붙여 넣으세요":"카톡에 보낼 글을 복사했어요. 카톡방에 붙여 넣으세요"):"복사하지 못했어요",3600);}
+  finally{if(btn)btn.disabled=false;}}
+/* 로그인하지 않은 사람이 링크로 열면: 콘티만 보이는 화면 */
+function guestPage(d){const m=$("#main");document.body.classList.add("guest-c");
+  if(!d){m.replaceChildren(h("div",{class:"gc"},h("h1",{class:"gc-h",text:"콘티를 찾지 못했어요"}),h("p",{class:"hint",text:"주소가 잘못되었거나 지워진 콘티예요. 보내 준 분께 다시 물어봐 주세요."})));return;}
+  const songs=d.songs||[];const cut=songs.findIndex(isAfter);
+  m.replaceChildren(h("div",{class:"gc"},
+    h("div",{class:"gc-top"},logoSvg("sym","logo gc-logo"),h("span",{text:"기드온미니스트리"})),
+    h("p",{class:"gc-d",text:d.date?`${+d.date.slice(5,7)}월 ${+d.date.slice(8)}일 주일 콘티`:"콘티"}),
+    d.passage||d.sermonTitle?h("p",{class:"gc-w"},d.passage?h("b",{text:d.passage}):null,d.sermonTitle?h("span",{text:d.sermonTitle}):null,d.preacher?h("span",{class:"gc-p",text:d.preacher}):null):null,
+    h("ol",{class:"setlist gc-list"},songs.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{text:String(i+1)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
+    d.msg?h("div",{class:"notice pin gc-msg"},h("p",{text:d.msg}),d.name?h("div",{class:"hint",text:d.name}):null):null,
+    h("p",{class:"hint gc-foot",text:`${d.updatedAt?`${dnum(ymd(new Date(d.updatedAt)))} 기준 · `:""}이 화면은 콘티만 보여요.`})));}
 /* 사진 속 글자 읽기 (워십플래너와 같은 도구). 처음엔 글자 자료를 받느라 30초쯤 걸려요 */
 const TESS_URL="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 let tessP=null;
@@ -4058,6 +4129,7 @@ function setModal(d){const st=setOf(d);const own=ownSet(d);
   const save=async()=>{const r=parseSet(ta.value);if(!r.songs.length){stt.textContent="곡이 한 곡도 없어요. 카톡방에 올린 글을 붙여 넣거나 캡처 사진을 올려 주세요.";return ta.focus();}
     try{const res=await DB.set(`events/${setId(d)}`,{team:TEAM,post:"set",date:d,raw:ta.value.trim(),songs:r.songs,msg:r.msg,name:myName(),by:P.uid||"",at:Date.now()});
       let synced=true;try{await syncConti(d,r);}catch(e){console.warn("cbwp",e);synced=false;}
+      if(shareOf(d))ensureShare(d).catch(e=>console.warn("share",e));
       x.clean();x.close();toast(res==="wait"?"인터넷이 연결되면 올라가요":synced?"콘티를 올렸어요. 워십플래너에도 들어갔어요":"콘티를 올렸어요. 워십플래너에는 넣지 못했어요",3600);render();}
     catch(e){console.error(e);stt.textContent="올리지 못했어요. 인터넷 연결을 확인해 주세요.";}};
   let armed=false;const del=own?h("button",{class:"btn txt danger",text:"지우기",onclick:async()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}
@@ -4099,7 +4171,7 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   const note=h("textarea",{id:"pl-note",rows:"2",placeholder:"예: 주일 12시 30분까지 세팅을 마쳐 주세요.",value:pl.note||""});
   /* 라인업: 자리마다 그 자리를 맡는 사람이 먼저, 나머지는 「다른 사람」에서 */
   /* 응답 표: 참여 / 불참 / 불참 · 대타 필요(본인이 골랐을 때) / 못 오는 날(나 탭에 미리 적어 둔 날, 응답 전일 때) */
-  const respTag=n=>{const r=respOf(d,n);if(r)return r.ok?"참여":r.sub?"불참 · 대타 필요":"불참";return blockOn(n,d)?"못 오는 날":"";};
+  const respTag=n=>{const r=respOf(d,n);if(r)return r.ok?"참여":r.block?"못 오는 날":r.sub?"불참 · 대타 필요":"불참";return blockOn(n,d)?"못 오는 날":"";};
   const lineup=h("div",{class:"pl-lineup"});
   const paint=()=>{lineup.replaceChildren(...planPositions(pl).map(pos=>{const picked=st.roster[pos]||[];
       const cand=act.filter(mb=>(mb.positions||[]).includes(pos)).map(mb=>mb.name);const pool=[...new Set([...cand,...picked])];
@@ -4116,7 +4188,7 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   const body=h("div",{class:"panel-body"},
     h("label",{class:"chk",for:"pl-off"},off,h("span",{text:"쉬는 주예요"})),lab,
     h("div",{class:"field pl-on"},h("span",{class:"flab",text:"연습"}),h("label",{class:"chk",for:"pl-nopr"},noPr,h("span",{text:"이번 주는 연습이 없어요"})),prBox,
-      h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요."})),
+      h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요. 연습이 없으면 그 주 연습 일정은 지워져요."})),
     h("div",{class:"field pl-on"},h("label",{for:"pl-note",text:"편성 메모 (홈 이번 주일 아래에 보여요)"}),note),
     h("div",{class:"field pl-on"},h("span",{class:"flab",text:"라인업"}),h("p",{class:"hint",style:"margin:-2px 0 8px",text:"이름을 누르면 넣고 빼요. 그 자리를 맡는 사람이 먼저 나오고, 예배 응답(참여 · 불참)도 함께 보여요."}),lineup),stt);
   [off,noPr].forEach(e=>e.addEventListener("change",paintOff));
@@ -4125,10 +4197,12 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
     const body2={roster,practice:pa?`${dLabel(pa.date)}${pa.time?` ${pa.time}`:""}${pa.place?`, ${pa.place}`:""}`:"",practiceAt:pa,practiceRoster:pl.practiceRoster||null,note:isOff?"":note.value.trim(),off:isOff,label:isOff?lab.value.trim():""};
     btn.disabled=true;stt.textContent="저장하는 중이에요.";
     try{const r=await savePlanDoc(d,body2);
-      /* 연습 일정 맞추기: 있으면 날짜 · 시간 · 장소를 바꾸고, 없으면 새로 (쉬는 주거나 연습 없음이면 그대로 둠) */
+      /* 연습 일정 맞추기: 있으면 날짜 · 시간 · 장소를 바꾸고, 없으면 새로  */
       if(pa){const e=pracOfWeek(d);const ev={team:TEAM,date:pa.date,time:pa.time,place:pa.place,title:(e&&e.title)||"찬양 연습",kind:"practice",memo:(e&&e.memo)||`${fmtDate(d)} 예배 준비`,updatedAt:Date.now()};
         if(e){await DB.update(`events/${e.id}`,{date:pa.date,time:pa.time,place:pa.place,updatedAt:Date.now()});if(DEMO)Object.assign(e,{date:pa.date,time:pa.time,place:pa.place});}
         else{const nr=await DB.add("events",ev);if(DEMO&&!S.events.some(z=>z.kind==="practice"&&z.date===pa.date))S.events.push({id:"e"+uid(5),...ev});}}
+      /* 쉬는 주거나 연습이 없으면 그 주 연습 일정을 지워서, 팀원에게 연습 응답을 더 묻지 않게 */
+      else{const gone=S.events.filter(e=>e.kind==="practice"&&e.date&&weekOf(e.date)===d);for(const e of gone)await DB.del(`events/${e.id}`);if(DEMO)S.events=S.events.filter(e=>!gone.includes(e));}
       x.clean();x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":"편성을 저장했어요. 팀원들 홈에 바로 보여요",3600);render();}
     catch(e){console.error(e);btn.disabled=false;stt.textContent="저장하지 못했어요. 팀 비밀번호가 열려 있는지(☰ 메뉴 → 비밀번호 · 권한), 인터넷이 되는지 확인해 주세요.";}};
   const btn=h("button",{class:"btn pri",text:"저장",onclick:save});
@@ -4246,6 +4320,7 @@ function demoWrite(path,body,merge){const[col,id]=path.split("/");
   else if(col==="events"){const cur=S.all.find(e=>e.id===id);const next=merge&&cur?{...cur,...body}:{...body};if(merge&&cur&&body.resp){next.resp={...(cur.resp||{}),...body.resp};Object.keys(next.resp).forEach(x=>{if(next.resp[x]&&next.resp[x].__del)delete next.resp[x];});}patchLocal(id,next);}
   else if(col==="teams"){S.cfg=merge?{...S.cfg,...body}:{...body};}
   else if(col==="joins"){if(id==="+")S.joins=[...S.joins,{id:"j"+uid(5),...body}];else if(body===null)S.joins=S.joins.filter(x=>x.id!==id);else S.joins=S.joins.map(x=>x.id===id?{...x,...body}:x);}
+  else if(col==="shares"){S.demoShares=S.demoShares||{};S.demoShares[id]=clone(body);}
   else if(col==="mphoto"){}
   return Promise.resolve("ok");}
 function demoRead(path){return Promise.resolve(path.startsWith("bylaws/")?clone(DEMO_BYLAWS):null);}
@@ -4303,6 +4378,11 @@ function render(){const m=$("#main");if(!m)return;
 /* 들어온 뒤: 자료 받기 시작 · 이름이 없으면 먼저 고르기 */
 function start(){subscribe();render();const ask=()=>{if(!nameFixed()&&!myName()&&S.ready&&!document.querySelector(".modal"))nameModal();};setTimeout(ask,900);setTimeout(ask,2500);}
 (async function boot(){const splash=showSplash();S.schedView=store.get("gdn-sched","week");applyRoute(location.hash.slice(1));
+  /* 로그인 없이 콘티만: ?c=긴 번호 (카톡으로 받은 보기 링크) */
+  const csid=new URLSearchParams(location.search).get("c");
+  if(csid){if(DEMO){demoInit();guestPage((S.demoShares||{})[csid]||null);splash.done();return;}
+    try{if(!window.firebase||!FB_CFG)throw new Error("firebase");firebase.initializeApp(FB_CFG);const sn=await firebase.firestore().doc(`shares/${csid}`).get();guestPage(sn.exists&&sn.data().gideon?sn.data():null);}
+    catch(e){console.error(e);guestPage(null);}splash.done();return;}
   if(DEMO){demoInit();S.ready=true;render();splash.done();return;}
   render();
   try{await fbInit();}catch(e){splash.done();console.error(e);document.body.classList.add("locked");$("#main").replaceChildren(h("div",{class:"gate"},h("h1",{text:"연결하지 못했어요"}),h("p",{text:"인터넷 연결을 확인하고 다시 열어 주세요."}),h("button",{class:"btn pri wide",text:"다시 열기",onclick:()=>location.reload()})));return;}
