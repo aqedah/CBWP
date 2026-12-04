@@ -1875,6 +1875,10 @@ label.btn{cursor:pointer}
 @keyframes bpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mb"] .bd-pill{animation:none}}
 @media (min-width:900px){:root[data-skin="mb"] .bd-pill{left:calc(208px + 24px);right:auto;width:min(520px,calc(100vw - 280px));bottom:24px;margin:0}}
+:root[data-skin="mb"] .pa-yr{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;min-height:44px;justify-content:center;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+:root[data-skin="mb"] .pa-yr b{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:700}
+:root[data-skin="mb"] .pa-yr span{font-size:12.5px;color:rgb(255 255 255 / .78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+:root[data-skin="mb"] .pa-foot .pa-yr{flex:1}
 </style>
 </head>
 <body>
@@ -3446,7 +3450,8 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
         h("div",{class:"pc-id"},h("p",{class:"me-name"},me,mb&&mb.nick?h("small",{text:mb.nick}):mb&&mb.title?h("small",{text:mb.title}):null),
           mb?h("p",{class:"pc-meta"},mb.role==="리더"?h("span",{class:"mc-role lead",text:"리더"}):null,[tierLabel(mb),mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")):null)),
       mb?null:h("p",{class:"pa-warn",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
-      h("div",{class:"pa-foot"},h("p",{class:"pa-run"},run>=2?[h("b",{text:`${run}주째`})," 함께하고 있어요"]:""),
+      /* 아랫줄 왼쪽: 올해 결산으로 가는 길 (몇 주째 함께 · 맡은 자리 횟수를 한 줄로) */
+      h("div",{class:"pa-foot"},h("button",{type:"button",class:"pa-yr",onclick:()=>yearReview(me,Y)},h("b",{},`${Y}년 결산`,icon("next","ic xs")),h("span",{text:run>=2?`${run}주째 함께하고 있어요`:yrLine(me,Y)})),
         h("div",{class:"pa-acts"},h("button",{class:"btn sm pc-edit",text:"내 정보","aria-label":"내 정보 고치기",onclick:profileModal}),
           h("button",{class:"btn sm pc-bo","aria-label":`못 오는 날${n?` ${n}개`:""}`,onclick:()=>blockList(me)},"못 오는 날",n?h("b",{class:"pc-bo-n",text:String(n)}):null)))));}
   /* 목사님 전용: 주일 말씀 작업실로 */
@@ -3481,7 +3486,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
       h("button",{class:"btn sm",style:"margin-top:14px",text:"이번 달 출석부에서 내 기록 보기",onclick:()=>{S.attView="book";S.attTab="book";S.attMonth=todayStr().slice(0,7);S.attDay=null;S.foldReg=true;S.findMe=true;setTab("attend");}}));attSec.classList.add("card","myatt");m.append(attSec);}
   /* 비밀번호 · 권한과 로그아웃은 ☰ 메뉴로 옮겼어요 (나 탭은 나에 대한 것만) */
   /* 2-2. 올해 결산: 한 줄 단추 (누르면 맡은 자리 횟수 · 많이 부른 곡 · 지난 콘티) */
-  if(me)m.append(h("button",{type:"button",class:"card yrbtn",onclick:()=>yearReview(me,Y)},h("span",{class:"yb-b"},h("b",{text:`${Y}년 결산`}),h("span",{text:yrLine(me,Y)})),icon("next","ic s")));
+  /* 올해 결산은 위 남색 카드 아랫줄로 옮겼어요 */
 }
 
 /* ☰ 메뉴 → 비밀번호 · 권한: 이 기기에 열린 권한을 보고, 다른 비밀번호를 넣어 더 열어요 */
@@ -3522,7 +3527,10 @@ function blockModal(me){const td=todayStr();const fi=h("input",{type:"date",id:"
 
 /* ---------- 올해 결산 (가볍게: 편성 · 콘티 문서에서 그 자리에서 셈) ---------- */
 function yrStats(me,Y){const td=todayStr();const pls=S.posts.filter(p=>p.post!=="avail"&&String(p.id||"").startsWith(`plan_${TEAM}_${Y}`)&&!p.off);
-  const pos={};let weeks=0;for(const pl of pls){const d=pl.id.slice(-10);if(d>td)continue;const mine=myPos(pl,me);if(mine.length){weeks++;mine.forEach(x=>pos[x]=(pos[x]||0)+1);}}
+  const pos={};const wk=new Set();for(const pl of pls){const d=pl.id.slice(-10);if(d>td)continue;const mine=myPos(pl,me);if(mine.length){wk.add(d);mine.forEach(x=>pos[x]=(pos[x]||0)+1);}}
+  /* 설교한 주일도 셈 (설교 계획의 설교자 칸) */
+  for(const[d,w]of Object.entries(S.words||{}))if(d.startsWith(String(Y))&&d<=td&&isPreacher(w,me)){pos["설교자"]=(pos["설교자"]||0)+1;wk.add(d);}
+  const weeks=wk.size;
   const sets=[];for(let d=`${Y}-01-01`;d<=td&&d.startsWith(String(Y));d=addDays(d,1)){if(parseD(d).getDay()!==0)continue;const st=setOf(d);if(st&&(st.songs||[]).length)sets.push([d,st.songs]);}
   const cnt={};sets.forEach(([,ss])=>ss.forEach(x=>{const k=String(x.t||"").trim();if(k)cnt[k]=(cnt[k]||0)+1;}));
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ko")).slice(0,5);return{pos,weeks,sets,top};}
