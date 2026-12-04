@@ -1862,6 +1862,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] select:disabled,:root[data-skin="mb"] input:disabled,:root[data-skin="mb"] textarea:disabled{background:#EFEFEF!important;color:#8A949E!important;border-color:#E2E2E2!important;cursor:not-allowed;opacity:1;-webkit-text-fill-color:#8A949E}
 :root[data-skin="mb"] select:disabled{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A949E' stroke-width='2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:18px!important}
 :root[data-skin="mb"] .opt:disabled,:root[data-skin="mb"] .btn:disabled{background:#EFEFEF;color:#8A949E;border-color:#E2E2E2;cursor:not-allowed}
+:root[data-skin="mb"] .bd-pill{display:flex;align-items:center;gap:2px;margin:12px 16px 4px;padding:4px 4px 4px 6px;border-radius:999px;background:var(--sun-wash);border:1px solid #EAE49C;box-shadow:0 2px 8px rgb(15 47 71 / .06)}
+:root[data-skin="mb"] .bd-pill.now{border-color:#E2D86A}
+:root[data-skin="mb"] .bd-pill .bp-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+:root[data-skin="mb"] .bd-pill .bd-mark{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--brand-tx)}
+:root[data-skin="mb"] .bd-pill .bp-t{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-skin="mb"] .bd-pill .bp-t b{font-weight:700}
+:root[data-skin="mb"] .bd-pill .bp-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+:root[data-skin="mb"] .bd-pill .bp-x:hover{background:rgb(15 47 71 / .06)}
+@media (min-width:900px){:root[data-skin="mb"] .bd-pill{margin:12px 0 4px}}
 </style>
 </head>
 <body>
@@ -2297,11 +2306,18 @@ function bdaySection(){const today=todayStr();const y=+today.slice(0,4);const mm
       months.length?h("dl",{class:"bd-yr"},months.flatMap(([m2,ps])=>[h("dt",{class:m2===mm?"cur":null,text:`${+m2}월`}),h("dd",{text:ps.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")})])):h("p",{class:"empty",text:"아직 생일을 적은 사람이 없어요."}),
       none.length?h("p",{class:"hint",style:"margin-top:12px",text:`아직 생일을 적지 않은 사람: ${none.map(mb=>mb.name).join(", ")}. 나 탭의 「내 정보 고치기」에서 적어요.`}):null),
     [(isAdmin()||canLead())?h("button",{class:"btn",text:"출석부에서 가져오기",onclick:()=>{x.close();bdayImport();}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})].filter(Boolean));};
-  return h("section",{class:"sec bdays"},
-    h("h2",{},h("span",{class:"bd-mark"},icon("cake","ic s")),`${+mm}월 생일`,bds.length?h("span",{class:"cnt",text:`${bds.length}명`}):null,
-      h("button",{type:"button",class:"go bd-go",onclick:allSheet},"모두 보기",icon("next","ic s"))),
-    bds.length?h("div",{class:"bdps"},bds.map(person)):
-      h("p",{class:"bd-none"},`${+mm}월에는 생일인 사람이 없어요.`,nx?h("span",{text:` 다음 생일은 ${bdayText(nx)} ${nx.name} (${bdayWhen(daysTo(today,bdayNext(nx,today)))})`}):null));}
+  /* 팀 탭: 동그란 알약 하나(누르면 생일 모두 보기, ✕로 끄기).
+     끈 뒤 다시 나타나는 때: 달이 바뀌면, 그리고 누군가 생일인 날(그날 끄면 그날은 안 보여요). 이 기기에만 기억해요 */
+  const ym=today.slice(0,7);const off=store.get("gdn-bdpill-off",{})||{};const hasToday=bds.some(mb=>`${y}-${bdayOf(mb)}`===today);
+  if(off.m===ym&&!(hasToday&&off.d!==today))return null;
+  const todays=bds.filter(mb=>`${y}-${bdayOf(mb)}`===today);
+  const txt=todays.length?[h("b",{text:`오늘 ${todays.map(mb=>mb.name).join(", ")} 님 생일`}),bds.length>todays.length?` · ${+mm}월 생일 ${bds.length}명`:""]:
+    bds.length?[h("b",{text:`${+mm}월 생일`})," ",bds.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")]:
+    [`${+mm}월에는 생일이 없어요`,nx?` · 다음 ${nx.name} ${bdayText(nx).replace(/(\d+)월\s*(\d+)일/,"$1.$2")}`:""];
+  const pill=h("div",{class:"bd-pill"+(todays.length?" now":""),role:"status"},
+    h("button",{type:"button",class:"bp-main","aria-label":"생일 모두 보기",onclick:allSheet},h("span",{class:"bd-mark"},icon("cake","ic s")),h("span",{class:"bp-t"},...txt)),
+    h("button",{type:"button",class:"bp-x","aria-label":"생일 알림 끄기",onclick:()=>{store.set("gdn-bdpill-off",{m:ym,d:today});pill.remove();toast("다음 달이나, 누군가 생일인 날 다시 보여요",3200);}},icon("close","ic s")));
+  return pill;}
 /* 생일 당일에는 홈 맨 위에도 알려요 (누르면 팀 탭의 생일 카드) */
 /* 출석부(엑셀)에서 생일 가져오기 (리더 · 목사님): 「이름」과 「생년월일(생일)」 칸을 찾아, 이름이 같은 멤버의 생일(월-일)을 채워요.
    출석부 파일은 기기 안에서만 읽고 어디에도 올리지 않아요. 저장하는 건 멤버의 월-일뿐 (태어난 해는 저장하지 않아요) */
