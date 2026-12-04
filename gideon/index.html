@@ -2463,8 +2463,8 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
     /* 비서처럼: 인사 한 줄 → 이번 주일 날짜 → 내 자리(가장 큰 글자) → 준비 안내 → 지금 할 일 하나.
        노란 면은 생일에만 (환영 · 축하) */
     const seat=pl&&pl.off?[h("p",{class:"week-main",text:"이번 주는 쉬어 가요"}),pl.label?h("p",{class:"note",text:pl.label}):null]:
-      [!pl?h("p",{class:"week-main",text:"편성을 기다리고 있어요"}):!me?h("p",{class:"week-main",text:"이름을 고르면 내 자리를 알려 드려요"}):!mine.length?(isPreacher(wordOf(d0),me)?h("p",{class:"week-main"},h("b",{class:"pos",text:"설교자"}),"로 섬겨요"):h("p",{class:"week-main",text:"이번 주 편성에는 이름이 없어요"})):
-         h("p",{class:"week-main"},h("b",{class:"pos",text:mine.join(", ")}),`${josaRo(mine[mine.length-1])} 섬겨요`),
+      [!pl?h("p",{class:"week-main",text:"편성을 기다리고 있어요"}):!me?h("p",{class:"week-main",text:"이름을 고르면 내 자리를 알려 드려요"}):!mine.length?(isPreacher(wordOf(d0),me)?h("p",{class:"week-main"},"이번 주일 ",h("b",{class:"pos",text:"설교자"}),"로 섬겨요"):h("p",{class:"week-main",text:"이번 주 편성에는 이름이 없어요"})):
+         h("p",{class:"week-main"},"이번 주일 ",h("b",{class:"pos",text:mine.join(", ")}),`${josaRo(mine[mine.length-1])} 섬겨요`),
        pl&&pl.practice&&!ask0.some(x=>x.classList.contains("pr"))?h("p",{class:"week-sub"},h("span",{text:"연습"}),pl.practice):null,
        pl&&pl.note?h("p",{class:"note",text:pl.note}):null];
     const card=h("section",{class:"hello-card asst thisweek"+(myBd||others.length?" bd":"")},
