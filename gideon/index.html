@@ -3216,11 +3216,14 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const curRole=mb&&mb.role?(ROLES.includes(mb.role)?mb.role:"직접입력"):"";
   const dutyIn=h("input",{type:"text",id:"mb-duty","aria-label":"역할 이름",placeholder:"역할 이름 (예: 악보 담당)",value:(mb&&(mb.duty||(curRole==="직접입력"&&mb.role!=="직접입력"&&mb.role!=="담당자"?mb.role:"")))||"",style:"margin-top:6px"});dutyIn.hidden=curRole!=="직접입력";
   /* 리더로 올리고 내리는 일은 목사님만. 리더는 그 밖의 역할(서기 · 회계 · 총무 · 직접 쓰기)을 정해요 */
-  const leadLock=!isAdmin()&&curRole==="리더";
+  /* 남의 리더 역할은 관리자만. 내 리더 역할을 내려놓는 건 스스로 할 수 있어요 */
+  const selfLead=!isAdmin()&&curRole==="리더"&&!!mb&&samePerson(mb.name,myName());
+  const leadLock=!isAdmin()&&curRole==="리더"&&!selfLead;
   const roleSel=h("select",{id:"mb-role",value:curRole,disabled:leadLock,onchange:()=>{dutyIn.hidden=roleSel.value!=="직접입력";if(!dutyIn.hidden)dutyIn.focus();}},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||leadLock).map(x=>[x,x]),["직접입력","직접 쓰기"]].map(([v,t])=>h("option",{value:v,text:t})));
   /* 리더 역할은 관리자(목사님)만. 이 기기에 관리자 권한이 없으면 어떻게 열지 바로 알려 줘요 */
   const keyLink=h("button",{type:"button",class:"lnk",text:"관리자 비밀번호 넣기",onclick:()=>keyModal()});
   const roleHint=h("span",{class:"hint"},isAdmin()?"리더로 정하면 이 사람이 팀원을 승인하고 역할을 정할 수 있어요.":
+    selfLead?"내 리더 역할은 스스로 내려놓을 수 있어요. 다시 리더가 되려면 목사님(관리자)이 정해야 해요.":
     [leadLock?"리더는 목사님(관리자)만 바꿀 수 있어요. ":"리더는 목사님(관리자)이 정해요. 그 밖의 역할은 여기서 정할 수 있어요. ",["목사님이시면 ",keyLink,"를 한 번 해 주세요."]]);
   /* 앱에 들어오는 계정 (승인된 사람만) */
   const jn=!isNew?joinOf(mb):null;let outArmed=false;
