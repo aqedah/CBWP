@@ -3410,7 +3410,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
           mb?h("p",{class:"pc-meta"},mb.role==="리더"?h("span",{class:"mc-role lead",text:"리더"}):null,[tierLabel(mb),mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")):null)),
       mb?null:h("p",{class:"pa-warn",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
       h("div",{class:"pa-foot"},h("p",{class:"pa-run"},run>=2?[h("b",{text:`${run}주째`})," 함께하고 있어요"]:""),
-        h("div",{class:"pa-acts"},h("button",{class:"btn sm pc-edit",text:"고치기","aria-label":"내 정보 고치기",onclick:profileModal}),
+        h("div",{class:"pa-acts"},h("button",{class:"btn sm pc-edit",text:"내 정보","aria-label":"내 정보 고치기",onclick:profileModal}),
           h("button",{class:"btn sm pc-bo","aria-label":`못 오는 날${n?` ${n}개`:""}`,onclick:()=>blockList(me)},"못 오는 날",n?h("b",{class:"pc-bo-n",text:String(n)}):null)))));}
   /* 목사님 전용: 주일 말씀 작업실로 */
   /* 설교 계획 작업대는 맨 위 ☰ 메뉴로 옮겼어요 */
