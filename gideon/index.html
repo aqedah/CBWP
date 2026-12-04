@@ -1656,7 +1656,9 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word-team dl>div{display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.42;min-width:0}
 :root[data-skin="mb"] .word-team dt{flex:none;width:52px;font-size:12px;color:rgba(255,255,255,.62)}
 :root[data-skin="mb"] .word-team dd{margin:0;flex:1;min-width:0;word-break:keep-all}
-:root[data-skin="mb"] .word-team dd b{font-weight:700;color:#fff;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
+:root[data-skin="mb"] .word-team dd b{font-weight:700;color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+:root[data-skin="mb"] .word-team dd b.lead{text-decoration-color:var(--brand)}
+:root[data-skin="mb"] .word-team dd b.me{text-decoration-color:#FFE15A}
 @media (min-width:700px){:root[data-skin="mb"] .word-team{padding:12px 16px 16px 18px}}
 :root[data-skin="mb"] .rsheet .rs-g{margin:14px 0 4px;font-size:13px;font-weight:700;color:var(--ink2)}
 :root[data-skin="mb"] .rs-rows{list-style:none;margin:0;padding:0}
@@ -1767,6 +1769,10 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .yr-set{display:flex;gap:10px;width:100%;min-height:44px;align-items:center;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 :root[data-skin="mb"] .yr-set b{flex:none;min-width:3em}
 :root[data-skin="mb"] .yr-set span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--ink2)}
+:root[data-skin="mb"] .markline>span{flex:none;width:30px;margin-right:8px;text-align:left}
+@media (min-width:600px){:root[data-skin="mb"] .who:not(.one) .markline>span{margin-left:14px}}
+:root[data-skin="mb"] .att-kind{margin:0 0 14px}
+:root[data-skin="mb"] .tm-l{min-width:4.6em}
 </style>
 </head>
 <body>
@@ -2522,18 +2528,17 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const blanks=i=>active.filter(n=>!val(day,n,i)).length;
   const fill=i=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};for(const n of active){const r=rowFor(dm,n);if(!r[i])r[i]="출석";dm[n]=r;}});
   const done=i=>active.filter(n=>val(day,n,i)).length;
-  /* 기본은 연습 · 주일을 함께. 「펼쳐 보기」에서 연습만 · 주일만 모아 볼 수 있어요 */
-  const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in");
-    const d=h("details",{class:"att-split"},h("summary",{},kind==="both"?"연습이나 주일만 모아 보기":`${kind==="pr"?"연습":"주일"}만 보는 중`),t);if(kind!=="both")d.open=true;return d;})():null;
+  /* 함께 / 연습만 / 주일만: 접지 않고 늘 보여요 */
+  const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in","att-kind");return t;})():null;
   /* 체크 진행: 연습 · 주일마다 몇 명 했는지 막대로, 아래 한 줄은 지금 할 일(남은 사람 · 다 했음)과 저장 상태 */
   const tally=!cur||cur.off?null:(()=>{if(!can)return h("p",{class:"tally ro"},h("span",{text:"체크는 리더와 서기가 해요"}));
     const tot=active.length,ks=kind==="both"?[0,1]:kinds,L=["연습","주일"];const left=ks.map(i=>[L[i],tot-done(i)]).filter(x=>x[1]>0);const all=!left.length&&tot>0,none=ks.every(i=>!done(i));
-    const meter=i=>{const n=done(i),pct=tot?Math.round(n/tot*100):0;return h("div",{class:"tm"+(n>=tot&&tot?" full":"")},h("span",{class:"tm-l",text:L[i]}),
+    const meter=i=>{const n=done(i),pct=tot?Math.round(n/tot*100):0;return h("div",{class:"tm"+(n>=tot&&tot?" full":"")},h("span",{class:"tm-l",text:`${L[i]} 체크`}),
       h("span",{class:"tm-bar",role:"progressbar","aria-label":`${L[i]} 체크`,"aria-valuemin":"0","aria-valuemax":String(tot),"aria-valuenow":String(n)},h("i",{style:`width:${pct}%`})),
-      h("span",{class:"tm-n"},h("b",{text:String(n)}),`/${tot}`));};
-    const msg=all?"모두 체크했어요. 수고했어요!":none?"이름 옆 칸을 누르면 바로 저장돼요":`${left.map(([k,n])=>`${k} ${n}명`).join(", ")} 남았어요`;
+      h("span",{class:"tm-n"},h("b",{text:String(n)}),`/${tot}명`));};
+    const msg=all?"모두 체크했어요. 수고했어요!":none?"아직 아무도 체크하지 않았어요. 칸을 누르면 바로 저장돼요":`체크 안 한 사람: ${left.map(([k,n])=>`${k} ${n}명`).join(", ")}`;
     const st=attState==="saving"?"저장하는 중이에요":attState==="wait"?"저장 완료를 기다리고 있어요":attState==="saved"?"저장했어요":attState==="err"?"저장하지 못했어요":"";
-    const dd=parseD(S.attDay);const dl=`${dd.getMonth()+1}월 ${dd.getDate()}일 ${dd.getDay()===0?"주일":WDAY[dd.getDay()]+"요일"}`;
+    const dd=parseD(S.attDay);const dl=`${dd.getMonth()+1}월 ${dd.getDate()}일 ${dd.getDay()===0?"주일":WDAY[dd.getDay()]+"요일"} 출결 체크`;
     return h("div",{class:"tally"+(all?" all":""),role:"status"},h("p",{class:"tm-day",text:dl}),h("div",{class:"tm-row"},ks.map(meter)),
       h("p",{class:"tm-msg"},all?icon("ok","ic s"):null,h("span",{text:msg}),h("span",{class:"att-st "+attState,text:st})));})();
   if(attState==="err")setTimeout(attPaint,0);
@@ -3445,12 +3450,13 @@ function cbsrCands(ref){let out;const rows=ref?CBSR_IDX.filter(r=>r[0]===ref.b):
 /* 그 주일에 쓸 그림: 손으로 고른 그림이 있으면 그것, 없으면 본문에 맞춰 자동으로 */
 const wordImg=w=>w&&(w.passage||w.title)?(w.img||cbsrCands(parseRef(w.passage))[0]||""):"";
 /* 홈 맨 위: 다가오는 주일의 그림 한 장. 왼쪽에 날짜 · 본문 · 제목, 콘티가 올라와 있으면 오른쪽에 곡 순서 */
-/* 그림 오른쪽: 콘티 아래에 그 주 편성(자리마다 이름). 내 이름은 굵게 */
+/* 그림 오른쪽: 콘티 아래에 그 주 편성(자리마다 이름). 인도자는 파란 밑줄, 내 이름은 노란 밑줄 */
 function lineupPanel(d){const pl=planOf(d);if(!pl||pl.off)return null;const me=myName();
   const rows=(pl.roster||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
   if(!rows.length)return null;
   return h("div",{class:"word-team","aria-label":"이번 주 편성"},h("span",{class:"set-cap",text:"편성"}),
-    h("dl",{},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>[i?", ":"",me&&samePerson(p.name,me)?h("b",{text:p.name}):p.name]))))));}
+    h("dl",{},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
+      return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))));}
 function wordCard(d0,dleft){const w=wordOf(d0);const has=!!(w&&(w.passage||w.title));const img=wordImg(w);
   const sp=setPanel(d0),lu=lineupPanel(d0);const right=sp||lu?h("div",{class:"word-r"},sp,lu):null;
   const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
