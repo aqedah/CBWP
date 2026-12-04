@@ -1871,6 +1871,10 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .bd-pill .bp-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 :root[data-skin="mb"] .bd-pill .bp-x:hover{background:rgb(15 47 71 / .06)}
 @media (min-width:900px){:root[data-skin="mb"] .bd-pill{margin:12px 0 4px}}
+:root[data-skin="mb"] .bd-pill{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:50;margin:0;box-shadow:0 6px 20px rgb(15 47 71 / .16);animation:bpIn .28s ease}
+@keyframes bpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mb"] .bd-pill{animation:none}}
+@media (min-width:900px){:root[data-skin="mb"] .bd-pill{left:calc(208px + 24px);right:auto;width:min(520px,calc(100vw - 280px));bottom:24px;margin:0}}
 </style>
 </head>
 <body>
@@ -3344,7 +3348,7 @@ const memberRank=mb=>mb.role==="리더"?0:hasPos(mb,"인도자")||isLeadSinger(m
 function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S.cfg.rosters||{};
   if(can&&S.members.length&&!(ros[Y0]&&ros[Y0].list))keepRoster();
   const Y1=nextYear();
-  const years=[...new Set([Y0,...Object.keys(ros).filter(y=>ros[y]&&((ros[y].list||[]).length||ros[y].draft)&&(!ros[y].draft||can)),...(can?[Y1]:[])])].sort().reverse();const RY=years.includes(S.rosterY)?S.rosterY:Y0;{/* 먼저 처리할 것(승인 대기)과 이번 달 생일은 흰 띠 하나에, 멤버 목록은 그 아래 바탕 위에 */const js=joinSection(),bs=bdaySection();if(js||bs)m.append(h("div",{class:"team-ctx"},js,bs));}
+  const years=[...new Set([Y0,...Object.keys(ros).filter(y=>ros[y]&&((ros[y].list||[]).length||ros[y].draft)&&(!ros[y].draft||can)),...(can?[Y1]:[])])].sort().reverse();const RY=years.includes(S.rosterY)?S.rosterY:Y0;{/* 먼저 처리할 것(승인 대기)과 이번 달 생일은 흰 띠 하나에, 멤버 목록은 그 아래 바탕 위에 */const js=joinSection(),bs=bdaySection();if(js)m.append(h("div",{class:"team-ctx"},js));if(bs)m.append(bs);/* 생일 알약은 화면 아래에 떠 있어요 */}
   const yearBar=years.length>1?h("div",{class:"ry-bar",role:"group","aria-label":"어느 해 멤버를 볼까요"},years.map(y=>h("button",{type:"button",class:"opt","aria-pressed":String(y===RY),onclick:()=>{S.rosterY=y;render();}},`${y}년`,ros[y]&&ros[y].draft||(y>Y0&&!ros[y])?h("small",{text:" 준비"}):null))):null;
   /* 생일은 기록에 따로 적지 않고, 지금 명단에서 같은 사람(이어진 멤버 또는 같은 이름)을 찾아 보여 줘요 */
   const bdOf=mb=>{const live=(mb.mid&&S.members.find(x=>x.id===mb.mid))||S.members.find(x=>samePerson(x.name,mb.name));const t=live&&bdayText(live);
