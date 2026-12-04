@@ -1899,8 +1899,6 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .btn.add-ic .ic{width:22px;height:22px;stroke-width:2.2}
 :root[data-skin="mb"] .btn.add-ic:hover{border-color:var(--brand);color:var(--brand-tx,#1A729E)}
 :root[data-skin="mb"] .att-mo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 16px 10px 6px;min-height:48px}
-:root[data-skin="mb"] .att-mo~.card .hstack:has(>.legend){flex-wrap:wrap}
-:root[data-skin="mb"] .att-mo~.card .hstack:has(>.legend)>.hstack{margin-left:auto}
 :root[data-skin="mb"] .att-mo .btn.sm{min-height:40px}
 :root[data-skin="mb"] .fill .att-off{display:block;margin:10px auto 0;color:var(--sub,#465869)}
 :root[data-skin="mb"] .drawer{background:#F5F5F5;border-left:0;outline:none}
@@ -1961,6 +1959,13 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .bylaw-text>.bl-title+.bl-card:last-child{border-radius:16px}
 :root[data-skin="mb"] .rc-d.ok .g{border-color:transparent}
 :root[data-skin="mb"] .rc-dt{font-size:11.5px;white-space:nowrap;letter-spacing:-.04em}
+:root[data-skin="mb"] .att-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 10px;padding:8px 0;border-top:1px solid var(--band);border-bottom:1px solid var(--band)}
+:root[data-skin="mb"] .att-tools .at-l{font-size:13px;font-weight:600;color:var(--sub,#465869);margin-right:2px}
+:root[data-skin="mb"] .att-tools .btn.sm{min-height:40px;padding:0 12px;font-variant-numeric:tabular-nums}
+:root[data-skin="mb"] .att-tools .at-undo{color:var(--brand-tx,#1A729E);border-color:var(--brand)}
+:root[data-skin="mb"] .att-tools .at-off{margin-left:auto;color:var(--sub,#465869)}
+:root[data-skin="mb"] .att-mo .att-st{margin-left:auto;font-size:13px}
+:root[data-skin="mb"] .att-mo .att-st:empty{display:none}
 </style>
 </head>
 <body>
@@ -2701,11 +2706,13 @@ const monthStep=(mo,go)=>{const[Y,M]=mo.split("-").map(Number);const to=n=>{cons
   return stepper(h("b",{text:`${Y}.${pad(M)}`}),()=>to(-1),()=>to(1),"달");};
 
 /* 달 고르기: 출석부와 점검이 같은 달을 같은 자리(전환 줄 바로 아래)에서 골라요 */
-function attMonthBar(){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;
+function attMonthBar(v){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;
   return h("div",{class:"att-mo"},monthStep(mo,v=>{S.attMonth=v;S.attDay=null;render();}),
+    /* 출석부 저장 상태는 달 줄 오른쪽에 조용히 (누를 때만) */
+    v==="book"&&canCheck()?h("span",{class:"att-st "+attState,role:"status"}):null,
     mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null);}
 function renderAttend(m){const v=S.attView==="check"?"check":"book";
-  m.append(phead("출결",null,true),viewTabs(v,[["book","출석부"],["check","점검"]],k=>setTab(k==="check"?"check":"attend")),attMonthBar());
+  m.append(phead("출결",null,true),viewTabs(v,[["book","출석부"],["check","점검"]],k=>setTab(k==="check"?"check":"attend")),attMonthBar(v));
   (v==="check"?renderCheck:renderBook)(m);}
 
 function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;const can=canCheck();
@@ -2721,12 +2728,12 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const c=me?attCount(attYearDocs(Y),meFull):null;const rate=c?rateOf(c):null;
   const kind=can?(["pr","sv","both"].includes(S.attKind)?S.attKind:"both"):"both";const kinds=kind==="both"?[0,1]:[kind==="pr"?0:1];
   /* 1. 날짜 고르고 체크 */
-  const chips=h("div",{class:"days"},dates.map(x=>h("button",{type:"button",class:"day"+(x.d===day?" on":"")+(x.off?" off":""),"aria-pressed":String(x.d===day),onclick:()=>{S.attDay=x.d;render();}},
+  const chips=h("div",{class:"days"},dates.map(x=>h("button",{type:"button",class:"day"+(x.d===day?" on":"")+(x.off?" off":""),"aria-pressed":String(x.d===day),onclick:()=>{S.attDay=x.d;S.attUndo=null;render();}},
     h("b",{text:dnum(x.d)}),h("span",{text:x.off?(x.label||"쉼"):x.label||(x.d===today?"오늘":wday(x.d))}))));
   const pop=S.pop;S.pop=null;
   const line=(n,i)=>h("div",{class:"markline"},h("span",{text:i?"주일":"연습"}),ATT.map(st=>{const on=val(day,n,i)===st;const key=`${day}|${n}|${i}|${st}`;
     return h("button",{type:"button",class:`mk ${ATTC[st]}`+(on?" on":"")+(pop===key?" pop":""),"aria-pressed":String(on),"aria-label":`${n} ${i?"주일":"연습"} ${attWord(st)}`,disabled:!can,
-      onclick:()=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);row[i]=on?"":st;dm[n]=row;if(!on)S.pop=key;})},st==="공결"?"공":icon(ATTC[st]));}));
+      onclick:()=>{S.attUndo=null;edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);row[i]=on?"":st;dm[n]=row;if(!on)S.pop=key;});}},st==="공결"?"공":icon(ATTC[st]));}));
   const offAsk=()=>{const lb=h("input",{type:"text",id:"att-off","aria-label":"쉬는 까닭",placeholder:"예: 수련회, 다른 팀 담당"});
     const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크한 것도 지워져요.`})),
       [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);delete d.marks[day];});}})]);};
@@ -2735,7 +2742,12 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   /* 빈칸 채우기는 연습과 주일을 따로 (한 번에 둘 다 채워 아직 확인 안 한 쪽까지 출석이 되는 일을 막음). 휴면은 건너뜀 */
   const active=people.filter(n=>tierOf(S.members.find(x=>x.name===n))!=="휴면");
   const blanks=i=>active.filter(n=>!val(day,n,i)).length;
-  const fill=i=>edit(d=>{const dm=d.marks[day]=d.marks[day]||{};for(const n of active){const r=rowFor(dm,n);if(!r[i])r[i]="출석";dm[n]=r;}});
+  /* 빈칸 채우기 + 되돌리기: 채운 사람을 기억해 두었다가, 그 칸만 다시 비워요 (다른 칸을 고치면 되돌리기는 사라짐) */
+  const ukey=i=>`${mo}|${day}|${i}`;
+  const fill=i=>{const names=active.filter(n=>!val(day,n,i));edit(d=>{const dm=d.marks[day]=d.marks[day]||{};for(const n of names){const r=rowFor(dm,n);if(!r[i])r[i]="출석";dm[n]=r;}});
+    S.attUndo={k:ukey(i),names};render();toast(`${i?"주일":"연습"} 빈칸 ${names.length}개를 출석으로 채웠어요. 되돌리려면 「되돌리기」`,3600);};
+  const undo=i=>{const u=S.attUndo;if(!u||u.k!==ukey(i))return;S.attUndo=null;edit(d=>{const dm=d.marks[day]||{};for(const n of u.names){const r=rowFor(dm,n);if(r[i]==="출석")r[i]="";dm[n]=r;}});toast("채우기 전으로 되돌렸어요");};
+  const canUndo=i=>S.attUndo&&S.attUndo.k===ukey(i);
   const done=i=>active.filter(n=>val(day,n,i)).length;
   /* 함께 / 연습만 / 주일만: 접지 않고 늘 보여요 */
   const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in","att-kind");return t;})():null;
@@ -2746,17 +2758,19 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const main=sec(null,null,chips,kindTabs,tally,
     !cur?h("p",{class:"empty",text:"이 달에 예배 날짜가 없어요."}):cur.off?h("div",{class:"offweek"},stamp(cur.label||"쉬는 주","plain"),h("p",{class:"hint",text:"찬양이 없는 주라 출결을 세지 않아요."}),
         can?h("button",{class:"btn sm",text:"보통 주로 되돌리기",onclick:()=>edit(d=>{d.dates=d.dates.map(x=>x.d===cur.d?{...x,off:false}:x);})}):null):
-      [h("div",{class:"hstack",style:"justify-content:space-between;margin-bottom:4px"},legend(),can?h("span",{class:"att-st "+attState,role:"status"}):null),
+      [h("div",{class:"hstack",style:"justify-content:space-between;margin-bottom:4px"},legend(),null),
+       /* 이름 위 도구 줄: 빈칸을 출석으로 채우기(되돌리기) · 쉬는 주 */
+       can&&rows.length?h("div",{class:"att-tools"},h("span",{class:"at-l",text:"빈칸 출석"}),
+         kinds.map(i=>{const w=i?"주일":"연습";if(canUndo(i))return h("button",{type:"button",class:"btn sm at-undo","aria-label":`${w} 채우기 되돌리기`,onclick:()=>undo(i)},icon("prev","ic s"),"되돌리기");
+           const b=blanks(i);return h("button",{type:"button",class:"btn sm",disabled:!b,"aria-label":b?`${w} 빈칸 ${b}개를 출석으로`:`${w} 모두 체크했어요`,text:b?`${w} ${b}칸`:`${w} 다 했어요`,onclick:()=>fill(i)});}),
+         h("button",{type:"button",class:"btn sm txt at-off",text:"쉬는 주",onclick:offAsk})):null,
        rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const dm=mb&&tierOf(mb)==="휴면";const firstDorm=can&&dm&&!rows.slice(0,ri).some(x=>tierOf(S.members.find(y=>y.name===x))==="휴면");
           return [firstDorm?h("div",{class:"grp dorm-h",text:`휴면 멤버 ${rows.length-active.filter(x=>rows.includes(x)).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(mb&&tierOf(mb)==="휴면"?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
          h("p",{class:"empty",text:me?"이 날 내 출결 기록이 없어요.":"이름을 고르면 내 출결이 보여요."}),
-       can&&rows.length?h("div",{class:"fill"},h("p",{class:"hint",text:"아직 체크하지 않은 칸만 출석으로 채워요."}),
-         h("div",{class:"duo"},kinds.map(i=>{const b=blanks(i);const w=i?"주일":"연습";return h("button",{type:"button",class:"btn"+(b?" pri":""),disabled:!b,text:b?`${w} 빈칸 ${b}개 출석`:`${w} ${active.length}명 체크 완료`,onclick:()=>fill(i)});})),
-         /* 쉬는 주 표시는 맨 아래 (자주 쓰지 않아서) */
-         h("button",{class:"btn sm txt att-off",text:`${dnum(day)} 쉬는 주로 표시`,onclick:offAsk})):null]);main.classList.add("card");m.append(main);
+       ]);main.classList.add("card");m.append(main);
   /* 나의 올해: 체크 아래로 */
   /* 내 올해 누계는 나 탭에 (같은 내용을 두 번 두지 않음). 여기에는 한 줄 길만 */
-  if(c)m.append(h("button",{type:"button",class:"golink","aria-label":"내 출결은 나 탭에서 봐요",onclick:()=>setTab("me")},h("span",{},`${me} 님의 ${Y}년 출석률 `,h("b",{text:rate!=null?`${rate}%`:"-"})),h("span",{class:"gl-go"},"나 탭에서 보기",icon("next","ic s"))));
+  if(false&&c)m.append(h("button",{type:"button",class:"golink","aria-label":"내 출결은 나 탭에서 봐요",onclick:()=>setTab("me")},h("span",{},`${me} 님의 ${Y}년 출석률 `,h("b",{text:rate!=null?`${rate}%`:"-"})),h("span",{class:"gl-go"},"나 탭에서 보기",icon("next","ic s"))));
   if(false)m.append(sec(`${me} 님의 ${Y}년`,rate!=null?`출석률 ${rate}%`:"",h("div",{class:"stats"},ATT.map(k=>h("div",{class:"stat "+ATTC[k]+(c[k]?"":" zero")},h("b",{text:c[k]}),h("span",{text:attWord(k)}))))));
   /* 접어 두는 묶음: 펼친 상태는 다시 그려도 그대로 */
   /* 2. 한 달 표 */
