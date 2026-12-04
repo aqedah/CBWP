@@ -4255,6 +4255,8 @@ function renderGate(m){const pw=h("input",{type:"password",id:"gate-pw",autocomp
 function renderSoft(){const m=$("#main"),ae=document.activeElement;clearTimeout(renderSoft.t);
   if(m&&ae&&m.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=="checkbox"&&ae.value){renderSoft.t=setTimeout(renderSoft,1500);return;}render();}
 function render(){const m=$("#main");if(!m)return;
+  /* 다시 그려도 보던 자리를 지켜요(탭 안에서 고르기 · 응답 등). 탭을 바꿀 때만 setTab이 맨 위로 */
+  const keepY=scrollY;
   const open=DEMO?!S.demoGate:canRead();document.body.classList.toggle("locked",!open);
   $("#bnav").replaceChildren(...(open?TABS.map(([k,l])=>h("button",{type:"button",class:"navb"+(S.tab===k?" on":""),"aria-current":S.tab===k?"page":null,onclick:()=>setTab(k)},icon(k),h("span",{text:l}))):[]));
   m.replaceChildren();m.dataset.view=open?routeOf(S.tab):"gate";
@@ -4268,6 +4270,7 @@ function render(){const m=$("#main");if(!m)return;
   if(!S.ready){m.append(h("section",{class:"sec"},h("p",{class:"hint",text:"자료를 불러오는 중이에요."})));return;}
   if(S.failed)m.append(h("p",{class:"alert",text:"자료를 다 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요."}));
   (VIEWS[S.tab]||renderHome)(m);
+  if(keepY&&Math.abs(scrollY-keepY)>2)scrollTo(0,keepY);
   /* 제작자 줄은 ☰ 메뉴 맨 아래로 옮겼어요 */}
 /* 들어온 뒤: 자료 받기 시작 · 이름이 없으면 먼저 고르기 */
 function start(){subscribe();render();const ask=()=>{if(!nameFixed()&&!myName()&&S.ready&&!document.querySelector(".modal"))nameModal();};setTimeout(ask,900);setTimeout(ask,2500);}
