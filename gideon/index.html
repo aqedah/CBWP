@@ -2421,7 +2421,9 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
     h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),
       /* 구글로 들어온 사람은 이름 · 권한이 계정에 붙어 있어서 비밀번호 · 이름 고르기가 필요 없어요. 비밀번호로 들어온 기기에만 보여요 */
       /* 승인받아 들어온 사람에게는 숨겨요. 비밀번호로 들어온 기기(목사님 포함)에는 남겨 둬요 */
-      DEMO||!joinLevel()||(joinLevel()==="lead"&&!isAdmin())?item("lock","비밀번호 · 권한","팀 · 리더 · 관리자 비밀번호 넣기",keyModal):null,
+      /* 관리자 비밀번호 길: 비밀번호로 들어온 기기, 또는 관리자 권한이 없는 리더 · 교역자(목사님 계정일 수 있어서) */
+      DEMO||!joinLevel()?item("lock","비밀번호 · 권한","팀 · 리더 · 관리자 비밀번호 넣기",keyModal):
+        !isAdmin()&&(canLead()||(mb&&(mb.role==="리더"||/목사|전도사|교역자/.test([mb.title,mb.duty,mb.tierCustom,...(mb.positions||[])].join(" ")))))?item("lock","관리자 비밀번호","목사님만 · 한 번 넣으면 돼요",keyModal):null,
       !DEMO&&!isGoogle()&&me?item("me","내 이름 다시 고르기","처음에 이름을 잘못 골랐을 때",nameModal):null,
       !DEMO&&!isGoogle()?item("me","구글 계정 잇기","다른 기기에서도 같은 계정으로 들어오기",async()=>{try{if(await googleLogin())toast(`${P.user.email||"구글 계정"}과 이었어요`);}catch(e){console.error(e);toast(loginErr(e));}}):null,
       !DEMO&&isGoogle()?h("p",{class:"dr-c",text:`${P.user.email||"구글 계정"}으로 로그인했어요`}):null,
@@ -3216,9 +3218,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const curRole=mb&&mb.role?(ROLES.includes(mb.role)?mb.role:"직접입력"):"";
   const dutyIn=h("input",{type:"text",id:"mb-duty","aria-label":"역할 이름",placeholder:"역할 이름 (예: 악보 담당)",value:(mb&&(mb.duty||(curRole==="직접입력"&&mb.role!=="직접입력"&&mb.role!=="담당자"?mb.role:"")))||"",style:"margin-top:6px"});dutyIn.hidden=curRole!=="직접입력";
   /* 리더로 올리고 내리는 일은 목사님만. 리더는 그 밖의 역할(서기 · 회계 · 총무 · 직접 쓰기)을 정해요 */
-  /* 남의 리더 역할은 관리자만. 내 리더 역할을 내려놓는 건 스스로 할 수 있어요 */
-  const selfLead=!isAdmin()&&curRole==="리더"&&!!mb&&samePerson(mb.name,myName());
-  const leadLock=!isAdmin()&&curRole==="리더"&&!selfLead;
+  const selfLead=false;const leadLock=!isAdmin()&&curRole==="리더";
   const roleSel=h("select",{id:"mb-role",value:curRole,disabled:leadLock,onchange:()=>{dutyIn.hidden=roleSel.value!=="직접입력";if(!dutyIn.hidden)dutyIn.focus();}},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||leadLock).map(x=>[x,x]),["직접입력","직접 쓰기"]].map(([v,t])=>h("option",{value:v,text:t})));
   /* 리더 역할은 관리자(목사님)만. 이 기기에 관리자 권한이 없으면 어떻게 열지 바로 알려 줘요 */
   const keyLink=h("button",{type:"button",class:"lnk",text:"관리자 비밀번호 넣기",onclick:()=>keyModal()});
