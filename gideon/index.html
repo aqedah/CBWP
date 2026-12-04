@@ -1851,6 +1851,13 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pcard.pa .pa-row .av{margin:0!important;align-self:center}
 :root[data-skin="mb"] .pcard.pa .me-name{line-height:1.25;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 :root[data-skin="mb"] .pcard.pa .me-name small{font-size:14px;font-weight:500}
+:root[data-skin="mb"] .drawer-wrap{z-index:1000;height:100vh;height:100dvh}
+:root[data-skin="mb"] .drawer{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+:root[data-skin="mb"] .drawer .dr-b{flex:none;overflow:visible;min-height:auto}
+:root[data-skin="mb"] .drawer .dr-f{flex:none;margin-top:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+:root[data-skin="mb"] body.dr-open{overflow:hidden;touch-action:none}
+:root[data-skin="mb"] body.dr-open .drawer{touch-action:pan-y}
+:root[data-skin="mb"] .drawer .dr-h{position:sticky;top:0;z-index:2;background:var(--paper)}
 </style>
 </head>
 <body>
@@ -2393,7 +2400,7 @@ const noticeRow=n=>{const likes=ntLikes(n);const mine=likes.some(x=>samePerson(x
 function noticeSheet(){const list=noticeList();const x=modal("공지",h("div",{class:"panel-body"},list.length?list.map(noticeRow):h("p",{class:"empty",text:"아직 공지가 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* ☰ 메뉴: 오른쪽에서 왼쪽으로 미끄러져 들어오는 서랍. 바깥(어두운 곳)을 누르거나 ✕, Esc로 닫아요 */
 function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=myName();const mb=meMember();const opener=document.activeElement;
-  const close=then=>{wrap.classList.remove("in");document.removeEventListener("keydown",onKey);const done=()=>{wrap.remove();if(typeof then==="function")then();else if(opener&&opener.focus)opener.focus();};
+  const close=then=>{wrap.classList.remove("in");document.body.classList.remove("dr-open");document.removeEventListener("keydown",onKey);const done=()=>{wrap.remove();if(typeof then==="function")then();else if(opener&&opener.focus)opener.focus();};
     if(matchMedia("(prefers-reduced-motion:reduce)").matches)done();else setTimeout(done,240);};
   const onKey=e=>{if(e.key==="Escape")close();};
   const item=(ic,t,s,fn)=>h("button",{type:"button",class:"dr-i",onclick:()=>close(fn)},icon(ic,"ic"),h("span",{class:"body"},h("b",{text:t}),s?h("span",{text:s}):null));
@@ -2418,7 +2425,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       h("p",{class:"dr-c",text:"휴대폰 브라우저 메뉴에서 「홈 화면에 추가」를 누르면 앱처럼 열 수 있어요."}),
       h("a",{class:"dr-c",href:CREDIT.url,target:"_blank",rel:"noopener",text:CREDIT.text})));
   const wrap=h("div",{class:"drawer-wrap"},h("div",{class:"dr-scrim",onclick:()=>close()}),panel);
-  document.body.append(wrap);document.addEventListener("keydown",onKey);
+  document.body.append(wrap);document.body.classList.add("dr-open");document.addEventListener("keydown",onKey);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{wrap.classList.add("in");const c=panel.querySelector(".dr-h .tb-ic");if(c)c.focus({preventScroll:true});}));}
 function topBar(){const n=todoList().length;
   return h("header",{class:"topbar"},h("button",{type:"button",class:"tb-brand","aria-label":"기드온미니스트리, 홈으로",onclick:()=>setTab("home")},logoSvg("sym","logo sym"),h("b",{text:"기드온미니스트리"})),
