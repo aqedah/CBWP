@@ -1967,6 +1967,9 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .att-mo .att-st{margin-left:auto;font-size:13px}
 :root[data-skin="mb"] .att-mo .att-st:empty{display:none}
 :root[data-skin="mb"] .word-set li i.aft-n{width:auto;font-size:11px;white-space:nowrap}
+:root[data-skin="mb"] .pl-chks{display:flex;flex-wrap:wrap;gap:4px 18px;padding:4px 0 12px;border-bottom:1px solid var(--band);margin-bottom:14px}
+:root[data-skin="mb"] .pl-chks .chk{min-height:44px}
+:root[data-skin="mb"] .pl-add{width:44px;min-width:44px;padding:0;text-align:center;text-align-last:center;font-size:18px;font-weight:600;background-image:none;appearance:none;-webkit-appearance:none}
 </style>
 </head>
 <body>
@@ -2601,8 +2604,7 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
     const seat=pl&&pl.off?[h("p",{class:"week-main",text:"이번 주는 쉬어 가요"}),pl.label?h("p",{class:"note",text:pl.label}):null]:
       [!pl?h("p",{class:"week-main",text:"편성을 기다리고 있어요"}):!me?h("p",{class:"week-main",text:"이름을 고르면 내 자리를 알려 드려요"}):!mine.length?(isPreacher(wordOf(d0),me)?h("p",{class:"week-main"},"이번 주일 ",h("b",{class:"pos",text:"설교자"}),"로 섬겨요"):h("p",{class:"week-main",text:"이번 주 편성에는 이름이 없어요"})):
          h("p",{class:"week-main"},"이번 주일 ",h("b",{class:"pos",text:mine.join(", ")}),`${josaRo(mine[mine.length-1])} 섬겨요`),
-       pl&&pl.practice&&!ask0.some(x=>x.classList.contains("pr"))?h("p",{class:"week-sub"},h("span",{text:"연습"}),pl.practice):null,
-       pl&&pl.note?h("p",{class:"note",text:pl.note}):null];
+       pl&&pl.practice&&!ask0.some(x=>x.classList.contains("pr"))?h("p",{class:"week-sub"},h("span",{text:"연습"}),pl.practice):null];
     const card=h("section",{class:"hello-card asst thisweek"+(myBd||others.length?" bd":"")},
       h("div",{class:"hc-top"},icon(myBd?"cake":ht.ic,"ic hc-ic"),h("h1",{class:"hc-t",text:title})),
       /* 날짜는 바로 아래 그림 카드에 있으니 여기선 빼요. 편성 고치기는 내 자리 줄 오른쪽에 */
@@ -4289,22 +4291,23 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
         return h("button",{type:"button",class:"opt pl-p"+(t&&t!=="참여"?" no":"")+(t.includes("대타")?" sub":""),"aria-pressed":String(on),onclick:()=>{st.roster[pos]=on?picked.filter(x=>!samePerson(x,n)):[...picked,n];x.touch();paint();}},n,t?h("small",{text:t}):null);};
       const others=act.filter(mb=>!pool.some(n=>samePerson(n,mb.name)));
       const add=others.length?h("select",{class:"pl-add","aria-label":`${pos}에 다른 사람 넣기`,onchange:e=>{const v=e.target.value;if(!v)return;st.roster[pos]=[...picked,v];x.touch();paint();}},
-        [h("option",{value:"",text:"+ 다른 사람"}),...others.map(mb=>h("option",{value:mb.name,text:mb.name}))]):null;
+        [h("option",{value:"",text:"+"}),...others.map(mb=>h("option",{value:mb.name,text:mb.name}))]):null;
       return h("div",{class:"pl-row"},h("b",{class:"pl-pos",text:pos}),h("div",{class:"pl-ppl"},pool.map(chip),add));}));};
   paint();
   const prBox=h("div",{class:"pl-pr"},h("div",{class:"grid3"},pd,pt,pp));
-  const paintOff=()=>{const o=off.checked;lab.hidden=!o;body.querySelectorAll(".pl-on").forEach(e=>e.hidden=o);prBox.hidden=noPr.checked;};
+  const paintOff=()=>{const o=off.checked;lab.hidden=!o;body.querySelectorAll(".pl-on").forEach(e=>e.hidden=o);prBox.hidden=noPr.checked;noPrL.hidden=o;const f=body.querySelector(".pl-prf");if(f)f.hidden=o||noPr.checked;};
+  const noPrL=h("label",{class:"chk",for:"pl-nopr"},noPr,h("span",{text:"이번 주는 연습이 없어요"}));
   const stt=h("p",{class:"hint",role:"status"});
   const body=h("div",{class:"panel-body"},
-    h("label",{class:"chk",for:"pl-off"},off,h("span",{text:"쉬는 주예요"})),lab,
-    h("div",{class:"field pl-on"},h("span",{class:"flab",text:"연습"}),h("label",{class:"chk",for:"pl-nopr"},noPr,h("span",{text:"이번 주는 연습이 없어요"})),prBox,
+    /* 쉬는 주 · 연습 없는 주는 맨 위에 한데 모아요 (편성 메모 칸은 없앰) */
+    h("div",{class:"pl-chks"},h("label",{class:"chk",for:"pl-off"},off,h("span",{text:"쉬는 주예요"})),noPrL),lab,
+    h("div",{class:"field pl-on pl-prf"},h("span",{class:"flab",text:"연습"}),prBox,
       h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요. 연습이 없으면 그 주 연습 일정은 지워져요."})),
-    h("div",{class:"field pl-on"},h("label",{for:"pl-note",text:"편성 메모 (홈 이번 주일 아래에 보여요)"}),note),
     h("div",{class:"field pl-on"},h("span",{class:"flab",text:"라인업"}),h("p",{class:"hint",style:"margin:-2px 0 8px",text:"이름을 누르면 넣고 빼요. 그 자리를 맡는 사람이 먼저 나오고, 예배 응답(참여 · 불참)도 함께 보여요."}),lineup),stt);
   [off,noPr].forEach(e=>e.addEventListener("change",paintOff));
   const save=async()=>{const isOff=off.checked;const pa=!isOff&&!noPr.checked&&pd.value?{date:pd.value,time:pt.value||"",place:pp.value.trim()}:null;
     const roster=isOff?[]:planPositions(pl).map(pos=>({pos,people:(st.roster[pos]||[]).map(n=>{const mb=S.members.find(x=>samePerson(x.name,n));return{id:(mb&&mb.id)||null,name:mb?mb.name:n,tier:mb?tierOf(mb):""};})})).filter(r=>r.people.length);
-    const body2={roster,practice:pa?`${dLabel(pa.date)}${pa.time?` ${pa.time}`:""}${pa.place?`, ${pa.place}`:""}`:"",practiceAt:pa,practiceRoster:pl.practiceRoster||null,note:isOff?"":note.value.trim(),off:isOff,label:isOff?lab.value.trim():""};
+    const body2={roster,practice:pa?`${dLabel(pa.date)}${pa.time?` ${pa.time}`:""}${pa.place?`, ${pa.place}`:""}`:"",practiceAt:pa,practiceRoster:pl.practiceRoster||null,note:isOff?"":(pl.note||""),off:isOff,label:isOff?lab.value.trim():""};
     btn.disabled=true;stt.textContent="저장하는 중이에요.";
     try{const r=await savePlanDoc(d,body2);
       /* 연습 일정 맞추기: 있으면 날짜 · 시간 · 장소를 바꾸고, 없으면 새로  */
