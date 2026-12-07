@@ -2148,6 +2148,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .wb-dl{column-gap:12px}
 :root[data-skin="mb"] .wb-dl>div{font-size:12.5px}}
 :root[data-skin="mb"] .word.none .word-band{background:rgba(9,25,40,.92)}
+:root[data-skin="mb"] .word.tw{grid-template-rows:300px}
+:root[data-skin="mb"] #main>.word-band{grid-column:auto;height:auto;min-height:0;margin:-12px 20px 20px;padding:12px 6px 4px;background:none;color:var(--ink);border:0;align-items:flex-start;overflow:visible}
+:root[data-skin="mb"] #main>.word-band .wb-dl{max-height:none;column-gap:18px;row-gap:6px}
+:root[data-skin="mb"] #main>.word-band .wb-dl>div{font-size:14px;white-space:normal}
+:root[data-skin="mb"] #main>.word-band .wb-dl dt{font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] #main>.word-band .wb-empty{color:var(--mute)}
+:root[data-skin="mb"] #main>.word-band .lu-edit{border:1px solid var(--rule);background:#fff;color:var(--ink);min-height:32px}
+:root[data-skin="mb"] #main>.word.tw{margin-bottom:0}
+:root[data-skin="mb"] #main>.word-band{margin:0 20px 18px;padding:14px 4px 6px;align-items:center}
 </style>
 </head>
 <body>
@@ -2802,7 +2811,7 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
   /* < > 단추로 지난 주일 · 다음 주일 카드(말씀 · 콘티 · 편성)를 넘겨 봐요. 다른 탭에 갔다 오면 이번 주로 */
   {const off=S.wordOff||0;const dv=addDays(d0,off*7);const dl=Math.round((parseD(dv)-parseD(today))/864e5);
     const go=k=>{S.wordOff=k;const y=window.scrollY;render();window.scrollTo(0,y);};
-    const wc=wordCard(dv,dl,{off,prev:()=>go(off-1),next:off<12?()=>go(off+1):null,home:off?()=>go(0):null});wc.classList.add("tw");m.append(wc);}
+    const wc=wordCard(dv,dl,{off,prev:()=>go(off-1),next:off<12?()=>go(off+1):null,home:off?()=>go(0):null});wc.classList.add("tw");m.append(wc);m.append(lineupBand(dv));}
 
   /* 앞으로 7일 날짜 띠: 오늘부터 다음 주일까지 한 줄로 (누르면 그날 일정) */
   m.append(h("div",{class:"wk7 tw",role:"group","aria-label":"앞으로 7일"},Array.from({length:7},(_,i)=>{const d=addDays(today,i);const items=dayItems(d);const hol=HOLIDAYS[d];const dw=parseD(d).getDay();
@@ -3964,7 +3973,7 @@ const wordImg=w=>w&&(w.passage||w.title)?(w.img||cbsrCands(parseRef(w.passage))[
 function lineupBand(d){const pl=planOf(d);const me=myName();
   if(pl&&pl.off)return h("div",{class:"word-band"},h("p",{class:"wb-empty",text:`쉬는 주예요${pl.label?` · ${pl.label}`:""}`}),canPlan()?h("button",{type:"button",class:"lu-edit",text:"편성 고치기",onclick:e=>{e.stopPropagation();planModal(d);}}):null);
   const rows=((pl&&pl.roster)||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
-  const btn=canPlan()?h("button",{type:"button",class:"lu-edit",text:rows.length?"고치기":"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d);}}):null;
+  const btn=canPlan()?h("button",{type:"button",class:"lu-edit",text:rows.length?"편성 고치기":"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d);}}):null;
   return h("div",{class:"word-band","aria-label":"편성"},
     rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
       return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))):h("p",{class:"wb-empty",text:"아직 편성 전이에요"}),btn);}
@@ -3984,7 +3993,7 @@ function wordCard(d0,dleft,nav){const w=wordOf(d0);const has=!!(w&&(w.passage||w
     nav.next?h("button",{type:"button",class:"wnav next","aria-label":"다음 주일 보기",onclick:e=>{e.stopPropagation();nav.next();}},icon("next","ic s")):null]:[];
   const sec0=h("section",{class:"word"+(has?"":" none")+(right?" split":"")+(lu?" tall":"")+(nav&&nav.off?" moved":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
-      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{class:"word-tx"},h("p",{class:"word-none",text:dleft<0?"이 주일 말씀 기록이 없어요":"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);sec0.append(lineupBand(d0));if(nav){sec0.append(...navs.filter(Boolean));swipeNav(sec0,nav);}return sec0;}
+      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{class:"word-tx"},h("p",{class:"word-none",text:dleft<0?"이 주일 말씀 기록이 없어요":"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);if(nav){sec0.append(...navs.filter(Boolean));swipeNav(sec0,nav);}return sec0;}
 /* 옆으로 밀어 넘기기: 가로로 분명히 민 것만 (세로 스크롤 · 살짝 건드림 · 두 손가락은 무시) */
 function swipeNav(el,nav){let x0=0,y0=0,t0=0,on=false,lock="",dx=0;
   const reset=()=>{el.style.transition="";el.style.transform="";};
