@@ -2104,6 +2104,11 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .ig-sw button.on{box-shadow:0 0 0 2px var(--brand)}
 :root[data-skin="mb"] .ig-body textarea{min-height:150px}
 @media (min-width:900px){:root[data-skin="mb"] .ig-prev{max-width:420px;margin:0 auto}}
+:root[data-skin="mb"] .set-go{padding:1px 8px;border-radius:999px;background:rgb(255 255 255 / .16);font-size:11px;font-weight:700;color:#fff}
+:root[data-skin="mb"] .sm-r.now,:root[data-skin="mb"] .sm-r.focus{margin:0;padding:12px 10px;border-radius:12px;border-bottom-color:transparent;outline:0}
+:root[data-skin="mb"] .sm-r.now{background:#F4F9FC}
+:root[data-skin="mb"] .sm-r.focus{background:#E3F1FA}
+:root[data-skin="mb"] .sm-r{padding:12px 10px}
 </style>
 </head>
 <body>
@@ -4462,6 +4467,7 @@ function setOf(d){const own=ownSet(d);const c=contiOf(d);const st=!c?own:!own?se
   return st?{...st,songs:fixTags(st.songs)}:st;}
 /* 첫 곡은 여는 찬양, 마지막 곡은 말씀 후 찬양 (기드온은 고정). 말씀 후 찬양은 번호를 매기지 않아요 */
 const AFTER="말씀 후 찬양",OPEN="여는 찬양";
+const MOVED=/공지에서 옮김$/;
 function fixTags(songs){songs=(songs||[]).map(x=>({...x}));if(!songs.length)return songs;
   if(!songs[0].tag&&!(songs.length===1&&false))songs[0].tag=OPEN;
   if(songs.length>=2&&!songs.some(isAfter)&&!songs[songs.length-1].tag)songs[songs.length-1].tag=AFTER;
@@ -4475,7 +4481,7 @@ function setText(st){if(!st||!(st.songs||[]).length)return SET_TPL;const songs=f
   songs.forEach((x,i)=>{if(isAfter(x))return;n++;const tag=x.tag&&!(i===0&&x.tag===OPEN)?` (${x.tag})`:"";L.push(`${n}. ${x.t}${tag}`);if(x.note)L.push(x.note);});
   while(n<4){n++;L.push(`${n}. `);}
   if(aft.length)aft.forEach(x=>{L.push(`${AFTER}: ${x.t}`);if(x.note)L.push(x.note);});else L.push(`${AFTER}: `);
-  if(st.msg)L.push("",st.msg);return L.join("\n");}
+  if(st.msg&&!MOVED.test(st.msg))L.push("",st.msg);return L.join("\n");}
 function canSet(d){if(isAdmin()||canLead())return true;const me=myName();if(!me)return false;const pl=planOf(d);
   if(pl&&!pl.off&&(pl.roster||[]).some(r=>r.pos==="인도자"&&(r.people||[]).length))return myPos(pl,me).includes("인도자");
   const mb=meMember();return !!(mb&&isLeadSinger(mb));}
@@ -4526,15 +4532,16 @@ function flowSet(ls){const songs=[];let last=null,state="",prevLen=0,tag="",note
 const SET_MAX=7;
 function setPanel(d){const st=setOf(d);const songs=st?(st.songs||[]):[];if(!songs.length)return null;const show=songs.length>SET_MAX?songs.slice(0,SET_MAX-1):songs;const cut=show.findIndex(isAfter);
   return h("button",{type:"button",class:"word-set","aria-label":`콘티 ${songs.length}곡. 눌러서 자세히 보기`,onclick:()=>setSheet(d)},
-    h("span",{class:"set-cap"},"콘티",icon("next","ic s")),
+    h("span",{class:"set-cap"},"콘티",h("span",{class:"set-go",text:"자세히"})),
     h("ol",{},show.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{class:isAfter(s)?"aft-n":null,text:isAfter(s)?"말씀 후":songNo(show,i)}),h("b",{text:s.t})))),
     songs.length>show.length?h("span",{class:"set-more",text:`외 ${songs.length-show.length}곡`}):null);}
 /* 자세히 보기: 곡 순서 · 표시 · 설명 · 인도자의 한마디 */
 function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티`,h("div",{class:"panel-body"},
     h("ol",{class:"setlist"},songs.map((s,i)=>h("li",{},h("i",{text:songNo(songs,i)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
-    st.msg?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
-      st.name?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
+    /* 옮겨 온 콘티의 「… 옮김」 메모는 보여 주지 않아요 */
+    st.msg&&!MOVED.test(st.msg)?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
+      st.name&&!MOVED.test(st.msg||"")?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
     st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null,
     /* 카톡으로 보내기: 글을 다시 쓰지 않게 */
     h("div",{class:"set-send"},h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"text",e.currentTarget)},icon("copy","ic s"),"카톡에 보낼 글 복사"),
@@ -4549,7 +4556,7 @@ const shareOf=d=>((S.cfg&&S.cfg.conti_shares)||{})[d]||"";
 const guestUrl=sid=>`${location.origin}${location.pathname.replace(/index\.html$/,"")}?c=${sid}`;
 function contiSnap(d){const st=setOf(d)||{};const w=wordOf(d)||{};
   return{team:TEAM,teamName:"기드온미니스트리",gideon:true,date:d,passage:w.passage||"",sermonTitle:w.title||"",preacher:w.preacher||"",
-    songs:(st.songs||[]).map(x=>({t:x.t||"",tag:x.tag||"",note:x.note||""})),msg:st.msg||"",name:st.name||"",at:st.at||Date.now(),updatedAt:Date.now()};}
+    songs:(st.songs||[]).map(x=>({t:x.t||"",tag:x.tag||"",note:x.note||""})),msg:MOVED.test(st.msg||"")?"":(st.msg||""),name:st.name||"",at:st.at||Date.now(),updatedAt:Date.now()};}
 async function ensureShare(d){let sid=shareOf(d);
   if(!sid){sid=uid(16);if(DEMO)S.cfg.conti_shares={...(S.cfg.conti_shares||{}),[d]:sid};else await DB.set(`teams/${TEAM}`,{conti_shares:{[d]:sid}},true);}
   await DB.set(`shares/${sid}`,contiSnap(d));return sid;}
@@ -4557,7 +4564,7 @@ async function ensureShare(d){let sid=shareOf(d);
 function contiText(d,link){const st=setOf(d)||{};const w=wordOf(d)||{};const L=[`[${+d.slice(5,7)}/${+d.slice(8)} 주일 기드온 콘티]`];
   if(w.passage||w.title)L.push([w.passage,w.title].filter(Boolean).join(" · "));L.push("");
   const ss=fixTags(st.songs);ss.forEach((s,i)=>{L.push(isAfter(s)?`${AFTER}: ${s.t}`:`${songNo(ss,i)}. ${s.t}${s.tag?` (${s.tag})`:""}`);if(s.note)L.push(s.note);});
-  if(st.msg)L.push("",st.msg);if(link)L.push("",`콘티 보기 (로그인 없이): ${link}`);return L.join("\n");}
+  if(st.msg&&!MOVED.test(st.msg))L.push("",st.msg);if(link)L.push("",`콘티 보기 (로그인 없이): ${link}`);return L.join("\n");}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){}
   try{const ta=h("textarea",{style:"position:fixed;opacity:0;top:0;left:0"});ta.value=t;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;}catch(e){return false;}}
 /* 링크를 만들 수 있는 사람: 콘티를 고칠 수 있는 사람 중 팀 쓰기 권한이 있는 사람. 이미 만든 링크는 누구나 복사 */
