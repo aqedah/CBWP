@@ -2774,8 +2774,8 @@ const glyph=st=>{const c=ATTC[st];return h("span",{class:"g "+(c||""),title:c?at
 const legend=()=>h("div",{class:"legend"},ATT.map(st=>h("span",{},glyph(st),attWord(st))));
 const attId=mo=>`att_${TEAM}_${mo}`;
 const attDoc=mo=>S.posts.find(p=>p.id===attId(mo))||null;
-const attRule=()=>Object.assign({late:3,absent:1},S.cfg.attendRule||{});
-const ATT_NOTICE="*지각/무단 결석 시 = 해당 주차 말씀 묵상 나눔 월요일까지\n*지각 3회 혹은 무단 결석 1회 시 = 수습 절차\n*수습절차: 4주간 시편 1주 3편씩 총 12편 필사하여 매주 토요일까지 톡방에 업로드\n*11월까지 출석이 가장 많은 팀원에게 소정의 선물과 격려가 있을지도!?";
+const attRule=()=>Object.assign({late:3,absent:2},S.cfg.attendRule||{});
+const ATT_NOTICE="*지각/무단 결석 시 = 해당 주차 말씀 묵상 나눔 월요일까지\n*지각 3회 혹은 무단 결석 2회 시 = 수습 절차\n*수습절차: 4주간 시편 1주 3편씩 총 12편 필사하여 매주 토요일까지 톡방에 업로드";
 const attNotice=()=>S.cfg.attendNotice!=null?S.cfg.attendNotice:ATT_NOTICE;
 function sundaysOf(mo){const[y,m]=mo.split("-").map(Number);const out=[];const d=new Date(y,m-1,1);while(d.getMonth()===m-1){if(d.getDay()===0)out.push(ymd(d));d.setDate(d.getDate()+1);}return out;}
 function attDates(doc,mo){return doc&&doc.dates&&doc.dates.length?doc.dates.slice().sort((a,b)=>a.d.localeCompare(b.d)):sundaysOf(mo).map(d=>({d,label:""}));}
@@ -2912,7 +2912,7 @@ async function saveProb(next,okMsg){try{const r=await DB.set(`teams/${TEAM}`,{pr
   catch(e){console.error(e);toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");return false;}render();return true;}
 /* 접어 두는 묶음 (펼친 상태는 S[key]에 기억) */
 function foldSec(key,title,cnt,...kids){const f=h("details",{class:"sec fold",open:!!S[key]},h("summary",{},h("h2",{text:title}),cnt?h("span",{class:"cnt",text:cnt}):null,icon("next","ic s chev")),kids);f.addEventListener("toggle",()=>{S[key]=f.open;});return f;}
-/* 지각 · 무단결석 점: 기준(지각 3회, 무단결석 1회)까지 몇 개 찼는지 한눈에 */
+/* 지각 · 무단결석 점: 기준(지각 3회, 무단결석 2회)까지 몇 개 찼는지 한눈에 */
 const meter=(label,n,max,cls)=>h("span",{class:"mt "+cls+(n>=max?" full":""),"aria-label":`${label} ${n}회, 기준 ${max}회`},h("em",{text:label}),
   h("span",{class:"mt-d","aria-hidden":"true"},Array.from({length:Math.min(Math.max(max,n),6)},(_,i)=>h("i",{class:i<n?"on":""}))),n>6?h("b",{text:`+${n-6}`}):null);
 /* 점검: 이번 달 한눈에(흰 면) → 수습 대상과 지각 · 무단결석이 있는 사람(흰 면) → 수습 기록(흰 면) → 올해 표와 규칙은 접어 둠 */
@@ -4664,7 +4664,7 @@ const DEMO_BYLAWS={team:TEAM,versions:[
 
 제3장 출석
 제5조 (연습) 연습은 매주 토요일에 한다.
-제6조 (지각과 결석) 지각 3회 또는 무단결석 1회는 수습 절차를 밟는다.
+제6조 (지각과 결석) 지각 3회 또는 무단결석 2회는 수습 절차를 밟는다.
 
 제4장 임원
 제7조 (임원) 임원은 리더와 서기를 둔다.
@@ -4684,7 +4684,7 @@ const DEMO_BYLAWS={team:TEAM,versions:[
 
 제3장 출석
 제5조 (연습) 연습은 매주 토요일에 한다. 다만 팀 사정에 따라 요일을 바꿀 수 있다.
-제6조 (지각과 결석) 지각 3회 또는 무단결석 1회는 수습 절차를 밟는다.
+제6조 (지각과 결석) 지각 3회 또는 무단결석 2회는 수습 절차를 밟는다.
 제6조의2 (수습 절차) 수습은 4주 동안 하며 매주 리더가 확인한다.
 
 제4장 임원
@@ -4733,7 +4733,7 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
   /* 달 첫 주라 아직 체크한 주일이 없으면 지난달을 먼저 보여 줘요 (체험판만) */
   let showMo=today.slice(0,7);if(!sundaysOf(showMo).some(d=>d<=today)&&now.getMonth()>0){showMo=`${Y}-${pad(now.getMonth())}`;S.attMonth=showMo;}
   const cur=all.find(e=>e.id===attId(showMo));const cd=cur?Object.keys(cur.marks).sort():[];
-  if(cd.length){cur.marks[cd[0]]["윤시우"]=["무단","출석"];cur.notes["윤시우"]="연락 없이 연습 결석";cur.marks[cd[cd.length-1]]["임채원"]=["지각","출석"];for(const d of cd){cur.marks[d]["김하늘"]=["출석","출석"];cur.marks[d]["박지우"]=["출석","출석"];}}
+  if(cd.length){cur.marks[cd[0]]["윤시우"]=["무단","무단"];cur.notes["윤시우"]="연락 없이 연습 결석";cur.marks[cd[cd.length-1]]["임채원"]=["지각","출석"];for(const d of cd){cur.marks[d]["김하늘"]=["출석","출석"];cur.marks[d]["박지우"]=["출석","출석"];}}
   /* 연간계획 */
   const I=(date,title,cat,o={})=>({id:uid(6),date:`${Y}-${date}`,endDate:o.end?`${Y}-${o.end}`:"",title,cat,memo:o.memo||""});
   all.push({id:yplanId(Y),team:TEAM,post:"yearplan",year:Y,items:[I("01-10","신년 임원회의","meet"),I("01-25","새해 헌신 예배","worship"),I("02-21","신입 환영 모임","fellow"),I("03","악기팀 워크숍","train",{memo:"날짜는 강사 일정에 맞춰 정해요"}),I("04-05","부활절 연합찬양","worship"),
