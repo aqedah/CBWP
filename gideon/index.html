@@ -2268,7 +2268,8 @@ const viewTabs=(cur,list,on)=>h("div",{class:"views",role:"tablist"},list.map(([
 /* hide=true면 제목을 화면에서 숨겨요 (아래 탭과 겹쳐서 뺌. 화면을 읽어 주는 기기에는 그대로 들림) */
 const phead=(title,extra,hide)=>h("header",{class:"phead"+(hide?" sr":"")},h("h1",{text:title}),extra||null);
 /* 사람 얼굴 동그라미 · 이름 부르기 · 조사(로/으로) */
-const given=n=>{n=String(n||"").trim();return n.length===3?n.slice(1):n.length>3?n.slice(-2):n;};
+/* 부르는 이름: 「이삭 목사」처럼 직분이 붙어 있으면 떼고 */
+const given=n=>{n=String(n||"").trim();n=n.replace(/[(（][^)）]*[)）]/g,"");n=bareName(n)||n;n=n.replace(/\s+/g,"");return n.length===3?n.slice(1):n.length>3?n.slice(-2):n;};
 const nameHue=n=>{let x=7;for(const c of String(n||""))x=(x*31+c.charCodeAt(0))>>>0;return x;};
 /* 프로필 사진: 워십플래너와 같은 자리(events/ph_팀_이름, post:"photo")에 이름별로 한 장. 두 앱 어디서 바꿔도 같이 보여요 */
 const photoDocId=name=>`ph_${TEAM}_${normName(name)}`;
@@ -3711,9 +3712,9 @@ function bibleSheet(passage,title){const r=parseRef(passage);if(!r||!r.ch)return
   const x=modal(r.text,body,[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);
   loadBible().then(B=>{const ch=(B[r.b]||[])[r.ch-1];if(!ch){body.replaceChildren(h("p",{class:"empty",text:"이 장을 찾지 못했어요. 본문 표기를 확인해 주세요."}));return;}
     const v1=r.v1||1,v2=r.v2||(r.v1?r.v1:ch.length);
-    body.replaceChildren(title?h("p",{class:"bible-t",text:title}):null,
+    body.replaceChildren(...[title?h("p",{class:"bible-t",text:title}):null,
       h("ol",{class:"bible-v"},ch.slice(v1-1,v2).map((t,i)=>h("li",{},h("sup",{text:String(v1+i)}),t))),
-      h("p",{class:"hint bible-c",text:"성경전서 개역개정판 · 대한성서공회"}));})
+      h("p",{class:"hint bible-c",text:"성경전서 개역개정판 · 대한성서공회"})].filter(Boolean));})
   .catch(e=>{console.warn(e);body.replaceChildren(h("p",{class:"empty",text:e.message==="old"?"이 브라우저에서는 본문을 열 수 없어요. 최신 크롬이나 사파리에서 열어 주세요.":"본문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}));});}
 /* 본문에 어울리는 CBSR 그림들: 그 장을 다룬 카드 → 그 장이 든 날의 다른 카드 → 같은 책의 가까운 장 → 두루 쓰는 배경 */
 function cbsrCands(ref){let out;const rows=ref?CBSR_IDX.filter(r=>r[0]===ref.b):[];
