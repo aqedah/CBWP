@@ -2026,6 +2026,51 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .rv-m.open .rv-chev{transform:rotate(-90deg)}
 :root[data-skin="mb"] .rv-m+.rv-m{margin-top:6px}
 @media (prefers-reduced-motion:reduce){:root[data-skin="mb"] .rv-mh .rv-chev{transition:none}}
+:root[data-skin="mb"] .mcard .mc-x{display:inline-flex!important;grid-area:r;justify-self:end;align-self:center;align-items:center;gap:4px;margin-left:4px}
+:root[data-skin="mb"] .mcard .mc-x .mc-role{grid-area:auto;margin:0}
+:root[data-skin="mb"] .mc-role.lead,:root[data-skin="mb"] .mc-role.wl,:root[data-skin="mb"] .mc-role.swl,:root[data-skin="mb"] .mc-role.staff{padding:1px 8px!important;border-radius:999px;border:1px solid transparent;font-size:11.5px!important;font-weight:700;line-height:18px;white-space:nowrap}
+:root[data-skin="mb"] .mc-role.wl{background:#1A729E;border-color:#1A729E;color:#fff}
+:root[data-skin="mb"] .mc-role.swl{background:var(--brand-wash);border-color:#CFE6F3;color:var(--brand-tx)}
+:root[data-skin="mb"] .mc-role.staff{background:var(--fill2,#F1F3F5);border-color:var(--rule);color:var(--ink2)}
+@media (max-width:599px){:root[data-skin="mb"] .mcard .mc-x{gap:3px}
+:root[data-skin="mb"] .mc-role.lead,:root[data-skin="mb"] .mc-role.wl,:root[data-skin="mb"] .mc-role.swl,:root[data-skin="mb"] .mc-role.staff{padding:0 6px!important;font-size:10.5px!important}}
+@media (max-width:599px){:root[data-skin="mb"] .mcard:has(.mc-x .mc-role+.mc-role){grid-template-areas:"av n n" "av r r" "av p p" "av b b"}
+:root[data-skin="mb"] .mcard:has(.mc-x .mc-role+.mc-role) .mc-x{justify-self:start;margin:2px 0 1px}}
+:root[data-skin="mb"] .word-share{display:inline-grid;place-items:center;width:36px;padding:0!important}
+:root[data-skin="mb"] .ws-prev{display:grid;place-items:center;min-height:120px;border-radius:14px;overflow:hidden;background:var(--fill2,#F1F3F5)}
+:root[data-skin="mb"] .ws-prev img{display:block;width:100%;height:auto}
+:root[data-skin="mb"] .ws-text{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--fill2,#F1F3F5);font:inherit;font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
+:root[data-skin="mb"] .panel-f:has(.ws-b){flex-wrap:wrap}
+:root[data-skin="mb"] .panel-f .ws-b{flex:1;min-width:120px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:root[data-skin="mb"] .sm-tabs{display:flex;gap:4px;padding:4px;margin-bottom:6px;border-radius:12px;background:var(--fill2,#F1F3F5)}
+:root[data-skin="mb"] .sm-tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:600;color:var(--ink2)}
+:root[data-skin="mb"] .sm-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+:root[data-skin="mb"] .sm-list{display:flex;flex-direction:column}
+:root[data-skin="mb"] .sm-y{margin:14px 0 4px;font-size:13px;font-weight:700;color:var(--mute)}
+:root[data-skin="mb"] .sm-r{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--band)}
+:root[data-skin="mb"] .sm-r.now{margin:0 -10px;padding:12px 10px;border-radius:12px;background:#EEF7FC;border-bottom-color:transparent}
+:root[data-skin="mb"] .sm-d b{display:block;font-size:16px;font-weight:800;color:var(--ink)}
+:root[data-skin="mb"] .sm-d span{font-size:11.5px;color:var(--mute)}
+:root[data-skin="mb"] .sm-b p{margin:0}
+:root[data-skin="mb"] .sm-ref{display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:none;font-size:14px;font-weight:700;color:var(--brand-tx);text-align:left}
+:root[data-skin="mb"] .sm-t{margin-top:2px!important;font-size:15px;font-weight:600;color:var(--ink);line-height:1.4}
+:root[data-skin="mb"] .sm-by{margin-top:2px!important;font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] .sm-list{min-height:46vh}
+:root[data-skin="mb"] .sm-r{grid-template-columns:48px minmax(0,1fr)}
+@media (max-width:599px){:root[data-skin="mb"] .word .word-share{width:34px;min-width:34px;min-height:34px;height:34px}
+:root[data-skin="mb"] .word-acts{gap:4px}
+:root[data-skin="mb"] .word-when>span:first-child{white-space:nowrap}}
+@media (max-width:599px){:root[data-skin="mb"] .word.split .word-top{flex-direction:column;align-items:flex-start;gap:8px}}
+:root[data-skin="mb"] .word .wnav{position:absolute;top:50%;z-index:3;display:grid;place-items:center;width:36px;height:36px;margin-top:-18px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0 / .28);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.85;transition:opacity .15s,background .15s}
+:root[data-skin="mb"] .word .wnav:hover,:root[data-skin="mb"] .word .wnav:focus-visible{opacity:1;background:rgb(0 0 0 / .45)}
+:root[data-skin="mb"] .word .wnav.prev{left:6px}
+:root[data-skin="mb"] .word .wnav.next{right:6px}
+:root[data-skin="mb"] .word.none .wnav{background:rgb(255 255 255 / .16);color:#fff}
+:root[data-skin="mb"] .word .dday.back{border:0;cursor:pointer;background:rgb(255 255 255 / .9);color:var(--brand-tx);font-weight:700}
+:root[data-skin="mb"] .word.none:has(.wnav){min-height:176px}
+:root[data-skin="mb"] .word.none:has(.wnav) .word-l{padding-bottom:56px}
+:root[data-skin="mb"] .word.none .wnav{top:auto;bottom:12px;margin-top:0}
+:root[data-skin="mb"] .word:has(.wnav){touch-action:pan-y;transition:transform .12s ease-out}
 </style>
 </head>
 <body>
@@ -2131,7 +2176,7 @@ const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 
   team:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16.5 4.4a3.5 3.5 0 0 1 0 6.3M18 14.8c2 .7 3.2 2.5 3.6 5.2",
   menu:"M4 7h16M4 12h16M4 17h16",heart:"M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
   note:"M9 18V5.5l10-2v12.5M9 18a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0zM19 16a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0z",play:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.4l5.6 3.6-5.6 3.6z",
-  copy:"M9 9h11v11H9zM5 15H4V4h11v1",link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
+  copy:"M9 9h11v11H9zM5 15H4V4h11v1",share:"M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8",dl:"M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14",link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
   /* 출석부 기호: ○ 출석 · △ 지각 · × 무단결석 (공결은 글자 「공」) */
   ok:"M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z",late:"M12 5l7.5 13.5h-15z",abs:"M6 6l12 12M18 6L6 18"};
 const icon=(n,cls="ic")=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("class",cls);
@@ -2294,7 +2339,7 @@ const nameTaken=(name,exceptId)=>{const k=normName(name);return S.members.find(m
    리더 권한(승인 · 리더 비밀번호)이 있어도 맡은 자리가 교역자면 막아요 (관리자는 예외) */
 const isClergy=mb=>!!mb&&([].concat(mb.positions||[]).includes("교역자")||/목사|전도사|강도사/.test(String(mb.title||mb.duty||"")));
 const canCheck=()=>{if(!canTeam())return false;if(isAdmin())return true;const mb=meMember();
-  if(mb&&["리더","서기"].includes(mb.role))return true;return canLead()&&!isClergy(mb);};
+  if(mb&&["리더","서기"].includes(mb.role))return true;return (has(TEAM+"_lead")||joinLevel()==="lead")&&!isClergy(mb);};
 const canProb=()=>canTeam()&&canLead();
 /* 멤버 넣기 · 고치기 · 빼기: 리더 비밀번호 또는 관리자 (CBWP 규칙과 같음) */
 const canMembers=()=>canLead();
@@ -2596,6 +2641,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       h("div",{class:"dr-card"},
         item("book","회칙","기드온 회칙 찾아보기",()=>setTab("bylaws")),
         item("bell","공지",`${noticeList().length}개`,noticeSheet),
+        item("book","주일 말씀 목록","지난 주일 · 다가오는 주일 본문",()=>sermonSheet()),
         me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
         canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null),
       h("p",{class:"dr-g",text:"바로가기"}),h("div",{class:"dr-card"},LINKS.map(link))),
@@ -2676,7 +2722,10 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
     m.insertBefore(card,m.childNodes[helloAt]||null);}
   /* 2. 그림 + 콘티 */
   /* 다가오는 주일의 그림 · 본문 · 제목 (목사님이 넣어요) */
-  {const wc=wordCard(d0,dleft);wc.classList.add("tw");m.append(wc);}
+  /* < > 단추로 지난 주일 · 다음 주일 카드(말씀 · 콘티 · 편성)를 넘겨 봐요. 다른 탭에 갔다 오면 이번 주로 */
+  {const off=S.wordOff||0;const dv=addDays(d0,off*7);const dl=Math.round((parseD(dv)-parseD(today))/864e5);
+    const go=k=>{S.wordOff=k;const y=window.scrollY;render();window.scrollTo(0,y);};
+    const wc=wordCard(dv,dl,{off,prev:()=>go(off-1),next:off<12?()=>go(off+1):null,home:off?()=>go(0):null});wc.classList.add("tw");m.append(wc);}
 
   /* 앞으로 7일 날짜 띠: 오늘부터 다음 주일까지 한 줄로 (누르면 그날 일정) */
   m.append(h("div",{class:"wk7 tw",role:"group","aria-label":"앞으로 7일"},Array.from({length:7},(_,i)=>{const d=addDays(today,i);const items=dayItems(d);const hol=HOLIDAYS[d];const dw=parseD(d).getDay();
@@ -3542,7 +3591,15 @@ function keepRoster(){if(!canMembers())return;clearTimeout(rosterTimer);rosterTi
 /* 다음 해 멤버 미리 꾸리기 (리더 · 목사님): 지금 명단(올해 기록)은 건드리지 않고, 팀 문서 rosters.다음해 {draft:true,list}에 따로 적어 둬요.
    해가 바뀐 뒤 「명단 적용하기」를 누르면 그때 멤버 명단(워십플래너와 함께 쓰는 것)을 이 명단으로 바꿔요. 올해 기록은 그대로 남아요 */
 const nextYear=()=>String(+thisYear()+1);
-async function saveDraft(Y,list){try{const r=await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[Y]:{draft:true,at:Date.now(),list}}},true);if(r==="wait")toast("인터넷이 연결되면 저장돼요");return true;}
+/* 역할 · 자리 알약: 리더(남색) · 인도자(파랑) · 부인도자(하늘) · 서기/회계/총무(회색) */
+const PILL_POS=["인도자","부인도자"],STAFF=["서기","회계","총무"];
+const rolePills=mb=>{const ps=sortPos(mb.positions).filter(p=>PILL_POS.includes(p));if(!mb.role&&!ps.length)return null;
+  return h("span",{class:"mc-x"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":STAFF.includes(mb.role)?" staff":" plain"),text:roleText(mb)}):null,
+    ...ps.map(p=>h("span",{class:"mc-role "+(p==="인도자"?"wl":"swl"),text:p})));};
+const posRest=mb=>{const all=sortPos(mb.positions),rest=all.filter(p=>!PILL_POS.includes(p));return rest.join(", ")||(all.length?"":"맡은 자리 없음");};
+const draftLeadId=list=>{const e=(list||[]).find(x=>x&&x.role==="리더");if(!e)return "";if(e.mid)return e.mid;const m=(S.members||[]).find(x=>samePerson(x.name,e.name));return m?m.id:"";};
+async function saveDraft(Y,list){try{const old=(S.cfg.rosters||{})[Y]||{};const lid=isAdmin()?draftLeadId(list):(old.leaderMemberId||draftLeadId(list));
+    const r=await DB.set(`teams/${TEAM}`,{rosters:{...(S.cfg.rosters||{}),[Y]:{draft:true,at:Date.now(),list,leaderMemberId:lid}}},true);if(r==="wait")toast("인터넷이 연결되면 저장돼요");return true;}
   catch(e){console.error(e);toast("저장하지 못했어요. 리더 비밀번호가 열려 있는지 확인해 주세요",4200);return false;}}
 const draftOf=Y=>{const r=(S.cfg.rosters||{})[Y];return r&&r.draft?r:null;};
 function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();const isNew=idx==null;const mb=isNew?{positions:[]}:list[idx];const f={positions:[...(mb.positions||[])]};
@@ -3596,7 +3653,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
     const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":"")+(keyMember(mb)?" key":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
       h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
-      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),!mb.mid?h("small",{class:"mc-new",text:"새로"}):null,bdOf(mb)),mb.role?h("span",{class:"mc-x"},h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)})):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),!mb.mid?h("small",{class:"mc-new",text:"새로"}):null,bdOf(mb)),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
     const startBtns=!dr?h("div",{class:"dr-start"},h("p",{class:"note",text:`${RY}년 멤버를 미리 꾸려 둘 수 있어요. 지금 명단과 ${Y0}년 기록은 바뀌지 않아요.`}),
       h("div",{class:"hstack",style:"gap:8px;flex-wrap:wrap"},h("button",{class:"btn pri",text:`${Y0}년 멤버로 시작하기`,onclick:async()=>{if(await saveDraft(RY,S.members.map(x=>({...snapOf(x),mid:x.id})).sort((a,b)=>a.name.localeCompare(b.name,"ko")))){toast(`${Y0}년 멤버를 옮겨 왔어요. 빠질 사람은 빼고, 새 사람은 넣어 주세요`,4200);render();}}}),
@@ -3611,7 +3668,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
     const roleM=mb=>mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null;
     const pc=mb=>h("div",{class:"mcard mrow past"+(keyMember(mb)?" key":"")},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
-      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),bdOf(mb),mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-x"},h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)})):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),bdOf(mb),mb.title?h("small",{text:mb.title}):null),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
     const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
       gs.map(gl=>{const ga=list.filter(mb=>tierLabel(mb)===gl);return[h("div",{class:"grp"},gl,h("span",{class:"num",style:"font-size:15px",text:String(ga.length)})),h("div",{class:"mcards"},ga.map(pc))];}));
@@ -3630,10 +3687,9 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
       /* 생일은 이름 옆에 작게: 김하늘 [케이크 그림]3.14 (괄호 없이) */
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),me?h("span",{class:"mc-me",text:"나"}):null,bdayText(mb)?h("span",{class:"mc-bd","aria-label":`생일 ${bdayText(mb)}`},icon("cake","ic xs"),bdayText(mb).replace(/(\d+)월\s*(\d+)일/,"$1.$2")):null,!me&&mb.nick?h("small",{text:mb.nick}):!me&&mb.title?h("small",{text:mb.title}):null),
-      h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
+      h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
       /* 역할 · 생일: PC에서는 각자 자리(이름 줄 오른쪽, 자리 줄 오른쪽), 휴대폰에서는 셋째 줄에 나란히 (넘치면 다음 줄) */
-      mb.role?h("span",{class:"mc-x"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
-null):null];
+      rolePills(mb)];
     const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"")+(keyMember(mb)?" key":"");
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
@@ -3833,16 +3889,30 @@ function lineupPanel(d){const pl=planOf(d);if(!pl||pl.off)return null;const me=m
   return h("div",{class:"word-team","aria-label":"이번 주 편성"},h("span",{class:"set-cap",text:"편성"}),
     h("dl",{},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
       return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))));}
-function wordCard(d0,dleft){const w=wordOf(d0);const has=!!(w&&(w.passage||w.title));const img=wordImg(w);
+function wordCard(d0,dleft,nav){const w=wordOf(d0);const has=!!(w&&(w.passage||w.title));const img=wordImg(w);
   const sp=setPanel(d0),lu=lineupPanel(d0);const right=sp||lu?h("div",{class:"word-r"},sp,lu):null;
-  const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
+  const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),nav&&nav.home?h("button",{type:"button",class:"dday back",text:"이번 주로","aria-label":"이번 주일로 돌아가기",onclick:e=>{e.stopPropagation();nav.home();}}):h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
   const acts=[!sp&&canSet(d0)?h("button",{type:"button",class:"word-edit",text:"콘티 올리기",onclick:()=>setModal(d0)}):null,
-    canWord()&&isPC()?h("button",{type:"button",class:"word-edit",text:has?"말씀 고치기":"말씀 넣기",onclick:()=>openPlan(d0)}):null].filter(Boolean);
+    canWord()&&isPC()?h("button",{type:"button",class:"word-edit",text:has?"말씀 고치기":"말씀 넣기",onclick:()=>openPlan(d0)}):null,
+    h("button",{type:"button",class:"word-edit word-share word-list","aria-label":"주일 말씀 목록",title:"지난 · 다가오는 주일 말씀",onclick:e=>{e.stopPropagation();sermonSheet();}},icon("book","ic s")),
+    has?h("button",{type:"button",class:"word-edit word-share","aria-label":"말씀 공유하기",title:"공유하기",onclick:e=>{e.stopPropagation();wordShare(d0);}},icon("share","ic s")):null].filter(Boolean);
   /* 휴대폰: 말씀 고치기는 설교자 줄 아래 작은 단추 (위 날짜 줄이 좁아서) */
   const wEdit=canWord()&&!isPC()?h("button",{type:"button",class:"word-edit wm-go",text:has?"말씀 고치기":"말씀 넣기",onclick:e=>{e.stopPropagation();wordModal(d0);}}):null;
-  return h("section",{class:"word"+(has?"":" none")+(right?" split":"")+(lu?" tall":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
+  const navs=nav?[h("button",{type:"button",class:"wnav prev","aria-label":"지난 주일 보기",onclick:e=>{e.stopPropagation();nav.prev();}},icon("prev","ic s")),
+    nav.next?h("button",{type:"button",class:"wnav next","aria-label":"다음 주일 보기",onclick:e=>{e.stopPropagation();nav.next();}},icon("next","ic s")):null]:[];
+  const sec0=h("section",{class:"word"+(has?"":" none")+(right?" split":"")+(lu?" tall":"")+(nav&&nav.off?" moved":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
-      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{},h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);}
+      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{},h("p",{class:"word-none",text:dleft<0?"이 주일 말씀 기록이 없어요":"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);sec0.append(...navs.filter(Boolean));if(nav)swipeNav(sec0,nav);return sec0;}
+/* 옆으로 밀어 넘기기: 가로로 분명히 민 것만 (세로 스크롤 · 살짝 건드림 · 두 손가락은 무시) */
+function swipeNav(el,nav){let x0=0,y0=0,t0=0,on=false,lock="";
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){on=false;return;}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();on=true;lock="";},{passive:true});
+  el.addEventListener("touchmove",e=>{if(!on)return;if(e.touches.length!==1){on=false;return;}const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(!lock&&(Math.abs(dx)>10||Math.abs(dy)>10))lock=Math.abs(dx)>Math.abs(dy)*1.5?"x":"y";
+    if(lock==="x"){el.style.transform=`translateX(${Math.max(-40,Math.min(40,dx/4))}px)`;}},{passive:true});
+  const end=e=>{if(!on)return;on=false;el.style.transform="";if(lock!=="x")return;const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+    const dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;
+    if(Math.abs(dx)>=56&&Math.abs(dx)>Math.abs(dy)*2&&dt<800){const fn=dx>0?nav.prev:nav.next;if(fn){el.addEventListener("click",ev=>{ev.stopPropagation();ev.preventDefault();},{capture:true,once:true});setTimeout(fn,0);}}};
+  el.addEventListener("touchend",end);el.addEventListener("touchcancel",()=>{on=false;el.style.transform="";});}
 
 /* =========================================================
    설교 계획 작업대 (목사님 전용, PC)
@@ -3927,7 +3997,43 @@ function planRows(table,year){const rows=table.map(r=>(r||[]).map(c=>c instanceo
 /* 엑셀 읽기 도구는 처음 쓸 때만 받아요 */
 let xlsxP=null;
 const loadXlsx=()=>window.XLSX?Promise.resolve(window.XLSX):(xlsxP=xlsxP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=()=>window.XLSX?ok(window.XLSX):no(new Error("xlsx"));s.onerror=()=>{xlsxP=null;no(new Error("xlsx"));};document.head.append(s);}));
-async function readSheet(file){const X=await loadXlsx();const buf=await file.arrayBuffer();const wb=X.read(buf,{type:"array",cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
+/* 글 파일(csv · tsv · md · txt) 읽기: 한글 엑셀이 저장한 CSV(EUC-KR)도 읽어요 */
+async function fileText(file){const buf=await file.arrayBuffer();try{return new TextDecoder("utf-8",{fatal:true}).decode(buf).replace(/^﻿/,"");}catch(e){}
+  try{return new TextDecoder("euc-kr").decode(buf);}catch(e){return new TextDecoder().decode(buf);}}
+const DATE_HEAD=/^\s*((?:\d{4}\s*[-./년]\s*)?\d{1,2}\s*[-./월]\s*\d{1,2}\s*일?\.?(?:\s*\(.\))?|\d{1,2}\s*월\s*(?:\d|첫째|첫|둘째|셋째|넷째|다섯째)\s*(?:째\s*)?주(?:차|일)?|\d{1,2}\s*주\s*차)/;
+const TITLED=/(목사|전도사|강도사|선교사|장로|사모)$/;
+/* 제목 칸에 「제목 / 설교자」를 같이 적었으면 나눠요 */
+const splitBy=t=>{const m=String(t||"").match(/^(.*\S)\s*\/\s*([^/]{1,15})$/);return m&&TITLED.test(m[2].trim())?[m[1].trim(),m[2].trim()]:[String(t||"").trim(),""];};
+function textTable(text,name){const L=String(text).replace(/\r/g,"").split("\n");
+  /* ① 카톡 공지 모양: 날짜 줄 아래 「본문: …」「제목: … / 설교자」 */
+  if(L.filter(l=>/^\s*[-*]?\s*(본문|말씀)\s*[:：]/.test(l)).length){const out=[["주차","본문","제목","설교자"]];let cur=null;
+    const push=()=>{if(cur&&(cur[1]||cur[2]))out.push(cur);cur=null;};
+    for(const raw of L){const l=raw.replace(/^\s*(?:[-*>#]+|\d+[.)])\s+/,"").replace(/\*\*/g,"").trim();if(!l)continue;let m;
+      if((m=l.match(/^(본문|말씀)\s*[:：]\s*(.*)$/))){if(!cur||cur[1])push(),cur=cur||["","","",""];cur[1]=m[2].trim();continue;}
+      if((m=l.match(/^(?:설교\s*)?제목\s*[:：]\s*(.*)$/))){cur=cur||["","","",""];const [t,b]=splitBy(m[1]);cur[2]=t;if(b)cur[3]=b;continue;}
+      if((m=l.match(/^(설교자|설교|강사)\s*[:：]\s*(.*)$/))){cur=cur||["","","",""];cur[3]=m[2].trim();continue;}
+      if((m=l.match(DATE_HEAD))){push();cur=[m[1].trim(),"","",""];}}
+    push();return out;}
+  const rows=[];
+  for(const raw of L){if(!raw.trim())continue;
+    /* ② 마크다운 표 */
+    if(/^\s*\|/.test(raw)){if(/^\s*\|?\s*:?-{2,}/.test(raw.replace(/\|/g,"|")) && /^[\s|:\-]+$/.test(raw))continue;rows.push(raw.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim().replace(/\*\*/g,"")));continue;}
+    if(/^\s*#/.test(raw))continue;
+    const l=raw.replace(/^\s*(?:[-*+]|\d+[.)])\s+/,"").trim();
+    /* ③ 칸 나눔: 탭 > 쉼표(CSV) > 빗금 · 세로줄. 맨 앞 날짜는 따로 떼어요 (1/3 같은 날짜의 빗금이 칸으로 갈리지 않게) */
+    if(l.includes("\t")){rows.push(l.split("\t").map(c=>c.trim()));continue;}
+    if(/\.csv$/i.test(name||"")){rows.push(csvLine(l));continue;}
+    const m=l.match(DATE_HEAD);const head=m?m[1].trim():"";const rest=m?l.slice(m[0].length).replace(/^\s*[:\-–|,]\s*/,""):l;
+    const cells=rest.split(/\s*[\/|]\s*/).map(c=>c.trim());
+    rows.push([head,...cells]);}
+  return rows;}
+function csvLine(l){const out=[];let cur="",q=false;for(let i=0;i<l.length;i++){const ch=l[i];
+    if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+    else if(ch==='"')q=true;else if(ch===","){out.push(cur.trim());cur="";}else cur+=ch;}
+  out.push(cur.trim());return out;}
+const TEXT_FILE=/\.(csv|tsv|txt|md|markdown|text)$/i;
+async function readSheet(file){if(TEXT_FILE.test(file.name||"")||/^text\//.test(file.type||""))return textTable(await fileText(file),file.name);
+  const X=await loadXlsx();const buf=await file.arrayBuffer();const wb=X.read(buf,{type:"array",cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
   return X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});}
 /* 엑셀 출력: 적어 둔 주일만 (모든 해). 아무것도 없으면 머리줄(주차 · 본문 · 제목 · 설교자)만 나와요. 받은 파일에 적어서 「엑셀 입력」으로 다시 넣을 수 있어요 */
 async function wbExport(){try{const X=await loadXlsx();const dr=wbDraft();const ds=Object.keys(dr).filter(d=>!wbEmpty(dr[d])).sort();
@@ -3937,8 +4043,8 @@ async function wbExport(){try{const X=await loadXlsx();const dr=wbDraft();const 
   catch(e){console.error(e);toast("엑셀을 만들지 못했어요. 인터넷 연결을 확인해 주세요",4200);}}
 /* 엑셀 입력: 파일을 고르면 무엇이 들어갈지 먼저 보여 주고, 「넣기」를 누르면 저장해요 */
 function excelModal(){let rows=[];
-  const file=h("input",{type:"file",id:"xl-file",accept:".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",class:"xl-file"});
-  const pick=h("label",{for:"xl-file",class:"xl-drop"},icon("plus"),h("b",{text:"엑셀 파일 고르기"}),h("span",{text:"또는 여기에 끌어다 놓기"}));
+  const file=h("input",{type:"file",id:"xl-file",accept:".xlsx,.xls,.csv,.tsv,.md,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,text/markdown",class:"xl-file"});
+  const pick=h("label",{for:"xl-file",class:"xl-drop"},icon("plus"),h("b",{text:"파일 고르기"}),h("span",{text:"또는 여기에 끌어다 놓기"}));
   const st=h("p",{class:"hint",role:"status"});const list=h("div",{class:"xl-list"});
   const go=h("button",{class:"btn pri",text:"넣기",disabled:true,onclick:()=>{const ok=rows.filter(r=>r.d&&!r.dup);if(!ok.length)return;
     for(const r of ok){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,preacher:r.preacher||cur.preacher,img:r.passage===cur.passage?cur.img:""});}
@@ -3952,12 +4058,12 @@ function excelModal(){let rows=[];
       h("b",{text:r.d?`${+r.d.slice(5,7)}.${pad(+r.d.slice(8))}`:r.wk||"주차 없음"}),h("span",{class:r.badRef?"bad":"",text:r.passage||"—"}),h("span",{text:r.title||"—"}),h("span",{text:r.preacher||""}),
       r.d&&!r.dup?null:h("i",{text:r.dup?"겹침":"주차?"}))),rows.length>80?h("p",{class:"hint",text:`외 ${rows.length-80}줄`}):"");};
   const take=async f=>{if(!f)return;pick.querySelector("b").textContent=f.name;st.textContent="읽는 중이에요.";list.replaceChildren();
-    try{rows=planRows(await readSheet(f),WB.year);show();}catch(e){console.error(e);rows=[];go.disabled=true;st.textContent=String(e&&e.message)==="xlsx"?"엑셀 읽기 도구를 받지 못했어요. 인터넷 연결을 확인해 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx)이나 CSV 파일인지 확인해 주세요.";}};
+    try{rows=planRows(await readSheet(f),WB.year);show();}catch(e){console.error(e);rows=[];go.disabled=true;st.textContent=String(e&&e.message)==="xlsx"?"엑셀 읽기 도구를 받지 못했어요. 인터넷 연결을 확인해 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx) · CSV · 메모(.txt, .md) 파일인지 확인해 주세요.";}};
   file.addEventListener("change",()=>take(file.files[0]));
   pick.addEventListener("dragover",e=>{e.preventDefault();pick.classList.add("over");});pick.addEventListener("dragleave",()=>pick.classList.remove("over"));
   pick.addEventListener("drop",e=>{e.preventDefault();pick.classList.remove("over");take(e.dataTransfer.files[0]);});
-  const x=modal("엑셀 입력",h("div",{class:"panel-body"},
-    h("p",{class:"note",style:"margin-bottom:12px",text:"첫 시트의 네 칸을 읽어요: 주차 · 본문 · 제목 · 설교자. 주차는 날짜(2027-01-03, 1/3)나 몇째 주(1주차, 1월 첫째 주)로 적어요. 본문은 \"잠언\"처럼 책 이름만 적어도 돼요."}),
+  const x=modal("파일로 채우기",h("div",{class:"panel-body"},
+    h("p",{class:"note",style:"margin-bottom:12px",text:"엑셀 · CSV · 메모(.txt, .md) 파일을 올리면 주일마다 자동으로 채워요. 칸은 주차 · 본문 · 제목 · 설교자 순서로 읽고, 카톡에 올린 「본문: … / 제목: … / 설교자」 모양도 그대로 읽어요. 주차는 날짜(2027-01-03, 1/3)나 몇째 주(1주차, 1월 첫째 주)로 적어요."}),
     file,pick,st,list),
     [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});}
 /* 한꺼번에 붙여넣기: 엑셀에서 여러 줄을 복사해 본문 칸에 붙이면 열려요. 주차 칸까지 복사했으면 그 날짜에, 아니면 고른 주일부터 차례로 */
@@ -4006,7 +4112,7 @@ function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type
       h("p",{class:"wb-st"+(busy?" on":""),role:"status"},h("b",{text:busy?"저장하는 중이에요":t?`${t.getHours()}시 ${pad(t.getMinutes())}분에 저장했어요`:"적으면 바로 저장돼요"}),
         h("span",{text:"팀원들 홈에 곧바로 보여요"})),
       h("button",{type:"button",class:"btn sm",id:"wb-export",text:"엑셀 출력",onclick:wbExport}),
-      h("button",{type:"button",class:"btn sm pri",id:"wb-excel",text:"엑셀 입력",onclick:excelModal}));};
+      h("button",{type:"button",class:"btn sm pri",id:"wb-excel",text:"파일로 채우기",onclick:excelModal}));};
   WB.paint=()=>{if(document.body.contains(bar))paintBar();};
   /* 오른쪽: 지금 고치는 주일이 홈에서 어떻게 보이는지 */
   const pvCard=h("div",{class:"word pv"});const pvHint=h("p",{class:"hint",role:"status"});
@@ -4125,6 +4231,65 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
     h("p",{class:"hint",text:"역할과 맡는 자리는 리더가 팀 탭에서 정해요."}),st),
     [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),h("button",{class:"btn pri grow",text:"저장",onclick:save})],{guard:true});
   [nameIn,nickIn,bM,bD].forEach(el=>el.addEventListener("input",()=>{x.touch();if(el===nameIn)paintFace();}));paintFace();}
+
+/* ---------- 말씀 공유: 카톡에 보내던 글 그대로 + 홈 그림을 사진으로 ----------
+   12/13 주일오후찬양예배 / 본문: … / 제목: … / 설교자 / 찬양: (말씀 후 찬양) */
+function wordShareText(d){const w=wordOf(d)||{};const st=(typeof setOf==="function"&&setOf(d))||{};
+  const af=(st.songs||[]).find(x=>isAfter(x));const by=w.preacher||w.note||"";
+  const L=[`${+d.slice(5,7)}/${+d.slice(8)} 주일오후찬양예배`];
+  if(w.passage)L.push(`본문: ${w.passage}`);if(w.title||by)L.push(`제목: ${[w.title,by].filter(Boolean).join(" / ")}`);
+  if(af&&af.t)L.push(`찬양: ${af.t}`);return L.join("\n");}
+const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src;});
+function wrapLines(c,t,max){const out=[];let line="";for(const ch of String(t)){const n=line+ch;if(c.measureText(n).width>max&&line){
+    const k=line.lastIndexOf(" ");if(k>0&&ch!==" "){out.push(line.slice(0,k));line=line.slice(k+1)+ch;}else{out.push(line.trimEnd());line=ch===" "?"":ch;}}else line=n;}
+  if(line)out.push(line);return out;}
+async function wordShareImage(d){const w=wordOf(d)||{};const st=(typeof setOf==="function"&&setOf(d))||{};const af=(st.songs||[]).find(x=>isAfter(x));
+  const W=1080,H=1080,P=84;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  try{await document.fonts.ready;}catch(e){}
+  const ff=getComputedStyle(document.body).fontFamily||"sans-serif";const F=(wt,px)=>`${wt} ${px}px ${ff}`;
+  c.fillStyle="#1A729E";c.fillRect(0,0,W,H);
+  const im=await loadImg(picUrl(wordImg(w)));
+  if(im){const r=Math.max(W/im.width,H/im.height),iw=im.width*r,ih=im.height*r;c.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);}
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(6,24,38,.30)");g.addColorStop(.45,"rgba(6,24,38,.45)");g.addColorStop(1,"rgba(6,24,38,.86)");c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle="#fff";c.textBaseline="alphabetic";
+  c.font=F(700,40);c.fillText(`${+d.slice(5,7)}월 ${+d.slice(8)}일 주일오후찬양예배`,P,P+40);
+  /* 아래에서 위로 쌓기 */
+  let y=H-P;const by=w.preacher||w.note||"";
+  if(af&&af.t){c.font=F(600,36);c.globalAlpha=.92;const ls=wrapLines(c,`찬양 · ${af.t}`,W-P*2).slice(0,2);for(let i=ls.length-1;i>=0;i--){c.fillText(ls[i],P,y);y-=50;}
+    c.globalAlpha=.35;c.fillRect(P,y-4,W-P*2,2);c.globalAlpha=1;y-=48;}
+  if(by){c.font=F(600,38);c.fillText(by,P,y);y-=74;}
+  if(w.title){c.font=F(800,76);const ls=wrapLines(c,w.title,W-P*2).slice(0,3);for(let i=ls.length-1;i>=0;i--){c.fillText(ls[i],P,y);y-=92;}y+=20;}
+  if(w.passage){c.font=F(700,44);c.globalAlpha=.95;c.fillText(w.passage,P,y-24);c.globalAlpha=1;}
+  c.font=F(700,28);c.globalAlpha=.8;c.textAlign="right";c.fillText("기드온미니스트리",W-P,P+36);c.textAlign="left";c.globalAlpha=1;
+  return await new Promise(ok=>{try{cv.toBlob(b=>ok(b),"image/jpeg",.92);}catch(e){ok(null);}});}
+async function wordShare(d){const text=wordShareText(d);const name=`기드온_${d.slice(5,7)}${d.slice(8)}_말씀.jpg`;
+  const prev=h("div",{class:"ws-prev"},h("p",{class:"hint",text:"사진을 만드는 중이에요…"}));
+  const pre=h("pre",{class:"ws-text",text});
+  let blob=null,url="";
+  const bCopy=h("button",{type:"button",class:"btn pri ws-b",onclick:async()=>toast(await copyText(text)?"글을 복사했어요. 카톡방에 붙여 넣으세요":"복사하지 못했어요",3200)},icon("copy","ic s"),"글 복사");
+  const bSend=h("button",{type:"button",class:"btn ws-b",hidden:true,onclick:async()=>{if(!blob)return;const f=new File([blob],name,{type:"image/jpeg"});
+    try{await navigator.share({files:[f],text});}catch(e){if(e&&e.name!=="AbortError")toast("보내지 못했어요. 사진 저장을 눌러 주세요");}}},icon("share","ic s"),"사진 보내기");
+  const bSave=h("button",{type:"button",class:"btn ws-b",disabled:true,onclick:()=>{if(!url)return;const a=h("a",{href:url,download:name});document.body.append(a);a.click();a.remove();toast("사진을 저장했어요");}},icon("dl","ic s"),"사진 저장");
+  const x=modal(`${dnum(d)} 주일 말씀 공유`,h("div",{class:"panel-body ws-body"},prev,pre),[bCopy,bSend,bSave]);
+  blob=await wordShareImage(d);
+  if(!blob){prev.replaceChildren(h("p",{class:"hint",text:"사진을 만들지 못했어요. 글 복사는 그대로 쓸 수 있어요."}));return;}
+  url=URL.createObjectURL(blob);prev.replaceChildren(h("img",{src:url,alt:`${dnum(d)} 주일 말씀 사진`}));bSave.disabled=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:"image/jpeg"})]}))bSend.hidden=false;}catch(e){}
+  const oc=x&&x.clean;if(x)x.clean=()=>{URL.revokeObjectURL(url);if(oc)oc();};}
+
+/* ---------- 주일 말씀 목록: 지난 주일 · 다가오는 주일 본문을 누구나 미리 봐요 (콘티 짜는 인도자용) ---------- */
+function sermonSheet(tab){const today=todayStr();const all=Object.keys(S.words||{}).filter(d=>{const w=S.words[d];return w&&(w.passage||w.title);}).sort();
+  const up=all.filter(d=>d>=today),past=all.filter(d=>d<today).reverse();let cur=tab||(up.length?"up":"past");
+  const body=h("div",{class:"sm-list"});const tabs=h("div",{class:"seg sm-tabs",role:"tablist"});
+  const row=d=>{const w=S.words[d];const r=parseRef(w.passage);const by=w.preacher||w.note||"";
+    return h("div",{class:"sm-r"+(d===nextSunday()?" now":"")},h("div",{class:"sm-d"},h("b",{text:`${+d.slice(5,7)}.${pad(+d.slice(8))}`})),
+      h("div",{class:"sm-b"},w.passage?(r&&r.ch?h("button",{type:"button",class:"sm-ref","aria-label":`${w.passage} 말씀 보기`,onclick:()=>bibleSheet(w.passage,w.title)},w.passage,icon("next","ic xs")):h("p",{class:"sm-ref",text:w.passage})):null,
+        w.title?h("p",{class:"sm-t",text:w.title}):null,by?h("p",{class:"sm-by",text:by}):null));};
+  const paint=()=>{tabs.replaceChildren(...[["up",`다가오는 주일 ${up.length}`],["past",`지난 주일 ${past.length}`]].map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(cur===k),class:cur===k?"on":"",text:l,onclick:()=>{cur=k;paint();}})));
+    const ds=cur==="up"?up:past;let lastY="";const kids=[];
+    for(const d of ds){const y=d.slice(0,4);if(y!==lastY){kids.push(h("p",{class:"sm-y",text:`${y}년`}));lastY=y;}kids.push(row(d));}
+    body.replaceChildren(...(kids.length?kids:[h("p",{class:"hint",text:cur==="up"?"아직 넣어 둔 다가오는 주일 말씀이 없어요.":"지난 주일 말씀 기록이 없어요."})]));body.scrollTop=0;};
+  paint();modal("주일 말씀 목록",h("div",{class:"panel-body"},h("p",{class:"hint",style:"margin:0 0 10px",text:"목사님이 넣어 둔 본문이에요. 본문을 누르면 말씀을 읽을 수 있어요."}),tabs,body));}
 
 /* =========================================================
    들어오는 길: 구글 로그인 → 이름 적어 신청 → 승인
@@ -4610,7 +4775,7 @@ const SUBKEY={attend:"attView",sched:"schedView",team:"teamView"};
 function applyRoute(name){if(!ROUTES[name])name="home";const r=ROUTES[name];S.tab=r[0];if(r[1])S[SUBKEY[r[0]]]=r[1];if(r[0]==="sched")store.set("gdn-sched",r[1]);return name;}
 /* 탭 이름으로 부르면 그 탭에서 마지막에 보던 화면으로 */
 const routeOf=tab=>{const v=S[SUBKEY[tab]];return tab==="attend"?(v==="check"?"check":"attend"):tab==="sched"?(["week","month","year"].includes(v)?v:"week"):tab==="team"?(v==="bylaws"?"bylaws":v==="review"?"review":"team"):tab;};
-function setTab(name,push=true){const before=S.tab;if(name==="sched"||(VIEWS[name]&&before!==name&&SUBKEY[name]))name=routeOf(name);
+function setTab(name,push=true){const before=S.tab;if(name!==before)S.wordOff=0;if(name==="sched"||(VIEWS[name]&&before!==name&&SUBKEY[name]))name=routeOf(name);
   name=applyRoute(name);if(push){try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);}catch(e){try{location.hash=name;}catch(_){}}}
   render();if(before!==S.tab)scrollTo(0,0);}
 addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(ROUTES[t])setTab(t,false);});
