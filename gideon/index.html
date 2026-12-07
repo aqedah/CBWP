@@ -2095,6 +2095,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word-tx .word-none{padding:0}
 @media (max-width:599px){:root[data-skin="mb"] .word:not(.split):has(.wnav) .word-top,:root[data-skin="mb"] .word:not(.split):has(.wnav) .word-tx{padding-left:38px;padding-right:38px}
 :root[data-skin="mb"] .word.split:has(.wnav) .word-r{padding-right:22px}}
+:root[data-skin="mb"] .ig-prev{border-radius:12px;overflow:hidden;background:var(--fill2,#F1F3F5)}
+:root[data-skin="mb"] .ig-cv{display:block;width:100%;height:auto;aspect-ratio:1080/1350}
+:root[data-skin="mb"] .ig-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+:root[data-skin="mb"] .ig-pick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+:root[data-skin="mb"] .ig-sw{display:flex;gap:8px}
+:root[data-skin="mb"] .ig-sw button{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--c);box-shadow:0 0 0 1px var(--rule)}
+:root[data-skin="mb"] .ig-sw button.on{box-shadow:0 0 0 2px var(--brand)}
+:root[data-skin="mb"] .ig-body textarea{min-height:150px}
+@media (min-width:900px){:root[data-skin="mb"] .ig-prev{max-width:420px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -4529,7 +4538,8 @@ function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
     st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null,
     /* 카톡으로 보내기: 글을 다시 쓰지 않게 */
     h("div",{class:"set-send"},h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"text",e.currentTarget)},icon("copy","ic s"),"카톡에 보낼 글 복사"),
-      canShare(d)?h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"link",e.currentTarget)},icon("link","ic s"),"보기 링크 복사"):null),
+      canShare(d)?h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"link",e.currentTarget)},icon("link","ic s"),"보기 링크 복사"):null,
+      h("button",{type:"button",class:"btn sm",onclick:()=>{x.close();instaModal(d);}},icon("share","ic s"),"인스타 그림 만들기")),
     canShare(d)?h("p",{class:"hint",style:"margin-top:6px",text:"링크를 받은 사람은 로그인 없이 이 콘티만 볼 수 있어요. 콘티를 고치면 링크 내용도 바뀌어요."}):null),
     [canSet(d)?h("button",{class:"btn",text:"고치기",onclick:()=>{x.close();setModal(d);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* ---------- 콘티 보내기: 카톡에 붙일 글 · 로그인 없이 콘티만 보는 링크 ----------
@@ -4622,6 +4632,63 @@ function setModal(d){const st=setOf(d);const own=ownSet(d);
       h("p",{class:"hint",text:"1번은 여는 찬양, 맨 끝 「말씀 후 찬양:」 줄은 말씀 후 찬양이에요(번호 없음). 곡 아랫줄은 그 곡의 설명. 올리면 워십플래너(CBWP)의 그 주 콘티에도 들어가요."})),pv,stt),
     [del,h("button",{class:"btn pri",text:st?"저장":"올리기",onclick:save})],{guard:true});
   if(!st)setTimeout(()=>{ta.focus();try{ta.setSelectionRange(3,3);}catch(e){}},80);}
+
+/* ---------- 인스타 송리스트 그림: 기드온 인스타 양식(1080×1350) 그대로 ----------
+   배경 사진만 고르면 흰 카드 · 「12.6 SONG LIST」 · 잎 · 테두리 · 곡 이름 · 「중앙성서교회 청년부 찬양팀」 · GIDEON 을 얹어요.
+   사진은 기기 안에서만 그리고 어디에도 올리지 않아요 */
+const IG_COLORS=[["갈색","#4B3122"],["자주","#4A1416"],["초록","#1F3A22"],["남색","#1B2D45"],["검정","#222222"]];
+let IG_FONT_P=null;
+function igFonts(text){if(!document.fonts||!document.fonts.load)return Promise.resolve(false);
+  if(!IG_FONT_P){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Hahmlet:wght@700&family=Gowun+Batang:wght@700&display=swap";document.head.append(l);
+    IG_FONT_P=new Promise(ok=>{l.onload=()=>ok(true);l.onerror=()=>ok(false);setTimeout(()=>ok(false),4000);});}
+  return IG_FONT_P.then(css=>!css?false:Promise.race([Promise.all([`70px "Do Hyeon"`,`700 52px Hahmlet`,`700 32px "Gowun Batang"`].map(f=>document.fonts.load(f,text))).then(()=>true),new Promise(ok=>setTimeout(()=>ok(false),4000))])).catch(()=>false);}
+function igLeaf(c,x,y,col){c.save();c.translate(x,y);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3.2;c.lineCap="round";
+  c.beginPath();c.moveTo(78,104);c.bezierCurveTo(62,82,44,52,22,8);c.stroke();
+  /* 잎: 줄기를 따라 양쪽으로 통통하게 */
+  const leaf=(px,py,ang,len,wd)=>{c.save();c.translate(px,py);c.rotate(ang);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(len*.3,-wd,len*.75,-wd,len,0);c.bezierCurveTo(len*.75,wd,len*.3,wd,0,0);c.fill();c.restore();};
+  leaf(22,8,-2.15,30,10);leaf(32,30,-2.75,36,12);leaf(36,32,-0.55,34,11);leaf(48,58,-2.85,38,13);leaf(52,60,-0.4,36,12);leaf(64,82,-0.3,32,11);c.restore();}
+async function igDraw(cv,o){const W=1080,H=1350;cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  const ok=await igFonts(`${o.date} SONG LIST GIDEON 중앙성서교회 청년부 찬양팀 ${o.songs.join(" ")}`);
+  const fT=ok?'"Do Hyeon", sans-serif':"sans-serif",fS=ok?'Hahmlet, serif':"serif",fF=ok?'"Gowun Batang", serif':"serif";
+  c.fillStyle="#cfc6b8";c.fillRect(0,0,W,H);
+  if(o.bg){const im=o.bg,r=Math.max(W/im.width,H/im.height),iw=im.width*r,ih=im.height*r;c.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);}
+  /* 흰 카드 (옅은 그림자) */
+  c.save();c.shadowColor="rgba(0,0,0,.18)";c.shadowBlur=24;c.shadowOffsetY=6;c.fillStyle="#fff";c.fillRect(116,170,848,994);c.restore();
+  const col=o.color;c.textAlign="center";c.textBaseline="middle";
+  c.fillStyle=col;c.font=`70px ${fT}`;c.fillText(`${o.date} SONG LIST`,540,236);
+  igLeaf(c,174,196,col+"CC");
+  c.strokeStyle=col;c.lineWidth=5;c.strokeRect(170,298,740,776);
+  /* 곡: 상자 안 가운데에 고르게, 긴 이름은 줄여서 */
+  const n=o.songs.length||1,gap=Math.min(127,700/n),top=298+776/2-gap*(n-1)/2;
+  o.songs.forEach((t,i)=>{let sz=52;c.font=`700 ${sz}px ${fS}`;while(c.measureText(t).width>660&&sz>34){sz-=2;c.font=`700 ${sz}px ${fS}`;}c.fillStyle=col;c.fillText(t,540,top+i*gap);});
+  c.fillStyle="#3b3b3b";c.font=`700 32px ${fF}`;c.fillText("중앙성서교회 청년부 찬양팀",540,1120);
+  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=10;c.fillStyle="#fff";c.font=`58px ${fT}`;c.fillText("GIDEON",540,1282);c.restore();}
+function instaModal(d){const st=setOf(d)||{songs:[]};const date=`${+d.slice(5,7)}.${+d.slice(8)}`;
+  let bg=null,color=IG_COLORS[0][1],busy=false,again=false;
+  const cv=h("canvas",{class:"ig-cv","aria-label":"인스타 송리스트 그림 미리보기"});
+  const dIn=h("input",{type:"text",id:"ig-date",value:date,autocomplete:"off"});
+  const ta=h("textarea",{id:"ig-songs",rows:"6",spellcheck:"false"});ta.value=(st.songs||[]).map(s=>s.t).join("\n");
+  const file=h("input",{type:"file",id:"ig-bg",accept:"image/*",class:"xl-file"});
+  const pick=h("label",{for:"ig-bg",class:"btn sm ig-pick"},icon("plus","ic s"),h("span",{text:"배경 사진 고르기"}));
+  const sw=h("div",{class:"ig-sw",role:"radiogroup","aria-label":"글자 색"});
+  const paintSw=()=>sw.replaceChildren(...IG_COLORS.map(([n,v])=>h("button",{type:"button",role:"radio","aria-checked":String(color===v),"aria-label":n,title:n,class:color===v?"on":"",style:`--c:${v}`,onclick:()=>{color=v;paintSw();draw();}})));
+  const draw=async()=>{if(busy){again=true;return;}busy=true;try{await igDraw(cv,{date:dIn.value.trim()||date,songs:ta.value.split("\n").map(x=>x.trim()).filter(Boolean),bg,color});}finally{busy=false;if(again){again=false;draw();}}};
+  /* 배경을 아직 안 골랐으면 그 주 말씀 그림으로 */
+  const w=wordOf(d);const def=w?picUrl(wordImg(w)):"";if(def)loadImg(def).then(im=>{if(im&&!bg){bg=im;draw();}});
+  file.addEventListener("change",()=>{const f=file.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{bg=im;pick.querySelector("span").textContent=f.name.length>18?f.name.slice(0,16)+"…":f.name;draw();};im.src=u;});
+  let t=0;const later=()=>{clearTimeout(t);t=setTimeout(draw,250);};dIn.addEventListener("input",later);ta.addEventListener("input",later);
+  const name=()=>`기드온_${d.slice(5,7)}${d.slice(8)}_송리스트.jpg`;
+  const blob=()=>new Promise(ok=>cv.toBlob(b=>ok(b),"image/jpeg",.93));
+  const bSave=h("button",{type:"button",class:"btn ws-b",onclick:async()=>{const b=await blob();if(!b)return toast("사진을 만들지 못했어요");const u=URL.createObjectURL(b);const a=h("a",{href:u,download:name()});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("사진을 저장했어요");}},icon("dl","ic s"),"사진 저장");
+  const bSend=h("button",{type:"button",class:"btn pri ws-b",hidden:true,onclick:async()=>{const b=await blob();if(!b)return;try{await navigator.share({files:[new File([b],name(),{type:"image/jpeg"})]});}catch(e){if(e&&e.name!=="AbortError")toast("보내지 못했어요. 사진 저장을 눌러 주세요");}}},icon("share","ic s"),"사진 보내기");
+  try{if(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"])],"a.jpg",{type:"image/jpeg"})]}))bSend.hidden=false;}catch(e){}
+  paintSw();
+  modal(`${date} 인스타 송리스트`,h("div",{class:"panel-body ig-body"},h("div",{class:"ig-prev"},cv),
+    h("div",{class:"ig-tools"},pick,file,sw),
+    h("p",{class:"hint",style:"margin:6px 0 12px",text:"배경 사진은 이 기기에서만 그리고 어디에도 올리지 않아요. 고르지 않으면 그 주 말씀 그림을 깔아요."}),
+    h("div",{class:"field"},h("label",{for:"ig-date",text:"날짜"}),dIn),
+    h("div",{class:"field"},h("label",{for:"ig-songs",text:"곡 (한 줄에 한 곡, 고쳐도 콘티는 그대로)"}),ta)),[bSave,bSend]);
+  draw();}
 
 /* =========================================================
    편성 고치기 (기드온에서 직접): 라인업 · 연습 날짜와 시간 · 편성 메모 · 쉬는 주
