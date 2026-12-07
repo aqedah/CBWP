@@ -2021,6 +2021,11 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .rv-txt{flex:1;min-width:0;margin:0;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-skin="mb"] .rv-off.is-off .rv-txt{color:var(--sub,#465869)}
 :root[data-skin="mb"] .rv-why{flex:none;min-height:36px!important;padding:0 8px!important}
+:root[data-skin="mb"] button.rv-mh{width:calc(100% + 32px);min-height:48px;align-items:center;border-left:0;border-right:0;font:inherit;text-align:left;cursor:pointer}
+:root[data-skin="mb"] .rv-mh .rv-chev{margin-left:auto;color:var(--brand-tx,#1A729E);transform:rotate(90deg);transition:transform .15s}
+:root[data-skin="mb"] .rv-m.open .rv-chev{transform:rotate(-90deg)}
+:root[data-skin="mb"] .rv-m+.rv-m{margin-top:6px}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mb"] .rv-mh .rv-chev{transition:none}}
 </style>
 </head>
 <body>
@@ -3516,7 +3521,11 @@ function renderReview(m){const ty=+thisYear();
       h("p",{class:"rv-txt",text:txt}),
       lead?h("button",{type:"button",class:"btn sm txt rv-why",text:r.kind==="off"?"고치기":"사유 적기",onclick:()=>restModal(r.d)}):null);};
   const byM={};recs.slice().reverse().forEach(r=>{const k=+r.d.slice(5,7);(byM[k]=byM[k]||[]).push(r);});
-  m.append(sec("주일 기록","최근 주일부터",...Object.keys(byM).sort((a,b)=>b-a).map(k=>h("div",{class:"rv-m"},h("h4",{class:"rv-mh"},h("b",{text:`${k}월`}),h("span",{text:`주일 ${byM[k].length}번 · 콘티 ${byM[k].filter(r=>r.kind==="set").length}`})),h("div",{},byM[k].map(row))))));
+  m.append(sec("주일 기록","최근 주일부터",...Object.keys(byM).sort((a,b)=>b-a).map(k=>(()=>{/* 달마다 접고 펴기: 처음엔 가장 최근 달만 펼침 (이 기기에서 연 동안 기억) */
+    S.revOpen=S.revOpen||{};const key=`${Y}-${k}`;const first=k===Object.keys(byM).sort((a,b)=>b-a)[0];const open=key in S.revOpen?S.revOpen[key]:first;
+    return h("div",{class:"rv-m"+(open?" open":"")},h("button",{type:"button",class:"rv-mh","aria-expanded":String(open),onclick:()=>{S.revOpen[key]=!open;render();}},
+      h("b",{text:`${k}월`}),h("span",{text:`주일 ${byM[k].length}번 · 콘티 ${byM[k].filter(r=>r.kind==="set").length}`}),icon("next","ic s rv-chev")),
+      open?h("div",{},byM[k].map(row)):null);})())));
   m.lastChild.classList.add("card");}
 
 /* 해마다 멤버 기록: 올해 명단을 팀 문서(rosters.연도)에 그대로 적어 둬요. 해가 바뀌면 그해 기록은 그대로 남고, 새해 명단은 새로 쌓여요.
