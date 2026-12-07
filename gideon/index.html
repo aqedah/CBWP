@@ -2173,6 +2173,35 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] #main>.word-band .wb-tag{order:0;align-self:center}
 :root[data-skin="mb"] #main>.word-band .lu-edit{order:1;margin-left:auto;min-height:30px}
 :root[data-skin="mb"] #main>.word-band .wb-dl,:root[data-skin="mb"] #main>.word-band .wb-empty{order:2;flex:1 1 100%}}
+:root[data-skin="mb"] body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+:root[data-skin="mb"] .modal,:root[data-skin="mb"] .panel,:root[data-skin="mb"] .panel-body,:root[data-skin="mb"] .drawer{overscroll-behavior:contain}
+:root[data-skin="mb"] .word .word-when .dday{display:inline-flex;align-items:center;height:24px;padding:0 9px;line-height:1;box-sizing:border-box}
+:root[data-skin="mb"] .word.none.tw .word-set{margin:0;border-radius:0;background:none}
+@media (max-width:599px){:root[data-skin="mb"] .word.tw{grid-template-rows:272px}
+:root[data-skin="mb"] .word.tw .word-l,:root[data-skin="mb"] .word.tw .word-r{height:272px}
+:root[data-skin="mb"] .word.tw .wnav{top:150px}
+:root[data-skin="mb"] .word.tw .word-top{position:absolute;left:0;right:0;top:0;z-index:4;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:8px;padding:10px 12px 0 14px!important}
+:root[data-skin="mb"] .word.tw .word-acts{margin-left:auto;flex-wrap:nowrap}
+:root[data-skin="mb"] .word.tw .word-share{width:34px;min-width:34px;height:34px;min-height:34px}
+:root[data-skin="mb"] .word.tw .word-l{justify-content:flex-end}
+:root[data-skin="mb"] .word.tw .word-r{padding-top:52px}
+:root[data-skin="mb"] .word.tw .word-when{flex-wrap:nowrap}}
+:root[data-skin="mb"] #main>.word-band .wb-dl dt{display:inline-block;width:60px;text-align:center;padding:1px 0}
+:root[data-skin="mb"] .word.tw{padding:0!important}
+:root[data-skin="mb"] .word.none.tw .word-l{position:static}
+:root[data-skin="mb"] .word.none.tw .word-tx{position:relative;z-index:1}
+:root[data-skin="mb"] .stats2{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));align-items:center;row-gap:6px;margin:4px 0 2px;text-align:center}
+:root[data-skin="mb"] .s2-h{font-size:12px;color:var(--mute);font-weight:600}
+:root[data-skin="mb"] .s2-k{font-size:13px;font-weight:700;color:var(--ink2);text-align:left}
+:root[data-skin="mb"] .s2-n{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+:root[data-skin="mb"] .s2-n.zero{color:var(--mute);font-weight:600}
+:root[data-skin="mb"] .s2-n.rt{font-size:15px;color:var(--brand-tx)}
+:root[data-skin="mb"] .s2-n.ok:not(.zero){color:var(--brand-tx)}
+:root[data-skin="mb"] .s2-n.late:not(.zero){color:#A85A00}
+:root[data-skin="mb"] .s2-n.abs:not(.zero){color:#B92332}
+:root[data-skin="mb"] .stats2>:nth-child(n+7){padding-top:6px;border-top:1px solid var(--band)}
+:root[data-skin="mb"] table.yr2 .yr-k{font-size:12px;color:var(--mute);white-space:nowrap}
+:root[data-skin="mb"] table.yr2 tr.yr-s td{border-bottom:1px solid var(--rule)}
 </style>
 </head>
 <body>
@@ -2259,9 +2288,15 @@ function toast(msg,ms=2600){document.querySelectorAll(".toast").forEach(x=>x.rem
 if(window.visualViewport){const vv=window.visualViewport;const fit=()=>{const r=document.documentElement;r.style.setProperty("--vvh",vv.height+"px");r.style.setProperty("--vvt",vv.offsetTop+"px");};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit();}
 /* 뜨는 창. guard를 켠 입력창은 쓰던 내용이 있으면 바깥을 눌러도 닫히지 않고, 닫기(✕ · Esc) 때 한 번 물어봐요 */
 /* 닫기 단추 · × · Esc · 바깥은 모두 같은 보호: 쓰던 내용이 있으면 버릴지 물어요 (guard 창) */
+/* 창 · 서랍이 열린 동안 뒤 화면을 멈춰요: 창 안을 끌어도 뒤 화면이 따라 움직이거나, 주소창이 접히며 창이 들썩이지 않게 */
+let LOCKS=0,LOCK_Y=0;
+function scrollLock(on){const b=document.body;if(on){if(LOCKS++===0){LOCK_Y=window.scrollY;b.classList.add("locked");b.style.top=`-${LOCK_Y}px`;}}
+  else if(LOCKS>0&&--LOCKS===0){b.classList.remove("locked");b.style.top="";window.scrollTo(0,LOCK_Y);}}
+/* 창이 다른 길로 지워져도 멈춤이 남지 않게 */
+new MutationObserver(()=>{if(LOCKS>0&&!document.querySelector(".modal")&&!document.body.classList.contains("dr-open")){LOCKS=1;scrollLock(false);}}).observe(document.body,{childList:true});
 function modal(title,body,foot,opt){let dirty=false;const guard=!!(opt&&opt.guard);
   const esc=e=>{if(e.key!=="Escape")return;const all=document.querySelectorAll(".modal");if(all[all.length-1]===wrap)ask();};
-  const close=()=>{wrap.remove();document.removeEventListener("keydown",esc);};
+  let shut=false;const close=()=>{if(shut)return;shut=true;wrap.remove();document.removeEventListener("keydown",esc);scrollLock(false);};
   const ask=()=>{if(!guard||!dirty)return close();if(panel.querySelector(".discard"))return;
     const bar=h("div",{class:"discard",role:"alertdialog","aria-label":"쓰던 내용 버리기"},h("span",{text:"쓰던 내용이 있어요. 버리고 닫을까요?"}),
       h("button",{type:"button",class:"btn sm",text:"계속 쓰기",onclick:()=>bar.remove()}),h("button",{type:"button",class:"btn sm danger",text:"버리고 닫기",onclick:close}));
@@ -2271,7 +2306,7 @@ function modal(title,body,foot,opt){let dirty=false;const guard=!!(opt&&opt.guar
     h("div",{class:"panel-h"},h("b",{text:title}),h("button",{type:"button","aria-label":"닫기",onclick:()=>ask()},icon("close"))),body,f.length?h("div",{class:"panel-f"},f):null);
   const wrap=h("div",{class:"modal",onclick:e=>{if(e.target===wrap&&!(guard&&dirty))close();}},panel);
   if(guard){panel.addEventListener("input",()=>{dirty=true;});panel.addEventListener("change",()=>{dirty=true;});}
-  document.body.append(wrap);document.addEventListener("keydown",esc);return{close,dismiss:ask,el:panel,touch(){dirty=true;},clean(){dirty=false;}};}
+  document.body.append(wrap);scrollLock(true);document.addEventListener("keydown",esc);return{close,dismiss:ask,el:panel,touch(){dirty=true;},clean(){dirty=false;}};}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8.5 14.5l2.5 2.5 4.5-5",sched:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2",
   me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
@@ -2730,7 +2765,7 @@ const noticeRow=n=>{const likes=ntLikes(n);const mine=likes.some(x=>samePerson(x
 function noticeSheet(){const list=noticeList();const x=modal("공지",h("div",{class:"panel-body"},list.length?list.map(noticeRow):h("p",{class:"empty",text:"아직 공지가 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 /* ☰ 메뉴: 오른쪽에서 왼쪽으로 미끄러져 들어오는 서랍. 바깥(어두운 곳)을 누르거나 ✕, Esc로 닫아요 */
 function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=myName();const mb=meMember();const opener=document.activeElement;
-  const close=then=>{wrap.classList.remove("in");document.body.classList.remove("dr-open");document.removeEventListener("keydown",onKey);const done=()=>{wrap.remove();if(typeof then==="function")then();else if(opener&&opener.focus)opener.focus();};
+  const close=then=>{wrap.classList.remove("in");if(document.body.classList.contains("dr-open"))scrollLock(false);document.body.classList.remove("dr-open");document.removeEventListener("keydown",onKey);const done=()=>{wrap.remove();if(typeof then==="function")then();else if(opener&&opener.focus)opener.focus();};
     if(matchMedia("(prefers-reduced-motion:reduce)").matches)done();else setTimeout(done,240);};
   const onKey=e=>{if(e.key==="Escape")close();};
   const item=(ic,t,s,fn)=>h("button",{type:"button",class:"dr-i",onclick:()=>close(fn)},icon(ic,"ic"),h("span",{class:"body"},h("b",{text:t}),s?h("span",{text:s}):null));
@@ -2760,7 +2795,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       h("p",{class:"dr-c",text:"휴대폰 브라우저 메뉴에서 「홈 화면에 추가」를 누르면 앱처럼 열 수 있어요."}),
       h("a",{class:"dr-c",href:CREDIT.url,target:"_blank",rel:"noopener",text:CREDIT.text})));
   const wrap=h("div",{class:"drawer-wrap"},h("div",{class:"dr-scrim",onclick:()=>close()}),panel);
-  document.body.append(wrap);document.body.classList.add("dr-open");document.addEventListener("keydown",onKey);
+  document.body.append(wrap);document.body.classList.add("dr-open");scrollLock(true);document.addEventListener("keydown",onKey);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{wrap.classList.add("in");panel.focus({preventScroll:true});}));}
 function topBar(){const n=todoList().length;
   return h("header",{class:"topbar"},h("button",{type:"button",class:"tb-brand","aria-label":"기드온미니스트리, 홈으로",onclick:()=>setTab("home")},logoSvg("sym","logo sym"),h("b",{text:"기드온미니스트리"})),
@@ -3001,8 +3036,10 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   /* 3. 올해 누계 */
   const yd=attYearDocs(Y);const yr=rows.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
   m.append(foldSec("foldYear",`${Y}년 누계`,can?"쉬는 주는 빼고 셈":"내 기록",
-    yr.length?h("div",{class:"scroll"},h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{text:"이름"}),ATT.map(k=>h("th",{class:ATTC[k],text:attWord(k)})),h("th",{text:"출석률"}))),
-      h("tbody",{},yr.map(r=>h("tr",{},h("th",{text:r.n}),ATT.map(k=>h("td",{class:"n",text:r.c[k]||""})),h("td",{class:"n tot",text:`${rateOf(r.c)}%`})))))):
+    /* 연습과 주일은 따로 셈: 한 사람 두 줄 */
+    yr.length?h("div",{class:"scroll"},h("table",{class:"reg yr2"},h("thead",{},h("tr",{},h("th",{text:"이름"}),h("th",{text:""}),ATT.map(k=>h("th",{class:ATTC[k],text:attWord(k)})),h("th",{text:"출석률"}))),
+      h("tbody",{},yr.flatMap(r=>[["p","연습"],["s","주일"]].map(([k2,l],i)=>{const cc=r.c[k2];const rt=rateOf(cc);
+        return h("tr",{class:i?"yr-s":"yr-p"},i?null:h("th",{rowspan:"2",text:r.n}),h("td",{class:"yr-k",text:l}),ATT.map(k=>h("td",{class:"n",text:cc[k]||""})),h("td",{class:"n tot",text:rt!=null?`${rt}%`:"—"}));}))))):
       h("p",{class:"empty",text:"아직 올해 출결 기록이 없어요."})));
 }
 
@@ -3865,8 +3902,11 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
   if(me){const full=resolveName(me);const c=attCount(attYearDocs(Y),full);const rate=rateOf(c);const mo=today.slice(0,7);const t=monthTally(attDoc(mo),mo,full);const rule=attRule();const hit=t.late>=rule.late||t.abs>=rule.absent;
     const probs=probations().filter(p=>normName(resolveName(p.name))===normName(full)).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
     const rec=recentMarks(full,8);
-    const attSec=sec("내 출결",`${Y}년${rate!=null?`, 출석률 ${rate}%`:""}`,
-      h("div",{class:"stats"},ATT.map(k=>h("div",{class:"stat "+ATTC[k]+(c[k]?"":" zero")},h("b",{text:c[k]}),h("span",{text:attWord(k)})))),
+    /* 연습과 주일은 따로 셈 */
+    const rP=rateOf(c.p),rS=rateOf(c.s);
+    const attSec=sec("내 출결",`${Y}년`,
+      h("div",{class:"stats2"},h("span",{}),ATT.map(k=>h("span",{class:"s2-h "+ATTC[k],text:attWord(k)})),h("span",{class:"s2-h",text:"출석률"}),
+        ...[["p","연습",rP],["s","주일",rS]].flatMap(([k2,l,rt])=>[h("span",{class:"s2-k",text:l}),...ATT.map(k=>h("b",{class:"s2-n "+ATTC[k]+(c[k2][k]?"":" zero"),text:c[k2][k]})),h("b",{class:"s2-n rt",text:rt!=null?`${rt}%`:"—"})])),
       /* 최근 8주: 주마다 위는 연습, 아래는 주일 (둘을 합치지 않고 따로 보여요) */
       rec.length?h("div",{class:"recent"},h("span",{class:"rc-k",text:`최근 ${rec.length}주`}),
         h("div",{class:"rc-grid",style:`--n:${rec.length}`},h("span",{class:"rc-l",text:"연습"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[0]]||"none"),title:`${md(d)} 연습 ${v[0]?attWord(v[0]):"기록 없음"}`},glyph(v[0]||""))),
@@ -4607,9 +4647,9 @@ function setSheet(d){const st=setOf(d);if(!st)return;const songs=st.songs||[];
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티`,h("div",{class:"panel-body"},
     h("ol",{class:"setlist"},songs.map((s,i)=>h("li",{},h("i",{text:songNo(songs,i)}),h("div",{},h("b",{text:s.t}),s.tag?h("span",{class:"role",text:s.tag}):null,s.note?h("p",{text:s.note}):null)))),
     /* 옮겨 온 콘티의 「… 옮김」 메모는 보여 주지 않아요 */
-    st.msg&&!MOVED.test(st.msg)?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
-      st.name&&!MOVED.test(st.msg||"")?h("p",{class:"hint",style:"margin-top:12px",text:`${st.name} 님이 올렸어요`}):null,
-    st.src==="cbwp"?h("p",{class:"hint",style:"margin-top:6px",text:"워십플래너(CBWP)에 있는 콘티예요."}):null,
+    st.msg&&!MOVED.test(st.msg)&&st.src!=="cbwp"?h("div",{class:"notice pin",style:"margin-top:14px"},h("p",{text:st.msg}),st.name?h("div",{class:"hint",text:`${st.name}, ${dnum(ymd(new Date(st.at||Date.now())))}`}):null):
+      null,
+
     /* 카톡으로 보내기: 글을 다시 쓰지 않게 */
     h("div",{class:"set-send"},h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"text",e.currentTarget)},icon("copy","ic s"),"카톡에 보낼 글 복사"),
       canShare(d)?h("button",{type:"button",class:"btn sm",onclick:e=>sendConti(d,"link",e.currentTarget)},icon("link","ic s"),"보기 링크 복사"):null,
