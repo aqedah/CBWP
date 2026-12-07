@@ -1973,6 +1973,17 @@ label.btn{cursor:pointer}
 @media (min-width:900px){:root[data-skin="mb"] .bd-pill{left:calc(208px + (100vw - 208px) / 2);right:auto;translate:-50% 0;width:min(520px,calc(100vw - 280px))}}
 @media (min-width:900px){:root[data-skin="mb"] .modal{padding:32px 24px 32px calc(208px + 24px);align-items:center}
 :root[data-skin="mb"] .modal .panel{max-height:calc(100% - 0px)}}
+:root[data-skin="mb"] .mcard.key{background:#EEF7FC;border-color:#CFE6F3}
+:root[data-skin="mb"] .mcard.key .av:not(.pic){background:#fff}
+:root[data-skin="mb"] .mcard.key.me{border-color:var(--brand)}
+:root[data-skin="mb"] .word-ref.ref-go{display:inline-flex;align-items:center;gap:2px;min-height:32px;margin:0 0 2px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgb(255 255 255 / .5);text-underline-offset:3px}
+:root[data-skin="mb"] .word-ref.ref-go .ic{opacity:.8}
+:root[data-skin="mb"] .word.none .word-ref.ref-go{text-decoration-color:currentColor}
+:root[data-skin="mb"] .bible-b .bible-t{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--brand-tx)}
+:root[data-skin="mb"] .bible-v{list-style:none;margin:0;padding:0}
+:root[data-skin="mb"] .bible-v li{font-size:16px;line-height:1.8;margin:0 0 6px;word-break:keep-all}
+:root[data-skin="mb"] .bible-v sup{font-size:11px;font-weight:700;color:var(--brand-tx);margin-right:5px;vertical-align:.45em}
+:root[data-skin="mb"] .bible-c{margin-top:16px}
 </style>
 </head>
 <body>
@@ -3341,6 +3352,8 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
       h("section",{class:"sec blhead"},h("div",{class:"bl-top"},h("h2",{text:DOC}),pill,verSel||h("span",{class:"hint",text:[b.revision,b.date].filter(Boolean).join(", ")})),q,tools),
       h("section",{class:"sec blmain"},bar,body)));})();}
 
+/* 리더 · 인도자 · 교역자 카드는 바탕색을 달리해요 (부인도자는 아님) */
+const keyMember=mb=>mb&&(mb.role==="리더"||[].concat(mb.positions||[]).some(p=>p==="인도자"||p==="교역자"));
 /* =========================================================
    팀: 명부(멤버) | 회칙
    멤버 넣기 · 고치기 · 빼기는 이 앱에서 해요 (리더 비밀번호 또는 관리자). members 문서를 CBWP와 함께 쓰므로
@@ -3477,7 +3490,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   /* 미리 꾸리는 명단 (다음 해, 또는 해가 바뀌었는데 아직 적용하지 않은 올해) */
   const dr=draftOf(RY);
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
-    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
+    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":"")+(keyMember(mb)?" key":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
       h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),!mb.mid?h("small",{class:"mc-new",text:"새로"}):null,bdOf(mb)),mb.role?h("span",{class:"mc-x"},h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)})):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
@@ -3493,7 +3506,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
     ps.classList.add("roster");m.append(ps);return;}
   if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
     const roleM=mb=>mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null;
-    const pc=mb=>h("div",{class:"mcard mrow past"},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
+    const pc=mb=>h("div",{class:"mcard mrow past"+(keyMember(mb)?" key":"")},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),bdOf(mb),mb.title?h("small",{text:mb.title}):null),mb.role?h("span",{class:"mc-x"},h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)})):null,h("span",{class:"mc-p",text:sortPos(mb.positions).join(", ")||"맡은 자리 없음"},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
     const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
@@ -3517,7 +3530,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       /* 역할 · 생일: PC에서는 각자 자리(이름 줄 오른쪽, 자리 줄 오른쪽), 휴대폰에서는 셋째 줄에 나란히 (넘치면 다음 줄) */
       mb.role?h("span",{class:"mc-x"},mb.role?h("span",{class:"mc-role"+(mb.role==="리더"?" lead":" plain"),text:roleText(mb)}):null,
 null):null];
-    const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"");
+    const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"")+(keyMember(mb)?" key":"");
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
   const rosterSec=sec(`${Y0}년 멤버`,addBtn||`${arr.length}명`,yearBar,
@@ -3678,6 +3691,25 @@ function parseRef(s){s=String(s||"").trim().replace(/\s+/g," ");if(!s)return nul
   let b=BOOKS.findIndex(x=>x[0]===m[1]||x[1]===m[1]);if(b<0&&m[1].length>=2)b=BOOKS.findIndex(x=>x[0].startsWith(m[1]));if(b<0)return null;
   const ch=+m[2],v1=m[3]?+m[3]:0,v2=m[4]?+m[4]:0,rest=(m[5]||"").trim();
   return{b,ch,v1,v2,text:`${BOOKS[b][0]} ${ch}${v1?`:${v1}${v2?`–${v2}`:""}`:b===18?"편":"장"}${rest?(rest[0]===","?rest:" "+rest):""}`};}
+/* ---------- 말씀 보기: 이야기통독(CBSR)의 개역개정 본문을 그때 불러와서 그 구절만 보여 줘요 ----------
+   같은 주소(aqedah.github.io) 안의 파일이라 따로 저장하지 않아요. 한 번 받으면 브라우저가 기억해요 */
+const BIBLE_URL="https://aqedah.github.io/CBSR/bible.js";
+let BIBLE_P=null;
+function loadBible(){if(BIBLE_P)return BIBLE_P;
+  BIBLE_P=new Promise((ok,no)=>{if(window.BIBLE_B64)return ok();const sc=document.createElement("script");sc.src=BIBLE_URL;sc.async=true;sc.onload=()=>ok();sc.onerror=()=>no(new Error("load"));document.head.append(sc);})
+    .then(async()=>{const b64=window.BIBLE_B64||(typeof BIBLE_B64!=="undefined"?BIBLE_B64:null);if(!b64||!("DecompressionStream" in window))throw new Error("old");
+      const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text());})
+    .catch(e=>{BIBLE_P=null;throw e;});
+  return BIBLE_P;}
+function bibleSheet(passage,title){const r=parseRef(passage);if(!r||!r.ch)return;
+  const body=h("div",{class:"panel-body bible-b"},h("p",{class:"hint",text:"본문을 불러오는 중이에요…"}));
+  const x=modal(r.text,body,[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);
+  loadBible().then(B=>{const ch=(B[r.b]||[])[r.ch-1];if(!ch){body.replaceChildren(h("p",{class:"empty",text:"이 장을 찾지 못했어요. 본문 표기를 확인해 주세요."}));return;}
+    const v1=r.v1||1,v2=r.v2||(r.v1?r.v1:ch.length);
+    body.replaceChildren(title?h("p",{class:"bible-t",text:title}):null,
+      h("ol",{class:"bible-v"},ch.slice(v1-1,v2).map((t,i)=>h("li",{},h("sup",{text:String(v1+i)}),t))),
+      h("p",{class:"hint bible-c",text:"성경전서 개역개정판 · 대한성서공회"}));})
+  .catch(e=>{console.warn(e);body.replaceChildren(h("p",{class:"empty",text:e.message==="old"?"이 브라우저에서는 본문을 열 수 없어요. 최신 크롬이나 사파리에서 열어 주세요.":"본문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}));});}
 /* 본문에 어울리는 CBSR 그림들: 그 장을 다룬 카드 → 그 장이 든 날의 다른 카드 → 같은 책의 가까운 장 → 두루 쓰는 배경 */
 function cbsrCands(ref){let out;const rows=ref?CBSR_IDX.filter(r=>r[0]===ref.b):[];
   if(!rows.length)out=CBSR_GENERIC.slice();
@@ -3705,7 +3737,7 @@ function wordCard(d0,dleft){const w=wordOf(d0);const has=!!(w&&(w.passage||w.tit
     canWord()&&isPC()?h("button",{type:"button",class:"word-edit",text:has?"말씀 고치기":"말씀 넣기",onclick:()=>openPlan(d0)}):null].filter(Boolean);
   return h("section",{class:"word"+(has?"":" none")+(right?" split":"")+(lu?" tall":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
-      has?h("div",{class:"word-tx"},w.passage?h("p",{class:"word-ref",text:w.passage}):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null):h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"})),has?null:logoSvg("sym","logo word-mark"),right);}
+      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null):h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"})),has?null:logoSvg("sym","logo word-mark"),right);}
 
 /* =========================================================
    설교 계획 작업대 (목사님 전용, PC)
