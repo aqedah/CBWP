@@ -1989,6 +1989,13 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .hint.bad{color:var(--seal-tx,#B92332)}
 :root[data-skin="mb"] .word .wm-go{margin-top:10px;align-self:flex-start}
 :root[data-skin="mb"] .word-tx{display:flex;flex-direction:column;align-items:flex-start}
+:root[data-skin="mb"] .yr-tabs{display:flex;gap:8px;margin:4px 16px 12px}
+:root[data-skin="mb"] .rv-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-skin="mb"] button.li.rv-li{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;align-items:center;min-height:56px}
+:root[data-skin="mb"] .rv-li .body b{font-weight:600;font-size:14.5px;line-height:1.45}
+:root[data-skin="mb"] .rv-li .ic{flex:none;margin-left:auto;color:var(--mute)}
+:root[data-skin="mb"] .rv-off .body b{color:var(--sub,#465869);font-weight:500}
+:root[data-skin="mb"] .rv-off .btn.sm{flex:none;margin-left:auto}
 </style>
 </head>
 <body>
@@ -3430,9 +3437,50 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
     [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});
   if(isNew)setTimeout(()=>nameIn.focus(),60);}
 
-function renderTeam(m){const v=S.teamView==="bylaws"?"bylaws":"members";
-  m.append(phead("팀",null,true),viewTabs(v,[["members","멤버"],["bylaws","회칙"]],k=>setTab(k==="bylaws"?"bylaws":"team")));
-  (v==="bylaws"?renderBylaws:renderMembers)(m);}
+function renderTeam(m){const v=["bylaws","review"].includes(S.teamView)?S.teamView:"members";
+  m.append(phead("팀",null,true),viewTabs(v,[["members","멤버"],["review","결산"],["bylaws","회칙"]],k=>setTab(k==="bylaws"?"bylaws":k==="review"?"review":"team")));
+  (v==="bylaws"?renderBylaws:v==="review"?renderReview:renderMembers)(m);}
+/* ---------- 팀 결산: 해마다 주일 기록(콘티 · 쉰 주와 사유) · 많이 부른 곡 ----------
+   문서를 새로 만들지 않고 콘티 · 편성 · 일정에서 그때그때 셈. 쉰 주는 건너뛰지 않고 사유를 적어요 */
+function sundayRec(d){const st=setOf(d);if(st&&(st.songs||[]).length)return{d,kind:"set",songs:fixTags(st.songs)};
+  const pl=planOf(d);if(pl&&pl.off)return{d,kind:"off",why:pl.label||"쉬는 주"};
+  /* 그날 걸친 일정(수련회 · 행사 등)이 있으면 그 이름을 사유로 */
+  const why=dayItems(d,false).filter(x=>x.type!=="bday"&&!(x.e&&x.e.kind==="practice")).map(x=>x.title).filter(Boolean);
+  return{d,kind:"none",why:why.join(", ")};}
+function teamYear(Y){const td=todayStr();const recs=[];for(let d=firstSunday(Y);d<=td&&d.startsWith(String(Y));d=addDays(d,7))recs.push(sundayRec(d));
+  const cnt={};recs.forEach(r=>(r.songs||[]).forEach(x=>{const k=String(x.t||"").trim();if(k)cnt[k]=(cnt[k]||0)+1;}));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ko")).slice(0,10);return{recs,top};}
+const firstSunday=Y=>{let d=`${Y}-01-01`;while(parseD(d).getDay()!==0)d=addDays(d,1);return d;};
+/* 쉰 주 사유 적기 (리더 · 목사님): 그 주 편성 문서에 쉬는 주로 적어요 */
+function restModal(d){const pl=planOf(d)||{};const inp=h("input",{type:"text",id:"rs-why",value:pl.off?(pl.label||""):"",placeholder:"예: 여름 수련회, 성탄 연합예배",autocomplete:"off"});
+  const save=async()=>{const why=inp.value.trim();if(!why){inp.focus();return;}btn.disabled=true;
+    try{await savePlanDoc(d,{roster:pl.roster||[],practice:"",practiceAt:null,note:pl.note||"",off:true,label:why});x.close();toast(`${md(d)}은 「${why}」로 적었어요`);render();}
+    catch(e){console.error(e);btn.disabled=false;toast("저장하지 못했어요. 다시 눌러 주세요");}};
+  const btn=h("button",{class:"btn pri",text:"적기",onclick:save});
+  const x=modal(`${md(d)} 주일 · 쉰 사유`,h("div",{class:"panel-body"},h("div",{class:"field"},h("label",{for:"rs-why",text:"사유"}),inp),
+    h("p",{class:"hint",text:"콘티가 없는 주일에 왜 쉬었는지 적어 두면 결산에 함께 보여요. 그 주는 쉬는 주로 표시돼요."})),
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),btn]);setTimeout(()=>inp.focus(),60);}
+function renderReview(m){const ty=+thisYear();
+  const years=[];for(let y=Math.min(2025,ty);y<=ty;y++)years.push(y);
+  const Y=years.includes(S.revYear)?S.revYear:ty;const {recs,top}=teamYear(Y);const lead=canLead()||isAdmin();
+  const nSet=recs.filter(r=>r.kind==="set").length,nOff=recs.filter(r=>r.kind==="off").length,nNone=recs.length-nSet-nOff;
+  m.append(h("div",{class:"ry-bar yr-tabs",role:"group","aria-label":"어느 해 결산을 볼까요"},years.slice().reverse().map(y=>h("button",{type:"button",class:"opt","aria-pressed":String(y===Y),text:`${y}년`,onclick:()=>{S.revYear=y;render();}}))));
+  m.append(sec(`${Y}년 결산`,null,h("div",{class:"stats rv-stats"},
+    h("div",{class:"stat"},h("b",{text:String(nSet)}),h("span",{text:"콘티 올린 주일"})),
+    h("div",{class:"stat"},h("b",{text:String(nOff)}),h("span",{text:"쉰 주일"})),
+    h("div",{class:"stat"},h("b",{text:String(nNone)}),h("span",{text:"기록 없음"}))),
+    h("p",{class:"hint",text:`${Y===ty?"오늘까지":"한 해"} 주일 ${recs.length}번. 콘티 · 편성 · 일정에서 세요.`})));
+  m.lastChild.classList.add("card");
+  m.append(sec("많이 부른 곡",top.length?`${top.length}곡`:"",top.length?h("ol",{class:"yr-top"},top.map(([t,n])=>h("li",{},h("span",{text:t}),h("b",{text:`${n}번`})))):h("p",{class:"empty",text:"올린 콘티가 아직 없어요."})));
+  m.lastChild.classList.add("card");
+  const row=r=>{const when=h("div",{class:"when"},h("b",{text:md(r.d)}),h("span",{text:"주일"}));
+    if(r.kind==="set")return h("button",{type:"button",class:"li rv-li",onclick:()=>setSheet(r.d)},when,h("div",{class:"body"},h("b",{text:r.songs.map(x=>x.t).join(", ")}),h("span",{text:`${r.songs.length}곡`})),icon("next","ic s"));
+    const txt=r.kind==="off"?`쉰 주 · ${r.why}`:r.why?`콘티 없음 · ${r.why}`:"콘티 기록 없음";
+    return h("div",{class:"li rv-li rv-off"},when,h("div",{class:"body"},h("b",{text:txt}),r.kind==="none"&&!r.why?h("span",{text:"사유를 적어 두면 결산에 함께 보여요"}):null),
+      lead?h("button",{type:"button",class:"btn sm txt",text:r.kind==="off"?"고치기":"사유 적기",onclick:()=>restModal(r.d)}):null);};
+  m.append(sec("주일 기록","최근 주일부터",h("div",{class:"rows"},recs.slice().reverse().map(row))));
+  m.lastChild.classList.add("card");}
+
 /* 해마다 멤버 기록: 올해 명단을 팀 문서(rosters.연도)에 그대로 적어 둬요. 해가 바뀌면 그해 기록은 그대로 남고, 새해 명단은 새로 쌓여요.
    멤버를 넣고 고치고 뺄 때마다 올해 기록을 맞춰요 (리더 · 목사님 기기에서) */
 const thisYear=()=>todayStr().slice(0,4);
@@ -3588,7 +3636,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
           mb?h("p",{class:"pc-meta"},mb.role==="리더"?h("span",{class:"mc-role lead",text:"리더"}):null,[tierLabel(mb),mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")):null)),
       mb?null:h("p",{class:"pa-warn",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
       /* 아랫줄 왼쪽: 올해 결산으로 가는 길 (몇 주째 함께 · 맡은 자리 횟수를 한 줄로) */
-      h("div",{class:"pa-foot"},h("button",{type:"button",class:"pa-yr",onclick:()=>yearReview(me,Y)},h("b",{},`${Y}년 결산`,icon("next","ic xs")),h("span",{text:run>=2?`${run}주째 함께하고 있어요`:yrLine(me,Y)})),
+      h("div",{class:"pa-foot"},h("button",{type:"button",class:"pa-yr",onclick:()=>yearReview(me,Y)},h("b",{},`${Y}년 내 결산`,icon("next","ic xs")),h("span",{text:run>=2?`${run}주째 함께하고 있어요`:yrLine(me,Y)})),
         h("div",{class:"pa-acts"},h("button",{class:"btn sm pc-edit",text:"내 정보","aria-label":"내 정보 고치기",onclick:profileModal}),
           h("button",{class:"btn sm pc-bo","aria-label":`못 오는 날${n?` ${n}개`:""}`,onclick:()=>blockList(me)},"못 오는 날",n?h("b",{class:"pc-bo-n",text:String(n)}):null)))));}
   /* 목사님 전용: 주일 말씀 작업실로 */
@@ -3671,15 +3719,14 @@ function yrStats(me,Y){const td=todayStr();const pls=S.posts.filter(p=>p.post!==
   const sets=[];for(let d=`${Y}-01-01`;d<=td&&d.startsWith(String(Y));d=addDays(d,1)){if(parseD(d).getDay()!==0)continue;const st=setOf(d);if(st&&(st.songs||[]).length)sets.push([d,st.songs]);}
   const cnt={};sets.forEach(([,ss])=>ss.forEach(x=>{const k=String(x.t||"").trim();if(k)cnt[k]=(cnt[k]||0)+1;}));
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ko")).slice(0,5);return{pos,weeks,sets,top};}
-const yrLine=(me,Y)=>{const s=yrStats(me,Y);const ps=sortPos(Object.keys(s.pos)).slice(0,2).map(p=>`${p} ${s.pos[p]}번`);return s.weeks?`${s.weeks}주 섬겼어요${ps.length?` · ${ps.join(", ")}`:""}`:"맡은 자리와 부른 곡을 모아 봐요";};
+const yrLine=(me,Y)=>{const s=yrStats(me,Y);const ps=sortPos(Object.keys(s.pos)).slice(0,2).map(p=>`${p} ${s.pos[p]}번`);return s.weeks?`${s.weeks}주 섬겼어요${ps.length?` · ${ps.join(", ")}`:""}`:"올해 맡은 자리를 모아 봐요";};
 function yearReview(me,Y){const s=yrStats(me,Y);const ps=sortPos(Object.keys(s.pos));
   const body=h("div",{class:"panel-body yrv"},
     h("h3",{text:"내가 맡은 자리"}),ps.length?h("ul",{class:"yr-pos"},ps.map(p=>h("li",{},h("span",{text:p}),h("b",{text:`${s.pos[p]}번`})))):h("p",{class:"hint",text:"올해 편성에 이름이 아직 없어요."}),
     s.weeks?h("p",{class:"hint",text:`편성에 이름이 오른 주일 ${s.weeks}주`}):null,
-    h("h3",{text:"팀이 많이 부른 곡"}),s.top.length?h("ol",{class:"yr-top"},s.top.map(([t,n])=>h("li",{},h("span",{text:t}),h("b",{text:`${n}번`})))):h("p",{class:"hint",text:"올린 콘티가 아직 없어요."}),
-    s.sets.length?h("details",{class:"yr-sets"},h("summary",{text:`지난 콘티 ${s.sets.length}주 보기`}),
-      h("ul",{},s.sets.slice().reverse().map(([d,ss])=>h("li",{},h("button",{type:"button",class:"yr-set",onclick:()=>{x.close();setSheet(d);}},h("b",{text:md(d)}),h("span",{text:ss.map(z=>z.t).join(", ")})))))):null);
-  const x=modal(`${Y}년 결산`,body,[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
+    /* 팀이 부른 곡 · 지난 콘티 · 쉰 주는 팀 탭 「결산」으로 */
+    h("button",{type:"button",class:"golink",onclick:()=>{x.close();S.revYear=Y;setTab("review");}},h("span",{text:"팀 결산 보기 (많이 부른 곡 · 주일 기록)"}),icon("next","ic s")));
+  const x=modal(`${Y}년 내 결산`,body,[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
 
 /* =========================================================
    주일 말씀: 본문 · 제목 · 그림
@@ -4508,11 +4555,11 @@ function demoRead(path){return Promise.resolve(path.startsWith("bylaws/")?clone(
 const TABS=[["home","홈"],["attend","출결"],["sched","일정"],["team","팀"],["me","나"]];
 const VIEWS={home:renderHome,attend:renderAttend,sched:renderSched,team:renderTeam,me:renderMe,word:renderWord};
 /* 주소 뒤 이름(#week 등) ↔ 탭과 그 안의 보기 */
-const ROUTES={home:["home"],attend:["attend","book"],check:["attend","check"],week:["sched","week"],month:["sched","month"],year:["sched","year"],team:["team","members"],members:["team","members"],bylaws:["team","bylaws"],me:["me"],word:["word"]};
+const ROUTES={home:["home"],attend:["attend","book"],check:["attend","check"],week:["sched","week"],month:["sched","month"],year:["sched","year"],team:["team","members"],members:["team","members"],bylaws:["team","bylaws"],review:["team","review"],me:["me"],word:["word"]};
 const SUBKEY={attend:"attView",sched:"schedView",team:"teamView"};
 function applyRoute(name){if(!ROUTES[name])name="home";const r=ROUTES[name];S.tab=r[0];if(r[1])S[SUBKEY[r[0]]]=r[1];if(r[0]==="sched")store.set("gdn-sched",r[1]);return name;}
 /* 탭 이름으로 부르면 그 탭에서 마지막에 보던 화면으로 */
-const routeOf=tab=>{const v=S[SUBKEY[tab]];return tab==="attend"?(v==="check"?"check":"attend"):tab==="sched"?(["week","month","year"].includes(v)?v:"week"):tab==="team"?(v==="bylaws"?"bylaws":"team"):tab;};
+const routeOf=tab=>{const v=S[SUBKEY[tab]];return tab==="attend"?(v==="check"?"check":"attend"):tab==="sched"?(["week","month","year"].includes(v)?v:"week"):tab==="team"?(v==="bylaws"?"bylaws":v==="review"?"review":"team"):tab;};
 function setTab(name,push=true){const before=S.tab;if(name==="sched"||(VIEWS[name]&&before!==name&&SUBKEY[name]))name=routeOf(name);
   name=applyRoute(name);if(push){try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);}catch(e){try{location.hash=name;}catch(_){}}}
   render();if(before!==S.tab)scrollTo(0,0);}
