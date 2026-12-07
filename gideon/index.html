@@ -2070,7 +2070,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word.none:has(.wnav){min-height:176px}
 :root[data-skin="mb"] .word.none:has(.wnav) .word-l{padding-bottom:56px}
 :root[data-skin="mb"] .word.none .wnav{top:auto;bottom:12px;margin-top:0}
-:root[data-skin="mb"] .word:has(.wnav){touch-action:pan-y;transition:transform .12s ease-out}
+:root[data-skin="mb"] .word:has(.wnav){touch-action:pan-y;transition:transform .18s ease-out}
 :root[data-skin="mb"] .word-acts{flex-wrap:wrap}
 </style>
 </head>
@@ -3906,15 +3906,18 @@ function wordCard(d0,dleft,nav){const w=wordOf(d0);const has=!!(w&&(w.passage||w
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
       has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{},h("p",{class:"word-none",text:dleft<0?"이 주일 말씀 기록이 없어요":"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);sec0.append(...navs.filter(Boolean));if(nav)swipeNav(sec0,nav);return sec0;}
 /* 옆으로 밀어 넘기기: 가로로 분명히 민 것만 (세로 스크롤 · 살짝 건드림 · 두 손가락은 무시) */
-function swipeNav(el,nav){let x0=0,y0=0,t0=0,on=false,lock="";
-  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){on=false;return;}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();on=true;lock="";},{passive:true});
-  el.addEventListener("touchmove",e=>{if(!on)return;if(e.touches.length!==1){on=false;return;}const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(!lock&&(Math.abs(dx)>10||Math.abs(dy)>10))lock=Math.abs(dx)>Math.abs(dy)*1.5?"x":"y";
-    if(lock==="x"){el.style.transform=`translateX(${Math.max(-40,Math.min(40,dx/4))}px)`;}},{passive:true});
-  const end=e=>{if(!on)return;on=false;el.style.transform="";if(lock!=="x")return;const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
-    const dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;
-    if(Math.abs(dx)>=56&&Math.abs(dx)>Math.abs(dy)*2&&dt<800){const fn=dx>0?nav.prev:nav.next;if(fn){el.addEventListener("click",ev=>{ev.stopPropagation();ev.preventDefault();},{capture:true,once:true});setTimeout(fn,0);}}};
-  el.addEventListener("touchend",end);el.addEventListener("touchcancel",()=>{on=false;el.style.transform="";});}
+function swipeNav(el,nav){let x0=0,y0=0,t0=0,on=false,lock="",dx=0;
+  const reset=()=>{el.style.transition="";el.style.transform="";};
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){on=false;return;}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();on=true;lock="";dx=0;el.style.transition="none";},{passive:true});
+  el.addEventListener("touchmove",e=>{if(!on)return;if(e.touches.length!==1){on=false;reset();return;}const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+    if(!lock&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy)?"x":"y";
+    if(lock==="x"){const can=dx>0?!!nav.prev:!!nav.next;el.style.transform=`translateX(${can?dx*.5:dx*.15}px)`;}},{passive:true});
+  el.addEventListener("touchend",e=>{if(!on)return;on=false;const t=e.changedTouches&&e.changedTouches[0];
+    const fx=t?t.clientX-x0:dx,fy=t?t.clientY-y0:0,dt=Math.max(1,Date.now()-t0);reset();if(lock!=="x")return;
+    /* 넉넉히: 카드 폭의 18% 넘게 밀거나, 짧아도 빠르게 휙 밀면 넘어가요 */
+    const far=Math.abs(fx)>=Math.min(70,el.offsetWidth*.18),flick=Math.abs(fx)>=30&&Math.abs(fx)/dt>.35;
+    if((far||flick)&&Math.abs(fx)>Math.abs(fy)){const fn=fx>0?nav.prev:nav.next;if(fn){el.addEventListener("click",ev=>{ev.stopPropagation();ev.preventDefault();},{capture:true,once:true});setTimeout(fn,0);}}});
+  el.addEventListener("touchcancel",()=>{on=false;reset();});}
 
 /* =========================================================
    설교 계획 작업대 (목사님 전용, PC)
