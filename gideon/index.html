@@ -1984,6 +1984,11 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .bible-v li{font-size:16px;line-height:1.8;margin:0 0 6px;word-break:keep-all}
 :root[data-skin="mb"] .bible-v sup{font-size:11px;font-weight:700;color:var(--brand-tx);margin-right:5px;vertical-align:.45em}
 :root[data-skin="mb"] .bible-c{margin-top:16px}
+:root[data-skin="mb"] button.li.wm-li{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px;align-items:center}
+:root[data-skin="mb"] button.li.wm-li .ic{flex:none;margin-left:auto;color:var(--mute)}
+:root[data-skin="mb"] .hint.bad{color:var(--seal-tx,#B92332)}
+:root[data-skin="mb"] .word .wm-go{margin-top:10px;align-self:flex-start}
+:root[data-skin="mb"] .word-tx{display:flex;flex-direction:column;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -2542,7 +2547,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
   const onKey=e=>{if(e.key==="Escape")close();};
   const item=(ic,t,s,fn)=>h("button",{type:"button",class:"dr-i",onclick:()=>close(fn)},icon(ic,"ic"),h("span",{class:"body"},h("b",{text:t}),s?h("span",{text:s}):null));
   const link=([t,u,s,ic])=>h("a",{class:"dr-i",href:u,target:"_blank",rel:"noopener"},icon(ic,"ic"),h("span",{class:"body"},h("b",{text:t}),s?h("span",{text:s}):null),icon("out","ic s"));
-  const who=me?h("button",{type:"button",class:"dr-me","aria-label":`${me}, 나 탭으로`,onclick:()=>close(()=>setTab("me"))},avatar(me,"lg"),h("span",{class:"body"},h("b",{text:me}),h("span",{text:isAdmin()?"목사님":canLead()?"리더":mb?(mb.positions||[]).join(", ")||tierLabel(mb):"팀원"}))):h("span",{class:"dr-me"},h("b",{text:"기드온미니스트리"}));
+  const who=me?h("button",{type:"button",class:"dr-me","aria-label":`${me}, 나 탭으로`,onclick:()=>close(()=>setTab("me"))},avatar(me,"lg"),h("span",{class:"body"},h("b",{text:me}),h("span",{text:mb?[mb.role==="리더"?"리더":"",mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")||tierLabel(mb):isAdmin()?"목사님":canLead()?"리더":"팀원"}))):h("span",{class:"dr-me"},h("b",{text:"기드온미니스트리"}));
   const panel=h("aside",{class:"drawer",role:"dialog","aria-modal":"true","aria-label":"메뉴",tabindex:"-1"},
     h("div",{class:"dr-h"},who,h("button",{type:"button",class:"tb-ic","aria-label":"메뉴 닫기",onclick:()=>close()},icon("close"))),
     /* 앱과 같은 모양: 회색 바탕 위에 흰 묶음(카드), 묶음 이름은 카드 위 작은 글자 */
@@ -2551,7 +2556,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         item("book","회칙","기드온 회칙 찾아보기",()=>setTab("bylaws")),
         item("bell","공지",`${noticeList().length}개`,noticeSheet),
         me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
-        canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"PC에서 고쳐요. 여기서는 보기만",()=>openPlan()):null),
+        canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null),
       h("p",{class:"dr-g",text:"바로가기"}),h("div",{class:"dr-card"},LINKS.map(link))),
     h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),h("div",{class:"dr-card"},
       /* 구글로 들어온 사람은 이름 · 권한이 계정에 붙어 있어서 비밀번호 · 이름 고르기가 필요 없어요. 비밀번호로 들어온 기기에만 보여요 */
@@ -3735,9 +3740,11 @@ function wordCard(d0,dleft){const w=wordOf(d0);const has=!!(w&&(w.passage||w.tit
   const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
   const acts=[!sp&&canSet(d0)?h("button",{type:"button",class:"word-edit",text:"콘티 올리기",onclick:()=>setModal(d0)}):null,
     canWord()&&isPC()?h("button",{type:"button",class:"word-edit",text:has?"말씀 고치기":"말씀 넣기",onclick:()=>openPlan(d0)}):null].filter(Boolean);
+  /* 휴대폰: 말씀 고치기는 설교자 줄 아래 작은 단추 (위 날짜 줄이 좁아서) */
+  const wEdit=canWord()&&!isPC()?h("button",{type:"button",class:"word-edit wm-go",text:has?"말씀 고치기":"말씀 넣기",onclick:e=>{e.stopPropagation();wordModal(d0);}}):null;
   return h("section",{class:"word"+(has?"":" none")+(right?" split":"")+(lu?" tall":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
-      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null):h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"})),has?null:logoSvg("sym","logo word-mark"),right);}
+      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{},h("p",{class:"word-none",text:"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);}
 
 /* =========================================================
    설교 계획 작업대 (목사님 전용, PC)
@@ -3766,6 +3773,26 @@ async function wbSave(){clearTimeout(wbTimer);if(WB.busy){wbTimer=setTimeout(wbS
   if(WB.paint)WB.paint();}
 /* 팀 문서가 바뀌면(다른 기기에서 저장) 홈 자료도 바꿔요. 작업대에서 고치는 중이면 그대로 둬요 */
 function syncSermons(){if(Array.isArray(S.cfg.sermons)){S.words=sermonsFromList(S.cfg.sermons);if(!WB.wait&&!WB.busy)WB.draft=null;}}
+/* 휴대폰에서 한 주일 말씀 고치기: 본문 · 제목 · 설교자 (작업대와 같은 저장) */
+function wordModal(d){const cur=(S.words||{})[d]||{};
+  const ps=h("input",{type:"text",id:"wm-ps",value:cur.passage||"",placeholder:"요 15:1-8",autocomplete:"off"});
+  const tt=h("input",{type:"text",id:"wm-tt",value:cur.title||"",placeholder:"설교 제목",autocomplete:"off"});
+  const pr=h("input",{type:"text",id:"wm-pr",value:cur.preacher||cur.note||"",placeholder:"이삭 목사",autocomplete:"off"});
+  const chk=h("p",{class:"hint",role:"status"});
+  const paint=()=>{const v=ps.value.trim();const r=parseRef(v);chk.textContent=!v?"책 이름만 적어도 돼요 (예: 잠언).":r?`${r.text}로 읽었어요.`:"책 이름을 알아보지 못했어요. 「요 15:1-8」처럼 적어 주세요.";chk.classList.toggle("bad",!!v&&!r);};
+  ps.addEventListener("input",paint);
+  const save=async()=>{const v=ps.value.trim();const r=parseRef(v);if(v&&!r){chk.textContent="본문 표기를 확인해 주세요.";return ps.focus();}
+    const passage=r?r.text:"";const row={...cur,passage,title:tt.value.trim(),preacher:pr.value.trim()};delete row.note;if(passage!==(cur.passage||""))row.img="";
+    wbDraft();if(wbEmpty(row))delete WB.draft[d];else WB.draft[d]=row;btn.disabled=true;await wbSave();
+    if(WB.err){btn.disabled=false;chk.textContent="저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";return;}
+    x.clean();x.close();toast(`${dnum(d)} 주일 말씀을 저장했어요. 팀원들 홈에 바로 보여요`);render();};
+  const btn=h("button",{class:"btn pri",text:"저장",onclick:save});
+  const x=modal(`${dnum(d)} 주일 말씀`,h("div",{class:"panel-body"},
+    h("div",{class:"field"},h("label",{for:"wm-ps",text:"본문"}),ps,chk),
+    h("div",{class:"field"},h("label",{for:"wm-tt",text:"제목"}),tt),
+    h("div",{class:"field"},h("label",{for:"wm-pr",text:"설교자"}),pr)),
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),btn],{guard:true});
+  paint();[ps,tt,pr].forEach(e=>e.addEventListener("input",()=>x.touch()));}
 const openPlan=d=>{d=d||nextSunday();WB.year=+d.slice(0,4);WB.open=d;WB.jump=d;setTab("word");};
 
 /* ---------- 주차 칸 읽기 ----------
@@ -3867,10 +3894,11 @@ function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type
     h("button",{class:"btn wide",style:"margin-top:16px",text:"홈으로 가기",onclick:()=>setTab("home")})));return;}
   wbDraft();const today=todayStr();const next=nextSunday();const Y0=+next.slice(0,4);if(!WB.year)WB.year=Y0;const Y=WB.year;
   /* 휴대폰: 고치지 않고, 넣어 둔 계획만 봐요 */
-  if(!isPC()){const ups=Object.keys(S.words||{}).filter(d=>d>=today&&!wbEmpty(S.words[d])).sort().slice(0,12);
-    m.append(sec(null,null,h("p",{class:"week-main",text:"작업대는 PC에서 열어요"}),h("p",{class:"note",text:"PC에서 같은 주소로 들어오면 이 자리에 작업대가 보여요. 휴대폰에서는 넣어 둔 계획을 볼 수만 있어요."})),
-      sec("다가오는 주일",ups.length?`${ups.length}주`:"",ups.length?h("div",{class:"rows"},ups.map(d=>{const w=S.words[d];return h("div",{class:"li"},h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:"주일"})),
-        h("div",{class:"body"},h("b",{text:w.passage||"본문 없음"}),h("span",{text:[w.title||"제목 없음",w.preacher||w.note].filter(Boolean).join(", ")})));})):h("p",{class:"empty",text:"아직 넣은 계획이 없어요."})));return;}
+  /* 휴대폰: 다가오는 주일 12주를 한 줄씩, 누르면 그 주 말씀 고치기 (엑셀 · 여러 해 계획은 PC 작업대) */
+  if(!isPC()){const ups=Array.from({length:12},(_,i)=>addDays(nextSunday(),i*7));
+    m.append(sec(null,null,h("p",{class:"note",text:"주일을 누르면 본문 · 제목 · 설교자를 고쳐요. 엑셀로 넣고 빼기와 여러 해 계획은 PC 작업대에서 해요."})),
+      sec("다가오는 주일","12주",h("div",{class:"rows"},ups.map(d=>{const w=(S.words||{})[d]||{};return h("button",{type:"button",class:"li wm-li",onclick:()=>wordModal(d)},h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:"주일"})),
+        h("div",{class:"body"},h("b",{text:w.passage||"본문 넣기"}),h("span",{text:[w.title||"제목 없음",w.preacher||w.note].filter(Boolean).join(", ")})),icon("next","ic s"));}))));return;}
   const months=yearSundays(Y);const flat=months.flat();const order=[];for(let y=Y0;y<=Y0+3;y++)order.push(...yearSundays(y).flat());
   const count=ds=>ds.filter(d=>!wbEmpty(WB.draft[d])).length;
   /* 위에 붙어 있는 띠: 저장 상태 + 엑셀 넣기 · 양식 받기 */
