@@ -2146,7 +2146,7 @@ const LS_KEYS="gdn-unlocks-v1",LS_NAME="gdn-myname";
 const P={keys:new Set(store.get(LS_KEYS,[])),uid:null,fs:null,auth:null,ready:null,user:null,join:null,joinOff:null};
 const has=k=>P.keys.has(k);
 const isAdmin=()=>has("admin");
-/* 구글 로그인으로 승인받은 사람: 팀원(member) · 임원(team: 출결과 일정 쓰기) · 리더(lead) */
+/* 구글 로그인으로 승인받은 사람: 팀원(member) · 임원(team: 일정 쓰기) · 리더(lead). 출결 체크는 리더 · 서기 · 관리자만 (canCheck) */
 const isGoogle=()=>!!(P.user&&!P.user.isAnonymous);
 const joinLevel=()=>!DEMO&&P.join&&P.join.status==="ok"?(P.join.level||"member"):"";
 const canRead=()=>isAdmin()||has(TEAM)||has(TEAM+"_member")||!!joinLevel();
@@ -2290,8 +2290,11 @@ const dayRow=(day,name)=>{if(!day||!name)return null;if(day[name])return day[nam
 /* 이름이 이미 쓰이는지 (다른 사람의 이름이나 예전 이름과 같으면 막아요) */
 const nameTaken=(name,exceptId)=>{const k=normName(name);return S.members.find(mb=>mb.id!==exceptId&&(normName(mb.name)===k||akaOf(mb).some(a=>normName(a)===k)))||null;};
 /* 출결 체크: 팀 비밀번호가 있고 (관리자 · 리더 비밀번호 · 명단에서 리더/서기) */
-/* 출결 체크: 목사님 · 리더 · 임원(구글 승인) · 역할이 서기인 사람 */
-const canCheck=()=>canTeam()&&(isAdmin()||canLead()||joinLevel()==="team"||!!(meMember()&&["리더","서기"].includes(meMember().role)));
+/* 출결 체크: 관리자(목사님) · 리더 · 서기만 (2026-12-07 목사님). 인도자 · 교역자는 못 함.
+   리더 권한(승인 · 리더 비밀번호)이 있어도 맡은 자리가 교역자면 막아요 (관리자는 예외) */
+const isClergy=mb=>!!mb&&([].concat(mb.positions||[]).includes("교역자")||/목사|전도사|강도사/.test(String(mb.title||mb.duty||"")));
+const canCheck=()=>{if(!canTeam())return false;if(isAdmin())return true;const mb=meMember();
+  if(mb&&["리더","서기"].includes(mb.role))return true;return canLead()&&!isClergy(mb);};
 const canProb=()=>canTeam()&&canLead();
 /* 멤버 넣기 · 고치기 · 빼기: 리더 비밀번호 또는 관리자 (CBWP 규칙과 같음) */
 const canMembers=()=>canLead();
@@ -2842,7 +2845,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
         h("td",{class:"n",text:t.late||""}),h("td",{class:"n",text:t.abs||""}),h("td",{class:"memo",text:(doc.notes||{})[n]||""}));})));
   /* 나 탭에서 왔으면: 이번 달 표를 펼치고 내 줄로 데려가요 */
   if(S.findMe){S.findMe=false;setTimeout(()=>{const r=document.getElementById("reg-me");if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("flash");}},120);}
-  /* 팀원은 한 달 표 · 올해 누계도 내 줄만 (출결은 체크하는 사람(임원 · 리더)만 모두 봐요) */
+  /* 팀원은 한 달 표 · 올해 누계도 내 줄만 (출결은 체크하는 사람(리더 · 서기 · 관리자)만 모두 봐요) */
   m.append(foldSec("foldReg",`${M}월 출석부`,can?"한 달 표":"내 기록",h("p",{class:"hint",style:"margin:4px 0 12px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이고, 이름 왼쪽에 빨간 줄이 생겨요.`}),h("div",{class:"scroll"},tbl)));
   /* 3. 올해 누계 */
   const yd=attYearDocs(Y);const yr=rows.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
@@ -2866,7 +2869,7 @@ const meter=(label,n,max,cls)=>h("span",{class:"mt "+cls+(n>=max?" full":""),"ar
 /* 점검: 이번 달 한눈에(흰 면) → 수습 대상과 지각 · 무단결석이 있는 사람(흰 면) → 수습 기록(흰 면) → 올해 표와 규칙은 접어 둠 */
 function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;/* 출석부에서 보던 달 그대로 */const[Y,M]=mo.split("-").map(Number);
   const doc=attDoc(mo);const rule=attRule();
-  /* 팀원은 내 기록만 봐요. 모두의 점검은 출결을 체크하는 사람(임원 · 리더 · 목사님)만 */
+  /* 팀원은 내 기록만 봐요. 모두의 점검은 출결을 체크하는 사람(리더 · 서기 · 관리자)만 */
   const all=canCheck();const meN=myName()?resolveName(myName()):"";
   const people=attPeople(doc).filter(n=>all||(meN&&samePerson(n,meN)));
   /* 휴면은 셈에서 빼요 (출석부의 「출결 대상」과 같은 사람들) */
@@ -3643,7 +3646,7 @@ null):null];
 /* 앱 권한 바꾸기: 팀원 · 임원은 리더도, 리더로 올리고 내리는 일은 목사님만 */
 function lvSelect(jn,mb){const lv=jn.level||"member";const can=canApprove()&&(isAdmin()||lv!=="lead");
   if(!can)return h("p",{class:"hint",text:`앱 권한: ${levelWord(lv)}`});
-  const opts=[["member","팀원 (보기와 응답)"],["team","임원 (출결, 일정 쓰기)"],...(isAdmin()?[["lead","리더 (승인, 멤버 고치기)"]]:[])];
+  const opts=[["member","팀원 (보기와 응답)"],["team","임원 (일정 쓰기)"],...(isAdmin()?[["lead","리더 (승인, 멤버 고치기)"]]:[])];
   const sel=h("select",{"aria-label":"앱 권한",class:"lvsel"},opts.map(([k,l])=>h("option",{value:k,text:l})));sel.value=lv;
   sel.addEventListener("change",async()=>{try{await DB.update("joins/"+jn.id,{level:sel.value,by:approver(),doneAt:Date.now()});toast(`${mb.name} 님의 앱 권한을 ${levelTo(sel.value)} 바꿨어요`);}
     catch(e){console.error(e);sel.value=lv;toast("바꾸지 못했어요");}});
@@ -4222,7 +4225,7 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
   const x=modal("들어오기 신청",h("div",{class:"panel-body"},
     h("div",{class:"pf-top"},avatar(j.name,"xl"),h("div",{},h("p",{class:"me-name",text:j.name}),h("p",{class:"hint",text:j.email||""}),h("p",{class:"hint",text:`${ago(j.at)} 신청`}))),
     h("div",{class:"field"},h("label",{for:"ap-who",text:"명단의 누구인가요?"}),who,whoHint),tierF,
-    h("div",{class:"field"},h("span",{class:"flab",text:"어떤 권한으로 승인할까요?"}),lv,h("p",{class:"hint",text:isAdmin()?"팀원: 보기와 참여 응답 · 임원(서기 · 인도자): 출결, 일정 쓰기까지 · 리더: 팀원 승인, 멤버 고치기까지":"팀원: 보기와 참여 응답 · 임원(서기 · 인도자): 출결, 일정 쓰기까지. 리더는 목사님이 정해요."})),st),[no,ok]);}
+    h("div",{class:"field"},h("span",{class:"flab",text:"어떤 권한으로 승인할까요?"}),lv,h("p",{class:"hint",text:isAdmin()?"팀원: 보기와 참여 응답 · 임원(서기 · 인도자): 일정 쓰기까지 · 리더: 팀원 승인, 멤버 고치기까지. 출결 체크는 리더 · 서기만 해요.":"팀원: 보기와 참여 응답 · 임원(서기 · 인도자): 일정 쓰기까지. 리더는 목사님이 정해요. 출결 체크는 리더 · 서기만 해요."})),st),[no,ok]);}
 
 /* =========================================================
    이번 주 콘티(셋리스트): 인도자가 카톡방에 올린 글을 그대로 붙여 넣으면 홈 그림 오른쪽에 곡 순서가 떠요.
