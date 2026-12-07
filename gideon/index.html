@@ -2157,6 +2157,13 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] #main>.word-band .lu-edit{border:1px solid var(--rule);background:#fff;color:var(--ink);min-height:32px}
 :root[data-skin="mb"] #main>.word.tw{margin-bottom:0}
 :root[data-skin="mb"] #main>.word-band{margin:0 20px 18px;padding:14px 4px 6px;align-items:center}
+:root[data-skin="mb"] .word.tw{grid-template-rows:252px}
+:root[data-skin="mb"] .word.tw .word-l,:root[data-skin="mb"] .word.tw .word-r{height:252px}
+:root[data-skin="mb"] .word.tw .wnav{top:126px}
+:root[data-skin="mb"] .word.tw .word-set{justify-content:flex-end}
+:root[data-skin="mb"] #main>.word-band{margin:10px 20px 18px;padding:10px 12px;background:#fff;border:1px solid var(--rule);border-radius:14px;align-items:center;gap:10px}
+:root[data-skin="mb"] .wb-tag{flex:none;align-self:flex-start;margin-top:1px;padding:2px 9px;border-radius:999px;background:var(--brand-wash);color:var(--brand-tx);font-size:12px;font-weight:700;line-height:1.5}
+:root[data-skin="mb"] .word-band:not(#main>.word-band) .wb-tag{display:none}
 </style>
 </head>
 <body>
@@ -3971,10 +3978,10 @@ const wordImg=w=>w&&(w.passage||w.title)?(w.img||cbsrCands(parseRef(w.passage))[
 /* 그림 오른쪽: 콘티 아래에 그 주 편성(자리마다 이름). 인도자는 파란 밑줄, 내 이름은 노란 밑줄 */
 /* 그 주 편성: 그림 카드 맨 아래 가로 띠 (말씀 | 콘티 아래). 띠 높이는 늘 같아요 */
 function lineupBand(d){const pl=planOf(d);const me=myName();
-  if(pl&&pl.off)return h("div",{class:"word-band"},h("p",{class:"wb-empty",text:`쉬는 주예요${pl.label?` · ${pl.label}`:""}`}),canPlan()?h("button",{type:"button",class:"lu-edit",text:"편성 고치기",onclick:e=>{e.stopPropagation();planModal(d);}}):null);
+  if(pl&&pl.off)return h("div",{class:"word-band"},h("span",{class:"wb-tag",text:"편성"}),h("p",{class:"wb-empty",text:`쉬는 주예요${pl.label?` · ${pl.label}`:""}`}),canPlan()?h("button",{type:"button",class:"lu-edit",text:"편성 고치기",onclick:e=>{e.stopPropagation();planModal(d);}}):null);
   const rows=((pl&&pl.roster)||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
   const btn=canPlan()?h("button",{type:"button",class:"lu-edit",text:rows.length?"편성 고치기":"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d);}}):null;
-  return h("div",{class:"word-band","aria-label":"편성"},
+  return h("div",{class:"word-band","aria-label":"편성"},h("span",{class:"wb-tag",text:"편성"}),
     rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
       return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))):h("p",{class:"wb-empty",text:"아직 편성 전이에요"}),btn);}
 
