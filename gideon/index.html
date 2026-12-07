@@ -2164,6 +2164,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] #main>.word-band{margin:10px 20px 18px;padding:10px 12px;background:#fff;border:1px solid var(--rule);border-radius:14px;align-items:center;gap:10px}
 :root[data-skin="mb"] .wb-tag{flex:none;align-self:flex-start;margin-top:1px;padding:2px 9px;border-radius:999px;background:var(--brand-wash);color:var(--brand-tx);font-size:12px;font-weight:700;line-height:1.5}
 :root[data-skin="mb"] .word-band:not(#main>.word-band) .wb-tag{display:none}
+:root[data-skin="mb"] #main>.word-band .wb-dl>div{align-items:center;gap:6px}
+:root[data-skin="mb"] #main>.word-band .wb-dl dt{padding:1px 8px;border-radius:999px;background:var(--fill2,#F1F3F5);color:var(--ink2);font-size:11.5px;font-weight:700;line-height:1.5;white-space:nowrap}
+:root[data-skin="mb"] #main>.word-band .wb-dl dt.wl{background:#1A729E;color:#fff}
+:root[data-skin="mb"] #main>.word-band .wb-dl dt.swl{background:var(--brand-wash);color:var(--brand-tx)}
+:root[data-skin="mb"] #main>.word-band .wb-dl b.lead{box-shadow:none}
+@media (max-width:599px){:root[data-skin="mb"] #main>.word-band{flex-wrap:wrap;row-gap:8px}
+:root[data-skin="mb"] #main>.word-band .wb-tag{order:0;align-self:center}
+:root[data-skin="mb"] #main>.word-band .lu-edit{order:1;margin-left:auto;min-height:30px}
+:root[data-skin="mb"] #main>.word-band .wb-dl,:root[data-skin="mb"] #main>.word-band .wb-empty{order:2;flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -3982,7 +3991,7 @@ function lineupBand(d){const pl=planOf(d);const me=myName();
   const rows=((pl&&pl.roster)||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
   const btn=canPlan()?h("button",{type:"button",class:"lu-edit",text:rows.length?"편성 고치기":"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d);}}):null;
   return h("div",{class:"word-band","aria-label":"편성"},h("span",{class:"wb-tag",text:"편성"}),
-    rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
+    rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{},h("dt",{class:x.pos==="인도자"?"wl":x.pos==="부인도자"?"swl":null,text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
       return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))):h("p",{class:"wb-empty",text:"아직 편성 전이에요"}),btn);}
 
 function wordCard(d0,dleft,nav){const w=wordOf(d0);const has=!!(w&&(w.passage||w.title));const img=wordImg(w);
