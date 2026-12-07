@@ -1996,6 +1996,22 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .rv-li .ic{flex:none;margin-left:auto;color:var(--mute)}
 :root[data-skin="mb"] .rv-off .body b{color:var(--sub,#465869);font-weight:500}
 :root[data-skin="mb"] .rv-off .btn.sm{flex:none;margin-left:auto}
+:root[data-skin="mb"] .rv-m+.rv-m{margin-top:14px}
+:root[data-skin="mb"] .rv-mh{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--sub,#465869)}
+:root[data-skin="mb"] .rv-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--band);background:none;font:inherit;color:inherit;text-align:left}
+:root[data-skin="mb"] .rv-m .rv-row:first-child{border-top:0}
+:root[data-skin="mb"] button.rv-row{cursor:pointer}
+:root[data-skin="mb"] button.rv-row:active{background:#F7F9FA}
+:root[data-skin="mb"] .rv-d{flex:none;width:34px;display:flex;align-items:baseline;gap:1px;font-variant-numeric:tabular-nums}
+:root[data-skin="mb"] .rv-d b{font-size:17px;font-weight:700}
+:root[data-skin="mb"] .rv-d span{font-size:12px;color:var(--mute)}
+:root[data-skin="mb"] .rv-songs{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+:root[data-skin="mb"] .rv-n{flex:none;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+:root[data-skin="mb"] .rv-off{min-height:44px}
+:root[data-skin="mb"] .rv-off .rv-songs{color:var(--mute);font-size:13.5px;-webkit-line-clamp:1}
+:root[data-skin="mb"] .rv-off.is-off .rv-songs{color:var(--sub,#465869)}
+:root[data-skin="mb"] .rv-tag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:#EFEFEF;font-size:12px;font-weight:600;color:var(--sub,#465869)}
+:root[data-skin="mb"] .rv-why{flex:none;min-height:36px!important;padding:0 8px!important}
 </style>
 </head>
 <body>
@@ -3444,8 +3460,13 @@ function renderTeam(m){const v=["bylaws","review"].includes(S.teamView)?S.teamVi
    문서를 새로 만들지 않고 콘티 · 편성 · 일정에서 그때그때 셈. 쉰 주는 건너뛰지 않고 사유를 적어요 */
 function sundayRec(d){const st=setOf(d);if(st&&(st.songs||[]).length)return{d,kind:"set",songs:fixTags(st.songs)};
   const pl=planOf(d);if(pl&&pl.off)return{d,kind:"off",why:pl.label||"쉬는 주"};
+  /* 워십플래너(CBWP) 콘티에 「예배 없음」으로 적힌 주(세대통합예배 등)는 그 메모를 사유로 */
+  const cs=(S.contis||[]).filter(c=>c.date===d);const ns=cs.find(c=>c.noService);
+  if(ns){const w=String(ns.note||ns.memo||"").trim();const t=ns.wtype&&!/주일|오후|예배$/.test(ns.wtype)?ns.wtype:"";return{d,kind:"off",why:[t,w].filter(Boolean).join(" · ")||"오후예배 없음"};}
   /* 그날 걸친 일정(수련회 · 행사 등)이 있으면 그 이름을 사유로 */
   const why=dayItems(d,false).filter(x=>x.type!=="bday"&&!(x.e&&x.e.kind==="practice")).map(x=>x.title).filter(Boolean);
+  /* 워십플래너에 그 주 예배 기록(영상 등)은 있는데 곡이 비어 있으면 */
+  if(cs.length&&!why.length)return{d,kind:"none",why:"예배는 드림 · 곡 기록 없음 (워십플래너)"};
   return{d,kind:"none",why:why.join(", ")};}
 function teamYear(Y){const td=todayStr();const recs=[];for(let d=firstSunday(Y);d<=td&&d.startsWith(String(Y));d=addDays(d,7))recs.push(sundayRec(d));
   const cnt={};recs.forEach(r=>(r.songs||[]).forEach(x=>{const k=String(x.t||"").trim();if(k)cnt[k]=(cnt[k]||0)+1;}));
@@ -3473,12 +3494,16 @@ function renderReview(m){const ty=+thisYear();
   m.lastChild.classList.add("card");
   m.append(sec("많이 부른 곡",top.length?`${top.length}곡`:"",top.length?h("ol",{class:"yr-top"},top.map(([t,n])=>h("li",{},h("span",{text:t}),h("b",{text:`${n}번`})))):h("p",{class:"empty",text:"올린 콘티가 아직 없어요."})));
   m.lastChild.classList.add("card");
-  const row=r=>{const when=h("div",{class:"when"},h("b",{text:md(r.d)}),h("span",{text:"주일"}));
-    if(r.kind==="set")return h("button",{type:"button",class:"li rv-li",onclick:()=>setSheet(r.d)},when,h("div",{class:"body"},h("b",{text:r.songs.map(x=>x.t).join(", ")}),h("span",{text:`${r.songs.length}곡`})),icon("next","ic s"));
-    const txt=r.kind==="off"?`쉰 주 · ${r.why}`:r.why?`콘티 없음 · ${r.why}`:"콘티 기록 없음";
-    return h("div",{class:"li rv-li rv-off"},when,h("div",{class:"body"},h("b",{text:txt}),r.kind==="none"&&!r.why?h("span",{text:"사유를 적어 두면 결산에 함께 보여요"}):null),
-      lead?h("button",{type:"button",class:"btn sm txt",text:r.kind==="off"?"고치기":"사유 적기",onclick:()=>restModal(r.d)}):null);};
-  m.append(sec("주일 기록","최근 주일부터",h("div",{class:"rows"},recs.slice().reverse().map(row))));
+  /* 곡 이름은 괄호 속 설명(새찬송가 ○장 · 첫 가사)을 떼고 「 · 」로 이어 두 줄까지만. 달마다 묶고, 쉰 주는 가는 한 줄 */
+  const bare=t=>String(t||"").replace(/\s*[(（][^)）]*[)）]/g,"").trim()||String(t||"");
+  const row=r=>{const when=h("div",{class:"rv-d"},h("b",{text:String(+r.d.slice(8))}),h("span",{text:"일"}));
+    if(r.kind==="set")return h("button",{type:"button",class:"rv-row","aria-label":`${md(r.d)} 콘티 보기`,onclick:()=>setSheet(r.d)},when,
+      h("p",{class:"rv-songs",text:r.songs.map(x=>bare(x.t)).join(" · ")}),h("span",{class:"rv-n",text:`${r.songs.length}곡`}));
+    const txt=r.kind==="off"?r.why:r.why||"기록 없음";
+    return h("div",{class:"rv-row rv-off"+(r.kind==="off"?" is-off":"")},when,h("p",{class:"rv-songs"},r.kind==="off"?h("span",{class:"rv-tag",text:"쉼"}):null,txt),
+      lead?h("button",{type:"button",class:"btn sm txt rv-why",text:r.kind==="off"?"고치기":"사유",onclick:()=>restModal(r.d)}):null);};
+  const byM={};recs.slice().reverse().forEach(r=>{const k=+r.d.slice(5,7);(byM[k]=byM[k]||[]).push(r);});
+  m.append(sec("주일 기록","최근 주일부터",...Object.keys(byM).sort((a,b)=>b-a).map(k=>h("div",{class:"rv-m"},h("h4",{class:"rv-mh",text:`${k}월`}),h("div",{},byM[k].map(row))))));
   m.lastChild.classList.add("card");}
 
 /* 해마다 멤버 기록: 올해 명단을 팀 문서(rosters.연도)에 그대로 적어 둬요. 해가 바뀌면 그해 기록은 그대로 남고, 새해 명단은 새로 쌓여요.
