@@ -1818,7 +1818,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .hello-card.asst .hc-act.hot span::before{display:none}
 :root[data-skin="mb"] .hc-n{display:inline-block;margin:0 1px;padding:1px 8px;border-radius:10px;background:var(--sun-wash);border:1px solid #E6DF8F;font-size:13px;font-weight:700;color:var(--ink)}
 :root[data-skin="mb"] .hello-card.asst .hc-bd{border-top:0;padding:10px 2px 0;margin-top:0}
-:root[data-skin="mb"] .hello-card.asst.bd{background:var(--sun-wash);border:1px solid #EFEBB4;border-radius:16px;padding:12px 14px 12px}
+:root[data-skin="mb"] .hello-card.asst.bday{background:var(--sun-wash);border:1px solid #EFEBB4;border-radius:16px;padding:12px 14px 12px}
 :root[data-skin="mb"] #main .hello-card.asst+.tw{margin-top:16px}
 :root[data-skin="mb"] .mc-n .mc-me{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9px;background:var(--brand-wash);border:0;font-size:11px;font-weight:700;color:var(--brand-tx);line-height:1;align-self:center}
 :root[data-skin="mb"] .mcard:has(.mc-x .mc-role) .mc-me{display:none}
@@ -2857,7 +2857,7 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
       [!pl?h("p",{class:"week-main",text:"편성을 기다리고 있어요"}):!me?h("p",{class:"week-main",text:"이름을 고르면 내 자리를 알려 드려요"}):!mine.length?(isPreacher(wordOf(d0),me)?h("p",{class:"week-main"},"이번 주일 ",h("b",{class:"pos",text:"설교자"}),"로 섬겨요"):h("p",{class:"week-main",text:"이번 주 편성에는 이름이 없어요"})):
          h("p",{class:"week-main"},"이번 주일 ",h("b",{class:"pos",text:mine.join(", ")}),`${josaRo(mine[mine.length-1])} 섬겨요`),
        pl&&pl.practice&&!ask0.some(x=>x.classList.contains("pr"))?h("p",{class:"week-sub"},h("span",{text:"연습"}),pl.practice):null];
-    const card=h("section",{class:"hello-card asst thisweek"+(myBd||others.length?" bd":"")},
+    const card=h("section",{class:"hello-card asst thisweek"+(myBd||others.length?" bday":"")},
       h("div",{class:"hc-top"},icon(myBd?"cake":ht.ic,"ic hc-ic"),h("h1",{class:"hc-t",text:title})),
       /* 날짜는 바로 아래 그림 카드에 있으니 여기선 빼요. 편성 고치기는 내 자리 줄 오른쪽에 */
       h("div",{class:"seat-row"},seat[0],null),
