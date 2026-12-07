@@ -2071,6 +2071,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word.none:has(.wnav) .word-l{padding-bottom:56px}
 :root[data-skin="mb"] .word.none .wnav{top:auto;bottom:12px;margin-top:0}
 :root[data-skin="mb"] .word:has(.wnav){touch-action:pan-y;transition:transform .12s ease-out}
+:root[data-skin="mb"] .word-acts{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -3894,6 +3895,7 @@ function wordCard(d0,dleft,nav){const w=wordOf(d0);const has=!!(w&&(w.passage||w
   const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),nav&&nav.home?h("button",{type:"button",class:"dday back",text:"이번 주로","aria-label":"이번 주일로 돌아가기",onclick:e=>{e.stopPropagation();nav.home();}}):h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
   const acts=[!sp&&canSet(d0)?h("button",{type:"button",class:"word-edit",text:"콘티 올리기",onclick:()=>setModal(d0)}):null,
     canWord()&&isPC()?h("button",{type:"button",class:"word-edit",text:has?"말씀 고치기":"말씀 넣기",onclick:()=>openPlan(d0)}):null,
+    nav&&nav.off&&canPlan()?h("button",{type:"button",class:"word-edit",text:"편성 고치기",onclick:e=>{e.stopPropagation();planModal(d0);}}):null,
     h("button",{type:"button",class:"word-edit word-share word-list","aria-label":"주일 말씀 목록",title:"지난 · 다가오는 주일 말씀",onclick:e=>{e.stopPropagation();sermonSheet();}},icon("book","ic s")),
     has?h("button",{type:"button",class:"word-edit word-share","aria-label":"말씀 공유하기",title:"공유하기",onclick:e=>{e.stopPropagation();wordShare(d0);}},icon("share","ic s")):null].filter(Boolean);
   /* 휴대폰: 말씀 고치기는 설교자 줄 아래 작은 단추 (위 날짜 줄이 좁아서) */
