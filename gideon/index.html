@@ -4248,10 +4248,16 @@ const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image()
 function wrapLines(c,t,max){const out=[];let line="";for(const ch of String(t)){const n=line+ch;if(c.measureText(n).width>max&&line){
     const k=line.lastIndexOf(" ");if(k>0&&ch!==" "){out.push(line.slice(0,k));line=line.slice(k+1)+ch;}else{out.push(line.trimEnd());line=ch===" "?"":ch;}}else line=n;}
   if(line)out.push(line);return out;}
+/* 공유 사진 글꼴: 기기마다 글꼴이 달라 줄바꿈이 달라지지 않게, 모든 기기에서 같은 글꼴(Pretendard)을 받아서 그려요 */
+let SHARE_FONT_P=null;
+function shareFont(text){if(!document.fonts||!document.fonts.load)return Promise.resolve(false);
+  if(!document.getElementById("pd-font")){const l=document.createElement("link");l.id="pd-font";l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";document.head.append(l);
+    SHARE_FONT_P=new Promise(ok=>{l.onload=()=>ok(true);l.onerror=()=>ok(false);setTimeout(()=>ok(false),4000);});}
+  return SHARE_FONT_P.then(css=>{if(!css)return false;
+    return Promise.race([Promise.all([600,700,800].map(wt=>document.fonts.load(`${wt} 40px "Pretendard Variable"`,text))).then(r=>r.every(x=>x&&x.length)),new Promise(ok=>setTimeout(()=>ok(false),4000))]);}).catch(()=>false);}
 async function wordShareImage(d){const w=wordOf(d)||{};const st=(typeof setOf==="function"&&setOf(d))||{};const af=(st.songs||[]).find(x=>isAfter(x));
   const W=1080,H=1080,P=84;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
-  try{await document.fonts.ready;}catch(e){}
-  const ff=getComputedStyle(document.body).fontFamily||"sans-serif";const F=(wt,px)=>`${wt} ${px}px ${ff}`;
+  const ff=(await shareFont([`${+d.slice(5,7)}월 주일오후찬양예배 기드온미니스트리 찬양`,w.passage,w.title,w.preacher||w.note,af&&af.t].filter(Boolean).join(" ")))?'"Pretendard Variable", sans-serif':(getComputedStyle(document.body).fontFamily||"sans-serif");const F=(wt,px)=>`${wt} ${px}px ${ff}`;
   c.fillStyle="#1A729E";c.fillRect(0,0,W,H);
   const im=await loadImg(picUrl(wordImg(w)));
   if(im){const r=Math.max(W/im.width,H/im.height),iw=im.width*r,ih=im.height*r;c.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);}
@@ -4263,7 +4269,7 @@ async function wordShareImage(d){const w=wordOf(d)||{};const st=(typeof setOf===
   if(af&&af.t){c.font=F(600,36);c.globalAlpha=.92;const ls=wrapLines(c,`찬양 · ${af.t}`,W-P*2).slice(0,2);for(let i=ls.length-1;i>=0;i--){c.fillText(ls[i],P,y);y-=50;}
     c.globalAlpha=.35;c.fillRect(P,y-4,W-P*2,2);c.globalAlpha=1;y-=48;}
   if(by){c.font=F(600,38);c.fillText(by,P,y);y-=74;}
-  if(w.title){c.font=F(800,76);const ls=wrapLines(c,w.title,W-P*2).slice(0,3);for(let i=ls.length-1;i>=0;i--){c.fillText(ls[i],P,y);y-=92;}y+=20;}
+  if(w.title){let sz=76;for(const z of [76,70,64]){c.font=F(800,z);if(c.measureText(w.title).width<=W-P*2){sz=z;break;}}c.font=F(800,sz);const ls=wrapLines(c,w.title,W-P*2).slice(0,3);const lh=Math.round(sz*1.21);for(let i=ls.length-1;i>=0;i--){c.fillText(ls[i],P,y);y-=lh;}y+=20;}
   if(w.passage){c.font=F(700,44);c.globalAlpha=.95;c.fillText(w.passage,P,y-24);c.globalAlpha=1;}
   c.font=F(700,28);c.globalAlpha=.8;c.textAlign="right";c.fillText("기드온미니스트리",W-P,P+36);c.textAlign="left";c.globalAlpha=1;
   return await new Promise(ok=>{try{cv.toBlob(b=>ok(b),"image/jpeg",.92);}catch(e){ok(null);}});}
