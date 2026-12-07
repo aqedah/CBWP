@@ -2202,6 +2202,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .stats2>:nth-child(n+7){padding-top:6px;border-top:1px solid var(--band)}
 :root[data-skin="mb"] table.yr2 .yr-k{font-size:12px;color:var(--mute);white-space:nowrap}
 :root[data-skin="mb"] table.yr2 tr.yr-s td{border-bottom:1px solid var(--rule)}
+:root[data-skin="mb"] .pcard.pa .pa-row{display:flex;align-items:center;gap:14px}
+:root[data-skin="mb"] .pcard.pa .pa-row .pc-id{flex:1;min-width:0}
+:root[data-skin="mb"] .pcard.pa .pa-row .pc-edit{flex:none;align-self:center;position:relative;z-index:1}
+:root[data-skin="mb"] .nx-bo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+:root[data-skin="mb"] .nx-bo .hint{margin:0;flex:1}
+:root[data-skin="mb"] .nx-bo-b{flex:none;display:inline-flex;align-items:center;gap:6px}
+:root[data-skin="mb"] .nx-bo-b .pc-bo-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand-tx);color:#fff;font-size:11px}
+:root[data-skin="mb"] .pcard.pa .pa-row .pc-edit{background:transparent;border:1px solid rgb(255 255 255 / .6);color:#fff;min-height:44px;padding:0 16px;white-space:nowrap;margin:0}
+:root[data-skin="mb"] .pcard.pa .pa-row .pc-edit:hover{background:rgb(255 255 255 / .08)}
 </style>
 </head>
 <body>
@@ -2888,7 +2897,11 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
       const tabs=h("div",{class:"nx-tabs",role:"tablist","aria-label":"다가오는 주일"},groups.map((g,k)=>{const d=upcomingDates(3).slice(1)[k];const left=!g.classList.contains("done");
         return h("button",{type:"button",role:"tab","aria-selected":String(k===wi),class:left?"left":"",onclick:()=>{S.nxWeek=k;render();}},`${+d.slice(5,7)}월 ${+d.slice(8)}일`,left?h("i",{"aria-label":"응답 남음"}):null);}));
       m.append(h("section",{class:"sec nextwk"},h("h2",{},"다가오는 일정",h("span",{class:"cnt",text:done>=total?"모두 응답했어요":done?`${total}개 중 ${done}개 응답`:`${total}개, 아직 응답 전`})),
-        tabs,groups[wi],h("p",{class:"hint",style:"margin-top:8px",text:"미리 알려 두면 인도자가 편성할 때 봐요."})));}}
+        tabs,groups[wi],
+        /* 못 오는 날: 다가오는 두 주보다 먼 날(시험 · 여행 · 여러 날)을 미리 적는 곳. 적어 둔 날은 위 응답에 불참으로 들어가요 */
+        me?h("div",{class:"nx-bo"},h("p",{class:"hint",text:"그 뒤로 못 오는 날(시험 · 여행)은 미리 적어 두면 인도자가 편성할 때 봐요."}),
+          (()=>{const n=blockUp(me).length;return h("button",{type:"button",class:"btn sm nx-bo-b","aria-label":`못 오는 날${n?` ${n}개`:""}`,onclick:()=>blockList(me)},icon("sched","ic s"),"못 오는 날",n?h("b",{class:"pc-bo-n",text:String(n)}):null);})()):
+          h("p",{class:"hint",style:"margin-top:8px",text:"미리 알려 두면 인도자가 편성할 때 봐요."})));}}
   /* 3. 공지 */
   const list=noticeList();const nrow=noticeRow;
   m.append(sec("공지",canNotice()?h("button",{type:"button",class:"btn sm",id:"nt-add",text:"공지 쓰기",onclick:()=>noticeModal()}):list.length?`${list.length}개`:"",
@@ -3878,12 +3891,13 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
     m.append(h("section",{class:"pcard pa"},logoSvg("sym","logo pc-mark"),
       h("div",{class:"pa-row"},avatar(me,"xl"),
         h("div",{class:"pc-id"},h("p",{class:"me-name"},me,mb&&mb.nick?h("small",{text:mb.nick}):mb&&mb.title?h("small",{text:mb.title}):null),
-          mb?h("p",{class:"pc-meta"},mb.role==="리더"?h("span",{class:"mc-role lead",text:"리더"}):null,[tierLabel(mb),mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")):null)),
+          mb?h("p",{class:"pc-meta"},mb.role==="리더"?h("span",{class:"mc-role lead",text:"리더"}):null,[tierLabel(mb),mb.role&&mb.role!=="리더"?roleText(mb):"",...sortPos(mb.positions)].filter(Boolean).join(" · ")):null),
+        /* 내 정보는 얼굴 · 이름 · 역할 층에 */
+        h("button",{class:"btn sm pc-edit",text:"내 정보","aria-label":"내 정보 고치기",onclick:profileModal})),
       mb?null:h("p",{class:"pa-warn",text:"명단에 없는 이름이에요. 리더에게 명단에 넣어 달라고 말해 주세요."}),
       /* 아랫줄 왼쪽: 올해 결산으로 가는 길 (몇 주째 함께 · 맡은 자리 횟수를 한 줄로) */
       h("div",{class:"pa-foot"},h("button",{type:"button",class:"pa-yr",onclick:()=>yearReview(me,Y)},h("b",{},`${Y}년 내 결산`,icon("next","ic xs")),h("span",{text:run>=2?`${run}주째 함께하고 있어요`:yrLine(me,Y)})),
-        h("div",{class:"pa-acts"},h("button",{class:"btn sm pc-edit",text:"내 정보","aria-label":"내 정보 고치기",onclick:profileModal}),
-          h("button",{class:"btn sm pc-bo","aria-label":`못 오는 날${n?` ${n}개`:""}`,onclick:()=>blockList(me)},"못 오는 날",n?h("b",{class:"pc-bo-n",text:String(n)}):null)))));}
+null)));}
   /* 목사님 전용: 주일 말씀 작업실로 */
   /* 설교 계획 작업대는 맨 위 ☰ 메뉴로 옮겼어요 */
   /* 2. 다음 내 자리: 다가오는 주일 하나만 (누르면 그 주 예배 창) */
@@ -3954,7 +3968,7 @@ function blockModal(me){const td=todayStr();const fi=h("input",{type:"date",id:"
   const ni=h("input",{type:"text",id:"bo-note",placeholder:"예: 기말고사, 가족 여행 (선택)",maxlength:"30"});const err=h("p",{class:"hint err",role:"alert"});
   fi.addEventListener("change",()=>{ti.min=fi.value;if(ti.value&&ti.value<fi.value)ti.value="";});
   const x=modal("못 오는 날 넣기",h("div",{class:"panel-body form"},h("div",{class:"grid2"},h("div",{class:"field"},h("label",{for:"bo-from",text:"날짜"}),fi),h("div",{class:"field"},h("label",{for:"bo-to",text:"끝나는 날 (여러 날일 때)"}),ti)),
-      h("div",{class:"field"},h("label",{for:"bo-note",text:"사유"}),ni),err,h("p",{class:"hint",text:"나와 리더만 볼 수 있어요."})),
+      h("div",{class:"field"},h("label",{for:"bo-note",text:"사유"}),ni),err,h("p",{class:"hint",text:"나와 인도자 · 리더만 볼 수 있어요."})),
     [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"넣기",onclick:async()=>{if(!fi.value){err.textContent="날짜를 골라 주세요.";return fi.focus();}
       const b={from:fi.value,to:ti.value&&ti.value>fi.value?ti.value:"",note:ni.value.trim()};if(await saveBlock(me,[...blockDays(me),b])){x.close();blockList(me);}else err.textContent="저장하지 못했어요. 다시 넣어 주세요.";}})]);}
 
