@@ -2111,6 +2111,43 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .sm-r{padding:12px 10px}
 :root[data-skin="mb"] .ig-sw button{background:linear-gradient(135deg,var(--c) 0 55%,var(--l) 55% 100%)}
 :root[data-skin="mb"] .ig-tools{margin-bottom:12px}
+:root[data-skin="mb"] .word.tw{height:300px;min-height:0;max-height:none;aspect-ratio:auto}
+@media (max-width:599px){:root[data-skin="mb"] .word.tw{height:300px}}
+:root[data-skin="mb"] .word.tw .word-r{overflow:hidden}
+:root[data-skin="mb"] .word.tw .word-set{flex:1;overflow:hidden}
+:root[data-skin="mb"] .word-noset{flex:1;display:flex;flex-direction:column;padding:12px 10px 12px 13px;color:#fff}
+:root[data-skin="mb"] .word-noset .set-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+:root[data-skin="mb"] .word-noset .set-empty p{margin:0;font-size:13px;color:rgb(255 255 255 / .75)}
+:root[data-skin="mb"] .word.none .word-r{background:rgb(255 255 255 / .08)}
+:root[data-skin="mb"] .lu-card{margin:-10px 20px 22px;padding:14px 16px;border:1px solid var(--rule);border-radius:16px;background:#fff}
+:root[data-skin="mb"] .lu-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+:root[data-skin="mb"] .lu-h b{font-size:15px;color:var(--ink)}
+:root[data-skin="mb"] .lu-card .lu-edit{min-height:36px}
+:root[data-skin="mb"] .lu-dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 18px}
+:root[data-skin="mb"] .lu-dl>div{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45;min-width:0}
+:root[data-skin="mb"] .lu-dl dt{flex:none;width:64px;font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] .lu-dl dd{margin:0;color:var(--ink)}
+:root[data-skin="mb"] .lu-dl b.lead{font-weight:700;box-shadow:inset 0 -2px 0 var(--brand)}
+:root[data-skin="mb"] .lu-dl b.me{font-weight:700;box-shadow:inset 0 -3px 0 #FFE15A}
+:root[data-skin="mb"] .lu-card .hint{margin:0}
+:root[data-skin="mb"] .lu-card .lu-edit{padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:700}
+:root[data-skin="mb"] .word.tw{height:auto;grid-template-rows:300px auto}
+:root[data-skin="mb"] .word.tw .word-l,:root[data-skin="mb"] .word.tw .word-r{min-height:0;height:300px}
+:root[data-skin="mb"] .word.tw .wnav{top:150px}
+:root[data-skin="mb"] .word-band{grid-column:1/-1;display:flex;align-items:center;gap:12px;height:56px;padding:0 14px 0 16px;background:rgba(9,13,19,.78);color:#fff;border-top:1px solid rgb(255 255 255 / .14);overflow:hidden}
+:root[data-skin="mb"] .word.none .word-band{background:rgb(255 255 255 / .1)}
+:root[data-skin="mb"] .wb-dl{flex:1;min-width:0;margin:0;display:flex;flex-wrap:wrap;column-gap:16px;row-gap:2px;align-content:center;max-height:100%;overflow:hidden}
+:root[data-skin="mb"] .wb-dl>div{display:flex;gap:5px;align-items:baseline;font-size:13px;line-height:1.4;white-space:nowrap}
+:root[data-skin="mb"] .wb-dl dt{font-size:11.5px;color:rgb(255 255 255 / .6)}
+:root[data-skin="mb"] .wb-dl dd{margin:0}
+:root[data-skin="mb"] .wb-dl b.lead{font-weight:700;box-shadow:inset 0 -2px 0 var(--brand)}
+:root[data-skin="mb"] .wb-dl b.me{font-weight:700;box-shadow:inset 0 -3px 0 #FFE15A}
+:root[data-skin="mb"] .wb-empty{flex:1;margin:0;font-size:13px;color:rgb(255 255 255 / .72)}
+:root[data-skin="mb"] .word-band .lu-edit{flex:none;min-height:30px;padding:0 12px;border:1px solid rgb(255 255 255 / .5);border-radius:999px;background:rgb(255 255 255 / .12);color:#fff;font-size:12px;font-weight:700}
+@media (max-width:599px){:root[data-skin="mb"] .word-band{height:78px;padding:0 10px 0 14px}
+:root[data-skin="mb"] .wb-dl{column-gap:12px}
+:root[data-skin="mb"] .wb-dl>div{font-size:12.5px}}
+:root[data-skin="mb"] .word.none .word-band{background:rgba(9,25,40,.92)}
 </style>
 </head>
 <body>
@@ -3923,28 +3960,31 @@ function cbsrCands(ref){let out;const rows=ref?CBSR_IDX.filter(r=>r[0]===ref.b):
 const wordImg=w=>w&&(w.passage||w.title)?(w.img||cbsrCands(parseRef(w.passage))[0]||""):"";
 /* 홈 맨 위: 다가오는 주일의 그림 한 장. 왼쪽에 날짜 · 본문 · 제목, 콘티가 올라와 있으면 오른쪽에 곡 순서 */
 /* 그림 오른쪽: 콘티 아래에 그 주 편성(자리마다 이름). 인도자는 파란 밑줄, 내 이름은 노란 밑줄 */
-function lineupPanel(d){const pl=planOf(d);if(!pl||pl.off)return null;const me=myName();
-  const rows=(pl.roster||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
-  if(!rows.length)return null;
-  return h("div",{class:"word-team","aria-label":"이번 주 편성"},h("span",{class:"set-cap"},h("span",{text:"편성"}),canPlan()?h("button",{type:"button",class:"lu-edit",text:"고치기",onclick:e=>{e.stopPropagation();planModal(d);}}):null),
-    h("dl",{},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
-      return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))));}
+/* 그 주 편성: 그림 카드 맨 아래 가로 띠 (말씀 | 콘티 아래). 띠 높이는 늘 같아요 */
+function lineupBand(d){const pl=planOf(d);const me=myName();
+  if(pl&&pl.off)return h("div",{class:"word-band"},h("p",{class:"wb-empty",text:`쉬는 주예요${pl.label?` · ${pl.label}`:""}`}),canPlan()?h("button",{type:"button",class:"lu-edit",text:"편성 고치기",onclick:e=>{e.stopPropagation();planModal(d);}}):null);
+  const rows=((pl&&pl.roster)||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
+  const btn=canPlan()?h("button",{type:"button",class:"lu-edit",text:rows.length?"고치기":"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d);}}):null;
+  return h("div",{class:"word-band","aria-label":"편성"},
+    rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{},h("dt",{text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
+      return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))):h("p",{class:"wb-empty",text:"아직 편성 전이에요"}),btn);}
+
 function wordCard(d0,dleft,nav){const w=wordOf(d0);const has=!!(w&&(w.passage||w.title));const img=wordImg(w);
-  const sp=setPanel(d0),lu=lineupPanel(d0);const right=sp||lu?h("div",{class:"word-r"},sp,lu):null;
+  const sp=setPanel(d0),lu=null;
+  /* 오른쪽은 늘 콘티 자리(없으면 빈 자리 + 콘티 올리기) — 어느 주나 같은 모양 */
+  const right=h("div",{class:"word-r"},sp||h("div",{class:"word-noset"},h("span",{class:"set-cap"},"콘티"),
+    h("div",{class:"set-empty"},h("p",{text:"아직 콘티가 없어요"}),canSet(d0)?h("button",{type:"button",class:"word-edit mini",text:"콘티 올리기",onclick:e=>{e.stopPropagation();setModal(d0);}}):null)));
   const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),nav&&nav.home?h("button",{type:"button",class:"dday back",text:"이번 주로","aria-label":"이번 주일로 돌아가기",onclick:e=>{e.stopPropagation();nav.home();}}):h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
   const acts=[
     h("button",{type:"button",class:"word-edit word-share word-list","aria-label":canWord()?"주일 말씀 목록 · 고치기":"주일 말씀 목록",title:canWord()?"주일 말씀 보기 · 고치기":"지난 · 다가오는 주일 말씀",onclick:e=>{e.stopPropagation();sermonSheet(null,d0);}},icon("book","ic s")),
     has?h("button",{type:"button",class:"word-edit word-share","aria-label":"말씀 공유하기",title:"공유하기",onclick:e=>{e.stopPropagation();wordShare(d0);}},icon("share","ic s")):null].filter(Boolean);
   /* 휴대폰: 말씀 고치기는 설교자 줄 아래 작은 단추 (위 날짜 줄이 좁아서) */
-  /* 아직 없는 콘티 · 편성은 왼쪽 아래 작은 단추로 (윗줄은 책 · 공유만) */
-  const minis=[!sp&&canSet(d0)?h("button",{type:"button",class:"word-edit mini",text:"콘티 올리기",onclick:e=>{e.stopPropagation();setModal(d0);}}):null,
-    !lu&&canPlan()&&!(planOf(d0)||{}).off?h("button",{type:"button",class:"word-edit mini",text:"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d0);}}):null].filter(Boolean);
-  const wEdit=minis.length?h("div",{class:"word-mini"},minis):null;
+  const wEdit=null;
   const navs=nav?[h("button",{type:"button",class:"wnav prev","aria-label":"지난 주일 보기",onclick:e=>{e.stopPropagation();nav.prev();}},icon("prev","ic s")),
     nav.next?h("button",{type:"button",class:"wnav next","aria-label":"다음 주일 보기",onclick:e=>{e.stopPropagation();nav.next();}},icon("next","ic s")):null]:[];
   const sec0=h("section",{class:"word"+(has?"":" none")+(right?" split":"")+(lu?" tall":"")+(nav&&nav.off?" moved":""),"aria-label":"이번 주일 말씀과 콘티",style:has&&img?`background-image:url("${picUrl(img)}")`:null},
     h("div",{class:"word-l"},h("div",{class:"word-top"},when,acts.length?h("span",{class:"word-acts"},acts):null),
-      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{class:"word-tx"},h("p",{class:"word-none",text:dleft<0?"이 주일 말씀 기록이 없어요":"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);if(nav){sec0.append(...navs.filter(Boolean));swipeNav(sec0,nav);}return sec0;}
+      has?h("div",{class:"word-tx"},w.passage?(parseRef(w.passage)&&parseRef(w.passage).ch?h("button",{type:"button",class:"word-ref ref-go","aria-label":`${w.passage} 말씀 보기`,onclick:e=>{e.stopPropagation();bibleSheet(w.passage,w.title);}},w.passage,icon("next","ic xs")):h("p",{class:"word-ref",text:w.passage})):null,w.title?h("h2",{class:"word-title",text:w.title}):null,(w.preacher||w.note)?h("p",{class:"word-by"},isPreacher(w,myName())?h("b",{class:"me",text:w.preacher||w.note}):(w.preacher||w.note)):null,wEdit):h("div",{class:"word-tx"},h("p",{class:"word-none",text:dleft<0?"이 주일 말씀 기록이 없어요":"본문은 목사님이 곧 올려요"}),wEdit)),has?null:logoSvg("sym","logo word-mark"),right);sec0.append(lineupBand(d0));if(nav){sec0.append(...navs.filter(Boolean));swipeNav(sec0,nav);}return sec0;}
 /* 옆으로 밀어 넘기기: 가로로 분명히 민 것만 (세로 스크롤 · 살짝 건드림 · 두 손가락은 무시) */
 function swipeNav(el,nav){let x0=0,y0=0,t0=0,on=false,lock="",dx=0;
   const reset=()=>{el.style.transition="";el.style.transform="";};
