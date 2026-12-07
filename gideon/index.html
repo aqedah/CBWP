@@ -2109,6 +2109,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .sm-r.now{background:#F4F9FC}
 :root[data-skin="mb"] .sm-r.focus{background:#E3F1FA}
 :root[data-skin="mb"] .sm-r{padding:12px 10px}
+:root[data-skin="mb"] .ig-sw button{background:linear-gradient(135deg,var(--c) 0 55%,var(--l) 55% 100%)}
+:root[data-skin="mb"] .ig-tools{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -4643,43 +4645,46 @@ function setModal(d){const st=setOf(d);const own=ownSet(d);
 /* ---------- 인스타 송리스트 그림: 기드온 인스타 양식(1080×1350) 그대로 ----------
    배경 사진만 고르면 흰 카드 · 「12.6 SONG LIST」 · 잎 · 테두리 · 곡 이름 · 「중앙성서교회 청년부 찬양팀」 · GIDEON 을 얹어요.
    사진은 기기 안에서만 그리고 어디에도 올리지 않아요 */
-const IG_COLORS=[["갈색","#4B3122"],["자주","#4A1416"],["초록","#1F3A22"],["남색","#1B2D45"],["검정","#222222"]];
+/* 색 묶음: 글자 · 테두리 · 잎 (기드온 인스타 게시물에서 뽑은 색) */
+const IG_COLORS=[["가을","#5A3220","#5A3220","#A08364"],["늦가을","#36120B","#36120B","#7E4C40"],["성탄","#4E0408","#47220F","#495C4E"],["초록","#263002","#263002","#445F41"],["남색","#1B2D45","#1B2D45","#5E7A99"]];
+const IG_LEAF="data:image/png;base64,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";let IG_LEAF_IM=null;
 let IG_FONT_P=null;
 function igFonts(text){if(!document.fonts||!document.fonts.load)return Promise.resolve(false);
   if(!IG_FONT_P){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Hahmlet:wght@700&family=Gowun+Batang:wght@700&display=swap";document.head.append(l);
     IG_FONT_P=new Promise(ok=>{l.onload=()=>ok(true);l.onerror=()=>ok(false);setTimeout(()=>ok(false),4000);});}
   return IG_FONT_P.then(css=>!css?false:Promise.race([Promise.all([`70px "Do Hyeon"`,`700 52px Hahmlet`,`700 32px "Gowun Batang"`].map(f=>document.fonts.load(f,text))).then(()=>true),new Promise(ok=>setTimeout(()=>ok(false),4000))])).catch(()=>false);}
-function igLeaf(c,x,y,col){c.save();c.translate(x,y);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3.2;c.lineCap="round";
-  c.beginPath();c.moveTo(78,104);c.bezierCurveTo(62,82,44,52,22,8);c.stroke();
-  /* 잎: 줄기를 따라 양쪽으로 통통하게 */
-  const leaf=(px,py,ang,len,wd)=>{c.save();c.translate(px,py);c.rotate(ang);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(len*.3,-wd,len*.75,-wd,len,0);c.bezierCurveTo(len*.75,wd,len*.3,wd,0,0);c.fill();c.restore();};
-  leaf(22,8,-2.15,30,10);leaf(32,30,-2.75,36,12);leaf(36,32,-0.55,34,11);leaf(48,58,-2.85,38,13);leaf(52,60,-0.4,36,12);leaf(64,82,-0.3,32,11);c.restore();}
+/* 잎: 원본 게시물의 잎 모양을 그대로 따서(모양만) 고른 색으로 칠해요 */
+async function igLeaf(c,col){if(!IG_LEAF_IM)IG_LEAF_IM=await loadImg(IG_LEAF);const im=IG_LEAF_IM;if(!im)return;
+  const t=document.createElement("canvas");t.width=im.width;t.height=im.height;const g=t.getContext("2d");g.drawImage(im,0,0);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,t.width,t.height);
+  c.drawImage(t,168,194);}
 async function igDraw(cv,o){const W=1080,H=1350;cv.width=W;cv.height=H;const c=cv.getContext("2d");
   const ok=await igFonts(`${o.date} SONG LIST GIDEON 중앙성서교회 청년부 찬양팀 ${o.songs.join(" ")}`);
   const fT=ok?'"Do Hyeon", sans-serif':"sans-serif",fS=ok?'Hahmlet, serif':"serif",fF=ok?'"Gowun Batang", serif':"serif";
+  const [,tx,bx,lf]=o.theme;
   c.fillStyle="#cfc6b8";c.fillRect(0,0,W,H);
   if(o.bg){const im=o.bg,r=Math.max(W/im.width,H/im.height),iw=im.width*r,ih=im.height*r;c.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);}
-  /* 흰 카드 (옅은 그림자) */
-  c.save();c.shadowColor="rgba(0,0,0,.18)";c.shadowBlur=24;c.shadowOffsetY=6;c.fillStyle="#fff";c.fillRect(116,170,848,994);c.restore();
-  const col=o.color;c.textAlign="center";c.textBaseline="middle";
-  c.fillStyle=col;c.font=`70px ${fT}`;c.fillText(`${o.date} SONG LIST`,540,236);
-  igLeaf(c,174,196,col+"CC");
-  c.strokeStyle=col;c.lineWidth=5;c.strokeRect(170,298,740,776);
-  /* 곡: 상자 안 가운데에 고르게, 긴 이름은 줄여서 */
-  const n=o.songs.length||1,gap=Math.min(127,700/n),top=298+776/2-gap*(n-1)/2;
-  o.songs.forEach((t,i)=>{let sz=52;c.font=`700 ${sz}px ${fS}`;while(c.measureText(t).width>660&&sz>34){sz-=2;c.font=`700 ${sz}px ${fS}`;}c.fillStyle=col;c.fillText(t,540,top+i*gap);});
-  c.fillStyle="#3b3b3b";c.font=`700 32px ${fF}`;c.fillText("중앙성서교회 청년부 찬양팀",540,1120);
-  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=10;c.fillStyle="#fff";c.font=`58px ${fT}`;c.fillText("GIDEON",540,1282);c.restore();}
+  /* 원본 자리 그대로: 흰 카드 116~963 × 177~1172, 테두리 상자 167~912 × 303~1084 */
+  c.save();c.shadowColor="rgba(0,0,0,.16)";c.shadowBlur=22;c.shadowOffsetY=4;c.fillStyle="#fff";c.fillRect(116,177,848,996);c.restore();
+  c.textAlign="center";c.textBaseline="alphabetic";
+  c.fillStyle=tx;c.font=`72px ${fT}`;c.fillText(`${o.date} SONG LIST`,541,266);
+  await igLeaf(c,lf);
+  c.strokeStyle=bx;c.lineWidth=5;c.strokeRect(169.5,305.5,741,777);
+  /* 곡: 줄 간격 127(원본), 상자 가운데. 많으면 줄 간격을 줄여요 */
+  c.textBaseline="middle";const n=o.songs.length||1,gap=Math.min(127,720/n),mid=693;
+  o.songs.forEach((t,i)=>{let sz=54;c.font=`700 ${sz}px ${fS}`;while(c.measureText(t).width>680&&sz>34){sz-=2;c.font=`700 ${sz}px ${fS}`;}c.fillStyle=tx;c.fillText(t,540,mid+(i-(n-1)/2)*gap);});
+  c.fillStyle="#3b3b3b";c.font=`700 31px ${fF}`;c.fillText("중앙성서교회 청년부 찬양팀",539,1130);
+  c.save();c.shadowColor="rgba(0,0,0,.3)";c.shadowBlur=8;c.fillStyle="#fff";c.font=`54px ${fT}`;c.fillText("GIDEON",539,1260);c.restore();}
+
 function instaModal(d){const st=setOf(d)||{songs:[]};const date=`${+d.slice(5,7)}.${+d.slice(8)}`;
-  let bg=null,color=IG_COLORS[0][1],busy=false,again=false;
+  let bg=null,theme=IG_COLORS[0],busy=false,again=false;
   const cv=h("canvas",{class:"ig-cv","aria-label":"인스타 송리스트 그림 미리보기"});
   const dIn=h("input",{type:"text",id:"ig-date",value:date,autocomplete:"off"});
   const ta=h("textarea",{id:"ig-songs",rows:"6",spellcheck:"false"});ta.value=(st.songs||[]).map(s=>s.t).join("\n");
   const file=h("input",{type:"file",id:"ig-bg",accept:"image/*",class:"xl-file"});
   const pick=h("label",{for:"ig-bg",class:"btn sm ig-pick"},icon("plus","ic s"),h("span",{text:"배경 사진 고르기"}));
   const sw=h("div",{class:"ig-sw",role:"radiogroup","aria-label":"글자 색"});
-  const paintSw=()=>sw.replaceChildren(...IG_COLORS.map(([n,v])=>h("button",{type:"button",role:"radio","aria-checked":String(color===v),"aria-label":n,title:n,class:color===v?"on":"",style:`--c:${v}`,onclick:()=>{color=v;paintSw();draw();}})));
-  const draw=async()=>{if(busy){again=true;return;}busy=true;try{await igDraw(cv,{date:dIn.value.trim()||date,songs:ta.value.split("\n").map(x=>x.trim()).filter(Boolean),bg,color});}finally{busy=false;if(again){again=false;draw();}}};
+  const paintSw=()=>sw.replaceChildren(...IG_COLORS.map(t=>h("button",{type:"button",role:"radio","aria-checked":String(theme===t),"aria-label":t[0],title:t[0],class:theme===t?"on":"",style:`--c:${t[1]};--l:${t[3]}`,onclick:()=>{theme=t;paintSw();draw();}})));
+  const draw=async()=>{if(busy){again=true;return;}busy=true;try{await igDraw(cv,{date:dIn.value.trim()||date,songs:ta.value.split("\n").map(x=>x.trim()).filter(Boolean),bg,theme});}finally{busy=false;if(again){again=false;draw();}}};
   /* 배경을 아직 안 골랐으면 그 주 말씀 그림으로 */
   const w=wordOf(d);const def=w?picUrl(wordImg(w)):"";if(def)loadImg(def).then(im=>{if(im&&!bg){bg=im;draw();}});
   file.addEventListener("change",()=>{const f=file.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{bg=im;pick.querySelector("span").textContent=f.name.length>18?f.name.slice(0,16)+"…":f.name;draw();};im.src=u;});
@@ -4692,7 +4697,6 @@ function instaModal(d){const st=setOf(d)||{songs:[]};const date=`${+d.slice(5,7)
   paintSw();
   modal(`${date} 인스타 송리스트`,h("div",{class:"panel-body ig-body"},h("div",{class:"ig-prev"},cv),
     h("div",{class:"ig-tools"},pick,file,sw),
-    h("p",{class:"hint",style:"margin:6px 0 12px",text:"배경 사진은 이 기기에서만 그리고 어디에도 올리지 않아요. 고르지 않으면 그 주 말씀 그림을 깔아요."}),
     h("div",{class:"field"},h("label",{for:"ig-date",text:"날짜"}),dIn),
     h("div",{class:"field"},h("label",{for:"ig-songs",text:"곡 (한 줄에 한 곡, 고쳐도 콘티는 그대로)"}),ta)),[bSave,bSend]);
   draw();}
