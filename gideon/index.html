@@ -2212,6 +2212,11 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pcard.pa .pa-row .pc-edit{background:transparent;border:1px solid rgb(255 255 255 / .6);color:#fff;min-height:44px;padding:0 16px;white-space:nowrap;margin:0}
 :root[data-skin="mb"] .pcard.pa .pa-row .pc-edit:hover{background:rgb(255 255 255 / .08)}
 @media (min-width:760px){:root[data-skin="mb"] .who{grid-template-columns:minmax(150px,220px) auto;justify-content:start;column-gap:28px}}
+@media (min-width:900px){:root[data-skin="mb"] #main[data-view="attend"]>.sec,:root[data-skin="mb"] #main[data-view="check"]>.sec{max-width:820px}
+:root[data-skin="mb"] .att-card.mine-only{width:fit-content;min-width:min(100%,560px)}}
+:root[data-skin="mb"] .rv-row[role=button]{cursor:pointer}
+:root[data-skin="mb"] .rv-ed{align-self:center}
+:root[data-skin="mb"] .rv-acts{display:flex;gap:4px;flex:none;align-items:center}
 </style>
 </head>
 <body>
@@ -3030,7 +3035,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
        rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const dm=mb&&tierOf(mb)==="휴면";const firstDorm=can&&dm&&!rows.slice(0,ri).some(x=>tierOf(S.members.find(y=>y.name===x))==="휴면");
           return [firstDorm?h("div",{class:"grp dorm-h",text:`휴면 멤버 ${rows.length-active.filter(x=>rows.includes(x)).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(mb&&tierOf(mb)==="휴면"?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
          h("p",{class:"empty",text:me?"이 날 내 출결 기록이 없어요.":"이름을 고르면 내 출결이 보여요."}),
-       ]);main.classList.add("card");m.append(main);
+       ]);main.classList.add("card","att-card");if(!can)main.classList.add("mine-only");m.append(main);
   /* 나의 올해: 체크 아래로 */
   /* 내 올해 누계는 나 탭에 (같은 내용을 두 번 두지 않음). 여기에는 한 줄 길만 */
   if(false&&c)m.append(h("button",{type:"button",class:"golink","aria-label":"내 출결은 나 탭에서 봐요",onclick:()=>setTab("me")},h("span",{},`${me} 님의 ${Y}년 출석률 `,h("b",{text:rate!=null?`${rate}%`:"-"})),h("span",{class:"gl-go"},"나 탭에서 보기",icon("next","ic s"))));
@@ -3717,14 +3722,17 @@ function renderReview(m){const ty=+thisYear();
   const bare=t=>String(t||"").replace(/\s*[(（][^)）]*[)）]/g,"").trim()||String(t||"");
   /* 한 주일 = 왼쪽 날짜 칸(날 · 몇 곡) + 오른쪽 곡 목록(한 곡 한 줄, 번호). 말씀 후 찬양은 번호 대신 「후」 */
   const row=r=>{if(r.kind==="set"){const ss=r.songs;
-      return h("button",{type:"button",class:"rv-row","aria-label":`${md(r.d)} 콘티 보기`,onclick:()=>setSheet(r.d)},
+      /* 고칠 수 있는 사람(리더 · 목사님 · 그 주 인도자)은 바로 고치기 — 고친 콘티는 워십플래너(CBWP)에도 들어가요 */
+      const ed=canSet(r.d);const open=()=>setSheet(r.d);
+      return h("div",{class:"rv-row",role:"button",tabindex:"0","aria-label":`${md(r.d)} 콘티 보기`,onclick:open,onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}}},
         h("div",{class:"rv-d"},h("b",{text:String(+r.d.slice(8))}),h("span",{text:`${ss.length}곡`})),
         h("ol",{class:"rv-ol"},ss.map((x,i)=>h("li",{class:isAfter(x)?"aft":null},h("i",{text:isAfter(x)?"후":songNo(ss,i)}),h("span",{text:bare(x.t)})))),
-        icon("next","ic s"));}
+        ed?h("button",{type:"button",class:"btn sm txt rv-why rv-ed",text:"고치기","aria-label":`${md(r.d)} 콘티 고치기`,onclick:e=>{e.stopPropagation();setModal(r.d);}}):icon("next","ic s"));}
     const txt=r.kind==="off"?r.why:r.why||"기록 없음";
     return h("div",{class:"rv-row rv-off"+(r.kind==="off"?" is-off":"")},h("div",{class:"rv-d"},h("b",{text:String(+r.d.slice(8))}),r.kind==="off"?h("span",{text:"쉼"}):null),
       h("p",{class:"rv-txt",text:txt}),
-      lead?h("button",{type:"button",class:"btn sm txt rv-why",text:r.kind==="off"?"고치기":"사유 적기",onclick:()=>restModal(r.d)}):null);};
+      lead||canSet(r.d)?h("div",{class:"rv-acts"},r.kind!=="off"&&canSet(r.d)?h("button",{type:"button",class:"btn sm txt rv-why",text:"콘티 넣기",onclick:()=>setModal(r.d)}):null,
+        lead?h("button",{type:"button",class:"btn sm txt rv-why",text:r.kind==="off"?"고치기":"사유 적기",onclick:()=>restModal(r.d)}):null):null);};
   const byM={};recs.slice().reverse().forEach(r=>{const k=+r.d.slice(5,7);(byM[k]=byM[k]||[]).push(r);});
   m.append(sec("주일 기록","최근 주일부터",...Object.keys(byM).sort((a,b)=>b-a).map(k=>(()=>{/* 달마다 접고 펴기: 처음엔 가장 최근 달만 펼침 (이 기기에서 연 동안 기억) */
     S.revOpen=S.revOpen||{};const key=`${Y}-${k}`;const first=k===Object.keys(byM).sort((a,b)=>b-a)[0];const open=key in S.revOpen?S.revOpen[key]:first;
