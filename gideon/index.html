@@ -3460,7 +3460,42 @@ async function hwpxTable(file){const Z=await loadZip();const zip=await Z.loadAsy
         for(let i=0;i<rs;i++){grid[r+i]=grid[r+i]||[];for(let j=0;j<cs;j++)grid[r+i][c+j]=i===0&&j===0?txt:"";}}
       const rows=grid.filter(Boolean).map(r=>Array.from(r,v=>v||""));if(rows.length>best.length)best=rows;}}
   return best;}
+/* PDF: 글자마다 놓인 자리(가로 · 세로)로 표를 다시 짜요. 머리줄 글자의 가로 자리를 칸 경계로 쓰고,
+   날짜 칸이 빈 줄은 위 줄의 이어지는 줄(한 칸에 여러 줄)로 붙여요. 사진으로 찍은(스캔) PDF는 글자가 없어서 못 읽어요 */
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";let pdfP=null;
+const loadPdf=()=>window.pdfjsLib?Promise.resolve(window.pdfjsLib):(pdfP=pdfP||new Promise((ok,no)=>{const s=document.createElement("script");s.src=PDFJS+"pdf.min.js";
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";ok(window.pdfjsLib);};s.onerror=()=>{pdfP=null;no(new Error("pdf"));};document.head.append(s);}));
+async function pdfTable(file){const L=await loadPdf();const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:PDFJS+"cmaps/",cMapPacked:true,standardFontDataUrl:PDFJS+"standard_fonts/"}).promise;const lines=[];let off=0;
+  for(let pn=1;pn<=doc.numPages;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
+    const its=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:off+vp.height-t.transform[5],w:t.width||0}));
+    its.sort((a,b)=>a.y-b.y||a.x-b.x);
+    for(const it of its){const ln=lines.find(l=>Math.abs(l.y-it.y)<=3);if(ln)ln.items.push(it);else lines.push({y:it.y,items:[it]});}
+    off+=vp.height+20;}
+  if(!lines.length)throw new Error("pdf-scan");
+  lines.sort((a,b)=>a.y-b.y);lines.forEach(l=>l.items.sort((a,b)=>a.x-b.x));
+  /* 한 줄 안에서 가까이 붙은 글자는 한 덩어리로 */
+  const chunks=l=>{const out=[];for(const it of l.items){const last=out[out.length-1];if(last&&it.x-(last.x+last.w)<6){last.s+=(it.x-(last.x+last.w)>1.5?" ":"")+it.s;last.w=it.x+it.w-last.x;}else out.push({...it});}return out;};
+  const HEAD=/^(월|일|날짜|일자|일시|주차|주|사역|행사|일정|내용|제목|계획|프로그램|분류|구분|비고|메모|장소|담당)$/;
+  const hi=lines.findIndex(l=>chunks(l).filter(c=>HEAD.test(c.s.replace(/\s+/g,""))||/행사|사역|일정/.test(c.s)).length>=2);
+  if(hi<0)return lines.map(l=>chunks(l).map(c=>c.s));
+  const head=chunks(lines[hi]);const body=lines.slice(hi+1).map(l=>({y:l.y,cs:chunks(l)}));const allC=body.flatMap(b=>b.cs);
+  /* 칸 경계: 머리 글자는 칸 가운데에 있고 내용은 칸 왼쪽부터 시작해서, 앞 머리 글자 오른쪽 끝을 지나 처음 나오는 내용 글자 자리를 경계로 */
+  const starts=head.map((hc,i)=>{if(!i)return -1e9;const pr=head[i-1].x+head[i-1].w;const c=allC.filter(c=>c.x>=pr+3&&c.x<=hc.x+2).map(c=>c.x);return c.length?Math.min(...c)-2:(pr+hc.x)/2;});
+  const colOf=x=>{let k=0;for(let i=0;i<starts.length;i++)if(x>=starts[i])k=i;return k;};
+  const raw=body.map(b=>{const r=Array(head.length).fill("");for(const c of b.cs){const k=colOf(c.x);r[k]=r[k]?r[k]+" "+c.s:c.s;}return{y:b.y,r};});
+  const rows0=[head.map(c=>c.s),...raw.map(x=>x.r)];
+  const cols=planCols(rows0);if(!cols)return rows0;const keyIdx=[cols.day,cols.week].filter(i=>i>=0);
+  if(!keyIdx.length)return rows0;
+  /* 날짜가 없는 줄(한 칸 안의 여러 줄)은 세로로 가장 가까운 날짜 줄에 붙여요 (칸 가운데 맞춤이라 날짜보다 위에 있는 줄도 있어요) */
+  const keyed=raw.filter(x=>keyIdx.some(i=>String(x.r[i]||"").trim()));const extra=new Map(keyed.map(k=>[k,[]]));
+  for(const x of raw){if(keyed.includes(x))continue;let best=null,bd=1e9;for(const k of keyed){const d=Math.abs(k.y-x.y)-(k.y<=x.y?0.01:0);if(d<bd){bd=d;best=k;}}if(best)extra.get(best).push(x);}
+  const out=[rows0[0]];
+  for(const k of keyed){const parts=[k,...extra.get(k)].sort((a,b)=>a.y-b.y);const r=Array(head.length).fill("");
+    for(const p of parts)p.r.forEach((v,i)=>{if(v)r[i]=r[i]?r[i]+"\n"+v:v;});
+    keyIdx.forEach(i=>{r[i]=String(k.r[i]||"").trim();});out.push(r);}
+  return out;}
 async function planTable(file){const n=file.name||"";
+  if(/\.pdf$/i.test(n)||file.type==="application/pdf")return pdfTable(file);
   if(/\.hwpx$/i.test(n))return hwpxTable(file);
   if(/\.hwp$/i.test(n))throw new Error("hwp");
   if(/\.(csv|tsv|txt)$/i.test(n)){const t=await fileText(file);return t.replace(/\r/g,"").split("\n").filter(l=>l.trim()).map(l=>l.includes("\t")?l.split("\t"):csvLine(l));}
@@ -3475,15 +3510,17 @@ function planCols(table){const K=s=>String(s==null?"":s).replace(/\s+/g,"");
     if(hit>=2&&cols.titles.length&&(cols.day>=0||cols.mon>=0))return cols;}
   return null;}
 function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{cols:null,out:[],bad:0};
-  const titles=cols.titles.filter(j=>!use||use.includes(j));const out=[];let curM=0,bad=0;const exc=v=>v instanceof Date?v:(typeof v==="number"&&v>20000?new Date(Math.round((v-25569)*864e5)):null);
+  const titles=cols.titles.filter(j=>!use||use.includes(j));const out=[];let curM=0,bad=0,lastD=0;
+  /* 달 칸이 비어 있으면: 처음 나오는 달(없으면 1월)부터, 날짜 숫자가 줄어들면 다음 달로 넘겨요 (PDF는 합쳐진 달 칸 글자가 가운데에 있어서) */
+  if(cols.mon>=0){for(const row of table.slice(cols.head+1)){const m=String(row[cols.mon]==null?"":row[cols.mon]).match(/^\s*(\d{1,2})/);if(m&&+m[1]>=1&&+m[1]<=12){curM=+m[1];break;}}}const exc=v=>v instanceof Date?v:(typeof v==="number"&&v>20000?new Date(Math.round((v-25569)*864e5)):null);
   for(const row of table.slice(cols.head+1)){const get=j=>j>=0?row[j]:"";
-    const mv=get(cols.mon);if(mv!==""&&mv!=null){const m=String(mv).match(/(\d{1,2})/);if(m&&+m[1]>=1&&+m[1]<=12)curM=+m[1];}
+    let mset=false;const mv=get(cols.mon);if(mv!==""&&mv!=null){const m=String(mv).match(/(\d{1,2})/);if(m&&+m[1]>=1&&+m[1]<=12&&+m[1]>=curM){if(+m[1]!==curM)lastD=0;curM=+m[1];mset=true;}}
     let date="";const dv=get(cols.day);const dx=exc(dv);
     if(dx&&!isNaN(dx)){date=ymd(dx);curM=dx.getMonth()+1;}
     else if(dv!==""&&dv!=null){const s=String(dv).trim();let m;
       if((m=s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))date=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`,curM=+m[2];
       else if((m=s.match(/^(\d{1,2})\s*[\/.월\-]\s*(\d{1,2})/)))date=`${y}-${pad(+m[1])}-${pad(+m[2])}`,curM=+m[1];
-      else if((m=s.match(/^(\d{1,2})\s*일?$/))&&curM)date=`${y}-${pad(curM)}-${pad(+m[1])}`;}
+      else if((m=s.match(/^(\d{1,2})\s*일?$/))){if(!curM)curM=1;if(!mset&&lastD&&+m[1]<lastD&&curM<12)curM++;lastD=+m[1];date=`${y}-${pad(curM)}-${pad(+m[1])}`;}}
     else if(curM)date=`${y}-${pad(curM)}`;
     if(date.length===10){const [Y,M,D]=date.split("-").map(Number);if(D>dimOf(Y,M)){bad++;continue;}}
     for(const j of titles){const cell=String(get(j)==null?"":get(j));if(!cell.trim())continue;
@@ -3496,8 +3533,8 @@ function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{co
         out.push({id:uid(6),date:d0,endDate:end,title:line,cat:ck||guessCat(line),memo});}}}
   return{cols,out,bad};}
 function yFileModal(y){let table=null,use=null,res={out:[]};
-  const file=h("input",{type:"file",id:"yf-file",accept:".xlsx,.xls,.csv,.tsv,.hwpx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",class:"xl-file"});
-  const pick=h("label",{for:"yf-file",class:"xl-drop"},icon("plus"),h("b",{text:"파일 고르기"}),h("span",{text:"엑셀(.xlsx) · CSV · 한글(.hwpx)"}));
+  const file=h("input",{type:"file",id:"yf-file",accept:".xlsx,.xls,.csv,.tsv,.hwpx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",class:"xl-file"});
+  const pick=h("label",{for:"yf-file",class:"xl-drop"},icon("plus"),h("b",{text:"파일 고르기"}),h("span",{text:"엑셀(.xlsx) · CSV · 한글(.hwpx) · PDF"}));
   const colBox=h("div",{class:"yf-cols"});const st=h("p",{class:"hint",role:"status"});const pv=h("div",{class:"pv"});
   const go=h("button",{class:"btn pri",disabled:true,text:"계획에 넣기"});
   const have=new Set(yItems(y).map(it=>`${it.date}|${normName(it.title)}`));
@@ -3509,7 +3546,7 @@ function yFileModal(y){let table=null,use=null,res={out:[]};
       h("div",{class:"body"},h("b",{text:it.title}),it.memo?h("span",{text:it.memo}):null),h("span",{class:"tail"},h("span",{class:"sq",style:`background:${catOf(it.cat)[2]}`}),catOf(it.cat)[1])))):"");
     go.disabled=!fresh.length;go.textContent=fresh.length?`읽은 ${fresh.length}개 넣기`:"계획에 넣기";};
   file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;st.textContent="읽는 중이에요…";table=null;use=null;
-    try{table=await planTable(f);}catch(e){console.error(e);st.textContent=e&&e.message==="hwp"?"예전 한글 파일(.hwp)은 읽지 못해요. 한글에서 「다른 이름으로 저장 → .hwpx」로 저장해 올려 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx) · CSV · 한글(.hwpx)인지 봐 주세요.";return;}
+    try{table=await planTable(f);}catch(e){console.error(e);st.textContent=e&&e.message==="hwp"?"예전 한글 파일(.hwp)은 읽지 못해요. 한글에서 「다른 이름으로 저장 → .hwpx」로 저장해 올려 주세요.":e&&e.message==="pdf-scan"?"이 PDF에는 글자가 없어요(사진으로 찍은 PDF). 원본 한글 · 엑셀 파일이나 글자가 들어 있는 PDF를 올려 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx) · CSV · 한글(.hwpx) · PDF인지 봐 주세요.";return;}
     pick.querySelector("b").textContent=f.name;draw();});
   go.onclick=async()=>{const add=res.fresh||[];if(!add.length)return;go.disabled=true;const ok=await saveYear(y,[...yItems(y),...add],`${add.length}개를 ${y}년 계획에 넣었어요`);if(ok){x.clean();x.close();}else go.disabled=false;};
   const x=modal(`${y}년 계획 파일로 넣기`,h("div",{class:"panel-body"},
