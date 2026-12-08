@@ -2173,7 +2173,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] #main>.word-band .wb-tag{order:0;align-self:center}
 :root[data-skin="mb"] #main>.word-band .lu-edit{order:1;margin-left:auto;min-height:30px}
 :root[data-skin="mb"] #main>.word-band .wb-dl,:root[data-skin="mb"] #main>.word-band .wb-empty{order:2;flex:1 1 100%}}
-:root[data-skin="mb"] body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+:root[data-skin="mb"] body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 :root[data-skin="mb"] .modal,:root[data-skin="mb"] .panel,:root[data-skin="mb"] .panel-body,:root[data-skin="mb"] .drawer{overscroll-behavior:contain}
 :root[data-skin="mb"] .word .word-when .dday{display:inline-flex;align-items:center;height:24px;padding:0 9px;line-height:1;box-sizing:border-box}
 :root[data-skin="mb"] .word.none.tw .word-set{margin:0;border-radius:0;background:none}
@@ -2238,6 +2238,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .xl-r small{flex:none;font-size:11.5px;color:var(--mute)}
 :root[data-skin="mb"] .yf-cols{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 4px}
 :root[data-skin="mb"] .yf-cols:empty{display:none}
+@media (min-width:900px){:root[data-skin="mb"] body.scroll-lock{position:static;overflow:hidden;top:auto!important;width:auto}}
 </style>
 </head>
 <body>
@@ -2326,8 +2327,8 @@ if(window.visualViewport){const vv=window.visualViewport;const fit=()=>{const r=
 /* 닫기 단추 · × · Esc · 바깥은 모두 같은 보호: 쓰던 내용이 있으면 버릴지 물어요 (guard 창) */
 /* 창 · 서랍이 열린 동안 뒤 화면을 멈춰요: 창 안을 끌어도 뒤 화면이 따라 움직이거나, 주소창이 접히며 창이 들썩이지 않게 */
 let LOCKS=0,LOCK_Y=0;
-function scrollLock(on){const b=document.body;if(on){if(LOCKS++===0){LOCK_Y=window.scrollY;b.classList.add("locked");b.style.top=`-${LOCK_Y}px`;}}
-  else if(LOCKS>0&&--LOCKS===0){b.classList.remove("locked");b.style.top="";window.scrollTo(0,LOCK_Y);}}
+function scrollLock(on){const b=document.body;if(on){if(LOCKS++===0){LOCK_Y=window.scrollY;b.classList.add("scroll-lock");b.style.top=`-${LOCK_Y}px`;}}
+  else if(LOCKS>0&&--LOCKS===0){b.classList.remove("scroll-lock");b.style.top="";window.scrollTo(0,LOCK_Y);}}
 /* 창이 다른 길로 지워져도 멈춤이 남지 않게 */
 new MutationObserver(()=>{if(LOCKS>0&&!document.querySelector(".modal")&&!document.body.classList.contains("dr-open")){LOCKS=1;scrollLock(false);}}).observe(document.body,{childList:true});
 function modal(title,body,foot,opt){let dirty=false;const guard=!!(opt&&opt.guard);
