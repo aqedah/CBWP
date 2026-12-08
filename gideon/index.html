@@ -4511,7 +4511,7 @@ function ytTitles(text){const out={};
   for(const raw of String(text||"").normalize("NFC").replace(/\r/g,"").split("\n")){let l=raw.replace(/\s+/g," ").trim();
     if(!/오후\s*찬양|청년(부)?\s*예배/.test(l))continue;
     const dm=l.match(/(?:^|\(|\s)((?:20)?\d{2})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\)?/);if(!dm)continue;
-    const y=dm[1].length===2?2000+ +dm[1]:+dm[1];const d=`${y}-${pad(+dm[2])}-${pad(+dm[3])}`;
+    const y=dm[1].length===2?2000+ +dm[1]:+dm[1];const d=snapSun(y,+dm[2],+dm[3]);if(!d)continue;
     l=l.replace(dm[0]," ");
     const parts=l.split(/\s*[|/]\s*/).map(x=>x.trim()).filter(Boolean).filter(x=>!/오후\s*찬양|청년(부)?\s*예배/.test(x));
     if(parts.some(x=>/미니스트리|찬양대|성가대|중창|찬양팀|인도\s*:|^찬양$/.test(x))||!parts.length)continue;
