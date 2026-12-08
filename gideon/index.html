@@ -2236,6 +2236,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .yt-steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--ink2)}
 :root[data-skin="mb"] .yt-steps a{color:var(--brand-tx);font-weight:700}
 :root[data-skin="mb"] .xl-r small{flex:none;font-size:11.5px;color:var(--mute)}
+:root[data-skin="mb"] .yf-cols{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 4px}
+:root[data-skin="mb"] .yf-cols:empty{display:none}
 </style>
 </head>
 <body>
@@ -3193,7 +3195,9 @@ const CATS=[["worship","예배, 집회","#2a5db0"],["train","연습, 훈련","#0
 const catOf=k=>CATS.find(c=>c[0]===k)||CATS[5];
 function catKey(s){s=String(s||"").replace(/\s+/g,"");if(!s)return "";const c=CATS.find(c=>c[0]===s||c[1].replace(/\s+/g,"").split(",").some(p=>p===s||s.includes(p)));return c?c[0]:"";}
 function guessCat(t){t=String(t||"");
-  if(/총회|회의|임원|모임\s*준비|결산|예산|선출/.test(t))return "meet";
+  if(/총회|회의|임원|제직회|모임\s*준비|결산|예산|선출/.test(t))return "meet";
+  /* 「○○주일」 · 성찬 · 성례는 예배 */
+  if(/주일|성찬|성례/.test(t))return "worship";
   if(/수련회|축제|행사|캠프|콘서트|버스킹|초청|전도|선교|봉사|발표/.test(t))return "event";
   if(/연습|훈련|워크숍|워크샵|세미나|강습|레슨|교육|필사|묵상|오디션|수습/.test(t))return "train";
   if(/예배|집회|기도회|찬양|부활절|성탄|추수감사|맥추|송구영신|사순절|고난주간|대림절/.test(t))return "worship";
@@ -3420,7 +3424,7 @@ function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const ca
         avg!=null?h("p",{class:"ys-rate2",text:`${y}년 평균 출석률 ${avg}%`}):null);})(),
     items.length?h("div",{class:"cats",role:"group","aria-label":"분류로 걸러 보기"},h("button",{type:"button",class:"cat","aria-pressed":String(!filt),text:"모두",onclick:()=>{S.yCat="";render();}}),
       CATS.map(([k,l,c])=>{const n=items.filter(it=>(it.cat||"etc")===k).length;return n?h("button",{type:"button",class:"cat","aria-pressed":String(filt===k),onclick:()=>{S.yCat=filt===k?"":k;render();}},h("span",{class:"sq",style:`background:${c}`}),`${l} ${n}`):null;})):null,
-    can?h("div",{class:"hstack",style:"margin-top:14px"},h("button",{class:"btn pri",onclick:()=>yItemModal(y,null)},icon("plus","ic s"),"계획 넣기"),h("button",{class:"btn",text:"여러 줄 붙여 넣기",onclick:()=>yPasteModal(y)}),
+    can?h("div",{class:"hstack",style:"margin-top:14px"},h("button",{class:"btn pri",onclick:()=>yItemModal(y,null)},icon("plus","ic s"),"계획 넣기"),h("button",{class:"btn",text:"여러 줄 붙여 넣기",onclick:()=>yPasteModal(y)}),h("button",{class:"btn",text:"파일로 넣기",onclick:()=>yFileModal(y)}),
       !items.length&&yItems(y-1).length?h("button",{class:"btn",text:`${y-1}년 계획 가져오기`,onclick:()=>{const sh=d=>d?String(y)+d.slice(4):"";saveYear(y,yItems(y-1).map(it=>({...it,id:uid(6),date:sh(it.date),endDate:sh(it.endDate)})),`${y-1}년 계획을 가져왔어요. 날짜를 확인해 주세요.`);}}):null):
       h("p",{class:"hint",style:"margin-top:14px",text:"계획을 넣고 고치는 일은 팀 비밀번호가 있는 사람이 해요."})));
   const cm=y===now.getFullYear()?now.getMonth()+1:0;
@@ -3434,6 +3438,82 @@ function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const ca
   m.append(h("section",{class:"sec",style:"border-top:0"},h("div",{class:"legend"},...catLegend(),h("span",{},h("span",{class:"sq ring"}),"워십플래너 일정"),h("span",{text:"오른쪽 위 「출석」은 그 달 출석률"})),
     h("p",{class:"hint",style:"margin-top:6px",text:"달을 누르면 월간으로 넘어가요."})));
 }
+
+/* ---------- 파일로 넣기: 엑셀(.xlsx) · CSV · 한글(.hwpx) 계획표를 읽어 한꺼번에 ----------
+   계획표마다 모양이 달라서, 표의 머리줄 이름으로 칸을 알아봐요.
+   · 월 칸(합쳐진 칸이라 비어 있으면 위의 달을 이어 씀) · 일/날짜 칸(1/3, 3, 2027-01-03, 엑셀 날짜) · 주차 칸
+   · 사역 · 행사 · 일정 · 내용 · 제목 칸은 모두 계획 이름 칸. 한 칸에 여러 줄이면 줄마다 하나씩
+   · 「신년특별새벽기도회(4–8)」처럼 끝에 날짜 범위가 있으면 그 달 4~8일로
+   · 이름 칸이 여럿이면 둘째 칸부터는 칸 이름(「교육부 행사」)을 메모로 */
+const HWPX_ZIP="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";let zipP=null;
+const loadZip=()=>window.JSZip?Promise.resolve(window.JSZip):(zipP=zipP||new Promise((ok,no)=>{const s=document.createElement("script");s.src=HWPX_ZIP;s.onload=()=>ok(window.JSZip);s.onerror=()=>{zipP=null;no(new Error("zip"));};document.head.append(s);}));
+async function hwpxTable(file){const Z=await loadZip();const zip=await Z.loadAsync(await file.arrayBuffer());
+  const names=Object.keys(zip.files).filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort();let best=[];
+  for(const n of names){const doc=new DOMParser().parseFromString(await zip.file(n).async("string"),"application/xml");
+    const tbls=[...doc.getElementsByTagNameNS("*","tbl")];
+    for(const t of tbls){const grid=[];
+      for(const tc of [...t.getElementsByTagNameNS("*","tc")]){if(tc.closest&&tc.parentElement&&tc.parentElement.closest("tbl")!==t&&false)continue;
+        const ad=tc.getElementsByTagNameNS("*","cellAddr")[0],sp=tc.getElementsByTagNameNS("*","cellSpan")[0];if(!ad)continue;
+        const r=+ad.getAttribute("rowAddr"),c=+ad.getAttribute("colAddr"),rs=sp?+sp.getAttribute("rowSpan")||1:1,cs=sp?+sp.getAttribute("colSpan")||1:1;
+        const txt=[...tc.getElementsByTagNameNS("*","p")].map(p=>[...p.getElementsByTagNameNS("*","t")].map(x=>x.textContent).join("")).filter(s=>s.trim()).join("\n");
+        for(let i=0;i<rs;i++){grid[r+i]=grid[r+i]||[];for(let j=0;j<cs;j++)grid[r+i][c+j]=i===0&&j===0?txt:"";}}
+      const rows=grid.filter(Boolean).map(r=>Array.from(r,v=>v||""));if(rows.length>best.length)best=rows;}}
+  return best;}
+async function planTable(file){const n=file.name||"";
+  if(/\.hwpx$/i.test(n))return hwpxTable(file);
+  if(/\.hwp$/i.test(n))throw new Error("hwp");
+  if(/\.(csv|tsv|txt)$/i.test(n)){const t=await fileText(file);return t.replace(/\r/g,"").split("\n").filter(l=>l.trim()).map(l=>l.includes("\t")?l.split("\t"):csvLine(l));}
+  const X=await loadXlsx();const wb=X.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  let best=[];for(const sn of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:""});if(rows.length>best.length)best=rows;}return best;}
+/* 머리줄 찾기 → 칸 역할 */
+function planCols(table){const K=s=>String(s==null?"":s).replace(/\s+/g,"");
+  for(let i=0;i<Math.min(6,table.length);i++){const r=table[i].map(K);const cols={mon:-1,day:-1,week:-1,titles:[],memo:-1,cat:-1,head:i,labels:table[i].map(x=>String(x||"").trim())};let hit=0;
+    r.forEach((c,j)=>{if(!c)return;
+      if(/^월$/.test(c)){cols.mon=j;hit++;}else if(/^(일|날짜|일자|날|일시|date)$/i.test(c)||/날짜|일자/.test(c)){cols.day=j;hit++;}else if(/주차|^주$/.test(c)){cols.week=j;hit++;}
+      else if(/사역|행사|일정|내용|제목|계획|프로그램|모임/.test(c)){cols.titles.push(j);hit++;}else if(/분류|구분|종류/.test(c)){cols.cat=j;hit++;}else if(/비고|메모|장소|담당|참고/.test(c)){cols.memo=j;hit++;}});
+    if(hit>=2&&cols.titles.length&&(cols.day>=0||cols.mon>=0))return cols;}
+  return null;}
+function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{cols:null,out:[],bad:0};
+  const titles=cols.titles.filter(j=>!use||use.includes(j));const out=[];let curM=0,bad=0;const exc=v=>v instanceof Date?v:(typeof v==="number"&&v>20000?new Date(Math.round((v-25569)*864e5)):null);
+  for(const row of table.slice(cols.head+1)){const get=j=>j>=0?row[j]:"";
+    const mv=get(cols.mon);if(mv!==""&&mv!=null){const m=String(mv).match(/(\d{1,2})/);if(m&&+m[1]>=1&&+m[1]<=12)curM=+m[1];}
+    let date="";const dv=get(cols.day);const dx=exc(dv);
+    if(dx&&!isNaN(dx)){date=ymd(dx);curM=dx.getMonth()+1;}
+    else if(dv!==""&&dv!=null){const s=String(dv).trim();let m;
+      if((m=s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))date=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`,curM=+m[2];
+      else if((m=s.match(/^(\d{1,2})\s*[\/.월\-]\s*(\d{1,2})/)))date=`${y}-${pad(+m[1])}-${pad(+m[2])}`,curM=+m[1];
+      else if((m=s.match(/^(\d{1,2})\s*일?$/))&&curM)date=`${y}-${pad(curM)}-${pad(+m[1])}`;}
+    else if(curM)date=`${y}-${pad(curM)}`;
+    if(date.length===10){const [Y,M,D]=date.split("-").map(Number);if(D>dimOf(Y,M)){bad++;continue;}}
+    for(const j of titles){const cell=String(get(j)==null?"":get(j));if(!cell.trim())continue;
+      for(let line of cell.split(/\n|\r/)){line=line.replace(/^\s*(?:[-•·*▪︎◦]|\d+\.)\s*/,"").trim();if(!line)continue;
+        if(!date){bad++;continue;}
+        let d0=date,end="";const rg=line.match(/\(\s*(\d{1,2})\s*[–~\-]\s*(\d{1,2})\s*\)\s*$/);
+        if(rg&&date.length>=7){const a=+rg[1],b=+rg[2],YM=date.slice(0,7),[Y,M]=YM.split("-").map(Number);if(a>=1&&b>a&&b<=dimOf(Y,M)){d0=`${YM}-${pad(a)}`;end=`${YM}-${pad(b)}`;line=line.slice(0,rg.index).trim();}}
+        const memo=[titles.length>1&&j!==titles[0]?cols.labels[j]:"",cols.memo>=0?String(get(cols.memo)||"").trim():""].filter(Boolean).join(" · ");
+        const ck=cols.cat>=0?catKey(get(cols.cat)):"";
+        out.push({id:uid(6),date:d0,endDate:end,title:line,cat:ck||guessCat(line),memo});}}}
+  return{cols,out,bad};}
+function yFileModal(y){let table=null,use=null,res={out:[]};
+  const file=h("input",{type:"file",id:"yf-file",accept:".xlsx,.xls,.csv,.tsv,.hwpx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",class:"xl-file"});
+  const pick=h("label",{for:"yf-file",class:"xl-drop"},icon("plus"),h("b",{text:"파일 고르기"}),h("span",{text:"엑셀(.xlsx) · CSV · 한글(.hwpx)"}));
+  const colBox=h("div",{class:"yf-cols"});const st=h("p",{class:"hint",role:"status"});const pv=h("div",{class:"pv"});
+  const go=h("button",{class:"btn pri",disabled:true,text:"계획에 넣기"});
+  const have=new Set(yItems(y).map(it=>`${it.date}|${normName(it.title)}`));
+  const draw=()=>{if(!table)return;res=tableToPlans(table,y,use);const fresh=res.out.filter(it=>!have.has(`${it.date}|${normName(it.title)}`));const dup=res.out.length-fresh.length;res.fresh=fresh;
+    if(!res.cols){st.textContent="표의 머리줄(월 · 일 · 사역/행사 같은 칸 이름)을 찾지 못했어요. 첫 줄에 칸 이름이 있는 표인지 봐 주세요.";pv.replaceChildren();colBox.replaceChildren();go.disabled=true;return;}
+    colBox.replaceChildren(h("span",{class:"hint",text:"넣을 칸"}),...res.cols.titles.map(j=>h("label",{class:"chk"},h("input",{type:"checkbox",checked:!use||use.includes(j),onchange:e=>{const all=res.cols.titles;use=(use||all.slice()).filter(k=>k!==j);if(e.target.checked)use.push(j);draw();}}),h("span",{text:res.cols.labels[j]||`${j+1}번째 칸`}))));
+    st.textContent=`${fresh.length}개를 읽었어요.`+(dup?` 이미 있는 ${dup}개는 빼요.`:"")+(res.bad?` 날짜를 몰라 뺀 줄 ${res.bad}개.`:"");
+    pv.replaceChildren(fresh.length?h("div",{class:"rows"},fresh.slice(0,120).map(it=>h("div",{class:"li"},h("div",{class:"when"},h("b",{text:it.date.length>=10?dnum(it.date):`${+it.date.slice(5,7)}월`}),h("span",{text:it.date.length<10?"날짜 미정":it.endDate?`~ ${dnum(it.endDate)}`:WDAY[parseD(it.date).getDay()]})),
+      h("div",{class:"body"},h("b",{text:it.title}),it.memo?h("span",{text:it.memo}):null),h("span",{class:"tail"},h("span",{class:"sq",style:`background:${catOf(it.cat)[2]}`}),catOf(it.cat)[1])))):"");
+    go.disabled=!fresh.length;go.textContent=fresh.length?`읽은 ${fresh.length}개 넣기`:"계획에 넣기";};
+  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;st.textContent="읽는 중이에요…";table=null;use=null;
+    try{table=await planTable(f);}catch(e){console.error(e);st.textContent=e&&e.message==="hwp"?"예전 한글 파일(.hwp)은 읽지 못해요. 한글에서 「다른 이름으로 저장 → .hwpx」로 저장해 올려 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx) · CSV · 한글(.hwpx)인지 봐 주세요.";return;}
+    pick.querySelector("b").textContent=f.name;draw();});
+  go.onclick=async()=>{const add=res.fresh||[];if(!add.length)return;go.disabled=true;const ok=await saveYear(y,[...yItems(y),...add],`${add.length}개를 ${y}년 계획에 넣었어요`);if(ok){x.clean();x.close();}else go.disabled=false;};
+  const x=modal(`${y}년 계획 파일로 넣기`,h("div",{class:"panel-body"},
+    h("p",{class:"note",style:"margin-bottom:10px",text:"부서마다 모양이 다른 계획표도 읽어요. 표 첫 줄의 칸 이름(월 · 일/날짜 · 사역/행사/일정)으로 칸을 알아보고, 합쳐진 「월」 칸은 위의 달을 이어 써요. 한 칸에 여러 줄이면 줄마다 하나씩 넣어요."}),
+    pick,file,colBox,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});}
 
 /* =========================================================
    회칙 (보기 전용): bylaws/팀 {versions:[{id,title,revision,date,status,text}]} — 올리기 · 고치기는 워십플래너에서 관리자가 해요
