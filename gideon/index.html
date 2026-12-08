@@ -4517,8 +4517,9 @@ function ytTitles(text){const out={};
     if(parts.some(x=>/미니스트리|찬양대|성가대|중창|찬양팀|인도\s*:|^찬양$/.test(x))||!parts.length)continue;
     let passage="",preacher="",title="";
     for(const x of parts){if(!passage&&BOOKS_RE.test(x))passage=fixRef(x);else if(!preacher&&/(목사|전도사|강도사|선교사)$/.test(x))preacher=byName(x);else if(!title)title=x;}
-    if(!passage&&!title)continue;
-    if(!out[d])out[d]={d,passage,title,preacher};}
+    /* 본문도 설교자도 없으면 찬양팀 영상(「기드온」「라피끄」…)이라 빼요 */
+    if(!passage&&!preacher)continue;
+    if(!out[d]||(!out[d].passage&&passage))out[d]={d,passage,title,preacher};}
   return Object.values(out).sort((a,b)=>b.d.localeCompare(a.d));}
 function ytFillModal(){let rows=[];
   const ta=h("textarea",{id:"yt-paste",rows:"6",spellcheck:"false",placeholder:"26.12.06 | 오후찬양&청년예배 | 시편 146:1-10 | 꿈꾸던 한 해를 보냈나요? | 이삭목사"});
