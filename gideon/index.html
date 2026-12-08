@@ -2239,6 +2239,17 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .yf-cols{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 4px}
 :root[data-skin="mb"] .yf-cols:empty{display:none}
 @media (min-width:900px){:root[data-skin="mb"] body.scroll-lock{position:static;overflow:hidden;top:auto!important;width:auto}}
+:root[data-skin="mb"] .xl-drop.on{border-color:var(--brand);background:var(--brand-wash)}
+:root[data-skin="mb"] .pv .li .yf-x{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-left:6px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}
+:root[data-skin="mb"] .pv .li .yf-x:hover{background:var(--fill2,#F1F3F5);color:#B92332}
+:root[data-skin="mb"] .yf-tip{color:var(--mute)}
+:root[data-skin="mb"] .yf-year{margin-top:10px}
+:root[data-skin="mb"] .yf-year select{width:100%}
+:root[data-skin="mb"] .stats2{align-items:stretch;row-gap:0}
+:root[data-skin="mb"] .stats2>*{display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 0}
+:root[data-skin="mb"] .stats2>.s2-k{justify-content:flex-start}
+:root[data-skin="mb"] .stats2>:nth-child(-n+6){min-height:24px;padding:0 0 4px}
+:root[data-skin="mb"] .stats2>:nth-child(n+7){border-top:1px solid var(--band)}
 </style>
 </head>
 <body>
@@ -3473,25 +3484,52 @@ async function pdfTable(file){const L=await loadPdf();const doc=await L.getDocum
     off+=vp.height+20;}
   if(!lines.length)throw new Error("pdf-scan");
   lines.sort((a,b)=>a.y-b.y);lines.forEach(l=>l.items.sort((a,b)=>a.x-b.x));
+  /* 쪽마다 되풀이되는 머리말 · 꼬리말(인쇄 날짜, 주소, 쪽 번호)은 빼요 */
+  {const key=l=>l.items.map(i=>i.s).join("").replace(/[\d\s.:/]+/g,"");const cnt={};lines.forEach(l=>{const k=key(l);if(k)cnt[k]=(cnt[k]||0)+1;});
+    const isHead=t=>/(^|\s)(월|일|날\s*짜|일\s*자|주\s*차)(\s|$)/.test(t)&&/사\s*역|행\s*사|일\s*정|내\s*용|제\s*목|계\s*획/.test(t);
+    for(let i=lines.length-1;i>=0;i--){const t=lines[i].items.map(x=>x.s).join(" ");const k=key(lines[i]);if((doc.numPages>1&&k&&cnt[k]>=Math.min(2,doc.numPages)&&!isHead(t))||/https?:\/\//.test(t)||/^\s*\d+\s*\/\s*\d+\s*$/.test(t))lines.splice(i,1);}}
   /* 한 줄 안에서 가까이 붙은 글자는 한 덩어리로 */
   const chunks=l=>{const out=[];for(const it of l.items){const last=out[out.length-1];if(last&&it.x-(last.x+last.w)<6){last.s+=(it.x-(last.x+last.w)>1.5?" ":"")+it.s;last.w=it.x+it.w-last.x;}else out.push({...it});}return out;};
   const HEAD=/^(월|일|날짜|일자|일시|주차|주|사역|행사|일정|내용|제목|계획|프로그램|분류|구분|비고|메모|장소|담당)$/;
-  const hi=lines.findIndex(l=>chunks(l).filter(c=>HEAD.test(c.s.replace(/\s+/g,""))||/행사|사역|일정/.test(c.s)).length>=2);
-  if(hi<0)return lines.map(l=>chunks(l).map(c=>c.s));
-  const head=chunks(lines[hi]);const body=lines.slice(hi+1).map(l=>({y:l.y,cs:chunks(l)}));const allC=body.flatMap(b=>b.cs);
+  /* 머리줄: 날짜 쪽 칸(월 · 일 · 날짜 · 주차)과 이름 쪽 칸(사역 · 행사 · 일정 …)이 함께 있는 줄 */
+  const hi=lines.findIndex(l=>{const cs=chunks(l).map(c=>c.s.replace(/\s+/g,""));return cs.some(c=>/^(월|일|날짜|일자|일시|주차|주)$/.test(c))&&cs.some(c=>/사역|행사|일정|내용|제목|계획|프로그램/.test(c));});
+  window.__dbgLines=lines.map(l=>chunks(l).map(c=>c.s));if(hi<0)return lines.map(l=>chunks(l).map(c=>c.s));
+  const head=chunks(lines[hi]);const hk=head.map(c=>c.s).join("").replace(/\s+/g,"");
+  /* 쪽마다 다시 찍힌 머리줄은 빼요 */
+  const body=lines.slice(hi+1).filter(l=>chunks(l).map(c=>c.s).join("").replace(/\s+/g,"")!==hk).map(l=>({y:l.y,cs:chunks(l)}));const allC=body.flatMap(b=>b.cs);
   /* 칸 경계: 머리 글자는 칸 가운데에 있고 내용은 칸 왼쪽부터 시작해서, 앞 머리 글자 오른쪽 끝을 지나 처음 나오는 내용 글자 자리를 경계로 */
   const starts=head.map((hc,i)=>{if(!i)return -1e9;const pr=head[i-1].x+head[i-1].w;const c=allC.filter(c=>c.x>=pr+3&&c.x<=hc.x+2).map(c=>c.x);return c.length?Math.min(...c)-2:(pr+hc.x)/2;});
   const colOf=x=>{let k=0;for(let i=0;i<starts.length;i++)if(x>=starts[i])k=i;return k;};
-  const raw=body.map(b=>{const r=Array(head.length).fill("");for(const c of b.cs){const k=colOf(c.x);r[k]=r[k]?r[k]+" "+c.s:c.s;}return{y:b.y,r};});
+  const raw=body.map(b=>{const r=Array(head.length).fill(""),e=Array(head.length).fill(0);for(const c of b.cs){const k=colOf(c.x);r[k]=r[k]?r[k]+" "+c.s:c.s;e[k]=Math.max(e[k],c.x+c.w);}return{y:b.y,r,e};});
+  /* 칸 오른쪽 끝(그 칸에서 가장 길게 나간 글자) — 줄이 거기까지 찼으면 줄바꿈으로 넘어간 것 */
+  const colR=head.map((_,i)=>Math.max(0,...raw.map(x=>x.e[i])));
+  /* 글이 칸 너비를 꽉 채우며 넘어가는 칸인지: 오른쪽 끝까지 찬 줄이 셋 넘으면 */
+  const wraps=head.map((_,i)=>raw.filter(x=>x.e[i]&&x.e[i]>=colR[i]-10).length>=3);
   const rows0=[head.map(c=>c.s),...raw.map(x=>x.r)];
   const cols=planCols(rows0);if(!cols)return rows0;const keyIdx=[cols.day,cols.week].filter(i=>i>=0);
   if(!keyIdx.length)return rows0;
   /* 날짜가 없는 줄(한 칸 안의 여러 줄)은 세로로 가장 가까운 날짜 줄에 붙여요 (칸 가운데 맞춤이라 날짜보다 위에 있는 줄도 있어요) */
-  const keyed=raw.filter(x=>keyIdx.some(i=>String(x.r[i]||"").trim()));const extra=new Map(keyed.map(k=>[k,[]]));
-  for(const x of raw){if(keyed.includes(x))continue;let best=null,bd=1e9;for(const k of keyed){const d=Math.abs(k.y-x.y)-(k.y<=x.y?0.01:0);if(d<bd){bd=d;best=k;}}if(best)extra.get(best).push(x);}
+  /* 날짜 줄: 날짜 · 주차 칸에 숫자가 있는 줄 (뒤에 붙은 다른 표 — 예산표 등 — 는 숫자가 없어서 빠져요) */
+  const DKEY=/^\s*\d{1,2}(?:\s*[\/.월]\s*\d{1,2})?\s*일?\s*$/;
+  const keyed=raw.filter(x=>(cols.day>=0&&DKEY.test(String(x.r[cols.day]||"")))||(cols.week>=0&&/^\s*\d{1,2}\s*(주|주차)?\s*$/.test(String(x.r[cols.week]||""))));const extra=new Map(keyed.map(k=>[k,[]]));
+  const afterLast=keyed.length?keyed[keyed.length-1].y:0;
+  const lh=(()=>{const g=keyed.slice(1).map((k,i)=>k.y-keyed[i].y).filter(d=>d>0).sort((a,b)=>a-b);return g.length?g[Math.floor(g.length/2)]:20;})();
+  /* 줄이 칸을 꽉 채워 넘어간 다음 줄은 같은 날짜 줄에 붙여요(가까운 다음 날짜 줄로 가지 않게) */
+  const lastRow={},lastFull={};const isFull=(x,i)=>wraps[i]&&x.e[i]>=colR[i]-18;
+  for(const x of raw){const isK=keyed.includes(x);
+    if(isK){x.r.forEach((v,i)=>{if(v){lastRow[i]=x;lastFull[i]=isFull(x,i);}});continue;}
+    if(x.y>afterLast+lh*1.4)continue;
+    const ci=x.r.findIndex(v=>v);const cont=ci>=0&&lastFull[ci]&&lastRow[ci];
+    let best=null,bd=1e9;
+    if(cont){best=lastRow[ci];bd=0;}else{for(const k of keyed){const d=Math.abs(k.y-x.y)-(k.y<=x.y?0.01:0);if(d<bd){bd=d;best=k;}}}
+    /* 표 밖의 글(제목 · 다음 장)은 빼요: 날짜 줄에서 한 줄 넘게 떨어져 있으면 */
+    if(best&&bd<=Math.max(lh*1.4,24)){extra.get(best).push(x);x.r.forEach((v,i)=>{if(v){lastRow[i]=best;lastFull[i]=isFull(x,i);}});}}
   const out=[rows0[0]];
   for(const k of keyed){const parts=[k,...extra.get(k)].sort((a,b)=>a.y-b.y);const r=Array(head.length).fill("");
-    for(const p of parts)p.r.forEach((v,i)=>{if(v)r[i]=r[i]?r[i]+"\n"+v:v;});
+    /* PDF는 칸 안 글이 아무 데서나 줄이 바뀌어서(「장」/「기 결석자」) 줄을 그대로 이어 붙여요. 날짜로 시작하는 줄 · 「·」로 끝난 줄만 띄어 씀 */
+    const lastE=Array(head.length).fill(0);
+    for(const p of parts)p.r.forEach((v,i)=>{if(!v)return;if(!r[i]){r[i]=v;lastE[i]=p.e[i];return;}
+      const full=wraps[i]&&lastE[i]>=colR[i]-18;const sep=!full?"\n":/^\s*\d{1,2}\s*\/\s*\d{1,2}/.test(v)||/[·,]\s*$/.test(r[i])?" ":"";r[i]+=sep+v;lastE[i]=p.e[i];});
     keyIdx.forEach(i=>{r[i]=String(k.r[i]||"").trim();});out.push(r);}
   return out;}
 async function planTable(file){const n=file.name||"";
@@ -3524,34 +3562,54 @@ function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{co
     else if(curM)date=`${y}-${pad(curM)}`;
     if(date.length===10){const [Y,M,D]=date.split("-").map(Number);if(D>dimOf(Y,M)){bad++;continue;}}
     for(const j of titles){const cell=String(get(j)==null?"":get(j));if(!cell.trim())continue;
-      for(let line of cell.split(/\n|\r/)){line=line.replace(/^\s*(?:[-•·*▪︎◦]|\d+\.)\s*/,"").trim();if(!line)continue;
-        if(!date){bad++;continue;}
-        let d0=date,end="";const rg=line.match(/\(\s*(\d{1,2})\s*[–~\-]\s*(\d{1,2})\s*\)\s*$/);
-        if(rg&&date.length>=7){const a=+rg[1],b=+rg[2],YM=date.slice(0,7),[Y,M]=YM.split("-").map(Number);if(a>=1&&b>a&&b<=dimOf(Y,M)){d0=`${YM}-${pad(a)}`;end=`${YM}-${pad(b)}`;line=line.slice(0,rg.index).trim();}}
+      /* 한 줄에 「2/1 장기 결석자 관리 · 2/1 명절활동」처럼 날짜가 붙은 여러 일이면 나눠요 */
+      const segs=cell.split(/\n|\r/).flatMap(l=>/\d{1,2}\s*\/\s*\d{1,2}/.test(l)&&/·/.test(l)?l.split(/\s*·\s*(?=\d{1,2}\s*\/\s*\d{1,2})/):[l]);
+      for(let line of segs){line=line.replace(/^\s*(?:[-•·*▪︎◦]|\d+\.)\s*/,"").replace(/\s*·\s*$/,"").trim();if(!line)continue;
+        let own="";const om=line.match(/^(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)\s*/);
+        if(om&&+om[1]>=1&&+om[1]<=12&&+om[2]>=1&&+om[2]<=dimOf(y,+om[1])){own=`${y}-${pad(+om[1])}-${pad(+om[2])}`;line=line.slice(om[0].length).trim();if(!line)continue;}
+        if(!date&&!own){bad++;continue;}
+        let d0=own||date,end="";const rg=line.match(/\(\s*(\d{1,2})\s*[–~\-]\s*(\d{1,2})\s*\)\s*$/);
+        if(rg&&d0.length>=7){const a=+rg[1],b=+rg[2],YM=d0.slice(0,7),[Y,M]=YM.split("-").map(Number);if(a>=1&&b>a&&b<=dimOf(Y,M)){d0=`${YM}-${pad(a)}`;end=`${YM}-${pad(b)}`;line=line.slice(0,rg.index).trim();}}
         const memo=[titles.length>1&&j!==titles[0]?cols.labels[j]:"",cols.memo>=0?String(get(cols.memo)||"").trim():""].filter(Boolean).join(" · ");
         const ck=cols.cat>=0?catKey(get(cols.cat)):"";
         out.push({id:uid(6),date:d0,endDate:end,title:line,cat:ck||guessCat(line),memo});}}}
   return{cols,out,bad};}
-function yFileModal(y){let table=null,use=null,res={out:[]};
+function yFileModal(y0){let y=y0,table=null,use=null,res={out:[]};const skip=new Set();const kOf=it=>`${it.date}|${it.endDate}|${it.title}|${it.memo}`;
   const file=h("input",{type:"file",id:"yf-file",accept:".xlsx,.xls,.csv,.tsv,.hwpx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv",class:"xl-file"});
   const pick=h("label",{for:"yf-file",class:"xl-drop"},icon("plus"),h("b",{text:"파일 고르기"}),h("span",{text:"엑셀(.xlsx) · CSV · 한글(.hwpx) · PDF"}));
   const colBox=h("div",{class:"yf-cols"});const st=h("p",{class:"hint",role:"status"});const pv=h("div",{class:"pv"});
   const go=h("button",{class:"btn pri",disabled:true,text:"계획에 넣기"});
-  const have=new Set(yItems(y).map(it=>`${it.date}|${normName(it.title)}`));
-  const draw=()=>{if(!table)return;res=tableToPlans(table,y,use);const fresh=res.out.filter(it=>!have.has(`${it.date}|${normName(it.title)}`));const dup=res.out.length-fresh.length;res.fresh=fresh;
+  let have=new Set();const setHave=()=>{have=new Set(yItems(y).map(it=>`${it.date}|${normName(it.title)}`));};setHave();
+  /* 넣을 해: 파일에 「2026년」처럼 적혀 있으면 그 해로 (바꿀 수 있어요) */
+  const ySel=h("select",{id:"yf-year","aria-label":"넣을 해",onchange:()=>{y=+ySel.value;setHave();draw();}},[y0-1,y0,y0+1,y0+2].map(v=>h("option",{value:String(v),text:`${v}년 계획에 넣기`})));ySel.value=String(y0);
+  const draw=()=>{if(!table)return;res=tableToPlans(table,y,use);const all=res.out.filter(it=>!have.has(`${it.date}|${normName(it.title)}`));const dup=res.out.length-all.length;
+    const fresh=all.filter(it=>!skip.has(kOf(it)));const nSkip=all.length-fresh.length;res.fresh=fresh;
     if(!res.cols){st.textContent="표의 머리줄(월 · 일 · 사역/행사 같은 칸 이름)을 찾지 못했어요. 첫 줄에 칸 이름이 있는 표인지 봐 주세요.";pv.replaceChildren();colBox.replaceChildren();go.disabled=true;return;}
     colBox.replaceChildren(h("span",{class:"hint",text:"넣을 칸"}),...res.cols.titles.map(j=>h("label",{class:"chk"},h("input",{type:"checkbox",checked:!use||use.includes(j),onchange:e=>{const all=res.cols.titles;use=(use||all.slice()).filter(k=>k!==j);if(e.target.checked)use.push(j);draw();}}),h("span",{text:res.cols.labels[j]||`${j+1}번째 칸`}))));
-    st.textContent=`${fresh.length}개를 읽었어요.`+(dup?` 이미 있는 ${dup}개는 빼요.`:"")+(res.bad?` 날짜를 몰라 뺀 줄 ${res.bad}개.`:"");
+    st.replaceChildren(`${fresh.length}개를 넣어요.`+(dup?` 이미 있는 ${dup}개는 빼요.`:"")+(res.bad?` 날짜를 몰라 뺀 줄 ${res.bad}개.`:"")+(nSkip?` 직접 뺀 ${nSkip}개.`:""),
+      nSkip?h("button",{type:"button",class:"btn sm txt",text:"뺀 것 되돌리기",onclick:()=>{skip.clear();draw();}}):"",
+      fresh.length?h("span",{class:"yf-tip",text:" 잘못 읽은 줄은 오른쪽 ✕로 빼요."}):"");
     pv.replaceChildren(fresh.length?h("div",{class:"rows"},fresh.slice(0,120).map(it=>h("div",{class:"li"},h("div",{class:"when"},h("b",{text:it.date.length>=10?dnum(it.date):`${+it.date.slice(5,7)}월`}),h("span",{text:it.date.length<10?"날짜 미정":it.endDate?`~ ${dnum(it.endDate)}`:WDAY[parseD(it.date).getDay()]})),
-      h("div",{class:"body"},h("b",{text:it.title}),it.memo?h("span",{text:it.memo}):null),h("span",{class:"tail"},h("span",{class:"sq",style:`background:${catOf(it.cat)[2]}`}),catOf(it.cat)[1])))):"");
+      h("div",{class:"body"},h("b",{text:it.title}),it.memo?h("span",{text:it.memo}):null),h("span",{class:"tail"},h("span",{class:"sq",style:`background:${catOf(it.cat)[2]}`}),catOf(it.cat)[1]),
+      h("button",{type:"button",class:"yf-x","aria-label":`${it.title} 빼기`,title:"빼기",onclick:()=>{skip.add(kOf(it));draw();}},icon("close","ic s"))))):"");
     go.disabled=!fresh.length;go.textContent=fresh.length?`읽은 ${fresh.length}개 넣기`:"계획에 넣기";};
-  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;st.textContent="읽는 중이에요…";table=null;use=null;
+  /* 끌어다 놓기 */
+  const dz=pick;["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("on");}));
+  ["dragleave","dragend"].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove("on")));
+  dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)readFile(f);});
+  const readFile=async f=>{skip.clear();st.textContent="읽는 중이에요…";table=null;use=null;
+    try{table=await planTable(f);}catch(e){console.error(e);st.textContent=e&&e.message==="hwp"?"예전 한글 파일(.hwp)은 읽지 못해요. 한글에서 「다른 이름으로 저장 → .hwpx」로 저장해 올려 주세요.":e&&e.message==="pdf-scan"?"이 PDF에는 글자가 없어요(사진으로 찍은 PDF). 원본 한글 · 엑셀 파일이나 글자가 들어 있는 PDF를 올려 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx) · CSV · 한글(.hwpx) · PDF인지 봐 주세요.";return;}
+    pick.querySelector("b").textContent=f.name;
+    {const txt=f.name+" "+table.slice(0,8).flat().join(" ");const ys=[...txt.matchAll(/(20\d{2})\s*년?/g)].map(m=>+m[1]).filter(v=>v>=y0-1&&v<=y0+2);
+      if(ys.length){const cnt={};ys.forEach(v=>cnt[v]=(cnt[v]||0)+1);const best=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(best!==y){y=best;ySel.value=String(y);setHave();}}}
+    draw();};
+  file.addEventListener("change",async()=>{const f=file.files[0];if(!f)return;readFile(f);return;st.textContent="읽는 중이에요…";table=null;use=null;
     try{table=await planTable(f);}catch(e){console.error(e);st.textContent=e&&e.message==="hwp"?"예전 한글 파일(.hwp)은 읽지 못해요. 한글에서 「다른 이름으로 저장 → .hwpx」로 저장해 올려 주세요.":e&&e.message==="pdf-scan"?"이 PDF에는 글자가 없어요(사진으로 찍은 PDF). 원본 한글 · 엑셀 파일이나 글자가 들어 있는 PDF를 올려 주세요.":"이 파일을 읽지 못했어요. 엑셀(.xlsx) · CSV · 한글(.hwpx) · PDF인지 봐 주세요.";return;}
     pick.querySelector("b").textContent=f.name;draw();});
-  go.onclick=async()=>{const add=res.fresh||[];if(!add.length)return;go.disabled=true;const ok=await saveYear(y,[...yItems(y),...add],`${add.length}개를 ${y}년 계획에 넣었어요`);if(ok){x.clean();x.close();}else go.disabled=false;};
-  const x=modal(`${y}년 계획 파일로 넣기`,h("div",{class:"panel-body"},
+  go.onclick=async()=>{const add=res.fresh||[];if(!add.length)return;go.disabled=true;const ok=await saveYear(y,[...yItems(y),...add],`${add.length}개를 ${y}년 계획에 넣었어요`);if(ok){x.clean();x.close();S.year=y;render();}else go.disabled=false;};
+  const x=modal("계획 파일로 넣기",h("div",{class:"panel-body"},
     h("p",{class:"note",style:"margin-bottom:10px",text:"부서마다 모양이 다른 계획표도 읽어요. 표 첫 줄의 칸 이름(월 · 일/날짜 · 사역/행사/일정)으로 칸을 알아보고, 합쳐진 「월」 칸은 위의 달을 이어 써요. 한 칸에 여러 줄이면 줄마다 하나씩 넣어요."}),
-    pick,file,colBox,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});}
+    pick,file,h("div",{class:"yf-year"},ySel),colBox,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});}
 
 /* =========================================================
    회칙 (보기 전용): bylaws/팀 {versions:[{id,title,revision,date,status,text}]} — 올리기 · 고치기는 워십플래너에서 관리자가 해요
