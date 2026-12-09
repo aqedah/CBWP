@@ -2250,6 +2250,49 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .stats2>.s2-k{justify-content:flex-start}
 :root[data-skin="mb"] .stats2>:nth-child(-n+6){min-height:24px;padding:0 0 4px}
 :root[data-skin="mb"] .stats2>:nth-child(n+7){border-top:1px solid var(--band)}
+:root[data-skin="mb"] .word.tw.has-band{grid-template-rows:252px auto}
+:root[data-skin="mb"] .word.tw>.word-band.in{grid-column:1/-1;height:auto;min-height:0;display:flex;align-items:flex-start;gap:12px;margin:0;padding:12px 14px 13px 16px;
+  background:rgba(7,18,30,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-top:1px solid rgb(255 255 255 / .22);overflow:visible;position:relative;z-index:3}
+:root[data-skin="mb"] .word.tw.none>.word-band.in,:root[data-skin="mb"] .word.tw.off>.word-band.in{background:rgb(255 255 255 / .07)}
+:root[data-skin="mb"] .word-band.in .wb-tag{display:inline-block!important;flex:none;align-self:flex-start;margin-top:2px;padding:2px 9px;border-radius:999px;background:#FFFED2;color:#0F2F47;font-size:12px;font-weight:800;line-height:1.5}
+:root[data-skin="mb"] .word-band.in .wb-dl{flex:1;min-width:0;max-height:none;display:flex;flex-wrap:wrap;column-gap:16px;row-gap:7px}
+:root[data-skin="mb"] .word-band.in .wb-dl>div{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.4;white-space:normal}
+:root[data-skin="mb"] .word-band.in .wb-dl dt{display:inline-block;width:60px;text-align:center;padding:1px 0;border-radius:999px;background:rgb(255 255 255 / .16);color:rgb(255 255 255 / .9);font-size:11.5px;font-weight:700;line-height:1.5}
+:root[data-skin="mb"] .word-band.in .wb-dl dt.wl{background:#2D9ED6;color:#fff}
+:root[data-skin="mb"] .word-band.in .wb-dl dt.swl{background:rgb(45 158 214 / .35);color:#fff}
+:root[data-skin="mb"] .word-band.in .wb-dl b.lead{font-weight:700;box-shadow:none}
+:root[data-skin="mb"] .word-band.in .wb-dl b.me{font-weight:700;box-shadow:inset 0 -3px 0 #FFE15A}
+:root[data-skin="mb"] .word-band.in .wb-empty{flex:1;margin:2px 0 0;font-size:13.5px;color:rgb(255 255 255 / .75)}
+:root[data-skin="mb"] .word-band.in .lu-edit{flex:none;align-self:flex-start;min-height:30px;padding:0 12px;border:1px solid rgb(255 255 255 / .55);border-radius:999px;background:transparent;color:#fff;font-size:12px;font-weight:700}
+@media (max-width:599px){:root[data-skin="mb"] .word.tw.has-band{grid-template-rows:272px auto}
+:root[data-skin="mb"] .word.tw>.word-band.in{flex-wrap:wrap;row-gap:9px;padding:11px 12px 12px 14px}
+:root[data-skin="mb"] .word-band.in .wb-tag{order:0;align-self:center;margin-top:0}
+:root[data-skin="mb"] .word-band.in .lu-edit{order:1;margin-left:auto;align-self:center}
+:root[data-skin="mb"] .word-band.in .wb-dl,:root[data-skin="mb"] .word-band.in .wb-empty{order:2;flex:1 1 100%}
+:root[data-skin="mb"] .word-band.in .wb-dl{column-gap:12px}
+:root[data-skin="mb"] .word-band.in .wb-dl>div{font-size:13.5px}}
+@media (max-width:599px){:root[data-skin="mb"] .word.tw>.word-band.in:has(.wb-empty){flex-wrap:nowrap;align-items:center}
+:root[data-skin="mb"] .word-band.in:has(.wb-empty) .wb-empty{order:1;flex:1 1 auto;margin:0}
+:root[data-skin="mb"] .word-band.in:has(.wb-empty) .lu-edit{order:2;margin-left:0}
+:root[data-skin="mb"] .word.tw.split .wnav{top:70px}}
+:root[data-skin="mb"] .word.tw>.word-band.in,:root[data-skin="mb"] .word.tw.none>.word-band.in,:root[data-skin="mb"] .word.tw.off>.word-band.in{background:linear-gradient(to bottom,rgb(0 0 0 / .18),rgb(0 0 0 / .32));-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid rgb(255 255 255 / .35)}
+:root[data-skin="mb"] .word-band.in .wb-dl dd,:root[data-skin="mb"] .word-band.in .wb-empty{text-shadow:0 1px 3px rgb(0 0 0 / .7)}
+:root[data-skin="mb"] .word-band.in .wb-dl dt{background:rgb(255 255 255 / .24);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-skin="mb"] .word-band.in .lu-edit{background:rgb(255 255 255 / .14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-skin="mb"] .sm-share{flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--ink2)}
+:root[data-skin="mb"] .word.tw:not(.none)::before{background:linear-gradient(180deg,rgb(9 13 19 / .5) 0%,rgb(9 13 19 / .12) 26%,rgb(9 13 19 / .45) 55%,rgb(9 13 19 / .86) 100%)}
+:root[data-skin="mb"] .word.tw:not(.none) .word-r{background:none}
+:root[data-skin="mb"] .word.tw:not(.none)>.word-band.in{background:none;border-top-color:rgb(255 255 255 / .28)}
+:root[data-skin="mb"] .word-r .set-cap,:root[data-skin="mb"] .word-band.in .wb-tag{font-size:12px;font-weight:700;letter-spacing:.02em;color:rgb(255 255 255 / .75)}
+:root[data-skin="mb"] .word-band.in .wb-tag{background:none;padding:0;margin-top:3px;min-width:30px}
+:root[data-skin="mb"] .word-band.in .wb-dl>div.lu-me dt{background:#FFE15A;color:#0F2F47}
+:root[data-skin="mb"] .word-band.in .wb-dl b.me{box-shadow:none}
+:root[data-skin="mb"] .word-r .word-set li b,:root[data-skin="mb"] .word-tx .word-title,:root[data-skin="mb"] .word-band.in dd{text-shadow:0 1px 4px rgb(0 0 0 / .55)}
+@media (min-width:600px){:root[data-skin="mb"] .word.tw .word-acts{position:absolute;top:7px;right:14px;z-index:5;margin:0}}
+@media (min-width:600px){:root[data-skin="mb"] .word.none.tw .word-l{position:static}
+:root[data-skin="mb"] .word.none.tw .word-tx{position:relative;z-index:1}
+:root[data-skin="mb"] .word.none.tw .word-top{position:static}
+:root[data-skin="mb"] .word.none.tw .word-acts{position:absolute}}
 </style>
 </head>
 <body>
@@ -2910,7 +2953,9 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
   /* < > 단추로 지난 주일 · 다음 주일 카드(말씀 · 콘티 · 편성)를 넘겨 봐요. 다른 탭에 갔다 오면 이번 주로 */
   {const off=S.wordOff||0;const dv=addDays(d0,off*7);const dl=Math.round((parseD(dv)-parseD(today))/864e5);
     const go=k=>{S.wordOff=k;const y=window.scrollY;render();window.scrollTo(0,y);};
-    const wc=wordCard(dv,dl,{off,prev:()=>go(off-1),next:off<12?()=>go(off+1):null,home:off?()=>go(0):null});wc.classList.add("tw");m.append(wc);m.append(lineupBand(dv));}
+    const wc=wordCard(dv,dl,{off,prev:()=>go(off-1),next:off<12?()=>go(off+1):null,home:off?()=>go(0):null});wc.classList.add("tw");m.append(wc);
+    /* 편성은 그림 카드 안 아래 띠로 (그림이 띠까지 이어짐) */
+    const lb=lineupBand(dv);if(BAND_IN){lb.classList.add("in");wc.classList.add("has-band");wc.append(lb);}else m.append(lb);}
 
   /* 앞으로 7일 날짜 띠: 오늘부터 다음 주일까지 한 줄로 (누르면 그날 일정) */
   m.append(h("div",{class:"wk7 tw",role:"group","aria-label":"앞으로 7일"},Array.from({length:7},(_,i)=>{const d=addDays(today,i);const items=dayItems(d);const hol=HOLIDAYS[d];const dw=parseD(d).getDay();
@@ -4244,12 +4289,13 @@ const wordImg=w=>w&&(w.passage||w.title)?(w.img||cbsrCands(parseRef(w.passage))[
 /* 홈 맨 위: 다가오는 주일의 그림 한 장. 왼쪽에 날짜 · 본문 · 제목, 콘티가 올라와 있으면 오른쪽에 곡 순서 */
 /* 그림 오른쪽: 콘티 아래에 그 주 편성(자리마다 이름). 인도자는 파란 밑줄, 내 이름은 노란 밑줄 */
 /* 그 주 편성: 그림 카드 맨 아래 가로 띠 (말씀 | 콘티 아래). 띠 높이는 늘 같아요 */
+const BAND_IN=true;
 function lineupBand(d){const pl=planOf(d);const me=myName();
   if(pl&&pl.off)return h("div",{class:"word-band"},h("span",{class:"wb-tag",text:"편성"}),h("p",{class:"wb-empty",text:`쉬는 주예요${pl.label?` · ${pl.label}`:""}`}),canPlan()?h("button",{type:"button",class:"lu-edit",text:"편성 고치기",onclick:e=>{e.stopPropagation();planModal(d);}}):null);
   const rows=((pl&&pl.roster)||[]).filter(x=>x.pos&&!["교역자",...POS_HIDE].includes(x.pos)&&(x.people||[]).length).sort((a,b)=>{const[a1,a2]=posRank(a.pos),[b1,b2]=posRank(b.pos);return a1-b1||a2.localeCompare(b2,"ko");});
   const btn=canPlan()?h("button",{type:"button",class:"lu-edit",text:rows.length?"편성 고치기":"편성 짜기",onclick:e=>{e.stopPropagation();planModal(d);}}):null;
   return h("div",{class:"word-band","aria-label":"편성"},h("span",{class:"wb-tag",text:"편성"}),
-    rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{},h("dt",{class:x.pos==="인도자"?"wl":x.pos==="부인도자"?"swl":null,text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
+    rows.length?h("dl",{class:"wb-dl"},rows.map(x=>h("div",{class:me&&(x.people||[]).some(p=>samePerson(p.name,me))?"lu-me":null},h("dt",{class:x.pos==="인도자"?"wl":x.pos==="부인도자"?"swl":null,text:x.pos}),h("dd",{},(x.people||[]).map((p,i)=>{const self=me&&samePerson(p.name,me),lead=x.pos==="인도자";
       return[i?", ":"",self||lead?h("b",{class:self?"me":"lead",text:p.name}):p.name];}))))):h("p",{class:"wb-empty",text:"아직 편성 전이에요"}),btn);}
 
 function wordCard(d0,dleft,nav){const w0=wordOf(d0);const pl0=planOf(d0);const offWk=!!(pl0&&pl0.off);
@@ -4259,7 +4305,7 @@ function wordCard(d0,dleft,nav){const w0=wordOf(d0);const pl0=planOf(d0);const o
   /* 오른쪽은 늘 콘티 자리(없으면 빈 자리 + 콘티 올리기) — 어느 주나 같은 모양 */
   const right=offWk&&!sp?null:h("div",{class:"word-r"},sp||(offWk?null:h("div",{class:"word-noset"},h("span",{class:"set-cap"},"콘티"),
     h("div",{class:"set-empty"},h("p",{text:"아직 콘티가 없어요"}),canSet(d0)?h("button",{type:"button",class:"word-edit mini",text:"콘티 올리기",onclick:e=>{e.stopPropagation();setModal(d0);}}):null))));
-  const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),nav&&nav.home?h("button",{type:"button",class:"dday back",text:"이번 주로","aria-label":"이번 주일로 돌아가기",onclick:e=>{e.stopPropagation();nav.home();}}):h("span",{class:"dday",text:dleft===0?"오늘":`D-${dleft}`}));
+  const when=h("p",{class:"word-when"},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 주일`}),nav&&nav.home?h("button",{type:"button",class:"dday back",text:"이번 주로","aria-label":"이번 주일로 돌아가기",onclick:e=>{e.stopPropagation();nav.home();}}):null);
   const acts=[
     h("button",{type:"button",class:"word-edit word-share word-list","aria-label":canWord()?"주일 말씀 목록 · 고치기":"주일 말씀 목록",title:canWord()?"주일 말씀 보기 · 고치기":"지난 · 다가오는 주일 말씀",onclick:e=>{e.stopPropagation();sermonSheet(null,d0);}},icon("book","ic s")),
     has?h("button",{type:"button",class:"word-edit word-share","aria-label":"말씀 공유하기",title:"공유하기",onclick:e=>{e.stopPropagation();wordShare(d0);}},icon("share","ic s")):null].filter(Boolean);
@@ -4668,6 +4714,7 @@ function sermonSheet(tab,focus){const today=todayStr();const edit=canWord();cons
     return h("div",{class:"sm-r"+(d===nextSunday()?" now":"")+(on?" focus":"")},h("div",{class:"sm-d"},h("b",{text:`${+d.slice(5,7)}.${pad(+d.slice(8))}`})),
       h("div",{class:"sm-b"},w.passage?(r&&r.ch?h("button",{type:"button",class:"sm-ref","aria-label":`${w.passage} 말씀 보기`,onclick:()=>bibleSheet(w.passage,w.title)},w.passage,icon("next","ic xs")):h("p",{class:"sm-ref",text:w.passage})):null,
         w.title?h("p",{class:"sm-t",text:w.title}):null,by?h("p",{class:"sm-by",text:by}):null,!has(d)?h("p",{class:"sm-by",text:"아직 비어 있어요"}):null),
+      has(d)?h("button",{type:"button",class:"sm-share","aria-label":`${+d.slice(5,7)}월 ${+d.slice(8)}일 말씀 공유하기`,title:"공유하기",onclick:()=>wordShare(d)},icon("share","ic s")):null,
       edit?h("button",{type:"button",class:"btn sm sm-edit",text:has(d)?"고치기":"넣기",onclick:()=>open(d)}):null);};
   const paint=()=>{tabs.replaceChildren(...[["up",`다가오는 주일 ${up.filter(has).length}`],["past",`지난 주일 ${past.filter(has).length}`]].map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(cur===k),class:cur===k?"on":"",text:l,onclick:()=>{cur=k;paint();}})));
     const ds=cur==="up"?up:past;let lastY="";const kids=[];
@@ -4905,7 +4952,7 @@ function flowSet(ls){const songs=[];let last=null,state="",prevLen=0,tag="",note
 const SET_MAX=7;
 function setPanel(d){const st=setOf(d);const songs=st?(st.songs||[]):[];if(!songs.length)return null;const show=songs.length>SET_MAX?songs.slice(0,SET_MAX-1):songs;const cut=show.findIndex(isAfter);
   return h("button",{type:"button",class:"word-set","aria-label":`콘티 ${songs.length}곡. 눌러서 자세히 보기`,onclick:()=>setSheet(d)},
-    h("span",{class:"set-cap"},"콘티",h("span",{class:"set-go",text:"자세히"})),
+    h("span",{class:"set-cap"},"콘티"),
     h("ol",{},show.map((s,i)=>h("li",{class:i===cut&&i>0?"aft":null},h("i",{class:isAfter(s)?"aft-n":null,text:isAfter(s)?"말씀 후":songNo(show,i)}),h("b",{text:s.t})))),
     songs.length>show.length?h("span",{class:"set-more",text:`외 ${songs.length-show.length}곡`}):null);}
 /* 자세히 보기: 곡 순서 · 표시 · 설명 · 인도자의 한마디 */
