@@ -1408,8 +1408,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .xl-r i{font-style:normal;font-size:11px;font-weight:700;color:var(--seal)}
 :root[data-skin="mb"] .xl-r.off{color:var(--mute)}
 :root[data-skin="mb"] .wb-d{padding-left:18px}
-:root[data-skin="mb"] .set-lab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-:root[data-skin="mb"] .set-lab label{margin:0}
+:root[data-skin="mb"] .set-lab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:6px}
+:root[data-skin="mb"] .set-lab label[for="set-raw"]{margin:0;flex:1 1 100%}
 :root[data-skin="mb"] .set-pic{flex:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 :root[data-skin="mb"] .set-pic.busy{opacity:.55;pointer-events:none}
 :root[data-skin="mb"] .xl-file:focus-visible+.set-pic{outline:2px solid var(--brand);outline-offset:2px}
@@ -4979,6 +4979,43 @@ async function syncConti(d,r){if(DEMO){const old=contiOf(d);const sec=contiSecti
   const w=wordOf(d)||{};
   return DB.add("contis",{past:false,date:d,wtype:"",wtypeCustom:"",passage:w.passage||"",sermonTitle:w.title||"",preacher:w.preacher||"",playlist:"",roster:[],...sec,memo:r.msg||"",note:"",status:"final",team:TEAM,authorId:P.uid||null,authorName:myName()||"",from:"gideon-app",createdAt:now,updatedAt:now});}
 /* 올리기 · 고치기: 카톡방에 올린 글을 붙여 넣거나, 캡처 사진을 올려요 */
+/* ---------- 유튜브 재생목록 → 곡 제목 ----------
+   유튜브는 앱이 바로 읽지 못해서, 재생목록 페이지를 통째로 복사해 붙여 넣으면 곡 제목만 골라요 */
+const hanN=s=>(s.match(/[가-힣]/g)||[]).length;
+function plClean(t,ch){let s=String(t||"").normalize("NFC").trim();const chn=String(ch||"").replace(/\s/g,"");
+  /* 채널 이름 · 연도 · 캠프 같은 꼬리는 점수를 깎아요 */
+  const score=p=>hanN(p)-(chn&&chn.length>1&&p.replace(/\s/g,"").includes(chn)?50:0)-(/\d{4}|캠프|예배실황|라이브|커버|cover/i.test(p)?20:0);
+  const pick=parts=>parts.map(p=>p.trim()).filter(Boolean).sort((a,b)=>score(b)-score(a))[0]||s;
+  if(/\||\s[-–]\s/.test(s))s=pick(s.split(/\||\s[-–]\s/));
+  s=s.replace(/\[[^\]]*\]|【[^】]*】/g," ").replace(/\((?=[^)]*(?:official|live|mv|ver|버전|가사|lyrics|찬송가|\d+장))[^)]*\)/gi," ");
+  s=s.replace(/^\s*(?:\d{1,2}[.)]?|#\d+)\s+/,"").replace(/\b(?:official|live\s*worship|live|m\/?v|lyric(?:s)?\s*video|audio)\b/gi," ");
+  s=s.replace(/\s{2,}/g," ").replace(/^[\s\-–·:]+|[\s\-–·:]+$/g,"").trim();
+  /* 한글 제목 뒤에 붙은 영어 제목 괄호는 뺍니다: 주님을 예배하는 것(My Only Hope) */
+  if(hanN(s)){const m=s.match(/^(.*[가-힣][^()]*)\(([^()가-힣]+)\)\s*$/);if(m)s=m[1].trim();
+    s=s.replace(/([가-힣)])(?:\s+[A-Za-z][A-Za-z'’.,!&]*)+\s*$/,"$1").trim();}
+  return s;}
+function plTitles(text){const L=String(text||"").normalize("NFC").split(/\r?\n/).map(s=>s.trim());
+  const end=L.findIndex(s=>/^(관련 재생목록|Related playlists|추천 동영상)/.test(s));const lines=end>0?L.slice(0,end):L;
+  const meta=s=>/(조회수|views?|만회|천회|회)\s*•|•\s*\d|\d+\s*(년|개월|주|일|시간|분)\s*전|ago$/i.test(s)||/^[\d.,]+\s*(만|천|억|[KMB])?\s*(회)?\s*•/.test(s);
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    /* 제목 · 채널 · • · 조회수 줄 */
+    if(lines[i+2]==="•"&&meta(lines[i+3]||"")&&lines[i]&&!/^\d+$/.test(lines[i])){out.push([lines[i],lines[i+1]]);i+=3;continue;}
+    if(lines[i+1]&&/•/.test(lines[i+1])&&meta(lines[i+1])&&lines[i]&&!/^\d+$|^\d+:\d+/.test(lines[i])&&(out[out.length-1]||[])[0]!==lines[i-1]){/* 채널•조회수 한 줄 꼴 */
+      if(i>0&&lines[i-1]&&!/^\d+$|^\d+:\d+|지금 재생 중/.test(lines[i-1])){out.push([lines[i-1],lines[i].split("•")[0]]);i+=1;continue;}}}
+  let got=out;
+  if(!got.length)got=lines.map(s=>[s,""]).filter(([s])=>s&&!/^\d+$|^\d+:\d+(:\d+)?$|지금 재생 중|^•$|재생목록|^모두 재생|^셔플|동영상 \d+개/.test(s)&&!meta(s));
+  return got.map(([t,c])=>plClean(t,c)).filter(Boolean);}
+function plModal(onDone){const ta=h("textarea",{rows:"8",spellcheck:"false",placeholder:"유튜브 재생목록 페이지에서 전체 선택(Ctrl+A) → 복사(Ctrl+C) 한 뒤 여기에 붙여 넣으세요.\n곡 제목만 한 줄씩 적어도 돼요."});
+  const pv=h("div",{class:"setpv","aria-live":"polite"});
+  const paint=()=>{const t=plTitles(ta.value);pv.replaceChildren(t.length?h("ol",{class:"setlist sm"},t.map((s,i)=>h("li",{},h("i",{text:i===t.length-1&&t.length>1?"말":String(i+1)}),h("div",{},h("b",{text:s}))))):h("p",{class:"hint",text:"붙여 넣으면 여기에 곡 제목이 보여요."}));return t;};
+  ta.addEventListener("input",paint);paint();
+  const x=modal("재생목록으로 채우기",h("div",{class:"panel-body"},h("div",{class:"field"},ta,
+      h("p",{class:"hint",text:"재생목록 순서대로 1번(여는 찬양)부터 넣고, 맨 끝 곡은 말씀 후 찬양으로 넣어요. 넣은 뒤 고칠 수 있어요."})),pv),
+    [h("button",{class:"btn pri",text:"넣기",onclick:()=>{const t=paint();if(!t.length)return ta.focus();x.close();onDone(t);}})]);
+  setTimeout(()=>ta.focus(),80);}
+const plText=t=>t.length<2?`1. ${t[0]||""}`:t.slice(0,-1).map((s,i)=>`${i+1}. ${s}`).join("\n")+`\n말씀 후 찬양: ${t[t.length-1]}`;
+
 function setModal(d){const st=setOf(d);const own=ownSet(d);
   const ta=h("textarea",{id:"set-raw",rows:"9",spellcheck:"false",placeholder:"[12/6 기드온 셋리]\n1. 나는 보기 원하네 (여는 찬양)\n2. 내 맘의 눈을 여소서\n3. 주 없인 살 수 없네 (말씀 후 찬양)\n\n이번 주 셋리스트 공유드립니다!",value:setText(st)});
   const pv=h("div",{class:"setpv","aria-live":"polite"});const stt=h("p",{class:"hint",role:"status"});
@@ -5008,7 +5045,9 @@ function setModal(d){const st=setOf(d);const own=ownSet(d);
       for(const c of mine){if(DEMO)S.contis=S.contis.filter(y=>y.id!==c.id);else{try{await DB.del(`contis/${c.id}`);}catch(e){console.warn(e);}}}
       const left=contiOf(d);x.clean();x.close();toast(left?"콘티를 지웠어요. 워십플래너에서 만든 콘티는 그대로 있어서 그 곡 순서가 보여요":"콘티를 지웠어요",3800);render();}catch(e){console.error(e);stt.textContent="지우지 못했어요.";}}}):null;
   const x=modal(`${+d.slice(5,7)}월 ${+d.slice(8)}일 콘티 ${st?"고치기":"올리기"}`,h("div",{class:"panel-body"},
-    h("div",{class:"field"},h("div",{class:"set-lab"},h("label",{for:"set-raw",text:"카톡방에 올린 글을 붙여 넣거나, 캡처 사진을 올려 주세요"}),file,pick),ta,
+    h("div",{class:"field"},h("div",{class:"set-lab"},h("label",{for:"set-raw",text:"카톡방에 올린 글을 붙여 넣거나, 캡처 사진을 올려 주세요"}),file,pick,
+      h("button",{type:"button",class:"btn sm set-pic",onclick:()=>plModal(t=>{const head=ta.value.match(/^\[[^\]\n]*\]\s*\n/);const tail=parseSet(ta.value).msg;
+        ta.value=(head?head[0]:"")+plText(t)+(tail?`\n\n${tail}`:"");x.touch&&x.touch();paint();stt.textContent=`재생목록에서 ${t.length}곡을 넣었어요. 순서와 제목을 확인해 주세요.`;})},icon("plus","ic s"),"재생목록으로 채우기")),ta,
       h("p",{class:"hint",text:"1번은 여는 찬양, 맨 끝 「말씀 후 찬양:」 줄은 말씀 후 찬양이에요(번호 없음). 곡 아랫줄은 그 곡의 설명. 올리면 워십플래너(CBWP)의 그 주 콘티에도 들어가요."})),pv,stt),
     [del,h("button",{class:"btn pri",text:st?"저장":"올리기",onclick:save})],{guard:true});
   if(!st)setTimeout(()=>{ta.focus();try{ta.setSelectionRange(3,3);}catch(e){}},80);}
