@@ -2750,9 +2750,13 @@ function bdaySection(){const today=todayStr();const y=+today.slice(0,4);const mm
   const ym=today.slice(0,7);const off=store.get("gdn-bdpill-off",{})||{};const hasToday=bds.some(mb=>`${y}-${bdayOf(mb)}`===today);
   if(off.m===ym&&!(hasToday&&off.d!==today))return null;
   const todays=bds.filter(mb=>`${y}-${bdayOf(mb)}`===today);
-  const txt=todays.length?[h("b",{text:`오늘 ${todays.map(mb=>mb.name).join(", ")} 님 생일`}),bds.length>todays.length?` · ${+mm}월 생일 ${bds.length}명`:""]:
-    bds.length?[h("b",{text:`${+mm}월 생일`})," ",bds.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")]:
-    [`${+mm}월에는 생일이 없어요`,nx?` · 다음 ${nx.name} ${bdayText(nx).replace(/(\d+)월\s*(\d+)일/,"$1.$2")}`:""];
+  /* 지난 생일은 빼고 오늘부터 남은 생일만. 이번 달에 남은 생일이 없으면 2주 안의 다음 생일만 알리고, 그것도 없으면 알약을 띄우지 않아요 */
+  const left=bds.filter(mb=>`${y}-${bdayOf(mb)}`>today);
+  const soon=!!nx&&!todays.length&&!left.length&&daysTo(today,bdayNext(nx,today))<=14;
+  if(!todays.length&&!left.length&&!soon)return null;
+  const txt=todays.length?[h("b",{text:`오늘 ${todays.map(mb=>mb.name).join(", ")} 님 생일`}),left.length?` · 이번 달 ${left.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")}`:""]:
+    left.length?[h("b",{text:`${+mm}월 생일`})," ",left.map(mb=>`${mb.name} ${+bdayOf(mb).slice(3)}일`).join(", ")]:
+    [h("b",{text:"다가오는 생일"})," ",`${nx.name} ${bdayText(nx).replace(/(\d+)월\s*(\d+)일/,"$1.$2")}`];
   const pill=h("div",{class:"bd-pill"+(todays.length?" now":""),role:"status"},
     h("button",{type:"button",class:"bp-main","aria-label":"생일 모두 보기",onclick:allSheet},h("span",{class:"bd-mark"},icon("cake","ic s")),h("span",{class:"bp-t"},...txt)),
     h("button",{type:"button",class:"bp-x","aria-label":"생일 알림 끄기",onclick:()=>{store.set("gdn-bdpill-off",{m:ym,d:today});pill.remove();toast("다음 달이나, 누군가 생일인 날 다시 보여요",3200);}},icon("close","ic s")));
