@@ -502,6 +502,7 @@ footer.foot a{color:var(--ink2)}
 .verse figcaption{margin-top:10px;font-size:.85rem;color:var(--muted);letter-spacing:.08em}
 .footverse{word-break:keep-all;font-family:var(--font-display);color:var(--ink2);font-size:.95rem}
 .footverse span{font-family:var(--font-body);font-size:.78rem;color:var(--muted);margin-left:4px}
+.teambtn .tsub{font-size:.72rem;opacity:.75;line-height:1.3}
 .teampick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
 .teambtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;border:1px solid var(--line);border-top:5px solid var(--tc);border-radius:12px;background:var(--sheet);padding:18px 18px 16px;min-height:150px;transition:transform .15s,box-shadow .15s}
 .teambtn.curteam{opacity:.6;cursor:default;transform:none!important;box-shadow:none!important}
@@ -1214,9 +1215,11 @@ const JSPDF_URL="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.mi
 const PDFJS_URL="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 const PDFJS_WORKER="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const TEAMS=[{id:"worship",name:"중앙성서워십",en:"CENTRAL BIBLE WORSHIP",color:"#2f62d6"},{id:"shema",name:"쉐마",en:"SHEMA",color:"#0f8a84"},{id:"gideon",name:"기드온",en:"GIDEON MINISTRY",color:"#b07d1f"},{id:"kairos",name:"카이로스",en:"KAIROS",color:"#6a4fd1"}];
+/* 2026-12-10: CBWP는 쉐마 · 좋은만남의축제 · 기드온만 (기드온은 전용 앱이 메인, 여기는 백업 · 참고) · 뺀 팀 자료는 지우지 않고 이름만 남겨요 */
+const TEAMS=[{id:"shema",name:"쉐마",en:"SHEMA",color:"#0f8a84"},{id:"gideon",name:"기드온",en:"GIDEON MINISTRY",color:"#b07d1f",note:"기드온 전용 앱이 메인 · 여기는 백업 · 참고"}];
+const OLD_TEAMS=[{id:"worship",name:"중앙성서워십",color:"#2f62d6"},{id:"kairos",name:"카이로스",color:"#6a4fd1"}];
 /* 프로젝트: 해마다 여는 행사 찬양 (출결·멤버 없이 본문·콘티·PPT만). 어느 팀 비밀번호로든 들어가요 */
-const PROJECTS=[{id:"festival",name:"좋은만남의축제",en:"GOOD MEETING FESTIVAL",color:"#c2410c",wtype:"좋은만남의축제",note:"해마다 10월 · 본문 · 콘티 · PPT"}];
+const PROJECTS=[{id:"festival",name:"좋은만남의축제",en:"GOOD MEETING FESTIVAL",color:"#c2410c",wtype:"좋은만남의축제",note:"해마다 10월 · 콘티 · 악보 · PPT"}];
 const ALLT=[...TEAMS,...PROJECTS];const projOf=id=>PROJECTS.find(p=>p.id===id)||null;const isProject=()=>!!projOf(S.team);
 /* ===== 체험판 (?demo): 가상의 팀 · 콘티 · 멤버로 모든 화면을 둘러봐요. 실제 저장소에는 연결하지 않고, 고친 내용은 이 창에서만 (새로고침하면 처음으로) ===== */
 const DEMO=(()=>{try{return new URLSearchParams(location.search).has("demo")||location.hash==="#demo";}catch(e){return false;}})();
@@ -1289,7 +1292,7 @@ const CHURCH_YT="https://www.youtube.com/@중앙성서교회";
 const CHUNK=190000;
 const draftKey=()=>"cbwp-draft-"+(S.team||"none");
 const teamOf=d=>d.team||"gideon";
-const teamName=id=>(ALLT.find(t=>t.id===id)||{}).name||"";
+const teamName=id=>(ALLT.find(t=>t.id===id)||OLD_TEAMS.find(t=>t.id===id)||{}).name||"";
 const SECTIONS=[["opening","여는 찬양","고정된 시작 찬양 · 없으면 비워 두세요"],["before","예배 찬양","예배 시작 ~ 설교 전"],["special","특송","특송이 있을 때만 · 없으면 비워 두세요"],["after","설교 후 찬양","설교 후에 부를 곡 · 없으면 비워 두세요"]];
 const allItems=c=>[...(c.opening||[]),...(c.before||[]),...(c.special||[]),...(c.after||[])];
 /* hymn titles look like "제목 (찬송가 79장)" or "제목 (찬송가 79장, 팀이름 편곡)" */
@@ -1356,13 +1359,13 @@ function dateKeys(ds){const m=(ds||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)
 function parseD(s){const[y,m,d]=(s||"").split("-").map(Number);return y?new Date(y,m-1,d):null;}
 const WDAY=["주일","월","화","수","목","금","토"];
 /* 콘티 준비 단계: ② 예배 정보 · ③ 찬양은 같은 화면(write)의 두 칸 · PPT는 따로(꼭 하지 않아도 돼요) */
-const CSTEPS=[{k:"bible",l:"말씀"},{k:"write",wt:"info",l:"참여자"},{k:"write",wt:"songs",l:"찬양"},{k:"sheet",l:"악보"},{k:"share",l:"공유"}];
-const curWT=()=>S.wTab==="info"||!S.wTab?"info":"songs";
+const CSTEPS=[{k:"write",wt:"songs",l:"찬양"},{k:"sheet",l:"악보"},{k:"share",l:"공유"}];
+const curWT=()=>"songs";
 const stepNow=()=>{const i=CSTEPS.findIndex(x=>x.k===S.tab&&(!x.wt||x.wt===curWT()));return i<0?null:{no:i+1,...CSTEPS[i]};};
 const stepName=(tab,wt)=>{if(tab==="pptmake")return "PPT";const i=CSTEPS.findIndex(x=>x.k===tab&&(!x.wt||x.wt===(wt||"songs")));return i<0?"":`${circ(i+1)} ${CSTEPS[i].l}`;};
 function goStep(x){if(x.k==="write"){if(S.tab==="write"&&S.setWT){S.setWT(x.wt);return;}S.wTab=x.wt;goTab("write");return;}goTab(x.k);}
-const stepNavOn=()=>!S.solo&&!S.mainView&&!!S.team&&!isLite()&&S.canWrite&&isWriter()&&["bible","write","sheet","share","pptmake"].includes(S.tab)&&!document.body.classList.contains("vwflow");
-function stepDone(c){c=c||{};const r=readyOf(c);return[!!(c.passage||"").trim(),!!c.date&&hasPeople(c.roster),!!S.curId&&r.its.length>0,r.its.length>0&&r.score[0]===r.score[1],isLocked(c)];}
+const stepNavOn=()=>!S.solo&&!S.mainView&&!!S.team&&!isLite()&&S.canWrite&&isWriter()&&["write","sheet","share","pptmake"].includes(S.tab)&&!document.body.classList.contains("vwflow");
+function stepDone(c){c=c||{};const r=readyOf(c);return[!!S.curId&&r.its.length>0,r.its.length>0&&r.score[0]===r.score[1],isLocked(c)];}
 function drawStepNav(){let bar=document.getElementById("stepNav");document.body.classList.remove("stepnav");if(!stepNavOn()){if(bar)bar.remove();document.getElementById("stepFoot")?.remove();document.body.classList.remove("has-stepnav");return;}
   const m=$("#main");if(!bar||!m.contains(bar)){if(bar)bar.remove();bar=h("div",{id:"stepNav",class:"stepnav",role:"navigation","aria-label":"콘티 준비 진행"});const ct=m.querySelector(".ctabs.cmake");if(ct)ct.after(bar);else{const f=[...m.children].find(e=>!e.matches(".demoban,.banner"));f?f.before(bar):m.append(bar);}}
   document.body.classList.add("has-stepnav");bar.style.top=((document.querySelector("header.top")||{}).offsetHeight||0)+"px";
@@ -1542,7 +1545,7 @@ function lockCtl(editable){return isLocked(S.cur)?h("span",{class:"row",style:"g
 function shareCue(c,out){return h("div",{class:"sheet sharecue"},h("div",{class:"row",style:"gap:10px;align-items:center;flex-wrap:wrap"},h("span",{class:"stbadge final",text:"🔒 확정됨"}),
   h("span",{class:"hint",text:"연습 영상 · 재생목록 · 최종 공지는 「공유」 단계에서 해요."}),h("span",{class:"spacer"}),
   out?h("button",{type:"button",class:"btn",text:"콘티 출력",onclick:()=>outputModal(S.cur)}):null,canUnlock()?h("button",{type:"button",class:"btn",text:"확정 풀기",onclick:unlockConti}):null,
-  h("button",{type:"button",class:"btn primary",text:"⑤ 공유로 →",onclick:()=>setTab("share")})));}
+  h("button",{type:"button",class:"btn primary",text:"③ 공유로 →",onclick:()=>setTab("share")})));}
 function lockBanner(){if(!isLocked(S.cur))return null;return h("div",{class:"banner lockban"},h("b",{text:"🔒 확정된 콘티 · 열람 전용 "}),
   S.cur.finalAt?h("span",{class:"hint",text:`확정 ${fmtStamp(S.cur.finalAt)} `}):null,"보기 · 출력 · 공지 · PPT는 그대로 할 수 있어요.",canUnlock()?h("button",{type:"button",class:"btn sm",style:"margin-left:8px",text:"확정 풀기",onclick:unlockConti}):null);}
 
@@ -1636,6 +1639,8 @@ async function attachYt(song,yid){if(!yid||(song.yt||[]).includes(yid)||!S.db||s
 
 /* ---------- tabs ---------- */
 const NAVG={home:[["home","홈"]],conti:[["bible","말씀"],["write","콘티"],["sheet","악보"],["share","공유"],["pptmake","PPT"],["list","콘티 목록"]],songs:[["songs","찬양"],["ppt","가사"]],team:[["lineup","편성"],["members","멤버"],["attend","출결"],["stats","결산"],["bylaws","회칙"]],me:[["me","나"]]};
+/* 2026-12-10 단순화: CBWP는 「과거 콘티 보기 · 콘티 만들기 · 악보 만들기」만 · 말씀(본문 · 묵상) · 참여자 · 편성 · 출결 · 결산 · 회칙은 뺐어요 (자료는 그대로) */
+const GONE_TABS=["bible","lineup","attend","stats","bylaws"];
 const groupOf=t=>Object.keys(NAVG).find(g=>NAVG[g].some(([k])=>k===t))||"home";
 const PROJ_G=["home","conti","songs","team","me"];const PROJ_TEAM=["members"];
 /* 역할: admin(관리자) · lead(리더 비밀번호) · writer(인도자·리더·작성자) · clerk(서기) · member(팀원)
@@ -1644,15 +1649,15 @@ const PROJ_G=["home","conti","songs","team","me"];const PROJ_TEAM=["members"];
 function role(){const r=role0();const k="cbwp-role-"+(S.team||"");try{if(S.ready&&!S.dbFailed&&typeof RR!=="undefined"&&RR.memTeam===S.team){if(localStorage.getItem(k)!==r)localStorage.setItem(k,r);return r;}const c=localStorage.getItem(k);if(c&&r==="member"&&!S.memberOnly)return c;}catch(e){}return r;}
 function role0(){if(!window.CBWP)return"admin";if(S.isOwner||window.CBWP.isAdmin())return"admin";if(S.memberOnly)return"member";if(canLead())return"lead";if(isWriter())return"writer";
   const me=normName(myName());const mb=me&&S.members.find(x=>normName(x.name)===me);if(mb&&mb.role==="서기")return"clerk";return"member";}
-const ROLE_TABS={member:{home:1,me:1},clerk:{home:1,team:["members","lineup","attend","stats","bylaws"],me:1}};
+const ROLE_TABS={member:{home:1,conti:["list"],me:1},clerk:{home:1,conti:["list"],team:["members"],me:1}};
 /* 팀마다 끈 메뉴 (관리자가 개발자 모드 「🧩 메뉴 켜고 끄기」에서 정해요) · 정하지 않았으면 출결은 기드온만 */
 /* 메뉴 속 작은 칸(수습 기록 등)도 함께 켜고 꺼요 · 이런 칸은 기드온 말고는 처음에 꺼져 있어요 (켜면 onTabs에 남아요) */
 const TOGGLE_EXTRA=[{g:"team",k:"probation",lb:"멤버 › 수습 기록"}];
-const TOGGLE_TABS=Object.entries(NAVG).flatMap(([g,l])=>l.filter(([k])=>!["home","me","write"].includes(k)).map(([k,lb])=>({g,k,lb}))).concat(TOGGLE_EXTRA);
+const TOGGLE_TABS=Object.entries(NAVG).flatMap(([g,l])=>l.filter(([k])=>!["home","me","write",...GONE_TABS].includes(k)).map(([k,lb])=>({g,k,lb}))).concat(TOGGLE_EXTRA);
 function offTabsOf(t){const c=(S.teamCfgs||{})[t]||{};const base=Array.isArray(c.offTabs)?c.offTabs.slice():(t==="gideon"||DEMO?[]:["attend"]);
   if(t!=="gideon"&&!DEMO)for(const{k}of TOGGLE_EXTRA)if(!base.includes(k)&&!(c.onTabs||[]).includes(k))base.push(k);return base;}
 const partOn=k=>!(S.team&&offTabsOf(S.team).includes(k));
-function tabAllowed(g,k){if(S.team&&!isProject()&&offTabsOf(S.team).includes(k))return false;if(isLite()){const la=LITE_TABS[g];if(!la||la!==1&&!la.includes(k))return false;}const r=ROLE_TABS[role()];if(isProject()){if(!PROJ_G.includes(g))return false;if(g==="team"&&!PROJ_TEAM.includes(k))return false;}
+function tabAllowed(g,k){if(GONE_TABS.includes(k))return false;if(S.team&&!isProject()&&offTabsOf(S.team).includes(k))return false;if(isLite()){const la=LITE_TABS[g];if(!la||la!==1&&!la.includes(k))return false;}const r=ROLE_TABS[role()];if(isProject()){if(!PROJ_G.includes(g))return false;if(g==="team"&&!PROJ_TEAM.includes(k))return false;}
   if(!r)return true;const a=r[g];if(!a)return false;return a===1||a.includes(k);}
 /* ===== 휴대폰 보기 모드 =====
    휴대폰은 「보는 앱」(이번 주 · 콘티 보기 · 찬양 · 일정 · 출결 · 공지 · 전광판), PC · 태블릿은 「만드는 앱」.
@@ -1660,9 +1665,9 @@ function tabAllowed(g,k){if(S.team&&!isProject()&&offTabsOf(S.team).includes(k))
 const isPhone=()=>{const sw=Math.min(screen.width||9999,screen.height||9999);return sw<600||Math.min(window.innerWidth,window.innerHeight)<480&&matchMedia("(pointer:coarse)").matches;};
 const pcPref=()=>{try{return localStorage.getItem("cbwp-pc")==="1";}catch(e){return false;}};
 const isLite=()=>isPhone()&&!pcPref();
-const LITE_TABS={home:1,conti:["list"],songs:["songs"],team:["attend"],me:1};
+const LITE_TABS={home:1,conti:["list"],songs:["songs"],me:1};
 function setPcMode(on){try{localStorage.setItem("cbwp-pc",on?"1":"0");}catch(e){}document.body.classList.toggle("lite",isLite());
-  if(isLite()&&!["home","list","songs","attend","me"].includes(S.tab))S.tab="home";render();window.scrollTo(0,0);
+  if(isLite()&&!["home","list","songs","me"].includes(S.tab))S.tab="home";render();window.scrollTo(0,0);
   toast(on?"모든 기능을 쓰는 화면으로 바꿨어요":"간단한 화면으로 바꿨어요",2500);}
 /* 「한눈에」(대시보드)는 세부 항목이 아니라 메뉴 자체예요 — 메뉴 이름을 누르면 나와요 */
 const DASH={};/* 「한눈에」는 없앴어요: 콘티 한눈에 → 홈, 라이브러리 → 검색 위 요약 한 줄, 우리 팀 → 편성 맨 위 「확인할 일」 */const isDashTab=k=>/^[clt]dash$/.test(k);
@@ -1725,6 +1730,7 @@ function subTabs(){const g=groupOf(S.tab);const subs=subsOf(g);if(subs.length<2)
 $("#homeLink").addEventListener("click",e=>{e.preventDefault();if(S.solo)return soloEnd();if(S.team){S.mainView=true;render();}window.scrollTo({top:0});});
 /* 「일정」은 홈에 합쳤어요: 예전 「일정」으로 가는 길은 홈의 달력을 펼쳐서 보여 줘요 */
 function setTab(t){if(S.solo&&soloHasWork()&&!S._soloOk){askConfirm("악보 한 곡 나가기",[h("p",{text:"나가면 여기서 한 작업(악보 · 진행 순서 · 가사)이 모두 사라져요. 라이브러리는 그대로예요."})],"나가기",()=>{S._soloOk=true;setTab(t);S._soloOk=false;});return;}
+  if(t==="bible"){t="write";S.wTab="songs";}else if(GONE_TABS.includes(t))t=t==="lineup"?"members":"home";
   S.mainView=false;if(S.solo){if(S._realDb){S.db=S._realDb;S._realDb=null;}S.solo=null;}if(t==="cal"){t="home";S.homeCal=true;}S.tab=t;render();window.scrollTo({top:0});if(S.homeCal&&t==="home")setTimeout(()=>{const c=document.querySelector("#homeCal");if(c&&arguments[0]==="cal")c.scrollIntoView({block:"start",behavior:"smooth"});},60);}
 /* who writes contis: admin, team leader password, a member marked 리더 or 인도자 (by the name given on this device), or someone who already wrote one */
 function isWriter(){if(!S.canWrite||S.memberOnly)return false;if(!window.CBWP||isProject())return true;if(window.CBWP.isAdmin()||canLead())return true;
@@ -1791,7 +1797,7 @@ function headCtx(){if(S.solo||S.mainView||!S.team||isProject()&&false||!(S.canWr
     return h("button",{type:"button",class:"hctx hback",title:"쓰던 콘티로 돌아가요",onclick:()=>goTab(t)},h("span",{class:"hint",text:"쓰던 콘티"}),h("b",{text:lab}),h("span",{class:"hb-go",text:"돌아가기 →"}));}
   const r=readyOf(c);
   return h("span",{class:"hctx"},h("span",{class:"hc-sep","aria-hidden":"true"}),h("b",{text:lab}),S.curId?stBadge(c):h("span",{class:"stbadge draft",text:"저장 전"}),h("span",{class:"hc-st",id:"saveStatusH"}),
-    h("button",{type:"button",class:"hready "+(r.miss.length?"warn":"ok"),title:S.curId?"⑤ 공유에서 준비 상태 보기":"",onclick:()=>{if(S.curId&&S.tab!=="share")setTab("share");}},r.miss.length?`꼭 필요한 것 ${r.miss.length}개 남음`:"꼭 필요한 것 ✓"));}
+    h("button",{type:"button",class:"hready "+(r.miss.length?"warn":"ok"),title:S.curId?"③ 공유에서 준비 상태 보기":"",onclick:()=>{if(S.curId&&S.tab!=="share")setTab("share");}},r.miss.length?`꼭 필요한 것 ${r.miss.length}개 남음`:"꼭 필요한 것 ✓"));}
 function drawChrome(){const nm=$("#teamName");nm.replaceChildren();
   
   const tc=(ALLT.find(t=>t.id===S.team)||{}).color;const rs=document.documentElement.style;
@@ -1858,16 +1864,16 @@ function installHelp(){if(IN_KAKAO)return openOutside();if(installEvt){installEv
     h("p",{class:"hint",text:"홈 화면에 「워십플래너」 아이콘이 생겨요. 누르면 앱처럼 바로 열려요."})),[h("button",{class:"btn primary",text:"확인",onclick:()=>md.close()})]);}
 function renderTeamPick(m){if(S.team&&S.mainView)m.append(h("div",{class:"banner mainback"},h("span",{class:"hint",text:"지금 팀"}),h("b",{text:teamName(S.team)}),h("span",{class:"spacer"}),h("button",{type:"button",class:"btn primary sm",text:`${teamName(S.team)}(으)로 돌아가기 →`,onclick:()=>{S.mainView=false;render();window.scrollTo(0,0);}})));
   m.append(h("figure",{class:"verse"},h("blockquote",{text:VERSE[0]}),h("figcaption",{text:VERSE[1]})));
-  m.append(h("div",{class:"sheet"},h("h2",{},"어느 찬양팀에서 쓰시나요?",h("span",{class:"sub",text:window.CBWP?"팀 비밀번호를 넣으면 그 팀의 콘티 · 멤버 · 결산이 열려요.":"팀을 고르면 그 팀의 콘티 · 멤버 · 결산만 보여요. 곡과 악보는 교회 전체가 함께 써요."})),
+  m.append(h("div",{class:"sheet"},h("h2",{},"어느 찬양팀에서 쓰시나요?",h("span",{class:"sub",text:window.CBWP?"팀 비밀번호를 넣으면 그 팀의 콘티가 열려요.":"팀을 고르면 그 팀의 콘티만 보여요. 곡과 악보는 교회 전체가 함께 써요."})),
   h("div",{class:"teampick"},TEAMS.map(t=>{const n=S.allContis.filter(c=>teamOf(c)===t.id).length;
     const i=TEAMS.indexOf(t)+1;
     return h("button",{type:"button",class:"teambtn",style:`--tc:${t.color}`,onclick:()=>pickTeam(t.id)},h("span",{class:"tno",text:String(i).padStart(2,"0")}),
-      h("span",{class:"tnote","aria-hidden":"true",text:"♪"}),h("b",{text:t.name}),h("small",{text:t.en}),h("span",{text:window.CBWP?(canIn(t.id)?"들어가기 →":"🔒 비밀번호로 들어가기"):(S.ready&&!S.dbFailed?`저장된 콘티 ${n}개`:"들어가기")}));}))));
+      h("span",{class:"tnote","aria-hidden":"true",text:"♪"}),h("b",{text:t.name}),h("small",{text:t.en}),t.note?h("small",{class:"tsub",text:t.note}):null,h("span",{text:window.CBWP?(canIn(t.id)?"들어가기 →":"🔒 비밀번호로 들어가기"):(S.ready&&!S.dbFailed?`저장된 콘티 ${n}개`:"들어가기")}));}))));
   const soloCard=h("div",{class:"sheet solocard"},h("h2",{},"악보 한 곡",h("span",{class:"sub",text:"특송처럼 딱 한 곡만"})),
     h("p",{class:"hint",style:"margin:0 0 12px",text:"악보 하나를 골라 진행 순서를 짜고, PDF · PPT로 바로 받아요. 팀 · 콘티를 거치지 않아요. 여기서 고친 건 이 곡에만 남고 라이브러리는 바뀌지 않아요."}),
     h("button",{type:"button",class:"btn primary",text:"악보 한 곡 시작 →",onclick:soloStart}),
     h("p",{class:"hint",style:"margin:8px 0 0;font-size:.8rem",text:"팀 비밀번호로 들어와 있으면 라이브러리에서 곡을 골라요. 아니면 악보 파일을 올려요."}));
-  const projSheet=!PROJECTS.length?null:(h("div",{class:"sheet"},h("h2",{},"프로젝트",h("span",{class:"sub",text:"행사 찬양을 준비해요 · 본문 · 콘티 · PPT만 간단히"})),
+  const projSheet=!PROJECTS.length?null:(h("div",{class:"sheet"},h("h2",{},"프로젝트",h("span",{class:"sub",text:"행사 찬양을 준비해요 · 콘티 · 악보 · PPT만 간단히"})),
     h("div",{class:"teampick"},PROJECTS.map(t=>h("button",{type:"button",class:"teambtn proj",style:`--tc:${t.color}`,onclick:()=>pickTeam(t.id)},h("span",{class:"tno",text:"P"}),
       h("span",{class:"tnote","aria-hidden":"true",text:"✦"}),h("b",{text:t.name}),h("small",{text:t.note}),h("span",{text:window.CBWP&&!canIn(t.id)?"🔒 팀 비밀번호로 들어가기":"들어가기 →"}))))));
   m.append(h("div",{class:"mainrow"+(projSheet?"":" one")},projSheet,soloCard));
@@ -1876,7 +1882,7 @@ function renderTeamPick(m){if(S.team&&S.mainView)m.append(h("div",{class:"banner
       h("div",{class:"rolepick"},
         h("div",{class:"rolecard"},h("b",{text:"🎤 찬양 인도자 · 리더"}),h("p",{class:"hint",text:"콘티를 만들고 악보 · PPT를 준비하는 과정을 알아봐요."}),
           h("div",{class:"row",style:"gap:8px;align-items:stretch"},h("a",{class:"btn",style:big,href:"?demo=1&tour=leader",text:"빠르게 둘러보기"}),h("a",{class:"btn primary",style:big,href:"?demo=1&tour=practiceConti",text:"첫 콘티 직접 만들기"}))),
-        h("div",{class:"rolecard"},h("b",{text:"🎸 싱어 · 악기팀"}),h("p",{class:"hint",text:"이번 주 섬김, 악보, 연습 일정, 참여 응답을 알아봐요."}),
+        h("div",{class:"rolecard"},h("b",{text:"🎸 싱어 · 악기팀"}),h("p",{class:"hint",text:"콘티와 악보를 보는 법을 알아봐요."}),
           h("div",{class:"row",style:"gap:8px;align-items:stretch"},h("a",{class:"btn primary",style:big,href:"?demo=1&tour=member",text:"둘러보기"})))),
       h("p",{style:"text-align:center;margin:10px 0 0"},h("a",{class:"hint",href:"?demo=1",text:"그냥 자유롭게 둘러보기 →"}))));}}
 /* =========================================================
@@ -2040,49 +2046,37 @@ const byH2=t=>()=>[...document.querySelectorAll("#main .sheet")].find(x=>{const 
 const byBtn=t=>()=>[...document.querySelectorAll("#main button,#main a.btn")].find(b=>b.textContent.includes(t));
 const TOURS={
   leader:{name:"인도자 튜토리얼",then:["practiceConti","✍️ 네, 콘티 짜는 연습 해 볼게요","이제 직접 콘티를 짜 볼까요? 방금 본 순서대로, 하나씩 눌러 보며 연습해요."],steps:[
-    {tab:"home",t:"화면 아래 메뉴부터 볼까요?",x:"밝게 보이는 화면 맨 아래(PC는 왼쪽)가 앱의 큰 메뉴예요. 홈 · 콘티 · 라이브러리 · 우리 팀 · 나, 다섯 개가 있어요. 메뉴마다 먼저 전체를 소개하고, 그 안의 칸을 하나씩 보여 드릴게요.",sel:()=>document.body.classList.contains("sidenav")?document.getElementById("sideNav"):document.querySelector(".bnav")},
-    {tab:"home",t:"[홈] 이번 주 예배",x:"인도자 홈은 이번 주 예배 하나를 크게 보여 줘요. 준비 상태는 한 가지 규칙으로 봐요. 초록 · 주황은 꼭 필요한 것(곡 · Key · 악보 · 가사), 회색은 참고만 하는 것(진행 순서 · 편성)이에요. 「지금 할 일」에서 바로 넣고, 「이어서 준비하기」로 하던 곳부터 이어 가요.",sel:()=>document.querySelector("#main .hero")||[...document.querySelectorAll("#main .sheet")].filter(x=>!x.parentElement.closest("#main .sheet"))},
-    {tab:"home",t:"[홈] 나의 섬김",x:"내가 들어간 다가오는 콘티와 맡은 자리가 나와요. 「콘티 · 악보 보기」로 곡 순서와 악보를 보고, 「🎼 연습 모드」로 곡마다 한 화면씩 넘기며 연습해요. 연습 중에 인도자가 연습 모드에서 진행 순서를 바꾸면, 함께 보고 있는 팀원 모두의 화면에 바로 바뀌어요.",sel:()=>document.querySelector("#main .sheet.myserve")},
-    {tab:"home",t:"[홈] 참여 응답",x:"다가오는 주일과 연습마다 「참여 가능」 · 「어려워요」를 눌러 알려요. 인도자 · 리더는 팀원들의 응답을 보고 편성을 짜요.",sel:byH2("참여 응답")},
-    {tab:"home",t:"[홈] 앞으로 2주 일정",x:"앞으로 2주 동안의 예배 · 연습 · 모임이 날짜순으로 나와요. 「+ 일정」으로 바로 넣고, 「달력 보기」로 한 달을 한눈에 봐요.",sel:()=>byH2("앞으로 2주 일정")()||byH2("다가오는 일정")()},
-    {tab:"bible",t:"[콘티] 다섯 단계",x:"콘티 메뉴를 누르면 콘티 목록이 나와요. 콘티를 열면 위에 다섯 단계가 보여요: ① 말씀 → ② 참여자 → ③ 찬양 → ④ 악보 → ⑤ 공유. 위 진행 막대는 어디서나 보이고, 단계를 다 하면 화면 아래 「다음」을 눌러 넘어가요. 끝에 따로 붙은 「PPT」는 필요할 때만 해요. 끝낸 단계에는 ✓가 붙어요. 차례로 따라가면 준비가 끝나요. 「‹ 목록」을 누르면 콘티 목록으로 돌아가요.",sel:()=>document.getElementById("stepNav")||document.querySelector("#main .ctabs")||document.querySelector("#main .subtabs")},
-    {tab:"bible",t:"[콘티] ① 말씀",x:"설교 본문을 넣고 「말씀 펼치기」로 본문을 읽어요. 밑줄 친 낱말을 누르면 뜻이 떠요. 묵상 메모는 나중에 송리스트 공지에 함께 들어가요.",sel:()=>document.querySelector("#main .ctabs+.sheet")||document.querySelector("#main .sheet")},
-    {tab:"write",wt:"info",t:"[콘티] ② 참여자",x:"날짜 · 예배 · 본문 · 설교는 ① 말씀에서 넣어요. 여기서는 이번 주 함께할 사람을 정해요. 「참여자」에서 자리마다 + 를 눌러 사람을 고르거나, 「불러오기」로 편성표나 저장해 둔 편성(편성 A · B)을 한 번에 채워요.",sel:()=>document.querySelector("#rosterBox")},
-    {tab:"write",wt:"songs",t:"[콘티] ③ 찬양",x:"「찬양」 탭에서 여는 찬양 · 예배 찬양 · 특송 · 설교 후 찬양을 채워요. 빈 칸을 누르면 곡 찾기로 가요. 곡마다 키(Key) · 악보 · 메모를 정하고, ⠿를 잡고 끌어 순서를 바꿔요.",sel:()=>document.querySelector("#list-before")},
-    {tab:"write",wt:"songs",t:"[콘티] 저장",x:"다 쓰면 「저장」을 눌러요. 처음 한 번 저장하면 그다음부터는 저절로 저장돼요. 확정 · 공지 · 연습 일정은 ⑤ 공유 단계에 모았어요.",sel:()=>document.querySelector("#saveBtn")&&document.querySelector("#saveBtn").closest(".sheet")},
-    {tab:"sheet",t:"[콘티] ④ 악보",x:"곡마다 악보를 눌러 열면 맨 위 「진행 순서」 단추(Intro · V1 · C · × 2 …)로 순서를 넣고, 악보 맨 위에 한 줄로 찍을 수 있어요. 「🖌 악보 고치기」로 지우개 · 펜 · 글자로 악보를 직접 고치고(원본은 남아요), 「🧩 자유롭게 편집」으로 쪽을 자르고 붙여요. 마지막에 「콘티 출력」으로 팀원에게 줄 악보 묶음을 만들어요.",sel:()=>document.querySelector("#main .sheet")},
-    {tab:"share",t:"[콘티] ⑤ 공유",x:"확정 · 팀에 알리기 · 참여 응답 · 연습 일정이 한 화면에 모여 있어요. 「콘티 확정하기」를 누르면 팀원 화면에 「최종」으로 보이고, 연습 영상 · 재생목록 · 최종 송리스트 공지가 열려요. 누가 응답했는지도 여기서 바로 봐요.",sel:()=>document.querySelector("#main .stepcard")||document.querySelector("#main .sheet")},
+    {tab:"home",t:"화면 아래 메뉴부터 볼까요?",x:"밝게 보이는 화면 맨 아래(PC는 왼쪽)가 앱의 큰 메뉴예요. 홈 · 콘티 · 라이브러리 · 우리 팀 · 나가 있어요. 메뉴마다 먼저 전체를 소개하고, 그 안의 칸을 하나씩 보여 드릴게요.",sel:()=>document.body.classList.contains("sidenav")?document.getElementById("sideNav"):document.querySelector(".bnav")},
+    {tab:"home",t:"[홈] 다가오는 콘티",x:"홈에는 다가오는 콘티 두 개와 지난 콘티가 나와요. 「＋ 새 콘티」로 바로 콘티를 시작하고, 지난 콘티를 누르면 곡 · 악보를 다시 봐요.",sel:()=>document.querySelector("#main .hero")||[...document.querySelectorAll("#main .sheet")].filter(x=>!x.parentElement.closest("#main .sheet"))},
+    {tab:"write",wt:"songs",t:"[콘티] 세 단계",x:"콘티 메뉴를 누르면 콘티 목록이 나와요. 콘티를 열면 위에 세 단계가 보여요: ① 찬양 → ② 악보 → ③ 공유 (PPT는 필요할 때만). 위 진행 막대는 어디서나 보이고, 단계를 다 하면 화면 아래 「다음」을 눌러 넘어가요. 끝에 따로 붙은 「PPT」는 필요할 때만 해요. 끝낸 단계에는 ✓가 붙어요. 차례로 따라가면 준비가 끝나요. 「‹ 목록」을 누르면 콘티 목록으로 돌아가요.",sel:()=>document.getElementById("stepNav")||document.querySelector("#main .ctabs")||document.querySelector("#main .subtabs")},
+    {tab:"write",wt:"songs",t:"[콘티] ① 찬양",x:"맨 위에서 날짜 · 예배를 정하고, 여는 찬양 · 예배 찬양 · 특송 · 설교 후 찬양을 채워요. 빈 칸을 누르면 곡 찾기로 가요. 곡마다 키(Key) · 악보 · 메모를 정하고, ⠿를 잡고 끌어 순서를 바꿔요.",sel:()=>document.querySelector("#list-before")},
+    {tab:"write",wt:"songs",t:"[콘티] 저장",x:"다 쓰면 「저장」을 눌러요. 처음 한 번 저장하면 그다음부터는 저절로 저장돼요. 확정 · 공지는 ③ 공유 단계에 모았어요.",sel:()=>document.querySelector("#saveBtn")&&document.querySelector("#saveBtn").closest(".sheet")},
+    {tab:"sheet",t:"[콘티] ② 악보",x:"곡마다 악보를 눌러 열면 맨 위 「진행 순서」 단추(Intro · V1 · C · × 2 …)로 순서를 넣고, 악보 맨 위에 한 줄로 찍을 수 있어요. 「🖌 악보 고치기」로 지우개 · 펜 · 글자로 악보를 직접 고치고(원본은 남아요), 「🧩 자유롭게 편집」으로 쪽을 자르고 붙여요. 마지막에 「콘티 출력」으로 팀원에게 줄 악보 묶음을 만들어요.",sel:()=>document.querySelector("#main .sheet")},
+    {tab:"share",t:"[콘티] ③ 공유",x:"확정 · 팀에 알리기 · 참여 응답 · 연습 일정이 한 화면에 모여 있어요. 「콘티 확정하기」를 누르면 팀원 화면에 「최종」으로 보이고, 연습 영상 · 재생목록 · 최종 송리스트 공지가 열려요. 누가 응답했는지도 여기서 바로 봐요.",sel:()=>document.querySelector("#main .stepcard")||document.querySelector("#main .sheet")},
     {tab:"pptmake",t:"[콘티] PPT",x:"콘티의 곡 가사로 예배 가사 PPT를 만들어요. 템플릿을 고르면 우리 교회 PPT 모양 그대로 나와요. 미리 보고 「PPT 받기」를 누르면 끝이에요.",sel:()=>document.querySelector("#main .sheet")},
     {tab:"list",t:"[콘티] 콘티 목록",x:"저장해 둔 콘티가 날짜순으로 모여 있어요. 예전 콘티를 열어 악보 · 공지를 다시 보거나, 「불러오기」로 이어서 고칠 수 있어요.",sel:()=>document.querySelector("#main .sheet")},
     {tab:"songs",t:"[라이브러리] 찬양 · 가사",x:"라이브러리는 교회 전체가 함께 쓰는 곳이에요. 「찬양」은 곡 자체와 악보를, 「가사」는 화면에 띄울 가사와 PPT 템플릿을 모아 둬요. 곡 목록은 두 곳이 같아요.",sel:()=>document.querySelector("#main .subtabs")},
     {tab:"songs",t:"[라이브러리] 찾기",x:"맨 위 한 줄에 곡 수 · 악보 없음 · 가사 없음이 나오고, 누르면 그 곡만 보여요. 곡이 한 줄씩 나와요. 찾고 → 누르면 「＋ 지금 콘티에 넣기 · 🎼 악보 보기 · 📝 가사 · ✏️ 곡 정보 고치기」가 펼쳐져요. 악보 보기에서 「🖌 악보 고치기」로 손글씨를 지우거나 코드를 고칠 수 있어요. 한 번 넣어 두면 다음 콘티부터 그대로 불러와요.",sel:()=>document.querySelector("#song-q")},
     {tab:"ppt",t:"[라이브러리] 가사",x:"예배 PPT를 올려 템플릿으로 만들고, 곡마다 가사 PPT를 넣어 둬요. 가사만 있어도 템플릿에 맞춰 PPT를 만들 수 있어요.",sel:()=>document.querySelector("#main .sheet")},
-    {tab:"members",t:"[우리 팀] 둘러보기",x:"우리 팀 메뉴는 콘티와 따로, 팀을 꾸리는 곳이에요. 멤버 · 편성 · 출결 · 결산 · 회칙이 있어요. 일정 달력은 홈에 있어요.",sel:()=>document.querySelector("#main .subtabs")},
-    {tab:"members",t:"[우리 팀] 멤버 · 편성",x:"「멤버」에서 팀원 이름 · 맡는 자리 · 회원 구분을 관리해요. 「편성」에서는 주일마다 누가 어느 자리를 맡을지 미리 짜 두고, 팀원들이 남긴 「참여 가능 · 어려워요」 응답을 보며 정해요. 편성 맨 위 「확인할 일」에 응답 전 · 어려워요가 모여요. 여기서 짠 편성은 콘티 작성의 「참여자 → 불러오기」로 그대로 들어가요.",sel:()=>document.querySelector("#main .subtabs")},
-    {tab:"stats",t:"[우리 팀] 출결 · 결산 · 회칙",x:"「출결」에서 연습 · 주일 출석을 체크하면, 「결산」이 한 해 동안 누가 몇 번 섬겼는지, 어떤 곡을 많이 불렀는지 모아 줘요. 「회칙」에는 팀 규칙을 적어 둬요.",sel:()=>document.querySelector("#main .subtabs")},
+    {tab:"members",t:"[우리 팀] 멤버",x:"팀원 이름 · 맡는 자리를 관리해요.",sel:()=>document.querySelector("#main .sheet")},
     {tab:"me",t:"[나]",x:"내 이름 · 사진 · 맡는 자리를 정하고, 「다른 기기 연결」로 휴대폰 · 태블릿 · 컴퓨터를 함께 써요. 이제 체험판에서 마음껏 눌러 보세요!",sel:()=>document.querySelector("#main .sheet")}]},
   /* ===== 실습: 직접 해 보며 익혀요 (done()이 참이 되면 칭찬하고 다음으로) ===== */
   /* ===== A. 첫 콘티 만들기 (실습) ===== */
   practiceConti:{name:"첫 콘티 만들기",practice:true,then:[["practiceSheet","🎼 악보 꾸미기 해 볼래요"],["practicePpt","🖥 PPT 만들기 해 볼래요"],["","그냥 둘러볼게요"]],thenMsg:"첫 콘티를 완성했어요! 다음엔 무엇을 해 볼까요?",steps:[
     {go:"write",t:"첫 콘티를 만들어 봐요",x:"직접 눌러 보며 콘티 하나를 처음부터 확정 · 공지까지 만들어 봐요. 체험판이라 무엇을 눌러도 괜찮아요. 「시작 →」을 누르세요."},
-    {t:"① 새 콘티 열기",x:"위쪽 「＋ 새로 작성하기」를 눌러 보세요.",sel:byBtn("새로 작성하기"),done:()=>!S.curId&&!((S.cur||{}).before||[]).length,ok:"빈 콘티가 열렸어요. 다음엔 본문을 써 볼 거예요."},
-    {pre:()=>{if(S.tab!=="bible")setTab("bible");},t:"② 본문 쓰기",x:"① 말씀 단계예요. 본문 칸에 설교 본문을 써 보세요. (예: 요한복음 15:1-8)",sel:()=>$("#kk-passage"),done:()=>/\d/.test((S.cur||{}).passage||""),ok:"본문이 들어갔어요. 다음엔 설교 제목을 써 볼 거예요."},
-    {t:"③ 설교 제목 쓰기",x:"설교 제목 칸에 제목을 써 보세요. (예: 참포도나무)",sel:()=>$("#kk-title"),done:()=>!!((S.cur||{}).sermonTitle||"").trim(),ok:"설교 제목도 들어갔어요. 다음엔 참여자를 불러올 거예요."},
-    {pre:()=>{if(S.tab!=="write"||S.wTab!=="info"){S.wTab="info";setTab("write");}},base:()=>((S.cur||{}).roster||[]).reduce((n,r)=>n+(r.people||[]).length,0),t:"④ 참여자 불러오기",x:"② 참여자 단계예요. 「참여자」 오른쪽 「불러오기」를 누르고 「편성 A」를 골라 보세요.",
-      sel:()=>{const b=$("#rosterBox");return b&&b.closest(".sheet");},done:st=>((S.cur||{}).roster||[]).reduce((n,r)=>n+(r.people||[]).length,0)>st.b0,ok:"참여자가 채워졌어요. 다음엔 「찬양」 탭으로 갈 거예요."},
-    {t:"⑤ ③ 찬양으로",x:"위 진행 막대에서 「③ 찬양」을 누르거나, 화면 아래 「다음: ③ 찬양 →」을 눌러 보세요.",sel:()=>document.querySelector('.stepnav .sn-seg[data-wt="songs"]')||document.querySelector('.csteps .cs-wt'),done:()=>S.wTab==="songs",ok:"다음엔 곡을 넣어 볼 거예요."},
-    {t:"⑥ 곡 3곡 넣기",x:"「최근 부른 곡」의 + 를 눌러 예배 찬양에 3곡을 넣어 보세요. 곡 이름으로 찾아도 돼요.",sel:()=>[$("#list-before"),document.querySelector(".wb-lib")].filter(Boolean),done:()=>((S.cur||{}).before||[]).length>=3,ok:"3곡이 들어갔어요. 다음엔 키(Key)를 바꿔 볼 거예요."},
-    {base:()=>((((S.cur||{}).before||[])[0]||{}).key||"").trim(),t:"⑦ 키(Key) 바꾸기",x:"Key 칸에는 이번에 실제로 부를 키, 곧 악보에 나가는 키를 적어요. 처음엔 라이브러리의 기본 키가 들어와 있어요. 첫 곡을 한 키 낮춰 보세요. (예: G → F)",
+    {t:"① 새 콘티 열기",x:"위쪽 「＋ 새로 작성하기」를 눌러 보세요.",sel:byBtn("새로 작성하기"),done:()=>!S.curId&&!((S.cur||{}).before||[]).length,ok:"빈 콘티가 열렸어요. 다음엔 곡을 넣어 볼 거예요."},
+    {t:"② 곡 3곡 넣기",x:"「최근 부른 곡」의 + 를 눌러 예배 찬양에 3곡을 넣어 보세요. 곡 이름으로 찾아도 돼요.",sel:()=>[$("#list-before"),document.querySelector(".wb-lib")].filter(Boolean),done:()=>((S.cur||{}).before||[]).length>=3,ok:"3곡이 들어갔어요. 다음엔 키(Key)를 바꿔 볼 거예요."},
+    {base:()=>((((S.cur||{}).before||[])[0]||{}).key||"").trim(),t:"③ 키(Key) 바꾸기",x:"Key 칸에는 이번에 실제로 부를 키, 곧 악보에 나가는 키를 적어요. 처음엔 라이브러리의 기본 키가 들어와 있어요. 첫 곡을 한 키 낮춰 보세요. (예: G → F)",
       sel:()=>document.querySelector("#list-before input.key"),done:st=>{const k=((((S.cur||{}).before||[])[0]||{}).key||"").trim();return !!k&&k!==st.b0;},ok:"키가 바뀌었어요. 콘티 · 공지 · 출력에 이 키로 나가요. 다음엔 연주 방법을 메모해 볼 거예요."},
-    {t:"⑧ 연주 방법 메모",x:"첫 곡 메모 칸에 연주 방법을 적어 보세요. (예: 후렴 세 번, 브릿지 2번, 후렴 키업) 적어 두면 악보 편집의 곡 진행 순서에 자동으로 들어가요.",sel:()=>document.querySelector("#list-before input.memo"),done:()=>((S.cur||{}).before||[]).some(i=>(i.memo||"").trim()),ok:"다음엔 저장할 거예요."},
-    {t:"⑨ 저장하기",x:"아래 「저장」을 눌러 보세요. 처음 한 번 저장하면 그다음부터는 저절로 저장돼요.",sel:()=>$("#saveBtn"),done:()=>!!S.curId,ok:"저장됐어요. 다음엔 악보 편집으로 넘어갈 거예요."},
-    {t:"⑩ 악보로",x:"화면 아래 「다음: ④ 악보 →」을 눌러 보세요. (위 진행 막대의 「④ 악보」를 눌러도 돼요)",sel:()=>document.querySelector("#stepFoot .sn-next"),done:()=>S.tab==="sheet",ok:"악보 편집 화면이에요. 다음엔 메모가 어떻게 들어왔는지 볼 거예요."},
-    {need:"sheet",t:"⑪ 메모가 곡 진행 순서로",x:"첫 곡의 「진행 순서 · 인트로 · 시간」을 눌러 열어 보세요. 적어 둔 연주 방법이 진행 순서로 들어가 있어요. 「악보 맨 위에 한 줄로 넣기」를 켜면 악보 첫 쪽 위에 그대로 찍혀요.",sel:()=>document.querySelector(".flowbox"),done:()=>!!document.querySelector(".flowbox[open]"),ok:"「후렴 × 3」 「KEY UP」처럼 바뀌어 있죠? 틀리면 그대로 고치면 돼요. 다음엔 콘티를 확정할 거예요."},
-    {t:"⑫ 콘티 확정하기 🔒",x:"아래 「🔒 확정하기」를 누르고 「콘티 확정」을 눌러 보세요. 확정하면 곡 · 순서 · Key · 악보가 잠겨요. 고칠 일이 생기면 작성자가 「확정 풀기」로 다시 열 수 있어요.",sel:byBtn("확정하기"),done:()=>(S.cur||{}).status==="final",ok:"확정됐어요. 「⑤ 공유」 단계로 넘어왔어요. 여기서 팀원에게 보낼 준비를 해요."},
-    {t:"⑬ 연습 영상 붙이기",x:"「팀에 알리기 · 연습 영상」의 첫 곡 칸에 유튜브 주소를 붙여 넣어 보세요. 팀원이 연습할 때 이 영상을 봐요.",sel:()=>document.querySelector("#finishPanel input")||$("#finishPanel"),done:()=>allItems(S.cur||{}).some(i=>(i.yt||"").trim()),ok:"영상이 붙었어요. 다음엔 팀 재생목록을 콘티 순서대로 바꿔 볼 거예요."},
-    {base:()=>S.demoPl||0,t:"⑭ 재생목록 업데이트",x:"「🎵 … 재생목록 업데이트」를 눌러 보세요. 팀 유튜브 재생목록이 콘티 순서대로 바뀌어요. (체험판은 흉내만 내요)",sel:byBtn("재생목록 업데이트"),done:st=>(S.demoPl||0)>st.b0,ok:"재생목록이 콘티 순서대로 바뀌었어요. 마지막으로 최종 공지를 만들 거예요."},
-    {t:"⑮ 최종 송리스트 공지",x:"「📣 최종 송리스트 공지」를 눌러 보세요. 순서 · Key · 인도 · 싱어 · 악기 · 재생목록 · 콘티 주소가 저절로 들어가요. 「복사」해서 단톡방에 붙이면 끝이에요.",sel:byBtn("최종 송리스트 공지"),done:()=>!!document.querySelector('.panel[aria-label*="최종 송리스트"]'),ok:"공지 글이 만들어졌어요."},
-    {t:"🎉 첫 콘티를 완성했어요!",pre:()=>{document.querySelectorAll(".modal:not(.devedit)").forEach(m=>{const c=m.querySelector(".panel-head button");if(c)c.click();else m.remove();});},x:"새 콘티 → 본문 · 참여자 → 곡 · Key · 메모 → 저장 → 악보 편집 → 확정 → 연습 영상 · 재생목록 → 최종 공지까지, 실제로 쓰는 순서 그대로 해 보셨어요."}]},
+    {t:"④ 연주 방법 메모",x:"첫 곡 메모 칸에 연주 방법을 적어 보세요. (예: 후렴 세 번, 브릿지 2번, 후렴 키업) 적어 두면 악보 편집의 곡 진행 순서에 자동으로 들어가요.",sel:()=>document.querySelector("#list-before input.memo"),done:()=>((S.cur||{}).before||[]).some(i=>(i.memo||"").trim()),ok:"다음엔 저장할 거예요."},
+    {t:"⑤ 저장하기",x:"아래 「저장」을 눌러 보세요. 처음 한 번 저장하면 그다음부터는 저절로 저장돼요.",sel:()=>$("#saveBtn"),done:()=>!!S.curId,ok:"저장됐어요. 다음엔 악보 편집으로 넘어갈 거예요."},
+    {t:"⑥ 악보로",x:"화면 아래 「다음: ② 악보 →」을 눌러 보세요. (위 진행 막대의 「② 악보」를 눌러도 돼요)",sel:()=>document.querySelector("#stepFoot .sn-next"),done:()=>S.tab==="sheet",ok:"악보 편집 화면이에요. 다음엔 메모가 어떻게 들어왔는지 볼 거예요."},
+    {need:"sheet",t:"⑦ 메모가 곡 진행 순서로",x:"첫 곡의 「진행 순서 · 인트로 · 시간」을 눌러 열어 보세요. 적어 둔 연주 방법이 진행 순서로 들어가 있어요. 「악보 맨 위에 한 줄로 넣기」를 켜면 악보 첫 쪽 위에 그대로 찍혀요.",sel:()=>document.querySelector(".flowbox"),done:()=>!!document.querySelector(".flowbox[open]"),ok:"「후렴 × 3」 「KEY UP」처럼 바뀌어 있죠? 틀리면 그대로 고치면 돼요. 다음엔 콘티를 확정할 거예요."},
+    {t:"⑧ 콘티 확정하기 🔒",x:"아래 「🔒 확정하기」를 누르고 「콘티 확정」을 눌러 보세요. 확정하면 곡 · 순서 · Key · 악보가 잠겨요. 고칠 일이 생기면 작성자가 「확정 풀기」로 다시 열 수 있어요.",sel:byBtn("확정하기"),done:()=>(S.cur||{}).status==="final",ok:"확정됐어요. 「③ 공유」 단계로 넘어왔어요. 여기서 팀원에게 보낼 준비를 해요."},
+    {t:"⑨ 연습 영상 붙이기",x:"「팀에 알리기 · 연습 영상」의 첫 곡 칸에 유튜브 주소를 붙여 넣어 보세요. 팀원이 연습할 때 이 영상을 봐요.",sel:()=>document.querySelector("#finishPanel input")||$("#finishPanel"),done:()=>allItems(S.cur||{}).some(i=>(i.yt||"").trim()),ok:"영상이 붙었어요. 다음엔 팀 재생목록을 콘티 순서대로 바꿔 볼 거예요."},
+    {base:()=>S.demoPl||0,t:"⑩ 재생목록 업데이트",x:"「🎵 … 재생목록 업데이트」를 눌러 보세요. 팀 유튜브 재생목록이 콘티 순서대로 바뀌어요. (체험판은 흉내만 내요)",sel:byBtn("재생목록 업데이트"),done:st=>(S.demoPl||0)>st.b0,ok:"재생목록이 콘티 순서대로 바뀌었어요. 마지막으로 최종 공지를 만들 거예요."},
+    {t:"⑪ 최종 송리스트 공지",x:"「📣 최종 송리스트 공지」를 눌러 보세요. 순서 · Key · 인도 · 싱어 · 악기 · 재생목록 · 콘티 주소가 저절로 들어가요. 「복사」해서 단톡방에 붙이면 끝이에요.",sel:byBtn("최종 송리스트 공지"),done:()=>!!document.querySelector('.panel[aria-label*="최종 송리스트"]'),ok:"공지 글이 만들어졌어요."},
+    {t:"🎉 첫 콘티를 완성했어요!",pre:()=>{document.querySelectorAll(".modal:not(.devedit)").forEach(m=>{const c=m.querySelector(".panel-head button");if(c)c.click();else m.remove();});},x:"새 콘티 → 곡 · Key · 메모 → 저장 → 악보 편집 → 확정 → 연습 영상 · 재생목록 → 최종 공지까지, 실제로 쓰는 순서 그대로 해 보셨어요."}]},
   /* ===== B. 악보 꾸미기 (실습) ===== */
   practiceSheet:{name:"악보 꾸미기",practice:true,then:[["practicePpt","🖥 PPT 만들기 해 볼래요"],["","그냥 둘러볼게요"]],thenMsg:"악보 준비가 끝났어요. PPT도 만들어 볼까요?",steps:[
     {go:"sheet",pre:()=>demoEditable(),t:"악보 꾸미기를 해 봐요",x:"「콘티 › 악보 편집」에서 곡 진행 순서 · 연주 시간을 정리하고, 이 앱의 자랑인 「자유롭게 편집」으로 출력할 악보를 꾸며 봐요. 「시작 →」을 누르세요."},
@@ -2098,7 +2092,7 @@ const TOURS={
   /* ===== PPT 만들기 (실습) ===== */
   practicePpt:{name:"PPT 만들기",practice:true,then:[["","그냥 둘러볼게요"]],thenMsg:"",steps:[
     {go:"sheet",pre:()=>demoEditable(),t:"PPT를 만들어 봐요",x:"지금은 「콘티 › 악보 편집」 화면이에요. 악보를 다 꾸몄으면 그 자리에서 바로 PPT로 넘어가요. 「시작 →」을 누르세요."},
-    {t:"① 악보에서 PPT로",x:"아래 「PPT 바로 만들기」를 눌러 보세요. 곡 가사가 장마다 나뉜 미리보기가 열려요. (⑤ 공유 단계의 「PPT 만들기 →」도 같은 곳으로 가요)",sel:byBtn("PPT 바로 만들기"),done:()=>!!document.querySelector('.panel[aria-label^="가사 PPT 미리보기"]'),ok:"미리보기가 열렸어요. 다음엔 템플릿을 바꿔 볼 거예요."},
+    {t:"① 악보에서 PPT로",x:"아래 「PPT 바로 만들기」를 눌러 보세요. 곡 가사가 장마다 나뉜 미리보기가 열려요. (③ 공유 단계의 「PPT 만들기 →」도 같은 곳으로 가요)",sel:byBtn("PPT 바로 만들기"),done:()=>!!document.querySelector('.panel[aria-label^="가사 PPT 미리보기"]'),ok:"미리보기가 열렸어요. 다음엔 템플릿을 바꿔 볼 거예요."},
     {t:"② 템플릿 바꿔 보기",x:"위쪽 「템플릿」에서 「금요기도회 (예시)」를 골라 보세요. 가사가 화면 아래 두 줄로 바뀌어요.",sel:()=>tplSelEl(),done:()=>{const s=tplSelEl();return !!s&&/금요/.test((s.selectedOptions[0]||{}).textContent||"");},ok:"모양이 바로 바뀌었죠? 다음엔 PPT 파일을 받아 볼 거예요."},
     {base:()=>S.lastPptExport||0,t:"③ PPT 받기",x:"미리보기 아래 「⬇ PPT 받기」를 눌러 보세요.",sel:()=>{const m=document.querySelector('.panel[aria-label^="가사 PPT 미리보기"]');return (m&&[...m.querySelectorAll("button")].find(b=>b.textContent.includes("PPT 받기")))||byBtn("다음: PPT 만들기")();},done:st=>(S.lastPptExport||0)>st.b0,ok:"PPT 파일이 만들어졌어요. 이 파일을 방송실에 넘기면 돼요."},
     {go:"ppt",t:"[라이브러리] PPT 템플릿",x:"「라이브러리 › 가사 라이브러리」예요. 실제 예배 PPT를 「PPT 템플릿」에 한 번 올려 두면, 그다음부터 PPT가 우리 교회 모양 그대로 나와요.",sel:()=>byH2("PPT 템플릿")()},
@@ -2106,13 +2100,9 @@ const TOURS={
     {t:"🎉 PPT 만들기 끝!",x:"악보 편집 → 미리보기 → 템플릿 → PPT 받기, 그리고 라이브러리에서 준비하는 법까지 알아봤어요."}]},
   /* ===== 싱어 · 악기팀: 실제 팀원 화면(홈 · 일정 · 나)으로 ===== */
   member:{name:"싱어 · 악기팀 둘러보기",member:true,steps:[
-    {tab:"home",t:"팀원 화면이에요",x:"팀원 비밀번호로 들어오면 아래 메뉴가 홈 · 일정 · 나, 세 개만 보여요. 매주 필요한 건 여기 다 있어요.",sel:()=>document.body.classList.contains("sidenav")?document.getElementById("sideNav"):document.querySelector(".bnav")},
-    {tab:"home",t:"[홈] 나의 섬김",x:"내가 들어간 다가오는 콘티와 맡은 자리가 나와요.",sel:()=>document.querySelector("#main .sheet.myserve")},
+    {tab:"home",t:"팀원 화면이에요",x:"팀원 비밀번호로 들어오면 아래 메뉴가 홈 · 콘티 목록 · 나만 보여요. 다가오는 콘티와 지난 콘티를 볼 수 있어요.",sel:()=>document.body.classList.contains("sidenav")?document.getElementById("sideNav"):document.querySelector(".bnav")},
     {tab:"home",t:"[홈] 콘티 · 악보 보기",x:"「콘티 · 악보 보기」를 누르면 곡 순서 · 키 · 악보 · 연습 영상을 한 화면에서 봐요.",sel:byBtn("콘티 · 악보 보기")},
-    {tab:"home",t:"[홈] 연습 모드",x:"「🎼 연습 모드」는 태블릿 · 휴대폰을 악보대처럼 써요. 곡마다 한 화면, 옆으로 넘기면 다음 곡이에요. 위쪽 「진행」 줄에 곡 순서(Intro → V1 → C …)가 나오고, 인도자가 연습 중에 바꾸면 내 화면에도 바로 바뀌어요.",sel:byBtn("연습 모드")},
-    {tab:"home",t:"[홈] 참여 응답",x:"주일 · 연습마다 「참여 가능」 「어려워요」를 눌러 알려요. 리더가 편성할 때 봐요.",sel:byH2("참여 응답")},
-    {tab:"home",t:"[홈] 일정 달력",x:"홈의 「📅 달력 펼치기」를 누르면 연습 · 모임 날짜를 달력으로 봐요. 날짜를 누르면 그날 일정을 보고 더할 수 있어요.",sel:()=>document.querySelector("#homeCal")||document.querySelector("#main .sheet")},
-    {tab:"me",t:"[나]",x:"내 이름 · 사진 · 맡는 자리, 출결을 봐요. 「다른 기기 연결」로 휴대폰 · 태블릿을 함께 써요. 이제 마음껏 둘러보세요!",sel:()=>document.querySelector("#main .sheet")}]}};
+    {tab:"me",t:"[나]",x:"내 이름 · 사진 · 맡는 자리를 정해요. 「다른 기기 연결」로 휴대폰 · 태블릿을 함께 써요. 이제 마음껏 둘러보세요!",sel:()=>document.querySelector("#main .sheet")}]}};
 let TOUR=null;
 /* 탭 이름: 아래 메뉴 · 위 칸 메뉴 이름으로 (예: 콘티 › 악보 편집) */
 function tabLabel(tab,wt){const g=Object.keys(NAVG).find(k=>NAVG[k].some(([t])=>t===tab));const gl={home:"홈",conti:"콘티",songs:"라이브러리",team:"우리 팀",me:"나"}[g]||"";
@@ -2122,23 +2112,23 @@ const tplSelEl=()=>{const m=document.querySelector('.panel[aria-label^="가사 P
 const lyModal=()=>document.querySelector('.panel[aria-label="🧩 자유롭게 편집"]');
 const lyBtn=t=>{const m=lyModal();return m&&[...m.querySelectorAll("button")].find(b=>b.textContent.includes(t));};
 const PRACTICE_AUTO={
-  "① 새 콘티 열기":()=>{S.draftOwner=null;S.cur=blankConti();S.curId=null;S.dirty=false;saveDraft();S.wTab="info";setTab("write");},
+  "① 새 콘티 열기":()=>{S.draftOwner=null;S.cur=blankConti();S.curId=null;S.dirty=false;saveDraft();S.wTab="songs";setTab("write");},
   "② 본문 쓰기":()=>{S.cur.passage=S.cur.passage||"요한복음 15:1-8";markDirty();render();},
   "③ 설교 제목 쓰기":()=>{S.cur.sermonTitle=S.cur.sermonTitle||"참포도나무";markDirty();render();},
   "④ 참여자 불러오기":()=>{const add=(pos,names)=>{let r=(S.cur.roster||[]).find(x=>x.pos===pos);if(!r){r={pos,people:[]};S.cur.roster.push(r);}names.forEach(n=>{if(!r.people.some(p=>p.name===n))r.people.push({id:null,name:n});});};
     add("인도자",["김하늘"]);add("싱어",["이은혜","박소망"]);add("메인건반",["최기쁨"]);add("드럼",["정평안"]);markDirty();render();},
   "⑤ 찬양 탭 열기":()=>{S.wTab="songs";setTab("write");},
-  "⑥ 곡 3곡 넣기":()=>{S.wTab="songs";while(S.cur.before.length<3){const sg=S.songs[S.cur.before.length%S.songs.length];if(!sg)break;S.cur.before.push(itemFromSong(sg));}markDirty();setTab("write");},
-  "⑦ 키(Key) 바꾸기":()=>{const it=S.cur.before[0];if(it){it.key=it.key==="F"?"E":"F";markDirty();setTab("write");}},
-  "⑧ 연주 방법 메모":()=>{const it=S.cur.before[0];if(it&&!(it.memo||"").trim()){it.memo="후렴 세 번, 브릿지 2번, 후렴 키업";markDirty();setTab("write");}},
-  "⑨ 저장하기":async()=>{if(!S.curId)await saveConti();},
+  "② 곡 3곡 넣기":()=>{S.wTab="songs";while(S.cur.before.length<3){const sg=S.songs[S.cur.before.length%S.songs.length];if(!sg)break;S.cur.before.push(itemFromSong(sg));}markDirty();setTab("write");},
+  "③ 키(Key) 바꾸기":()=>{const it=S.cur.before[0];if(it){it.key=it.key==="F"?"E":"F";markDirty();setTab("write");}},
+  "④ 연주 방법 메모":()=>{const it=S.cur.before[0];if(it&&!(it.memo||"").trim()){it.memo="후렴 세 번, 브릿지 2번, 후렴 키업";markDirty();setTab("write");}},
+  "⑤ 저장하기":async()=>{if(!S.curId)await saveConti();},
   "⑩ 악보 편집으로":()=>{document.querySelectorAll(".modal").forEach(m=>m.remove());setTab("sheet");},
-  "⑪ 메모가 곡 진행 순서로":()=>{if(S.tab!=="sheet")setTab("sheet");const d=document.querySelector(".flowbox");if(d)d.open=true;},
-  "⑫ 콘티 확정하기 🔒":async()=>{if(S.cur.status==="final")return;if(!S.curId||S.dirty)await saveConti();const snap=contiSnap(S.cur);const p={status:"final",finalAt:Date.now(),finalCount:(S.cur.finalCount||0)+1,updatedAt:Date.now(),finalSnap:snap,finalDiff:[]};
+  "⑦ 메모가 곡 진행 순서로":()=>{if(S.tab!=="sheet")setTab("sheet");const d=document.querySelector(".flowbox");if(d)d.open=true;},
+  "⑧ 콘티 확정하기 🔒":async()=>{if(S.cur.status==="final")return;if(!S.curId||S.dirty)await saveConti();const snap=contiSnap(S.cur);const p={status:"final",finalAt:Date.now(),finalCount:(S.cur.finalCount||0)+1,updatedAt:Date.now(),finalSnap:snap,finalDiff:[]};
     try{await S.db.doc(`contis/${S.curId}`).update(p);}catch(e){}Object.assign(S.cur,p);S.dirty=false;saveDraft();render();},
-  "⑬ 연습 영상 붙이기":()=>{const it=allItems(S.cur)[0];if(it&&!(it.yt||"").trim()){it.yt="https://youtu.be/jfKfPfyJRdk";try{S.db.doc(`contis/${S.curId}`).update({before:clone(S.cur.before),opening:clone(S.cur.opening||[])});}catch(e){}render();}},
-  "⑭ 재생목록 업데이트":()=>{ytAddModal(S.cur,()=>{});render();},
-  "⑮ 최종 송리스트 공지":()=>{},
+  "⑨ 연습 영상 붙이기":()=>{const it=allItems(S.cur)[0];if(it&&!(it.yt||"").trim()){it.yt="https://youtu.be/jfKfPfyJRdk";try{S.db.doc(`contis/${S.curId}`).update({before:clone(S.cur.before),opening:clone(S.cur.opening||[])});}catch(e){}render();}},
+  "⑩ 재생목록 업데이트":()=>{ytAddModal(S.cur,()=>{});render();},
+  "⑪ 최종 송리스트 공지":()=>{},
   "① 곡 진행 순서 열기":()=>{if(S.tab!=="sheet")setTab("sheet");const d=document.querySelector(".flowbox");if(d)d.open=true;},
   "② 연주 시간 적기":()=>{const it=(S.cur.before||[])[0];if(it&&!(it.dur||"").trim()){it.dur="3:30";markDirty();}setTab("sheet");},
   "③ 자유롭게 편집 열기":()=>{if(S.tab!=="sheet")setTab("sheet");if(!lyModal()){const b=document.querySelector(".sh-free");if(b)b.click();}},
@@ -2274,12 +2264,11 @@ function statusBanner(){
 /* =========================================================
    WRITE TAB
    ========================================================= */
-function renderWrite(m){const c=fixConti(S.cur);const editable=curEditable();initHist();
-  const wNext=()=>S.wTab==="info"&&S.setWT?S.setWT("songs"):setTab("sheet");const wNextLabel=()=>S.wTab==="info"?"다음: ③ 찬양 →":"다음: ④ 악보 →";/* (아래 진행 막대가 다음 단계를 맡아요) */
+function renderWrite(m){const c=fixConti(S.cur);const editable=curEditable();initHist();S.wTab="songs";
+  const wNext=()=>setTab("sheet");const wNextLabel=()=>"다음: ② 악보 →";/* (아래 진행 막대가 다음 단계를 맡아요) */
   const head=h("div",{class:"sheet wb-head"},
-    h("h2",{style:"display:flex;align-items:center;gap:8px;flex-wrap:wrap"},h("span",{text:"콘티 작성"}),isWriter()?h("button",{type:"button",class:"btn sm",text:"불러오기",title:"저장해 둔 콘티를 열어서 이어 써요",onclick:openSavedModal}):null,isWriter()?h("button",{type:"button",class:"btn sm",text:"＋ 새로 작성하기",title:"말씀 · 묵상을 건너뛰고 빈 콘티를 바로 시작해요. 저장해 둔 콘티는 그대로 남아요",onclick:()=>guardDraft(()=>{S.draftOwner=null;S.cur=blankConti();S.curId=null;S.dirty=false;saveDraft();S.wTab="info";render();window.scrollTo({top:0});toast("빈 콘티를 새로 시작했어요",2400);})}):null,h("span",{class:"sub",id:"authorLine",style:"margin-left:auto"})),h("div",{class:"brief",id:"briefLine"}),
-    h("div",{class:"savebar stepnext"},h("button",{class:"btn wprev",onclick:()=>S.wTab==="info"||!S.setWT?setTab("bible"):S.setWT("info"),text:S.wTab==="info"?"← 이전: 말씀":"← 이전: 참여자"}),
-      h("span",{class:"spacer"}),h("button",{class:"btn primary wnext",onclick:()=>wNext(),title:"예배 정보 다음엔 찬양 · 찬양 다음엔 악보",text:wNextLabel()})));
+    h("h2",{style:"display:flex;align-items:center;gap:8px;flex-wrap:wrap"},h("span",{text:"콘티 작성"}),isWriter()?h("button",{type:"button",class:"btn sm",text:"불러오기",title:"저장해 둔 콘티를 열어서 이어 써요",onclick:openSavedModal}):null,isWriter()?h("button",{type:"button",class:"btn sm",text:"＋ 새로 작성하기",title:"빈 콘티를 바로 시작해요. 저장해 둔 콘티는 그대로 남아요",onclick:()=>guardDraft(()=>{S.draftOwner=null;S.cur=blankConti();S.curId=null;S.dirty=false;saveDraft();S.wTab="songs";render();window.scrollTo({top:0});toast("빈 콘티를 새로 시작했어요",2400);})}):null,h("span",{class:"sub",id:"authorLine",style:"margin-left:auto"})),h("div",{class:"brief",id:"briefLine"}),
+    h("div",{class:"savebar stepnext"},h("span",{class:"spacer"}),h("button",{class:"btn primary wnext",onclick:()=>wNext(),title:"곡을 다 골랐으면 악보로",text:wNextLabel()})));
   if(S.curId){const a=$("#authorLine",head);a.append("콘티 제작 - ",authorEl(c.authorId,c.authorName));resolveNames([c.authorId]);
     const sv=S.contis.find(x=>x.id===S.curId);if(sv&&S.db&&S.canWrite&&(isAuthor(sv)||S.isOwner))a.append(" ",h("button",{class:"btn sm ghost",text:"↪ 넘기기",title:"이 콘티를 다른 인도자에게 넘겨요",onclick:()=>handoverModal(sv)}));}
   m.append(head);
@@ -2295,22 +2284,12 @@ function renderWrite(m){const c=fixConti(S.cur);const editable=curEditable();ini
   const fld=(id,label,el)=>h("div",{class:"field"},h("label",{htmlFor:id,text:label}),el);
   const inp=(id,key,ph)=>h("input",{type:"text",id,placeholder:ph,value:c[key]||"",oninput:e=>{c[key]=e.target.value;markDirty();}});
   /* 날짜 · 예배 · 본문 · 설교는 ① 말씀에서만 고쳐요 · 여기는 한 줄 요약 */
-  const sumI=h("div",{class:"sheet infosum"},h("div",{class:"row",style:"gap:10px;align-items:center;flex-wrap:wrap"},h("b",{text:`${c.date?fmtDate(c.date):"날짜 미정"} ${wtypeOf(c)}`}),
-    h("span",{class:"hint",text:[c.passage||"본문 없음",c.sermonTitle&&`「${c.sermonTitle}」`,c.preacher].filter(Boolean).join(" · ")}),h("span",{class:"spacer"}),
-    h("button",{type:"button",class:"lnkbtn",text:"① 말씀에서 고치기",onclick:()=>setTab("bible")})));
-  const sI=(h("div",{class:"sheet"},h("h2",{text:"예배 정보"}),
-    h("div",{class:"grid"},
-      fld("f-date","날짜",h("input",{type:"date",id:"f-date",value:c.date||"",onchange:e=>{c.date=e.target.value;
-        if(!c.wtypeTouched){const g=guessWtype(c.date);c.wtype=g.wtype;c.wtypeCustom=g.custom;wsel.value=g.wtype;custom.value=g.custom;custom.hidden=g.wtype!=="직접쓰기";}markDirty();}})),
-      fld("f-wtype","예배",h("div",{style:"display:flex;flex-direction:column;gap:6px"},wsel,custom)),
-      fld("f-passage","본문",h("div",{class:"row",style:"flex-wrap:nowrap"},inp("f-passage","passage","예: 요한복음 15:1-8"),
-        h("button",{type:"button",class:"btn sm",id:"wordToggle",text:S.wordOpen?"말씀 접기":"말씀 펼치기",title:"본문 말씀과 묵상 메모를 이 아래에 펼쳐요",onclick:()=>toggleWord(c,editable)}))),
-      h("div",{id:"wordSlot",style:"grid-column:1/-1"}),
-      fld("f-title","설교 제목",inp("f-title","sermonTitle","예: 참포도나무")),
-      fld("f-preacher","설교자",inp("f-preacher","preacher","예: 이삭 목사")),
-      isProject()?fld("f-leadteam","찬양 섬김 팀",h("div",{},h("input",{type:"text",id:"f-leadteam",list:"leadteam-dl",placeholder:"예: 중앙성서워십 · 드림교회",value:c.leadTeam||"",oninput:e=>{c.leadTeam=e.target.value;markDirty();}}),h("datalist",{id:"leadteam-dl"},[...new Set([...TEAMS.map(t=>t.name),...S.contis.map(x=>x.leadTeam).filter(Boolean)])].map(v=>h("option",{value:v}))))):null,
-      )));
-  if(S.wordOpen&&document.getElementById("wordSlot"))setTimeout(()=>toggleWord(c,editable,true),0);
+  /* 2026-12-10: 말씀 · 참여자 단계를 없애고 날짜 · 예배만 찬양 맨 위 한 줄에서 정해요 */
+  const sumI=h("div",{class:"sheet infosum wbasic"},h("div",{class:"row",style:"gap:10px;align-items:flex-end;flex-wrap:wrap"},
+    h("div",{class:"field",style:"margin:0"},h("label",{htmlFor:"f-date",text:"날짜"}),h("input",{type:"date",id:"f-date",value:c.date||"",onchange:e=>{c.date=e.target.value;
+      if(!c.wtypeTouched){const g=guessWtype(c.date);c.wtype=g.wtype;c.wtypeCustom=g.custom;wsel.value=g.wtype;custom.value=g.custom;custom.hidden=g.wtype!=="직접쓰기";}markDirty();}})),
+    h("div",{class:"field",style:"margin:0;min-width:180px"},h("label",{htmlFor:"f-wtype",text:"예배"}),h("div",{class:"row",style:"gap:6px;flex-wrap:nowrap"},wsel,custom)),
+    isProject()?h("div",{class:"field",style:"margin:0;flex:1;min-width:180px"},h("label",{htmlFor:"f-leadteam",text:"찬양 섬김 팀"}),h("input",{type:"text",id:"f-leadteam",list:"leadteam-dl",placeholder:"예: 쉐마 · 드림교회",value:c.leadTeam||"",oninput:e=>{c.leadTeam=e.target.value;markDirty();}}),h("datalist",{id:"leadteam-dl"},[...new Set([...TEAMS.map(t=>t.name),...S.contis.map(x=>x.leadTeam).filter(Boolean)])].map(v=>h("option",{value:v})))):null));
   /* roster */
   const rosterBox=h("div",{class:"roster",id:"rosterBox"});
   const loadBtns=editable?h("button",{type:"button",class:"btn sm primary",text:"불러오기",title:"편성표 · 저장해 둔 편성(편성 A · B …)에서 골라 채워요",onclick:()=>rosterLoadModal(c)}):null;
@@ -2333,24 +2312,24 @@ function renderWrite(m){const c=fixConti(S.cur);const editable=curEditable();ini
   /* 여는 찬양 · 특송은 접힌 채로 시작 (펼친 건 이 화면에 있는 동안 기억) */
   S.secOpen=S.secOpen||{};for(const k of ["opening","special"]){const d=secEls[k];if(!d)continue;const det=h("details",{class:"sheet spdet",open:!!S.secOpen[k],ontoggle:e=>{S.secOpen[k]=e.currentTarget.open;}});const h2=d.firstChild;
     det.append(h("summary",{},h2),...[...d.childNodes]);secEls[k]=det;}
-  {const holder=secEls.before.querySelector("#songHelpHolder")||h("div");const put=(rows,label)=>{const el=songHelpSheet(rows,label);holder.replaceChildren(el);};put(null,"");
-    if((c.passage||"").trim())loadBible().then(()=>{const r=parseRef(c.passage.trim());if(r&&BIB[r.b]&&BIB[r.b][r.ch-1])put(refRows(r),refLabelR(r));}).catch(()=>{});}
+  /* 「본문 낱말로 곡 찾기」는 본문 칸을 없애면서 뺐어요 */
   const sM=(h("div",{class:"sheet"},h("h2",{text:"메모"}),
     h("textarea",{id:"f-memo",placeholder:"리허설 시간, 전달 사항 등",value:c.memo||"",oninput:e=>{c.memo=e.target.value;markDirty();}})));
   /* 번호 01~07 그대로, 칸은 탭 4개로 묶어요 */
   /* 특송: ① 말씀에서 특송곡을 비워 두면 찬양 단계에서 칸을 숨겨요 (곡이 들어오면 다시 보여요) */
-  const noSp=!(c.special||[]).length;secEls.special.id="secSpecial";if(noSp)secEls.special.hidden=true;
-  [sR,sM,secEls.opening,secEls.before,...(noSp?[]:[secEls.special]),secEls.after].forEach((el,i)=>{const h2=el.querySelector(":scope > h2, :scope > summary > h2");if(!h2)return;const first=h2.firstChild;
+  const noSp=false;secEls.special.id="secSpecial";
+  [secEls.opening,secEls.before,secEls.special,secEls.after].forEach((el,i)=>{const h2=el.querySelector(":scope > h2, :scope > summary > h2");if(!h2)return;const first=h2.firstChild;
     const wrap=h("span",{style:"display:inline-flex;align-items:center"},h("span",{class:"secno",text:String(i+1).padStart(2,"0")}));h2.insertBefore(wrap,first);if(first)wrap.append(first);});
   const nSongs=allItems(c).length;const goSongs=h("button",{type:"button",class:"gosongs",onclick:()=>{setWT("songs");}},h("span",{class:"gs-t"},h("b",{text:nSongs?`찬양 ${nSongs}곡 · 이어서 고르기`:"다음은 찬양 고르기"}),h("small",{text:"예배 정보를 다 썼으면 「찬양」 탭에서 곡을 골라요. 곡 찾기 · 전체 콘티도 거기 있어요."})),h("span",{class:"gs-go",text:"찬양 탭으로 →"}));
-  const WT=[["info","참여자",[],[sumI,sR,sM]],["songs","찬양",["opening","before","special","after"],[secEls.opening,secEls.before,secEls.special,secEls.after]]];
-  if(["opening","before","after"].includes(S.wTab))S.wTab="songs";if(!WT.some(x=>x[0]===S.wTab))S.wTab="info";
-  const panels=WT.map(([id,,,els])=>h("div",{class:"wpanel","data-wt":id,hidden:id!==S.wTab},els));
+  const WT=[["info","참여자",[],[sR,sM]],["songs","찬양",["opening","before","special","after"],[sumI,secEls.opening,secEls.before,secEls.special,secEls.after]]];
+  S.wTab="songs";
+  /* 참여자 · 메모 칸은 화면에서 뺐어요 (예전 자료는 그대로 · 숨긴 채 둬요) */
+  const panels=WT.map(([id,,,els])=>h("div",{class:"wpanel","data-wt":id,hidden:id!=="songs"},els));
   const wtabs=h("div",{class:"wtabs",role:"tablist","aria-label":"콘티 작성 칸"},WT.map(([id,label,keys])=>h("button",{type:"button",role:"tab",class:"wtab","data-wt":id,"data-keys":keys.join(","),"aria-selected":String(id===S.wTab),onclick:()=>setWT(id)},
     h("span",{text:label}),h("span",{class:"wtn"}))));
-  const syncWNext=()=>{const t=wNextLabel();document.querySelectorAll(".wnext,.floatbar .fb-next").forEach(b=>b.textContent=t);document.querySelectorAll(".wprev").forEach(b=>b.textContent=S.wTab==="info"?"← 이전: 말씀":"← 이전: 참여자");
+  const syncWNext=()=>{const t=wNextLabel();document.querySelectorAll(".wnext,.floatbar .fb-next").forEach(b=>b.textContent=t);
     document.body.classList.toggle("wt-info",S.wTab==="info");syncCSteps();const pt=document.querySelector(".pagetitle .pt-step");if(pt)pt.textContent=stepName("write",curWT());};
-  const setWT=id=>{S.wTab=id;syncWNext();wtabs.querySelectorAll(".wtab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.wt===id)));panels.forEach(p=>p.hidden=p.dataset.wt!==id);
+  const setWT=id=>{id="songs";S.wTab=id;syncWNext();wtabs.querySelectorAll(".wtab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.wt===id)));panels.forEach(p=>p.hidden=p.dataset.wt!==id);
     const t=$("#wb-tgt");if(t&&["opening","before","after"].includes(id)){t.value=id;t.dispatchEvent(new Event("change"));}
     const sb=document.querySelector(".csteps");const y=sb?sb.getBoundingClientRect().top:0;if(y<0)window.scrollBy({top:y-80});};
   S.setWT=setWT;
@@ -2365,11 +2344,11 @@ function renderWrite(m){const c=fixConti(S.cur);const editable=curEditable();ini
       h("button",{class:"btn danger",disabled:S.curId?!S.canWrite:!editable,onclick:e=>resetConti(e.currentTarget),title:S.curId?"이 콘티는 그대로 두고 빈 새 콘티를 시작해요":"날짜만 남기고 이 콘티의 내용을 모두 비워요",text:"초기화"}),
       S.curId&&isWriter()?h("button",{class:"btn",onclick:newConti,title:"빈 콘티를 새로 시작해요",text:"+ 새 콘티 만들기"}):null),
     h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"},
-      h("span",{class:"hint",text:"확정 · 공지 · 연습 일정 · 재생목록은 ⑤ 공유 단계에 모았어요"}),
-      h("span",{class:"spacer"}),h("button",{class:"btn primary wnext",onclick:()=>wNext(),title:"예배 정보 다음엔 찬양 · 찬양 다음엔 악보",text:wNextLabel()})));
+      h("span",{class:"hint",text:"확정 · 공지 · 재생목록은 ③ 공유 단계에 모았어요"}),
+      h("span",{class:"spacer"}),h("button",{class:"btn primary wnext",onclick:()=>wNext(),title:"곡을 다 골랐으면 악보로",text:wNextLabel()})));
   const botEl=isLocked(c)?shareCue(c):wBot;m.append(botEl);
   if(isWide())workbench(fs,c,editable,wtabs);else document.body.classList.remove("wb-on");
-  renderRoster();for(const[k]of SECTIONS)renderSetlist(k);updAux();if(S.wTab!=="info")setTimeout(()=>setWT(S.wTab),0);
+  renderRoster();for(const[k]of SECTIONS)renderSetlist(k);updAux();setTimeout(()=>setWT("songs"),0);
   floatSave(head,editable,[wNextLabel(),()=>wNext()],botEl,true);syncWNext();updUndo();updateStatus();updUndo();}
 function updAux(){updWTabs();updMini();drawBrief();{const sp=document.getElementById("secSpecial");if(sp&&S.cur&&(S.cur.special||[]).length)sp.hidden=false;}const hr=document.querySelector(".hready");if(hr&&S.cur){const r=readyOf(S.cur);hr.className="hready "+(r.miss.length?"warn":"ok");hr.textContent=r.miss.length?`꼭 필요한 것 ${r.miss.length}개 남음`:"꼭 필요한 것 ✓";}}
 /* 전체 콘티 미니맵: 어느 탭에 있어도 곡 순서 · 키 · 악보 여부를 한눈에, 누르면 그 곡으로 */
@@ -5691,8 +5670,7 @@ function readyChips(r){const chip=(lab,[a,b])=>h("span",{class:"rchip "+(a===b?"
   return h("div",{class:"rchips"},h("span",{class:"rchip "+(r.its.length?"ok":"warn"),text:r.its.length?`곡 ${r.its.length}`:"곡 없음"}),
     r.sc.length?chip("Key",r.key):null,r.sc.length?chip("악보",r.score):null,r.its.length?chip("가사",r.lyrics):null,
     h("span",{class:"rchip-sep","aria-hidden":"true"}),
-    r.its.length?h("span",{class:"rchip ref",title:"참고만 해요 · 없어도 PPT는 만들어져요",text:`참고 · 진행 순서 ${r.flow[0]}/${r.flow[1]}`}):null,
-    h("span",{class:"rchip ref",title:"참고만 해요",text:`참고 · 편성 ${r.roster?"✓":"—"}`}));}
+    r.its.length?h("span",{class:"rchip ref",title:"참고만 해요 · 없어도 PPT는 만들어져요",text:`참고 · 진행 순서 ${r.flow[0]}/${r.flow[1]}`}):null);}
 /* 곡 준비에서 바로 넣기: 악보 · 가사 · Key */
 const secOfIt=(c,it)=>(SECTIONS.find(([k])=>(c[k]||[]).includes(it))||[])[0];
 function readyFixScore(c,it){const k=secOfIt(c,it),i=(c[k]||[]).indexOf(it);openConti(c);if(isLite())return;let n=0;
@@ -5768,7 +5746,7 @@ function laterSheet(){const c0=nextConti();const ds=upcomingDates(4).filter(d=>!
 /* ===== 콘티 ④ 공유: 확정 · 팀에 알리기 · 참여 응답 · 연습 일정을 한 화면에 ===== */
 function renderShare(m){const c=S.cur;
   if(!c||!S.curId){m.append(h("div",{class:"sheet"},h("h2",{text:"공유"}),h("div",{class:"empty"},h("p",{style:"margin:0 0 10px",text:"콘티를 한 번 저장하면 여기서 확정하고 팀에 알릴 수 있어요."}),
-    h("button",{type:"button",class:"btn primary",text:"② 참여자로 가기",onclick:()=>{S.wTab="info";setTab("write");}}))));return;}
+    h("button",{type:"button",class:"btn primary",text:"① 찬양으로 가기",onclick:()=>{S.wTab="songs";setTab("write");}}))));return;}
   const saved=S.contis.find(x=>x.id===S.curId)||c;const r=readyOf(c);const fin=isLocked(c);const ed=curEditable();
   const stepH=(n,t,done,sub)=>h("h2",{},h("span",{class:"sch"},h("i",{class:"stn"+(done?" ok":""),text:done?"✓":String(n)}),t),sub?h("span",{class:"sub",text:sub}):null);
   /* 1. 확정 */
@@ -5781,7 +5759,7 @@ function renderShare(m){const c=S.cur;
   const copyLink=async()=>{const u=contiLink({...c,id:S.curId});try{await navigator.clipboard.writeText(u);toast("보기 링크를 복사했어요. 카톡방에 붙여 넣으세요");}catch(e){noticeTextModal("보기 링크",u,"콘티 보기");}};
   const c2=fin?finishPanel(c,"share"):h("div",{class:"sheet stepcard"},stepH(2,"팀에 알리기",false,"확정 전"),
     h("p",{class:"hint",style:"margin:-6px 0 10px",text:"확정 전에도 송리스트를 먼저 알릴 수 있어요. 확정하면 여기에 연습 영상 · 재생목록 · 최종 공지가 열려요."}),
-    h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},h("button",{type:"button",class:"btn",text:"송리스트 먼저 알리기",title:"날짜 · 제목 · 본문 · 묵상 · 곡 목록 (악보 없이)",onclick:()=>songListNotice(c)}),
+    h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},h("button",{type:"button",class:"btn",text:"송리스트 먼저 알리기",title:"날짜 · 예배 · 곡 목록 (악보 없이)",onclick:()=>songListNotice(c)}),
       h("button",{type:"button",class:"btn",text:"콘티 공지 (악보와 함께)",onclick:()=>contiNotice({...c,id:S.curId})}),h("button",{type:"button",class:"btn",text:"보기 링크만 복사",onclick:copyLink})));
   /* 3. 참여 응답 */
   const d=c.date;const resp=availOf(d);const rb=new Map(Object.entries(resp).map(([n,v])=>[normName(n),v]));
@@ -5803,8 +5781,7 @@ function renderShare(m){const c=S.cur;
     h("button",{type:"button",class:"btn ghost",text:"팀원 화면 미리보기",title:"팀원에게 보이는 콘티 화면을 열어요",onclick:()=>viewConti(saved)}),
     h("span",{class:"spacer"}),h("button",{type:"button",class:"btn",title:"필요할 때만 · 하지 않아도 준비는 끝나요",text:"PPT 만들기 →",onclick:()=>previewLyricsPpt(c)})));
   if(r.keyMis.length)c1.append(h("p",{class:"hint",style:"margin:8px 0 0;color:var(--warn)",text:`Key와 악보 조성이 다른 곡: ${r.keyMis.map(it=>`${it.title} (Key ${it.key} · 악보 ${scoreKeyOf(it)})`).join(", ")}`}));
-  {const rb=rosterDiffBanner({...c,id:S.curId});if(rb)c3.insertBefore(rb,c3.children[1]||null);}
-  m.append(h("div",{class:"sheet stagesheet"},h("div",{class:"row",style:"gap:10px;align-items:center;flex-wrap:wrap"},stageStrip(c),h("span",{class:"spacer"}),h("button",{type:"button",class:"lnkbtn",title:"팀원에게 보이는 콘티 화면을 열어요",text:"팀원 화면 미리보기",onclick:()=>viewConti(saved)}))),c1,c2,c3,c4,nav);updateStatus();}
+  m.append(h("div",{class:"sheet stagesheet"},h("div",{class:"row",style:"gap:10px;align-items:center;flex-wrap:wrap"},stageStrip(c),h("span",{class:"spacer"}),h("button",{type:"button",class:"lnkbtn",title:"팀원에게 보이는 콘티 화면을 열어요",text:"팀원 화면 미리보기",onclick:()=>viewConti(saved)}))),c1,c2,nav);updateStatus();}/* 참여 응답 · 연습 일정 칸은 뺐어요 (2026-12-10) */
 
 /* ===== 우리 팀 › 편성 맨 위 「확인할 일」 (예전 우리 팀 한눈에서 옮겨 왔어요) ===== */
 function teamTodoSheet(d){if(!d)return null;const act=S.members.filter(mb=>!["게스트","휴면"].includes(tierOf(mb)));
@@ -5887,7 +5864,7 @@ function rosterDiffBanner(c){const d=rosterDiff(c);if(!d)return null;return h("d
 function backToConti(){if(!S.team||isLite()||!(S.canWrite&&isWriter()))return null;const c=S.cur;if(!c)return null;
   const has=!!S.curId||(isMineDraft()&&(allItems(c).length>0||!!(c.passage||"").trim()));if(!has)return null;
   return h("div",{class:"backbar"},h("span",{class:"hint",text:"쓰던 콘티"}),h("b",{text:`${c.date?dLabel(c.date):""} ${wtypeOf(c)}`}),h("span",{class:"spacer"}),
-    h("button",{type:"button",class:"btn sm primary",text:`${S.lastMake==="write"?stepName("write",curWT()):stepName(S.lastMake||"write",curWT())||"② 참여자"}로 돌아가기`,onclick:()=>goTab(["bible","write","sheet","share","pptmake"].includes(S.lastMake)?S.lastMake:"write")}));}
+    h("button",{type:"button",class:"btn sm primary",text:`${S.lastMake==="write"?stepName("write",curWT()):stepName(S.lastMake||"write",curWT())||"① 찬양"}로 돌아가기`,onclick:()=>goTab(["bible","write","sheet","share","pptmake"].includes(S.lastMake)?S.lastMake:"write")}));}
 
 /* 6. 콘티 목록 맨 위: 가까운 예배부터 (콘티 없는 주일도 보여요) */
 function upcomingStrip(){const w=S.canWrite&&isWriter();const t=todayStr();const ds=[...new Set([...upcomingDates(3),...S.contis.filter(c=>!c.noService&&!c.past&&c.date>=t).map(c=>c.date)])].sort().slice(0,4);
@@ -5998,7 +5975,29 @@ function renderSolo(m){const Z=S.solo,c=Z.c,it=c.before[0];const lib=(S.songs||[
       h("h3",{class:"fin-h",style:"margin-top:18px",text:"PPT"}),h("p",{class:"hint",style:"margin:0 0 8px",text:"여기서 고친 가사는 이 곡의 PPT에만 쓰여요."}),ly,
       h("div",{class:"row",style:"margin-top:8px"},h("button",{type:"button",class:"btn",text:"PPT 미리보기 · 받기",onclick:()=>{if(!(it.lyHere||"").trim()&&!lyricsOf(it).trim())return toast("가사를 먼저 넣어 주세요");previewLyricsPpt(c);}}))),
     pvSheet(false)),nav(1,null));}
-function renderHome(m){const today=todayStr();const can=S.canWrite&&!!S.db;
+/* 2026-12-10 단순한 홈: 다가오는 콘티 · 새 콘티 · 지난 콘티만 (참여 응답 · 편성 · 할 일 · 일정 · 공지는 뺐어요 · 기드온은 전용 앱에서) */
+function renderHome(m){const today=todayStr();const can=S.canWrite&&!!S.db&&isWriter();
+  const live=S.contis.filter(c=>!c.past&&!c.noService&&c.date);
+  const next=live.filter(c=>c.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
+  const past=live.filter(c=>c.date<today).sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt||0)-(a.updatedAt||0));
+  const card=c=>h("div",{class:"card"},
+    h("div",{class:"row"},h("span",{class:"when",text:fmtDate(c.date)}),h("span",{class:"tag",text:wtypeOf(c)}),stBadge(c),h("span",{class:"spacer"}),h("span",{class:"hint",text:ddayLabel(c.date)})),
+    allItems(c).length?songsBlock(c):h("div",{class:"songs",style:"color:var(--warn)",text:"아직 곡이 없어요"}),
+    h("div",{class:"row"},h("button",{class:"btn sm primary",text:"콘티 · 악보 보기",onclick:()=>viewConti(c)}),
+      canEditConti(c,c.id)&&S.canWrite&&isWriter()?h("button",{class:"btn sm",text:"고치기",onclick:()=>openConti(c)}):null,
+      h("button",{class:"btn sm",text:"🖨 출력",onclick:()=>outputModal(c)})));
+  const gid=S.team==="gideon"?h("div",{class:"banner"},h("b",{text:"기드온은 전용 앱이 메인이에요. "}),"여기 CBWP의 기드온은 백업 · 참고용으로 둬요."):null;
+  const svc=h("div",{class:"sheet homesvc"},h("h2",{},"다가오는 콘티",h("span",{class:"row",style:"gap:6px;margin-left:auto"},
+      can?h("button",{class:"btn sm primary",text:"＋ 새 콘티",onclick:newConti}):null,h("button",{class:"btn sm",text:"콘티 목록",onclick:()=>goTab("list")}))),
+    next.length?h("div",{class:"cards"},next.map(card)):h("div",{class:"empty"},"다가오는 콘티가 아직 없어요.",can?h("div",{style:"margin-top:8px"},h("button",{class:"btn primary",text:"＋ 새 콘티 만들기",onclick:newConti})):null));
+  const shown=past.slice(0,8);
+  const pst=h("div",{class:"sheet homepast"},h("h2",{},"지난 콘티",h("span",{class:"sub",text:past.length?`모두 ${past.length}개`:""})),
+    shown.length?h("div",{class:"uplist"},shown.map(c=>h("button",{type:"button",class:"uprow k-service",onclick:()=>viewConti(c)},
+      h("span",{class:"when",text:fmtDate(c.date)}),h("span",{class:"chipc k-service",text:wtypeOf(c)}),
+      h("span",{class:"hint",style:"overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0",text:allItems(c).map(i=>i.title).join(" · ")||"곡 없음"})))):h("div",{class:"empty",text:"지난 콘티가 없어요."}),
+    past.length>shown.length?h("div",{class:"row",style:"margin-top:8px"},h("span",{class:"spacer"}),h("button",{class:"btn sm",text:`지난 콘티 모두 보기 (${past.length}) →`,onclick:()=>goTab("list")})):null);
+  m.append(...[patchSheet(),gid,svc,pst].filter(Boolean));}
+function renderHomeOld(m){const today=todayStr();const can=S.canWrite&&!!S.db;
   /* 1. coming services */
   const next=S.contis.filter(c=>!c.past&&!c.noService&&c.date&&c.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
   const svc=h("div",{class:"sheet homesvc"},h("h2",{},"다가오는 예배",h("span",{class:"sub",text:next.length?`${fmtDate(next[0].date)}부터`:"아직 콘티가 없어요"})),
@@ -6148,6 +6147,7 @@ function nameBox(){const inp=h("input",{type:"text",id:"my-name",placeholder:"�
     if(window.CBWP&&window.CBWP.setName)await window.CBWP.setName(v);else S.meName=v;toast(`${v} 님으로 저장했어요`);render();}}));}
 /* ===== 패치 내역 전광판: 홈 맨 위에 새로 바뀐 것을 한 줄씩 돌려 보여 줘요 · 누르면 전체 목록 ===== */
 const PATCH_NOTES=[
+  ["2026-12-10","✂️ CBWP를 가볍게: 팀은 쉐마 · 좋은만남의축제 · 기드온(백업 · 참고용, 메인은 기드온 전용 앱)만 · 콘티는 ① 찬양 → ② 악보 → ③ 공유 (+ PPT) · 말씀 · 묵상 · 참여자 · 편성 · 출결 · 결산 · 회칙은 뺐어요 (예전 자료는 그대로) · 홈은 다가오는 콘티 · 지난 콘티만"],
   ["2026-11-21","🤖 정리 도구에 「GPT로 곡 정리하기」: 곡 목록 파일 받기 → GPT에 부탁 → 결과 파일을 「정리 파일 가져오기」로 한 번에 (되돌리기 가능)"],
   ["2026-11-06","🔤 곡 찾기에 「ㄱㄴㄷ · ABC」 색인 · 악보 한 곡: 코드별 · 찬송가 · 자주 부른 찬양으로 고르기, 「악보 고치기」는 미리보기 위에 · 미리보기는 왼쪽"],
   ["2026-11-05","🎼 메인 화면에 「악보 한 곡」: 특송처럼 한 곡만 악보 → 진행 순서 → PDF · PPT로 빠르게 (라이브러리는 바뀌지 않아요) · 로고를 누르면 메인 화면"],
@@ -7156,13 +7156,12 @@ function noticeTextModal(title,text,shareTitle,c,kind){const ta=h("textarea",{st
   const md=modal(title,h("div",{class:"panel-body"},ta,h("p",{class:"hint",text:"고쳐서 쓸 수 있어요. 「📤 카톡으로 보내기」를 누르면 카톡을 골라 바로 보낼 수 있어요(PC는 복사돼요)."})),
     [h("button",{class:"btn",text:"닫기",onclick:()=>md.close()}),h("button",{class:"btn",text:"복사",onclick:async()=>{try{await navigator.clipboard.writeText(ta.value);toast("복사했어요");}catch(e){ta.select();toast("글을 골라 두었어요. 복사해 주세요");}}}),
       h("button",{class:"btn primary",text:"📤 카톡으로 보내기",onclick:()=>shareText(ta.value,shareTitle)}),
-      S.canWrite&&S.db?h("button",{class:"btn primary",text:"공지로 올리기",onclick:async()=>{const nn={id:uid(8),text:ta.value.trim(),by:S.myId||null,name:myName(),at:Date.now(),pin:true};
-        if(await saveNotices([nn,...notices().map(x=>({...x,pin:false}))].slice(0,30))){md.close();toast("홈 공지 맨 위에 올렸어요");}}}):null]);if(c)sentHook(md,c,kind||"notice");}
+      null]);if(c)sentHook(md,c,kind||"notice");}
 const songLines=c=>{let n=0;return SECTIONS.filter(([k])=>(c[k]||[]).length).flatMap(([k,l])=>[`<${l}>`,...c[k].map(it=>`${++n}. ${it.title}${it.key?` (${it.key})`:""}`),""]);};
 const teamPlUrl=c=>{const y=(S.teamCfgs[teamOf(c)]||{}).yt;return y&&y.playlistId?`https://www.youtube.com/playlist?list=${y.playlistId}`:"";};
 /* 확정 후 최종 송리스트 공지 */
 function finalNotice(c){if(!allItems(c).length)return toast("콘티에 곡이 없어요");const pl=teamPlUrl(c);
-  const text=[`[${teamName(teamOf(c))}] ${dLabel(c.date)} ${wtypeOf(c)} 최종 송리스트 🔒`,"",c.sermonTitle?`제목: 「${c.sermonTitle}」`:"",c.preacher?`설교: ${c.preacher}`:"",c.passage?`본문: ${c.passage}`:"",leaderOf(c)?`인도: ${leaderTitled(c)}`:"",singersOf(c)?`싱어: ${singersOf(c)}`:"",instrumentsOf(c)?`악기: ${instrumentsOf(c)}`:"","",
+  const text=[`[${teamName(teamOf(c))}] ${dLabel(c.date)} ${wtypeOf(c)} 최종 송리스트 🔒`,"",
     ...songLines(c),pl?`🎵 연습 재생목록: ${pl}`:"",`👉 콘티 보기: ${contiLink(c)}`].join("\n").replace(/\n{3,}/g,"\n\n").trim();
   noticeTextModal("최종 송리스트 공지",text,`${dLabel(c.date)} 최종 송리스트`,c,"final");}
 /* 다시 확정할 때 달라진 점 */
@@ -7202,42 +7201,35 @@ function finishPanel(c,where){const canRef=canUnlock();const y=teamCfg().yt;cons
     h("div",{class:"fin-list"},rows),
     h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;margin-top:12px"},plBtn,h("button",{class:"btn primary",onclick:()=>finalNotice(c),text:"📣 최종 송리스트 공지"})),plSt,
     h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"},
-      S.canWrite?h("button",{class:"btn",onclick:addPracticeEvent,text:"+ 연습 일정"}):null,h("button",{class:"btn",onclick:()=>outputModal(c),text:"🖨 콘티 출력"}),
+      h("button",{class:"btn",onclick:()=>outputModal(c),text:"🖨 콘티 출력"}),
       where==="write"?h("button",{class:"btn",onclick:()=>setTab("sheet"),text:"악보 편집 보기"}):null,
       where==="share"?h("button",{class:"btn",onclick:()=>contiNotice({...c,id:S.curId}),text:"콘티 공지 (악보와 함께)"}):null,
       h("span",{class:"spacer"}),where!=="share"&&canUnlock()?h("button",{class:"btn",onclick:unlockConti,text:"확정 풀기"}):null,where!=="share"?h("button",{class:"btn primary",onclick:()=>previewLyricsPpt(c),text:"다음: PPT 만들기 →"}):null));}
 function songListNotice(c){if(!c)return;if(!allItems(c).length)return toast("콘티에 곡이 없어요");
-  askConfirm("송리스트 공지",[h("p",{text:"악보 편집 없이 공지할까요?"}),h("p",{class:"hint",text:"날짜 · 제목 · 설교자 · 본문 · 묵상 · 송리스트만 먼저 알려요. 악보까지 마친 뒤에는 「콘티 공지」로 악보와 함께 다시 알릴 수 있어요."})],"공지 쓰기",async()=>{
-    let verses="";const r=parseRef((c.passage||"").trim());if(r){try{await loadBible();if(BIB[r.b]&&BIB[r.b][r.ch-1])verses=refRows(r).map(([ch,v,t])=>`${v} ${t}`).join("\n");}catch(e){}}
+  askConfirm("송리스트 공지",[h("p",{text:"악보 편집 없이 공지할까요?"}),h("p",{class:"hint",text:"날짜 · 예배 · 송리스트만 먼저 알려요. 악보까지 마친 뒤에는 「콘티 공지」로 악보와 함께 다시 알릴 수 있어요."})],"공지 쓰기",async()=>{
     let n=0;const lines=[`[${teamName(teamOf(c))}] ${dLabel(c.date)} ${wtypeOf(c)} 송리스트`,"",
-      c.sermonTitle?`제목: 「${c.sermonTitle}」`:"",c.preacher?`설교: ${c.preacher}`:"",c.passage?`본문: ${c.passage}`:"",leaderOf(c)?`인도: ${leaderTitled(c)}`:"",singersOf(c)?`싱어: ${singersOf(c)}`:"",instrumentsOf(c)?`악기: ${instrumentsOf(c)}`:"",verses?`\n${verses}`:"",
-      c.meditation?`\n[묵상]\n${c.meditation.trim()}`:"","",
       ...SECTIONS.filter(([k])=>(c[k]||[]).length).flatMap(([k,l])=>[`<${l}>`,...c[k].map(it=>`${++n}. ${it.title}${it.key?` (${it.key})`:""}`),""]),
-      `👉 콘티 보기 / 참여 응답: ${contiLink(c)}`];
+      `👉 콘티 보기: ${contiLink(c)}`];
     const text=lines.join("\n").replace(/\n{3,}/g,"\n\n").trim();
     const ta=h("textarea",{style:"min-height:300px;font-size:.92rem;line-height:1.6",value:text});
     const md=modal("송리스트 공지",h("div",{class:"panel-body"},ta,h("p",{class:"hint",text:"고쳐서 쓸 수 있어요. 「📤 카톡으로 보내기」를 누르면 카톡을 골라 바로 보낼 수 있어요(PC는 복사돼요)."})),
       [h("button",{class:"btn",text:"닫기",onclick:()=>md.close()}),h("button",{class:"btn",text:"복사",onclick:async()=>{try{await navigator.clipboard.writeText(ta.value);toast("복사했어요");}catch(e){ta.select();toast("글을 골라 두었어요. 복사해 주세요");}}}),
         h("button",{class:"btn primary",text:"📤 카톡으로 보내기",onclick:()=>shareText(ta.value,`${dLabel(c.date)} 송리스트`)}),
-        S.canWrite&&S.db?h("button",{class:"btn primary",text:"공지로 올리기",onclick:async()=>{const nn={id:uid(8),text:ta.value.trim(),by:S.myId||null,name:myName(),at:Date.now(),pin:true};
-          if(await saveNotices([nn,...notices().map(x=>({...x,pin:false}))].slice(0,30))){md.close();toast("홈 공지 맨 위에 올렸어요");}}}):null]);sentHook(md,c,"songlist");});}
+        null]);sentHook(md,c,"songlist");});}
 function contiNotice(c){if(!c)return;const ids=refIds(c);let n=0;
   const lines=[`[${teamName(teamOf(c))}] ${dLabel(c.date)} ${wtypeOf(c)} 콘티`,
-    c.passage||c.sermonTitle?`말씀: ${[c.passage,c.sermonTitle&&`「${c.sermonTitle}」`].filter(Boolean).join(" ")}`:"",c.preacher?`설교: ${c.preacher}`:"",
-    c.meditation?`\n${c.meditation.trim()}\n`:"",
     ...SECTIONS.filter(([k])=>(c[k]||[]).length).flatMap(([k,l])=>[`<${l}>`,...c[k].map(it=>`${++n}. ${it.title}${it.key?` (${it.key})`:""}${it.memo?` - ${it.memo}`:""}`)]),
     ids.length?`\n▶ 레퍼런스 재생목록: https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`:"",c.playlist?`▶ 재생목록: ${c.playlist}`:"",
-    `\n👉 콘티 · 악보 보기 / 참여 응답: ${contiLink(c)}`].filter(Boolean);
+    `\n👉 콘티 · 악보 보기: ${contiLink(c)}`].filter(Boolean);
   const ta=h("textarea",{id:"cn-text",style:"min-height:260px;font-size:.92rem;line-height:1.6",value:lines.join("\n")});
-  const md=modal("콘티 공지",h("div",{class:"panel-body"},ta,h("p",{class:"hint",text:"고쳐서 쓸 수 있어요. 「📤 카톡으로 보내기」를 누르면 카톡을 골라 바로 보낼 수 있어요(PC는 복사돼요). 링크를 누른 팀원은 콘티를 보고 참여 여부를 바로 눌러요."})),
+  const md=modal("콘티 공지",h("div",{class:"panel-body"},ta,h("p",{class:"hint",text:"고쳐서 쓸 수 있어요. 「📤 카톡으로 보내기」를 누르면 카톡을 골라 바로 보낼 수 있어요(PC는 복사돼요)."})),
     [h("button",{class:"btn",text:"닫기",onclick:()=>md.close()}),h("button",{class:"btn primary",text:"📤 카톡으로 보내기",onclick:()=>shareText(ta.value,`${dLabel(c.date)} 콘티`)}),
       h("button",{class:"btn primary",text:"📤 악보 PDF와 함께",title:"콘티 PDF(악보)를 만들어 글과 함께 보내요",onclick:async()=>{const r=await exportPdf(c,{blob:true});if(!r)return;
         const file=new File([r.blob],r.fname,{type:"application/pdf"});
         try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:ta.value,title:`${dLabel(c.date)} 콘티`});return;}}catch(e){if(e&&e.name==="AbortError")return;}
         try{await navigator.clipboard.writeText(ta.value);}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(r.blob);a.download=r.fname;document.body.append(a);a.click();a.remove();
         toast("이 기기는 파일 공유가 안 돼서 PDF를 내려받고 글은 복사했어요. 카톡방에 PDF와 글을 함께 올려 주세요",5000);}}),h("button",{class:"btn",text:"복사",onclick:async()=>{try{await navigator.clipboard.writeText(ta.value);toast("복사했어요");}catch(e){ta.select();toast("글을 길게 눌러 복사해 주세요");}}}),
-      S.canWrite&&S.db?h("button",{class:"btn primary",text:"공지로 올리기",onclick:async()=>{const nn={id:uid(8),text:ta.value.trim(),by:S.myId||null,name:myName(),at:Date.now(),pin:true};
-        if(await saveNotices([nn,...notices().map(x=>({...x,pin:false}))].slice(0,30))){md.close();toast("홈 공지 맨 위에 올렸어요");}}}):null]);sentHook(md,c,"conti");}
+      null]);sentHook(md,c,"conti");}
 /* =========================================================
    PDF EXPORT
    ========================================================= */
@@ -8004,7 +7996,7 @@ function pptDbSheet(){if(!S.lyF)S.lyF={miss:false,q:""};const F=S.lyF;const box=
     h("p",{class:"hint",style:"margin:8px 0 0",text:"곡 목록은 찬양 라이브러리와 같아요. 가사 한 줄로도 찾을 수 있어요."}),h("div",{style:"height:10px"}),box);}
 /* 콘티 → PPT 만들기 */
 function renderPptMake(m){const T=S.pmTab||"conti";
-  m.append(h("p",{class:"hint pm-note",text:"방송실에 PPT를 넘길 때만 만들면 돼요. 하지 않아도 콘티 준비는 ⑤ 공유에서 끝나요."}));
+  m.append(h("p",{class:"hint pm-note",text:"방송실에 PPT를 넘길 때만 만들면 돼요. 하지 않아도 콘티 준비는 ③ 공유에서 끝나요."}));
   m.append(h("div",{class:"intabs joined",role:"tablist"},[["conti","콘티로 PPT 만들기"],["free","콘티 없이 PPT 만들기"]].map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(T===k),class:T===k?"on":"",text:l,onclick:()=>{S.pmTab=k;render();}}))));
   if(T==="free"){m.append(adhocPptSheet());return;}
   const list=pptTpls();const today=todayStr();
@@ -8910,19 +8902,13 @@ function viewConti(c){if(!c)return;const me=normName(myName());const editable=ca
   const ids=refIds(c);
   const top=h("div",{class:"vw-top"},
     h("div",{class:"row"},h("span",{class:"tag",text:wtypeOf(c)}),stBadge(c),c.date&&c.date>=todayStr()?h("b",{class:"dday",text:ddayLabel(c.date)}):null),
-    h("h4",{text:c.sermonTitle?`「${c.sermonTitle}」`:wtypeOf(c)}),
-    [c.passage&&`본문 ${c.passage}`,c.preacher&&`설교 ${c.preacher}`].filter(Boolean).length?h("div",{class:"hint",text:[c.passage&&`본문 ${c.passage}`,c.preacher&&`설교 ${c.preacher}`].filter(Boolean).join(" · ")}):null,
-    roster.length?h("div",{class:"vw-roster"},roster.flatMap(r=>(r.people||[]).map(p=>h("span",{class:me&&normName(p.name)===me?"me":""},h("b",{text:r.pos}),p.name)))):null,
+    h("h4",{text:`${c.date?fmtDate(c.date)+" ":""}${wtypeOf(c)}`}),
     c.authorId?h("div",{class:"hint"},"콘티 제작 - ",authorEl(c.authorId,c.authorName)):null,
-    c.date&&c.date>=todayStr()&&S.canWrite&&S.db&&myName()?(()=>{const r=respOf(c.date,myName());return h("div",{class:"row vw-avail",style:"margin-top:6px;gap:6px"},h("b",{text:"참여"}),
-      h("button",{class:"btn sm"+(r&&r.ok?" primary":""),text:r&&r.ok?"✓ 참여 가능":"참여 가능",onclick:async e=>{await setAvail(c.date,true,"");e.currentTarget.textContent="✓ 참여 가능";e.currentTarget.classList.add("primary");}}),
-      h("button",{class:"btn sm"+(r&&!r.ok?" danger":""),text:r&&!r.ok?"✓ 어려워요":"어려워요",onclick:async e=>{await setAvail(c.date,false,"");e.currentTarget.textContent="✓ 어려워요";e.currentTarget.classList.add("danger");}}),
-      h("span",{class:"hint",text:r?(r.ok?"참여로 알렸어요":"불참으로 알렸어요"):"리더가 편성할 때 봐요"}));})():null,
     c.memo?h("div",{class:"vw-memo",text:c.memo}):null,
     h("div",{class:"row"},ids.length?h("a",{class:"btn sm yt",href:`https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`,target:"_blank",rel:"noopener",text:`▶ 레퍼런스 재생목록 (${ids.length}곡)`}):null,
       c.playlist?h("a",{class:"btn sm",href:c.playlist,target:"_blank",rel:"noopener",text:"유튜브 재생목록"}):null,editable?h("button",{class:"btn sm",text:"📣 콘티 공지",onclick:()=>contiNotice(c)}):null,
       S.db&&window.CBWP&&!DEMO&&isWriter()?h("button",{class:"btn sm",text:"📤 다른 팀으로 복사",title:"이 콘티를 다른 찬양팀 · 프로젝트에도 똑같이 넣어요 (원래 콘티는 그대로)",onclick:()=>copyContiModal(c)}):null),
-    c.meditation?h("div",{class:"vw-memo",style:"white-space:pre-wrap",text:c.meditation}):null);
+    null);
   const songs=[];let no=0;for(const[k,l]of SECTIONS)(c[k]||[]).forEach((it,ii)=>{no++;songs.push({it,no,sec:l,k,ii});});
   const nav=h("div",{class:"vw-nav",role:"tablist","aria-label":"곡으로 바로 가기"});
   const body=h("div",{class:"panel-body"},top);
