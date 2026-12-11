@@ -4482,13 +4482,14 @@ function excelModal(){let rows=[];
   const pick=h("label",{for:"xl-file",class:"xl-drop"},icon("plus"),h("b",{text:"파일 고르기"}),h("span",{text:"또는 여기에 끌어다 놓기"}));
   const st=h("p",{class:"hint",role:"status"});const list=h("div",{class:"xl-list"});
   const go=h("button",{class:"btn pri",text:"넣기",disabled:true,onclick:()=>{const ok=rows.filter(r=>r.d&&!r.dup);if(!ok.length)return;
-    for(const r of ok){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,preacher:r.preacher||cur.preacher,img:r.passage===cur.passage?cur.img:""});}
+    /* 엑셀에서 빈 칸은 이미 적어 둔 것을 지우지 않아요(2026-12-11: 빈 제목이 헌신예배 · 세대통합예배 제목을 지웠던 일) */
+    for(const r of ok){const cur=wbRow(r.d);const passage=r.passage||cur.passage||"";wbPut(r.d,{passage,title:r.title||cur.title||"",preacher:r.preacher||cur.preacher||"",img:passage===cur.passage?cur.img:""});}
     wbSave();x.close();const ys=[...new Set(ok.map(r=>+r.d.slice(0,4)))];WB.year=ys[0];WB.open=ok[0].d;WB.jump=ok[0].d;
     toast(`${ok.length}주를 넣었어요. 팀원들 홈에 바로 보여요`,3600);render();}});
   const show=()=>{const ok=rows.filter(r=>r.d&&!r.dup);const badW=rows.filter(r=>!r.d).length;const dup=rows.filter(r=>r.dup).length;const badR=rows.filter(r=>r.d&&r.badRef).length;const over=ok.filter(r=>!wbEmpty(WB.draft[r.d])).length;
     go.disabled=!ok.length;go.textContent=ok.length?`${ok.length}주 넣기`:"넣기";
     st.textContent=!rows.length?"읽을 줄이 없어요. 첫 시트에 주차 / 본문 / 제목 / 설교자 순서로 적어 주세요.":
-      [`${ok.length}주를 넣어요.`,over?`이미 적힌 ${over}주는 엑셀 것으로 바꿔요.`:"",badW?`주차를 알아보지 못한 줄 ${badW}개는 빼요.`:"",dup?`같은 주일이 두 번 나온 줄 ${dup}개는 빼요.`:"",badR?`책 이름을 알아보지 못한 본문 ${badR}개는 적은 그대로 넣어요.`:""].filter(Boolean).join(" ");
+      [`${ok.length}주를 넣어요.`,over?`이미 적힌 ${over}주는 엑셀에 적힌 칸만 바꾸고, 엑셀에서 빈 칸은 그대로 둬요.`:"",badW?`주차를 알아보지 못한 줄 ${badW}개는 빼요.`:"",dup?`같은 주일이 두 번 나온 줄 ${dup}개는 빼요.`:"",badR?`책 이름을 알아보지 못한 본문 ${badR}개는 적은 그대로 넣어요.`:""].filter(Boolean).join(" ");
     list.replaceChildren(...rows.slice(0,80).map(r=>h("div",{class:"xl-r"+(r.d&&!r.dup?"":" off")},
       h("b",{text:r.d?`${+r.d.slice(5,7)}.${pad(+r.d.slice(8))}`:r.wk||"주차 없음"}),h("span",{class:r.badRef?"bad":"",text:r.passage||"—"}),h("span",{text:r.title||"—"}),h("span",{text:r.preacher||""}),
       r.d&&!r.dup?null:h("i",{text:r.dup?"겹침":"주차?"}))),rows.length>80?h("p",{class:"hint",text:`외 ${rows.length-80}줄`}):"");};
@@ -4767,7 +4768,8 @@ function ytFillModal(){let rows=[];
   const over=h("input",{type:"checkbox",id:"yt-over"});
   const st=h("p",{class:"hint",role:"status"});const list=h("div",{class:"xl-list"});
   const go=h("button",{class:"btn pri",text:"넣기",disabled:true,onclick:()=>{const ok=rows.filter(r=>r.put);if(!ok.length)return;
-    for(const r of ok){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,preacher:r.preacher||cur.preacher,img:r.passage===cur.passage?cur.img:""});}
+    /* 엑셀에서 빈 칸은 이미 적어 둔 것을 지우지 않아요(2026-12-11: 빈 제목이 헌신예배 · 세대통합예배 제목을 지웠던 일) */
+    for(const r of ok){const cur=wbRow(r.d);const passage=r.passage||cur.passage||"";wbPut(r.d,{passage,title:r.title||cur.title||"",preacher:r.preacher||cur.preacher||"",img:passage===cur.passage?cur.img:""});}
     wbSave();x.close();WB.year=+ok[0].d.slice(0,4);WB.open=ok[0].d;WB.jump=ok[0].d;toast(`${ok.length}주를 넣었어요`,3200);render();}});
   const show=()=>{rows=ytTitles(ta.value).map(r=>{const had=!wbEmpty(WB.draft[r.d]);return{...r,had,put:!had||over.checked};});
     const ok=rows.filter(r=>r.put);go.disabled=!ok.length;go.textContent=ok.length?`${ok.length}주 넣기`:"넣기";
