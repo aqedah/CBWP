@@ -2297,6 +2297,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .tb-brand .logo{display:block;flex:none}
 :root[data-skin="mb"] .tb-ic svg{display:block}
 :root[data-skin="mb"] .tb-ic:first-child svg{transform:translateY(-1px)}
+:root[data-skin="mb"] .bible-ch{margin:18px 0 6px;font-weight:800;font-size:15px;color:var(--ink)}
+:root[data-skin="mb"] .bible-ch:first-child,:root[data-skin="mb"] .bible-t+.bible-ch{margin-top:4px}
 </style>
 </head>
 <body>
@@ -4259,6 +4261,10 @@ const wordOf=d=>(S.words&&S.words[d])||null;
 /* "요 15:1-8" · "요한복음 15장 1~8절" · "시 23" · "잠언"(책 이름만) → {b:책 번호, ch:장(책 이름만이면 0), v1, v2, text:"요한복음 15:1–8"} */
 function parseRef(s){s=String(s||"").trim().replace(/\s+/g," ");if(!s)return null;
   const bk=s.match(/^([가-힣]+)$/);if(bk){let b=BOOKS.findIndex(x=>x[0]===bk[1]||x[1]===bk[1]);if(b<0&&bk[1].length>=2)b=BOOKS.findIndex(x=>x[0].startsWith(bk[1]));return b<0?null:{b,ch:0,v1:0,v2:0,text:BOOKS[b][0]};}
+  /* 여러 장: 「창세기 6–9장」「창 6-9」「시편 38–41편」 (365 통독표 모양). 뒤에 「· 사무엘하 1장」처럼 이어진 것은 그대로 붙여 둬요 */
+  const rg=s.match(/^([가-힣]+)\s*(\d+)\s*[-–~]\s*(\d+)\s*[장편]?\s*(.*)$/);
+  if(rg){let b=BOOKS.findIndex(x=>x[0]===rg[1]||x[1]===rg[1]);if(b<0&&rg[1].length>=2)b=BOOKS.findIndex(x=>x[0].startsWith(rg[1]));
+    if(b>=0&&+rg[3]>+rg[2]){const rest=(rg[4]||"").trim();return{b,ch:+rg[2],ch2:+rg[3],v1:0,v2:0,text:`${BOOKS[b][0]} ${+rg[2]}–${+rg[3]}${b===18?"편":"장"}${rest?(/^[,·]/.test(rest)?" "+rest:" · "+rest):""}`};}}
   const m=s.match(/^([가-힣]+)\s*(\d+)\s*(?:[:장편]\s*(\d+)?(?:\s*[-–~]\s*(\d+))?\s*절?)?(.*)$/);if(!m)return null;
   let b=BOOKS.findIndex(x=>x[0]===m[1]||x[1]===m[1]);if(b<0&&m[1].length>=2)b=BOOKS.findIndex(x=>x[0].startsWith(m[1]));if(b<0)return null;
   const ch=+m[2],v1=m[3]?+m[3]:0,v2=m[4]?+m[4]:0,rest=(m[5]||"").trim();
@@ -4278,8 +4284,12 @@ function bibleSheet(passage,title){const r=parseRef(passage);if(!r||!r.ch)return
   const x=modal(r.text,body,[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);
   loadBible().then(B=>{const ch=(B[r.b]||[])[r.ch-1];if(!ch){body.replaceChildren(h("p",{class:"empty",text:"이 장을 찾지 못했어요. 본문 표기를 확인해 주세요."}));return;}
     const v1=r.v1||1,v2=r.v2||(r.v1?r.v1:ch.length);
+    /* 여러 장이면 장마다 머리(「7장」)를 달아 이어서 */
+    const chs=r.ch2?Array.from({length:r.ch2-r.ch+1},(_,i)=>r.ch+i).filter(c=>(B[r.b]||[])[c-1]):[r.ch];
+    const unit=r.b===18?"편":"장";
     body.replaceChildren(...[title?h("p",{class:"bible-t",text:title}):null,
-      h("ol",{class:"bible-v"},ch.slice(v1-1,v2).map((t,i)=>h("li",{},h("sup",{text:String(v1+i)}),t))),
+      ...(r.ch2?chs.flatMap(c=>[h("p",{class:"bible-ch",text:`${c}${unit}`}),h("ol",{class:"bible-v"},B[r.b][c-1].map((t,i)=>h("li",{},h("sup",{text:String(i+1)}),t)))]):
+      [h("ol",{class:"bible-v"},ch.slice(v1-1,v2).map((t,i)=>h("li",{},h("sup",{text:String(v1+i)}),t)))]),
       h("p",{class:"hint bible-c",text:"성경전서 개역개정판 · 대한성서공회"})].filter(Boolean));})
   .catch(e=>{console.warn(e);body.replaceChildren(h("p",{class:"empty",text:e.message==="old"?"이 브라우저에서는 본문을 열 수 없어요. 최신 크롬이나 사파리에서 열어 주세요.":"본문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}));});}
 /* 본문에 어울리는 CBSR 그림들: 그 장을 다룬 카드 → 그 장이 든 날의 다른 카드 → 같은 책의 가까운 장 → 두루 쓰는 배경 */
