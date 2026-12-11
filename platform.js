@@ -10,12 +10,17 @@
   const unlocked=new Set(ls.get(LS,[]));
   const names={};
   const PROJ=["festival"]; /* 프로젝트: 어느 팀 비밀번호로든 들어가요 */
+  /* 로그인된 사람이 있으면 그대로, 없을 때만 익명으로 */
+  const signIn=()=>new Promise((res,rej)=>{let asked=false;const off=auth.onAuthStateChanged(u=>{if(u){uid=u.uid;off();res();}else if(!asked){asked=true;auth.signInAnonymously().catch(rej);}});});
   function init(){if(ready)return ready;
     ready=(async()=>{
       if(!cfg||!cfg.apiKey||!window.firebase)throw new Error("firebase-config");
       app=firebase.initializeApp(cfg);auth=firebase.auth();fs=firebase.firestore();
       try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}
-      await new Promise((res,rej)=>{const off=auth.onAuthStateChanged(u=>{if(u){uid=u.uid;off();res();}});auth.signInAnonymously().catch(rej);});
+      /* 같은 주소의 기드온 앱에서 구글로 로그인해 둔 기기면 그 계정을 그대로 써요.
+         (예전엔 여기서 무조건 익명 로그인을 다시 해서 구글 계정이 풀리고, CBWP가 기억한 계정 번호와 실제 로그인이 어긋나
+          비밀번호가 맞아도 「맞지 않아요」가 떴어요 · 2026-12-11) */
+      await signIn();auth.onAuthStateChanged(u=>{if(u)uid=u.uid;});
       /* re-check remembered unlocks (they live in Firestore, so a cleared device just asks again) */
       for(const k of [...unlocked]){try{const d=await fs.doc(`unlocks/${uid}_${k}`).get();if(!d.exists)unlocked.delete(k);}catch(e){}}
       ls.set(LS,[...unlocked]);
@@ -62,7 +67,7 @@
     async logoutKeys(drop,all){await init();const name=ls.get(NAME,"");const keep=[];
       if(!all)for(const k of [...unlocked]){if(k==="any"||k==="anyread"||drop.includes(k))continue;try{const d=await fs.doc(`unlocks/${uid}_${k}`).get();if(d.exists&&d.data().code)keep.push([k,d.data().code]);}catch(e){}}
       await auth.signOut();uid=null;unlocked.clear();ls.set(LS,[]);if(all){try{localStorage.removeItem(NAME);}catch(e){}}
-      await new Promise((res,rej)=>{const off=auth.onAuthStateChanged(u=>{if(u){uid=u.uid;off();res();}});auth.signInAnonymously().catch(rej);});
+      await signIn();
       for(const [k,code] of keep){try{await unlock(k,code,name);}catch(e){}}
       return keep.map(x=>x[0]);},
     logoutAdmin(){return this.logoutKeys(["admin"]);},
