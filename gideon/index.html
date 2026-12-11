@@ -4649,17 +4649,28 @@ function profileModal(){const mb=meMember();if(!mb)return nameModal();let photo=
     if(nameTaken(name,mb.id)){st.textContent="같은 이름이 명단에 이미 있어요. 구별해서 적어 주세요. 예: 박지우(청년)";return nameIn.focus();}
     const body={name,nick:nickIn.value.trim(),birthday:bM.value&&bD.value?`${pad(+bM.value)}-${pad(+bD.value)}`:"",updatedAt:Date.now()};
     if(mb.name&&normName(name)!==normName(mb.name))body.aka=withAka(mb,mb.name,name);
-    try{const r=await DB.update(`members/${mb.id}`,body);
-      /* 사진은 이름별 문서에. 이름을 바꾸면 사진도 새 이름으로 옮겨요 */
-      const moved=normName(name)!==normName(mb.name);
-      if(photoTouched||moved){const pid=photoDocId(name);
-        if(photo){const doc={team:TEAM,post:"photo",name,photo,by:P.uid||null,updatedAt:Date.now()};await DB.set(`events/${pid}`,doc);if(DEMO)patchLocal(pid,doc);}
-        else{await DB.del(`events/${pid}`);if(DEMO)patchLocal(pid,null);}
-        if(moved){await DB.del(`events/${photoDocId(mb.name)}`).catch(()=>{});if(DEMO)patchLocal(photoDocId(mb.name),null);}
+    /* 사진은 팀원 누구나 바꿀 수 있는 자리(events/ph_팀_이름)라 먼저 따로 저장해요.
+       이름 · 별명 · 생일은 바뀐 것이 있을 때만 명단에 적어요(명단 쓰기가 막힌 기기에서도 사진은 바뀌게, 2026-12-11) */
+    const moved=normName(name)!==normName(mb.name);
+    const changed=moved||body.nick!==(mb.nick||"")||body.birthday!==(mb.birthday||"");
+    let r=null,photoOk=false;
+    try{if(photoTouched&&!moved){const pid=photoDocId(mb.name);
+        if(photo){const doc={team:TEAM,post:"photo",name:mb.name,photo,by:P.uid||null,updatedAt:Date.now()};r=await DB.set(`events/${pid}`,doc);if(DEMO)patchLocal(pid,doc);}
+        else{r=await DB.del(`events/${pid}`);if(DEMO)patchLocal(pid,null);}
+        const next={...S.photos};delete next[mb.id];S.photos=next;photoOk=true;}}
+    catch(e){console.error(e);st.textContent="사진을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.";return;}
+    if(!changed){x.clean();x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":photoOk?"사진을 바꿨어요":"바뀐 것이 없어요");render();return;}
+    try{r=await DB.update(`members/${mb.id}`,body);
+      /* 이름을 바꾸면 사진도 새 이름 문서로 옮겨요 */
+      if(moved){const pid=photoDocId(name);const ph=photoTouched?photo:photoOf(mb);
+        if(ph){const doc={team:TEAM,post:"photo",name,photo:ph,by:P.uid||null,updatedAt:Date.now()};await DB.set(`events/${pid}`,doc);if(DEMO)patchLocal(pid,doc);}
+        await DB.del(`events/${photoDocId(mb.name)}`).catch(()=>{});if(DEMO)patchLocal(photoDocId(mb.name),null);
         const next={...S.photos};delete next[mb.id];S.photos=next;}
-      if(normName(name)!==normName(mb.name))await setMyName(name);
+      if(moved)await setMyName(name);
       x.clean();x.close();toast(r==="wait"?"인터넷이 연결되면 저장돼요":"내 정보를 고쳤어요");render();}
-    catch(e){console.error(e);st.textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";}};
+    catch(e){console.error(e);const denied=/permission|insufficient/i.test(String(e&&(e.code||e.message)));
+      st.textContent=denied?(photoOk?"사진은 바꿨어요. 이름 · 별명 · 생일은 이 기기에서 고칠 수 없어요. 리더에게 부탁해 주세요.":"이름 · 별명 · 생일은 이 기기에서 고칠 수 없어요. 리더에게 부탁해 주세요."):"저장하지 못했어요. 인터넷 연결을 확인해 주세요.";
+      if(photoOk)render();}};
   const x=modal("내 정보 고치기",h("div",{class:"panel-body"},
     top,edBox,
     h("div",{class:"field"},h("label",{for:"pf-name",text:"이름"}),nameIn,mb.name?h("p",{class:"hint",text:"이름을 바꿔도 이번 주 자리, 응답, 지난 출결은 그대로 이어져요."}):null),
