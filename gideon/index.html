@@ -2300,6 +2300,15 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .tb-ic:first-child svg{transform:translateY(-1px)}
 :root[data-skin="mb"] .bible-ch{margin:18px 0 6px;font-weight:800;font-size:15px;color:var(--ink)}
 :root[data-skin="mb"] .bible-ch:first-child,:root[data-skin="mb"] .bible-t+.bible-ch{margin-top:4px}
+:root[data-skin="mb"] .bl-admin{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+:root[data-skin="mb"] .bt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:599px){:root[data-skin="mb"] .bt-grid{grid-template-columns:1fr 1fr}
+:root[data-skin="mb"] .bt-grid .field:last-child{grid-column:1/-1}}
+:root[data-skin="mb"] .bt-lab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+:root[data-skin="mb"] .bt-lab label[for]{margin:0}
+:root[data-skin="mb"] .bt-text{width:100%;min-height:46vh;font-size:14px;line-height:1.7;resize:vertical}
+:root[data-skin="mb"] .bt-text.drop{outline:2px dashed var(--gb,#2D9ED6);outline-offset:-4px;background:#F2F9FD}
+:root[data-skin="mb"] .btn.danger{border-color:#F04452;color:#B92332}
 </style>
 </head>
 <body>
@@ -3668,7 +3677,7 @@ function yFileModal(y0){let y=y0,table=null,use=null,res={out:[]};const skip=new
     pick,file,h("div",{class:"yf-year"},ySel),colBox,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});}
 
 /* =========================================================
-   회칙 (보기 전용): bylaws/팀 {versions:[{id,title,revision,date,status,text}]} — 올리기 · 고치기는 워십플래너에서 관리자가 해요
+   회칙: bylaws/팀 {versions:[{id,title,revision,date,status,text}]} — 보기는 누구나, 새 판 넣기 · 고치기는 관리자(목사님, 2026-12-12)
    아래 「회칙 읽기 엔진」은 워십플래너(CBWP) 코드에서 그대로 가져온 것이에요 (편 · 장 · 조 · 항 구조, 차례, 앞 판과 바뀐 낱말)
    ========================================================= */
 /* @@CBWP-BYLAW-ENGINE-START (워십플래너 index.html에서 그대로 가져온 부분. 고칠 때는 거기 것을 다시 가져와요) */
@@ -3820,7 +3829,7 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
   (async()=>{if(!BYL){try{const d=await DB.get(`bylaws/${TEAM}`);BYL=d?{...d}:{none:true};}catch(e){console.error(e);BYL=null;if(box.isConnected)box.replaceChildren(h("p",{class:"empty",text:"회칙을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요."}));return;}}
     if(S.tab!=="team"||S.teamView!=="bylaws"||!box.isConnected)return;
     const DOC=`${TEAM_NAME} 회칙`;const vs=bylVersions(BYL).slice().sort(bylawOrder);const b=vs.find(x=>x.id===S.bylSel)||bylCurrent(vs);
-    if(!b){box.replaceChildren(h("p",{class:"empty",text:"아직 올린 회칙이 없어요. 회칙은 관리자가 워십플래너에서 올려요."}));return;}
+    if(!b){box.replaceChildren(h("p",{class:"empty",text:isAdmin()?"아직 넣은 회칙이 없어요.":"아직 넣은 회칙이 없어요. 회칙은 목사님이 넣어요."}),isAdmin()?h("button",{type:"button",class:"btn pri",style:"margin-top:12px",text:"회칙 넣기",onclick:()=>bylEdit(vs,null)}):null);return;}
     const pill=h("span",{class:"blpill "+(b.status==="current"?"ok":b.status==="draft"?"warn":"mute"),text:b.status==="draft"?"개정안, 총회 통과 전":BYL_ST[b.status]||""});
     const q=h("input",{type:"search",id:"byl-q","aria-label":"회칙에서 찾기",placeholder:`회칙에서 찾기${vs.length>1?` · ${b.revision||"이 판"}에서`:""} (예: 임원, 출석)`,value:bylQ,oninput:e=>{bylQ=e.target.value;drawBody();}});
     const verSel=vs.length>1?h("select",{id:"byl-ver","aria-label":"판 고르기",value:b.id,onchange:e=>{S.bylSel=e.target.value;bylQ="";render();}},vs.map(x=>h("option",{value:x.id,text:[x.revision||x.title||DOC,x.date].filter(Boolean).join(" · ")}))):null;
@@ -3853,8 +3862,59 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
     /* 머리는 한 덩어리로 낮게: 이름 · 상태 · 판 고르기 / 찾기 / 비교 · 바뀐 조문 */
     const tools=o.pv?h("div",{class:"bl-tools"},h("button",{class:"btn sm"+(S.bylDiff?" on":""),"aria-pressed":String(!!S.bylDiff),text:S.bylDiff?"비교 끄기":`${o.pv.revision||"이전 판"}과 비교`,onclick:()=>{S.bylDiff=!S.bylDiff;render();}}),chg):null;
     box.replaceWith(h("div",{class:"blwrap"},
-      h("section",{class:"sec blhead"},h("div",{class:"bl-top"},h("h2",{text:DOC}),pill,verSel||h("span",{class:"hint",text:[b.revision,b.date].filter(Boolean).join(", ")})),q,tools),
+      h("section",{class:"sec blhead"},h("div",{class:"bl-top"},h("h2",{text:DOC}),pill,verSel||h("span",{class:"hint",text:[b.revision,b.date].filter(Boolean).join(", ")})),q,tools,
+        isAdmin()?h("div",{class:"bl-admin"},h("button",{type:"button",class:"btn sm",text:"이 판 고치기",onclick:()=>bylEdit(vs,b)}),h("button",{type:"button",class:"btn sm pri",text:"새 판 넣기",onclick:()=>bylEdit(vs,null)})):null),
       h("section",{class:"sec blmain"},bar,body)));})();}
+
+/* ---------- 회칙 새 판 넣기 · 고치기 (관리자) ----------
+   파일(한글 .hwpx · 워드 .docx · PDF · txt)에서 글자를 읽거나 붙여 넣어요. 옛 한글(.hwp)은 .hwpx나 PDF로 저장해 달라고 안내해요 */
+function bylGuess(text,fileName){let best=null;const re=/(\d+)\s*차\s*(?:수정|개정)\s*일?\s*[:：]?\s*(\d{4})\s*년\s*(\d{1,2})?\s*월?\s*(\d{1,2})?\s*일?/g;let m;
+  while((m=re.exec(String(text||"")))){const no=+m[1];if(best&&best.no>=no)continue;best={no,rev:`${no}차 수정`,date:m[2]+(m[3]?"-"+m[3].padStart(2,"0")+(m[4]?"-"+m[4].padStart(2,"0"):""):"")};}
+  if(best)return best;const n=String(fileName||"");const c=n.match(/(\d+)\s*차/);const y=n.match(/(20\d\d)/);return{no:c?+c[1]:-1,rev:c?`${c[1]}차 수정`:"",date:y?y[1]:""};}
+const bylRevName=v=>{v=String(v||"").trim();const m=v.match(/^(\d+)\s*(?:차)?\s*(?:수정|개정)?\s*(\(.*\))?$/);return m?`${m[1]}차 수정${m[2]?" "+m[2]:""}`:v;};
+async function bylFileText(file){const name=file.name.toLowerCase();
+  if(/\.hwp$/.test(name))throw new Error("옛 한글 파일(.hwp)은 읽지 못해요. 한글에서 「다른 이름으로 저장」→ .hwpx나 PDF로 저장해서 넣어 주세요.");
+  if(/\.(txt|md|csv)$/.test(name)){const buf=await file.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);if((t.match(/\uFFFD/g)||[]).length>3)t=new TextDecoder("euc-kr").decode(buf);return t;}
+  const xmlLines=(xml,pTag,tTag)=>{const d=new DOMParser().parseFromString(xml,"application/xml");return [...d.getElementsByTagName(pTag)].filter(p=>!p.getElementsByTagName(pTag).length).map(p=>[...p.getElementsByTagName(tTag)].map(t=>t.textContent).join("")).join("\n");};
+  if(/\.hwpx$/.test(name)){const Z=await loadZip();const zip=await Z.loadAsync(await file.arrayBuffer());
+    const secs=Object.keys(zip.files).filter(k=>/^Contents\/section\d+\.xml$/i.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
+    const out=[];for(const k of secs)out.push(xmlLines(await zip.file(k).async("string"),"hp:p","hp:t"));return out.join("\n");}
+  if(/\.docx$/.test(name)){const Z=await loadZip();const zip=await Z.loadAsync(await file.arrayBuffer());const f=zip.file("word/document.xml");if(!f)throw new Error("워드 파일 안에서 본문을 찾지 못했어요.");return xmlLines(await f.async("string"),"w:p","w:t");}
+  if(/\.pdf$/.test(name)){const L=await loadPdf();const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:PDFJS+"cmaps/",cMapPacked:true,standardFontDataUrl:PDFJS+"standard_fonts/"}).promise;const out=[];
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();const rows=[];
+      tc.items.forEach(it=>{if(!it.str)return;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,its:[]});r.its.push({x,w:it.width,s:it.str});});
+      rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.its.sort((a,b)=>a.x-b.x);let line="",end=null;r.its.forEach(t=>{if(end!=null&&t.x-end>2)line+=" ";line+=t.s;end=t.x+t.w;});out.push(line);});}
+    const t=out.join("\n");if(!t.replace(/\s/g,""))throw new Error("이 PDF에는 글자가 없어요(사진으로 찍은 PDF). 한글이나 워드 파일로 넣어 주세요.");return t;}
+  throw new Error("한글(.hwpx) · 워드(.docx) · PDF · 글(.txt) 파일만 읽을 수 있어요.");}
+async function bylSaveAll(vs){const body={team:TEAM,versions:clone(vs),updatedAt:Date.now(),by:P.uid||null};
+  const r=await DB.set(`bylaws/${TEAM}`,body,true);BYL={...(BYL&&!BYL.none?BYL:{}),...body};return r;}
+function bylEdit(vs,b0){const isNew=!b0;const b=b0||{title:`${TEAM_NAME} 회칙`,revision:"",date:"",status:"current",text:""};
+  const rv=h("input",{type:"text",id:"bt-rev",value:b.revision||"",placeholder:"예: 13차 수정"});
+  const dt=h("input",{type:"text",id:"bt-date",value:b.date||"",placeholder:"예: 2026-12-27 (모르면 연도만)"});
+  const stS=h("select",{id:"bt-st"},Object.entries(BYL_ST).map(([k,l])=>h("option",{value:k,text:l,selected:(b.status||"current")===k})));
+  const ta=h("textarea",{id:"bt-text",class:"bt-text",value:b.text||"",spellcheck:"false",placeholder:"한글 · 워드 파일을 끌어다 놓거나 「파일에서 읽기」를 눌러요. 본문을 복사해 붙여 넣어도 돼요.\n「제1장」「제1조」로 시작하는 줄은 저절로 제목이 돼요."});
+  const st=h("p",{class:"hint","aria-live":"polite"});
+  const read=async f=>{if(!f)return;st.textContent="파일에서 글자를 읽는 중이에요…";
+    try{let tx=await bylFileText(f);tx=cleanBylawText(unwrapHwpText(tx,vs.map(x=>x.text||"").join("\n")));if(!tx.trim())throw new Error("글자를 찾지 못했어요.");
+      ta.value=tx;const g=bylGuess(tx,f.name);if(!rv.value.trim()&&g.rev)rv.value=g.rev;if(!dt.value.trim()&&g.date)dt.value=g.date;
+      st.textContent=`「${f.name}」에서 읽었어요. 본문과 차수 · 날짜를 확인하고 저장해 주세요.`;}catch(e){console.error(e);st.textContent=e.message||"파일을 읽지 못했어요.";}};
+  const fileIn=h("input",{type:"file",hidden:true,accept:".hwpx,.docx,.pdf,.txt,.md,.hwp",onchange:e=>{const f=e.target.files[0];e.target.value="";read(f);}});
+  ta.addEventListener("dragover",e=>{e.preventDefault();ta.classList.add("drop");});ta.addEventListener("dragleave",()=>ta.classList.remove("drop"));
+  ta.addEventListener("drop",e=>{e.preventDefault();ta.classList.remove("drop");read(e.dataTransfer.files[0]);});
+  let delArm=false;const del=!isNew&&vs.length>0?h("button",{type:"button",class:"btn",text:"이 판 지우기",onclick:async()=>{if(!delArm){delArm=true;del.textContent="정말 지우기";del.classList.add("danger");return;}
+    const next=vs.filter(x=>x.id!==b.id);if(b.status==="current"&&next.length){const top=next.slice().sort(bylawOrder)[0];top.status="current";}
+    try{const r=await bylSaveAll(next);x.clean&&x.clean();x.close();S.bylSel=null;toast(r==="wait"?"인터넷이 연결되면 지워져요":"이 판을 지웠어요");render();}catch(e){console.error(e);st.textContent="지우지 못했어요. 관리자 권한과 인터넷 연결을 확인해 주세요.";}}}):null;
+  const x=modal(isNew?"회칙 새 판 넣기":"회칙 고치기",h("div",{class:"panel-body"},
+      h("div",{class:"bt-grid"},h("div",{class:"field"},h("label",{for:"bt-rev",text:"개정 차수"}),rv),h("div",{class:"field"},h("label",{for:"bt-date",text:"개정일"}),dt),h("div",{class:"field"},h("label",{for:"bt-st",text:"상태"}),stS)),
+      h("div",{class:"field"},h("div",{class:"bt-lab"},h("label",{for:"bt-text",text:"본문"}),h("label",{class:"btn sm"},icon("plus","ic s"),"파일에서 읽기",fileIn)),ta,
+        h("p",{class:"hint",text:"한글은 .hwpx로 저장한 파일을 읽어요(옛 .hwp는 못 읽어요). 「현행」으로 넣으면 지금 현행 판은 「이전 판」이 돼요."}),st)),
+    [del,h("button",{class:"btn pri",text:isNew?"넣기":"저장",onclick:async()=>{const text=cleanBylawText(ta.value);if(!text){st.textContent="본문을 넣어 주세요.";ta.focus();return;}
+      const nb={...b,id:b.id||("v"+Date.now().toString(36)),title:b.title||`${TEAM_NAME} 회칙`,revision:bylRevName(rv.value),date:dt.value.trim(),status:stS.value,text};delete nb.pdf;
+      let next=isNew?[...vs,nb]:vs.map(v=>v.id===b.id?nb:v);if(nb.status==="current")next=next.map(v=>v.id!==nb.id&&v.status==="current"?{...v,status:"old"}:v);
+      next=next.filter(v=>v.id!=="pdf");
+      try{const r=await bylSaveAll(next);x.clean&&x.clean();x.close();S.bylSel=nb.id;S.bylDiff=false;toast(r==="wait"?"인터넷이 연결되면 저장돼요":isNew?"새 판을 넣었어요":"회칙을 고쳤어요");render();}
+      catch(e){console.error(e);st.textContent="저장하지 못했어요. 관리자 권한(관리자 비밀번호)과 인터넷 연결을 확인해 주세요.";}}})]);
+  setTimeout(()=>(isNew?ta:rv).focus(),80);}
 
 /* 리더 · 인도자 · 교역자 카드는 바탕색을 달리해요 (부인도자는 아님) */
 const keyMember=mb=>mb&&(mb.role==="리더"||[].concat(mb.positions||[]).some(p=>p==="인도자"||p==="교역자"));
