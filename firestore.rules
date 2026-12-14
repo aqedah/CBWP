@@ -138,6 +138,25 @@ service cloud.firestore {
     match /tplFiles/{id} { allow read, write: if canSharedRead(); }
     match /tplChunks/{id} { allow read, write: if canSharedRead(); }
     // 공유 콘티(보기 전용 사본): 공지 주소를 받은 누구나 보기 · 만들고 고치기는 그 팀 비밀번호
+    // 청년부 주보(CBSR)가 읽는 기드온 주일 말씀 칸: bulletin/gideon_2026-12-20 (2026-12-14)
+    // 이름(날짜)을 알면 누구나 한 장씩 읽기 · 목록 보기는 막음 · 쓰기는 기드온 콘티를 고칠 수 있는 사람만 · 칸 이름과 글 길이 제한
+    function bulletinOk(id, d) {
+      return d.keys().hasOnly(['date', 'wtype', 'passage', 'sermonTitle', 'preacher', 'updatedAt'])
+        && d.keys().hasAll(['date', 'wtype', 'passage', 'sermonTitle', 'preacher', 'updatedAt'])
+        && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && id == 'gideon_' + d.date
+        && d.wtype is string && d.wtype.size() <= 40
+        && d.passage is string && d.passage.size() <= 200
+        && d.sermonTitle is string && d.sermonTitle.size() <= 200
+        && d.preacher is string && d.preacher.size() <= 60
+        && d.updatedAt is int;
+    }
+    match /bulletin/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if canTeam('gideon') && bulletinOk(id, request.resource.data);
+      allow delete: if canTeam('gideon') && id.matches('gideon_[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+
     match /shares/{id} {
       allow get: if true;
       allow list: if false;

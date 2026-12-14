@@ -6147,6 +6147,7 @@ function nameBox(){const inp=h("input",{type:"text",id:"my-name",placeholder:"�
     if(window.CBWP&&window.CBWP.setName)await window.CBWP.setName(v);else S.meName=v;toast(`${v} 님으로 저장했어요`);render();}}));}
 /* ===== 패치 내역 전광판: 홈 맨 위에 새로 바뀐 것을 한 줄씩 돌려 보여 줘요 · 누르면 전체 목록 ===== */
 const PATCH_NOTES=[
+  ["2026-12-14","📰 청년부 주보(CBSR)용 공개 칸: 기드온 주일마다 날짜 · 예배 · 본문 · 제목 · 설교자만 bulletin/gideon_날짜 에 따로 둬요 · 기드온 설교 계획이나 콘티를 고치면 저절로 같이 고쳐져요 (곡 · 메모 · 이름은 안 넣어요)"],
   ["2026-12-10","✂️ CBWP를 가볍게: 팀은 쉐마 · 좋은만남의축제 · 기드온(백업 · 참고용, 메인은 기드온 전용 앱)만 · 콘티는 ① 찬양 → ② 악보 → ③ 공유 (+ PPT) · 말씀 · 묵상 · 참여자 · 편성 · 출결 · 결산 · 회칙은 뺐어요 (예전 자료는 그대로) · 홈은 다가오는 콘티 · 지난 콘티만"],
   ["2026-11-21","🤖 정리 도구에 「GPT로 곡 정리하기」: 곡 목록 파일 받기 → GPT에 부탁 → 결과 파일을 「정리 파일 가져오기」로 한 번에 (되돌리기 가능)"],
   ["2026-11-06","🔤 곡 찾기에 「ㄱㄴㄷ · ABC」 색인 · 악보 한 곡: 코드별 · 찬송가 · 자주 부른 찬양으로 고르기, 「악보 고치기」는 미리보기 위에 · 미리보기는 왼쪽"],
@@ -8892,7 +8893,7 @@ function copyContiModal(c){const here=S.team;const list=ALLT.filter(t=>t.id!==he
     return h("div",{class:"row",style:"gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px"},h("span",{style:`width:10px;height:10px;border-radius:50%;background:${t.color||"#999"}`}),h("b",{style:"flex:1",text:t.name}),
       can?h("button",{class:"btn sm primary",text:"여기로 복사",onclick:async e=>{const btn=e.currentTarget;btn.disabled=true;btn.textContent="복사 중…";
           const body=clone(c);delete body.id;delete body.shareId;Object.assign(body,{team:t.id,copiedFrom:{team:here,id:c.id||null,at:Date.now()},status:c.status||"draft",authorId:S.myId||null,authorName:myName()||c.authorName||"",createdAt:Date.now(),updatedAt:Date.now()});
-          try{await S.db.collection("contis").add(body);btn.textContent="✓ 복사했어요";toast(`「${t.name}」 팀 콘티에도 넣었어요 · 원래 콘티는 그대로예요`,3500);}catch(err){console.error(err);btn.disabled=false;btn.textContent="여기로 복사";toast(err&&err.code==="permission-denied"?`「${t.name}」 팀 비밀번호가 필요해요`:"복사하지 못했어요");}}})
+          try{await S.db.collection("contis").add(body);if(t.id===BUL.team)bulSync(S.db,[body.date]);btn.textContent="✓ 복사했어요";toast(`「${t.name}」 팀 콘티에도 넣었어요 · 원래 콘티는 그대로예요`,3500);}catch(err){console.error(err);btn.disabled=false;btn.textContent="여기로 복사";toast(err&&err.code==="permission-denied"?`「${t.name}」 팀 비밀번호가 필요해요`:"복사하지 못했어요");}}})
         :h("button",{class:"btn sm",text:"🔒 비밀번호 넣기",title:`「${t.name}」 팀 비밀번호를 넣으면 복사할 수 있어요`,onclick:()=>{md.close();unlockModal(t.id,()=>copyContiModal(c));}}));});
   const md=modal("다른 팀으로 복사",h("div",{class:"panel-body"},h("p",{class:"hint",style:"margin:0 0 8px",text:`${fmtDate(c.date)} · ${wtypeOf(c)} 콘티를 고른 팀에도 똑같이 넣어요. 곡 · 악보 · 진행 순서 · 참여자 · 본문이 모두 함께 가요. 원래 콘티는 그대로 남아요.`}),
     h("div",{style:"display:grid;gap:6px"},...rows),h("p",{class:"hint",style:"margin:8px 0 0",text:"받는 팀의 비밀번호를 이 기기에 넣은 적이 있어야 복사할 수 있어요. 복사한 뒤 그 팀에서 따로 고쳐도 서로 영향을 주지 않아요."})),
@@ -9181,11 +9182,54 @@ function showPreview(canvases){const body=h("div",{class:"panel-body pdfprev"},h
 if(!S.team||!loadDraft())S.cur=blankConti();
 /* stand-alone listeners: shared data (songs, title lists) and one team's data */
 const RR={rerender:()=>{if(S.bulk){S.bulkDirty=true;return;}render();},onErr:e=>console.warn(e),shared:false,team:null,offs:[]};
+/* ===== 청년부 주보(CBSR)가 읽는 기드온 주일 말씀 칸 (2026-12-14) =====
+   bulletin/gideon_YYYY-MM-DD = {date, wtype, passage, sermonTitle, preacher, updatedAt}
+   곡 · 출결 · 메모 · 이름 같은 것은 넣지 않아요. 이름(날짜)을 알면 누구나 읽고, 쓰기는 기드온 콘티를 고칠 수 있는 사람만.
+   말씀은 기드온 설교 계획(teams/gideon의 sermons)이 먼저, 비어 있으면 그 주일 콘티의 본문 · 제목 · 설교자.
+   같은 날 기드온 콘티가 둘 이상이면 주일 오후(2시) 예배 콘티만 봐요. 말씀이 하나도 없으면 칸을 지워요. */
+const BUL={team:"gideon",col:"bulletin",two:["","주일예배","주일오후예배"]};
+function bulPick(cs){cs=(cs||[]).filter(c=>c&&c.team===BUL.team&&!c.noService);if(cs.length<=1)return cs[0]||null;
+  return cs.filter(c=>BUL.two.includes(c.wtype||"")).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null;}
+function bulOf(d,cs,w){w=w||{};const c=bulPick(cs)||{};const cut=(s,n)=>String(s||"").trim().slice(0,n);
+  /* 설교 계획에 본문이나 제목이 있으면 계획 것을 통째로, 없으면 콘티 것을 (둘을 섞지 않아요) */
+  const plan=!!(String(w.passage||"").trim()||String(w.title||"").trim());
+  const passage=cut(plan?w.passage:c.passage,200),sermonTitle=cut(plan?w.title:c.sermonTitle,200),preacher=cut(plan?w.preacher:(c.preacher||w.preacher),60);
+  if(!passage&&!sermonTitle&&!preacher)return null;
+  let wt=c.wtype==="직접쓰기"?(c.wtypeCustom||""):(c.wtype||"");if(!wt||wt==="주일예배")wt="주일오후예배";
+  return{date:d,wtype:cut(wt,40),passage,sermonTitle,preacher};}
+const bulSunday=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")&&new Date(d+"T12:00:00").getDay()===0;
+async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday))];if(!fs||!dates.length)return true;
+  const serm={};try{const t=await fs.doc("teams/"+BUL.team).get();for(const x of (t.exists&&t.data().sermons)||[])if(x&&x.date)serm[x.date]=x;}catch(e){console.warn("bulletin",e);return false;}
+  let ok=true;
+  for(const d of dates){try{const q=await fs.collection("contis").where("team","==",BUL.team).where("date","==",d).get();
+      const want=bulOf(d,q.docs.map(x=>({id:x.id,...x.data()})),serm[d]);const ref=fs.doc(`${BUL.col}/${BUL.team}_${d}`);const cur=await ref.get();
+      if(!want){if(cur.exists)await ref.delete();continue;}
+      const o=cur.exists?cur.data():null;if(o&&["date","wtype","passage","sermonTitle","preacher"].every(k=>o[k]===want[k]))continue;
+      await ref.set({...want,updatedAt:Date.now()});}
+    catch(e){console.warn("bulletin",d,e);ok=false;}}
+  return ok;}
+/* 이 기기에서 고친 것만 맞춰요(다른 기기에서 고친 건 그 기기가 맞춰요) · 처음 한 번은 오늘 이후 것을 모두 채워요 */
+const BULW={prev:null,serm:null,filled:false};
+const bulKey=c=>[c.date,c.wtype,c.wtypeCustom,c.passage,c.sermonTitle,c.preacher,!!c.noService].join("\u0001");
+function bulWatchContis(fs,s,can){const now=new Map(s.docs.map(d=>{const c=d.data();return[d.id,{date:c.date,k:bulKey(c)}];}));const prev=BULW.prev;BULW.prev=now;
+  if(prev&&s.metadata.hasPendingWrites&&can){const ds=new Set();
+    for(const [id,v] of now){const p=prev.get(id);if(!p||p.k!==v.k){ds.add(v.date);if(p)ds.add(p.date);}}
+    for(const [id,p] of prev)if(!now.has(id))ds.add(p.date);
+    if(ds.size)bulSync(fs,[...ds]);}
+  if(!s.metadata.fromCache&&can)bulFill(fs,[...now.values()].map(v=>v.date));}
+function bulWatchSermons(fs,d,can){const o={};for(const x of (d.exists&&d.data().sermons)||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher].join("\u0001");
+  const prev=BULW.serm;BULW.serm=o;
+  if(prev&&d.metadata.hasPendingWrites&&can){const ds=[...new Set([...Object.keys(o),...Object.keys(prev)])].filter(k=>o[k]!==prev[k]);if(ds.length)bulSync(fs,ds);}}
+async function bulFill(fs,contiDates){if(BULW.filled)return;BULW.filled=true;let done=null;try{done=localStorage.getItem("cbwp-bulletin-v1");}catch(e){}if(done)return;
+  const t=todayStr();const ds=contiDates.filter(d=>d&&d>=t);
+  try{const td=await fs.doc("teams/"+BUL.team).get();for(const x of (td.exists&&td.data().sermons)||[])if(x&&x.date>=t)ds.push(x.date);}catch(e){BULW.filled=false;return;}
+  if(await bulSync(fs,ds)){try{localStorage.setItem("cbwp-bulletin-v1",String(Date.now()));}catch(e){}}else BULW.filled=false;}
 function startShared(){if(RR.shared||!S.db)return;RR.shared=true;const db=S.db;
   db.collection("catalog").onSnapshot(s=>{const all=s.docs.map(d=>({id:d.id,...clone(d.data())}));setUiText(all.find(x=>x.id==="uitext"));setWordGroups(all.find(x=>x.id==="wordgroups"));S.patchDoc=all.find(x=>x.id==="patchnotes")||null;S.catalogs=all.filter(x=>!["uitext","wordgroups","patchnotes"].includes(x.id));RR.rerender();},RR.onErr);
   db.collection("songs").onSnapshot(s=>{S.songs=s.docs.map(d=>({id:d.id,...clone(d.data())}));RR.rerender();scheduleAutoLink();},RR.onErr);}
 function startTeam(team){if(!S.db||RR.team===team)return;RR.offs.forEach(f=>f());RR.offs=[];RR.team=team;const db=S.db;S.allContis=[];S.allMembers=[];S.allEvents=[];S.teamCfgs={};
-  RR.offs.push(db.collection("contis").where("team","==",team).onSnapshot(s=>{S.allContis=s.docs.map(d=>({id:d.id,...clone(d.data())}));applyTeam();RR.rerender();document.dispatchEvent(new Event("cbwp-contis"));},RR.onErr));
+  BULW.prev=null;BULW.filled=false;
+  RR.offs.push(db.collection("contis").where("team","==",team).onSnapshot(s=>{S.allContis=s.docs.map(d=>({id:d.id,...clone(d.data())}));if(team===BUL.team&&window.CBWP)bulWatchContis(db,s,window.CBWP.canWrite(BUL.team));applyTeam();RR.rerender();document.dispatchEvent(new Event("cbwp-contis"));},RR.onErr));
   RR.offs.push(db.collection("members").where("team","==",team).onSnapshot(s=>{S.allMembers=s.docs.map(d=>({id:d.id,...clone(d.data())}));RR.memTeam=team;applyTeam();RR.rerender();},RR.onErr));
   RR.offs.push(db.collection("events").where("team","==",team).onSnapshot(s=>{S.allEvents=s.docs.map(d=>({id:d.id,...clone(d.data())}));applyTeam();if(["cal","home","me","members","attend","lineup"].includes(S.tab))RR.rerender();},RR.onErr));
   RR.offs.push(db.doc(`teams/${team}`).onSnapshot(d=>{S.teamCfgs=d.exists?{[team]:clone(d.data())}:{};if(S.tab!=="write")RR.rerender();},RR.onErr));}
