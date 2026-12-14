@@ -3088,9 +3088,14 @@ const ATT_NOTICE="*지각/무단 결석 시 = 해당 주차 말씀 묵상 나눔
 const attNotice=()=>S.cfg.attendNotice!=null?S.cfg.attendNotice:ATT_NOTICE;
 function sundaysOf(mo){const[y,m]=mo.split("-").map(Number);const out=[];const d=new Date(y,m-1,1);while(d.getMonth()===m-1){if(d.getDay()===0)out.push(ymd(d));d.setDate(d.getDate()+1);}return out;}
 function attDates(doc,mo){return doc&&doc.dates&&doc.dates.length?doc.dates.slice().sort((a,b)=>a.d.localeCompare(b.d)):sundaysOf(mo).map(d=>({d,label:""}));}
-function attPeople(doc){const mem=S.members.filter(mb=>tierOf(mb)!=="게스트").sort((a,b)=>tierRank(a)-tierRank(b)||a.name.localeCompare(b.name,"ko")).map(mb=>mb.name);const extra=new Set();
+/* 출결 집계에서 빼는 구분: 준회원 · 휴면 (2026-12-14 준회원도 따로 빼기, 목사님). 명단 맨 아래에 구분마다 묶어 둬요 */
+const ATT_OUT=["준회원","휴면"];
+const attOutTier=n=>{const t=tierOf(S.members.find(x=>x.name===n));return ATT_OUT.includes(t)?t:"";};
+function attPeople(doc){const rk=mb=>{const t=tierOf(mb);const o=ATT_OUT.indexOf(t);return o>=0?1000+o:tierRank(mb);};
+  const mem=S.members.filter(mb=>tierOf(mb)!=="게스트").sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name,"ko")).map(mb=>mb.name);const extra=new Set();
   if(doc)for(const day of Object.values(doc.marks||{}))for(const n of Object.keys(day))if(!mem.some(x=>samePerson(x,n))&&![...extra].some(x=>samePerson(x,n)))extra.add(n);
-  return [...mem,...[...extra].sort((a,b)=>a.localeCompare(b,"ko"))];}
+  const main=mem.filter(n=>!attOutTier(n)),out=mem.filter(n=>attOutTier(n));
+  return [...main,...[...extra].sort((a,b)=>a.localeCompare(b,"ko")),...out];}
 function attCount(docs,name){const z=()=>({"출석":0,"지각":0,"공결":0,"무단":0});const c={...z(),p:z(),s:z()};const n=normName(name);
   for(const doc of docs){const off=new Set((doc.dates||[]).filter(x=>x.off).map(x=>x.d));for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d))continue;
     {const v=dayRow(day,name);if(v)(v||[]).forEach((x,i)=>{if(c[x]!=null){c[x]++;(i?c.s:c.p)[x]++;}});}}}return c;}
@@ -3161,7 +3166,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   /* 팀원은 내 줄만, 체크하는 사람(리더 · 서기)은 모두 */
   const rows=can?people:people.filter(n=>me&&normName(n)===normName(meFull));
   /* 빈칸 채우기는 연습과 주일을 따로 (한 번에 둘 다 채워 아직 확인 안 한 쪽까지 출석이 되는 일을 막음). 휴면은 건너뜀 */
-  const active=people.filter(n=>tierOf(S.members.find(x=>x.name===n))!=="휴면");
+  const active=people.filter(n=>!attOutTier(n));
   const blanks=i=>active.filter(n=>!val(day,n,i)).length;
   /* 빈칸 채우기 + 되돌리기: 채운 사람을 기억해 두었다가, 그 칸만 다시 비워요 (다른 칸을 고치면 되돌리기는 사라짐) */
   const ukey=i=>`${mo}|${day}|${i}`;
@@ -3185,8 +3190,8 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
          kinds.map(i=>{const w=i?"주일":"연습";if(canUndo(i))return h("button",{type:"button",class:"btn sm at-undo","aria-label":`${w} 채우기 되돌리기`,onclick:()=>undo(i)},icon("prev","ic s"),"되돌리기");
            const b=blanks(i);return h("button",{type:"button",class:"btn sm",disabled:!b,"aria-label":b?`${w} 빈칸 ${b}개를 출석으로`:`${w} 모두 체크했어요`,text:b?`${w} ${b}칸`:`${w} 다 했어요`,onclick:()=>fill(i)});}),
          h("button",{type:"button",class:"btn sm txt at-off",text:"쉬는 주",onclick:offAsk})):null,
-       rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const dm=mb&&tierOf(mb)==="휴면";const firstDorm=can&&dm&&!rows.slice(0,ri).some(x=>tierOf(S.members.find(y=>y.name===x))==="휴면");
-          return [firstDorm?h("div",{class:"grp dorm-h",text:`휴면 멤버 ${rows.length-active.filter(x=>rows.includes(x)).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(mb&&tierOf(mb)==="휴면"?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
+       rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const ot=attOutTier(n);const dm=!!ot;const firstDorm=can&&ot&&!rows.slice(0,ri).some(x=>attOutTier(x)===ot);
+          return [firstDorm?h("div",{class:"grp dorm-h",text:`${ot==="휴면"?"휴면 멤버":ot} ${rows.filter(x=>attOutTier(x)===ot).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(dm?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
          h("p",{class:"empty",text:me?"이 날 내 출결 기록이 없어요.":"이름을 고르면 내 출결이 보여요."}),
        ]);main.classList.add("card","att-card");if(!can)main.classList.add("mine-only");m.append(main);
   /* 나의 올해: 체크 아래로 */
@@ -3233,7 +3238,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   const all=canCheck();const meN=myName()?resolveName(myName()):"";
   const people=attPeople(doc).filter(n=>all||(meN&&samePerson(n,meN)));
   /* 휴면은 셈에서 빼요 (출석부의 「출결 대상」과 같은 사람들) */
-  const tally=people.filter(n=>tierOf(S.members.find(x=>x.name===n))!=="휴면").map(n=>({n,...monthTally(doc,mo,n)}));
+  const tally=people.filter(n=>!attOutTier(n)).map(n=>({n,...monthTally(doc,mo,n)}));
   const hit=tally.filter(x=>x.late>=rule.late||x.abs>=rule.absent);const near=tally.filter(x=>!hit.includes(x)&&(x.late||x.abs));
   /* 확인 안 됨: 이미 지난 연습 · 주일인데 칸이 비어 있는 사람 (아직 안 온 날은 빼요). 「이상 없음」은 다 확인했고 지각 · 결석이 없는 사람만 */
   const pastSlots=attDates(doc,mo).filter(x=>!x.off&&x.d<=today).map(x=>({d:x.d,idx:x.d<today?[0,1]:[0]}));
@@ -3266,7 +3271,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
     doc&&all&&blankAll?h("p",{class:"ck-blank"},`지난 날짜에 아직 체크하지 않은 칸이 ${blankAll}개 있어요. 다 체크해야 점검이 끝나요.`):null,
     !lead&&mine?h("p",{class:"mine"+(hit.includes(mine)?" hit":"")},h("b",{text:`${mine.n} 님`}),`은 ${M}월에 지각 ${mine.late}회, 무단결석 ${mine.abs}회예요. ${hit.includes(mine)?"수습 대상이에요.":"수습 대상이 아니에요."}`):null,
     !all&&!mine?h("p",{class:"empty",text:me?`${M}월 내 출결 기록이 아직 없어요.`:"이름을 고르면 내 기록이 보여요."}):null,
-    h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
+    h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (준회원 · 휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
   top.classList.add("card","ck-top");m.append(top);
   /* 2. 수습 대상과 지각 · 무단결석이 있는 사람 */
   const ppl=sec(`${M}월 수습 대상`,doc?`${hit.length}명`:"",
@@ -3276,7 +3281,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   ppl.classList.add("card","ck-people");if(all)m.append(ppl);else if(mine&&(mine.late||mine.abs)){const mc=sec("내 지각 · 무단결석",null,kase(mine,hit.includes(mine)));mc.classList.add("card","ck-people");m.append(mc);}
   /* 3. 수습 시작하기 (리더만): 대상 바로 아래, 기록보다 앞 */
   const cnt={};for(const p of list){const n=resolveName(p.name);cnt[n]=(cnt[n]||0)+1;}
-  const act=S.members.filter(mb=>!["게스트","휴면"].includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  const act=S.members.filter(mb=>!["게스트",...ATT_OUT].includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
   if(lead){const nameSel=h("select",{id:"pb-name","aria-label":"이름"},[...hit.map(x=>x.n),...act.map(mb=>mb.name).filter(n=>!hit.some(x=>x.n===n))].map(n=>h("option",{value:n,text:n})));
     const fromIn=h("input",{type:"date",id:"pb-from","aria-label":"시작 날짜",value:today});const dateErr=h("p",{class:"hint err",role:"alert"});
     /* 이미 진행 중인 사람을 고르면 새로 만들지 않고 알려 줘요 */
