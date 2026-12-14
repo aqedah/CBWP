@@ -2575,14 +2575,14 @@ async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday)
 const BULW={prev:null,serm:null,filled:false};
 const bulKey=c=>[c.date,c.wtype,c.wtypeCustom,c.passage,c.sermonTitle,c.preacher,!!c.noService].join("\u0001");
 function bulWatchContis(fs,s,can){const now=new Map(s.docs.map(d=>{const c=d.data();return[d.id,{date:c.date,k:bulKey(c)}];}));const prev=BULW.prev;BULW.prev=now;
-  if(prev&&s.metadata.hasPendingWrites&&can){const ds=new Set();
+  const md=s.metadata||{};if(prev&&md.hasPendingWrites&&can){const ds=new Set();
     for(const [id,v] of now){const p=prev.get(id);if(!p||p.k!==v.k){ds.add(v.date);if(p)ds.add(p.date);}}
     for(const [id,p] of prev)if(!now.has(id))ds.add(p.date);
     if(ds.size)bulSync(fs,[...ds]);}
-  if(!s.metadata.fromCache&&can)bulFill(fs,[...now.values()].map(v=>v.date));}
+  if(!md.fromCache&&can)bulFill(fs,[...now.values()].map(v=>v.date));}
 function bulWatchSermons(fs,d,can){const o={};for(const x of (d.exists&&d.data().sermons)||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher].join("\u0001");
   const prev=BULW.serm;BULW.serm=o;
-  if(prev&&d.metadata.hasPendingWrites&&can){const ds=[...new Set([...Object.keys(o),...Object.keys(prev)])].filter(k=>o[k]!==prev[k]);if(ds.length)bulSync(fs,ds);}}
+  if(prev&&(d.metadata||{}).hasPendingWrites&&can){const ds=[...new Set([...Object.keys(o),...Object.keys(prev)])].filter(k=>o[k]!==prev[k]);if(ds.length)bulSync(fs,ds);}}
 async function bulFill(fs,contiDates){if(BULW.filled)return;BULW.filled=true;let done=null;try{done=localStorage.getItem("cbwp-bulletin-v1");}catch(e){}if(done)return;
   const t=todayStr();const ds=contiDates.filter(d=>d&&d>=t);
   try{const td=await fs.doc("teams/"+BUL.team).get();for(const x of (td.exists&&td.data().sermons)||[])if(x&&x.date>=t)ds.push(x.date);}catch(e){BULW.filled=false;return;}
