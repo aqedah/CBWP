@@ -9216,7 +9216,7 @@ async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday)
       if(want.image===null)want.image=o&&o.passage===want.passage&&typeof o.image==="string"?o.image:"";
       if(o&&["date","wtype","passage","sermonTitle","preacher","image"].every(k=>o[k]===want[k]))continue;
       await ref.set({...want,updatedAt:Date.now()});}
-    catch(e){console.warn("bulletin",d,e);ok=false;}}
+    catch(e){console.warn("bulletin",d,e);ok=false;BULW.err=(e&&e.code)||"error";}}
   return ok;}
 /* 이 기기에서 고친 것만 맞춰요(다른 기기에서 고친 건 그 기기가 맞춰요) · 처음 한 번은 오늘 이후 것을 모두 채워요 */
 const BULW={prev:null,serm:null,filled:false};
