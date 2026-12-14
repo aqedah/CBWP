@@ -2315,6 +2315,11 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word-band.in .wb-dl>div{min-height:24px}
 :root[data-skin="mb"] .word.tw>.word-band.in:has(.wb-empty){align-items:center}
 :root[data-skin="mb"] .word-band.in:has(.wb-empty) .wb-tag,:root[data-skin="mb"] .word-band.in:has(.wb-empty) .lu-edit{align-self:center;margin-top:0}}
+:root[data-skin="mb"] .wb-stick{position:sticky;top:0;z-index:30;background:var(--bg)}
+:root[data-skin="mb"] .wb-stick .wb-bar{position:static}
+:root[data-skin="mb"] .wb-stick .wb-tools{padding:10px 20px 10px;border-bottom:1px solid var(--rule);background:var(--bg)}
+:root[data-skin="mb"] .wb-table .wb-head,:root[data-skin="mb"] .wb-head{top:var(--wbst,57px)}
+@media (min-width:1240px){:root[data-skin="mb"] .wb-side{top:calc(var(--wbst,57px) + 16px)}}
 </style>
 </head>
 <body>
@@ -2552,6 +2557,8 @@ function bulOf(d,cs,w){w=w||{};const c=bulPick(cs)||{};const cut=(s,n)=>String(s
   const passage=cut(plan?w.passage:c.passage,200),sermonTitle=cut(plan?w.title:c.sermonTitle,200),preacher=cut(plan?w.preacher:(c.preacher||w.preacher),60);
   if(!passage&&!sermonTitle&&!preacher)return null;
   let wt=c.wtype==="직접쓰기"?(c.wtypeCustom||""):(c.wtype||"");if(!wt||wt==="주일예배")wt="주일오후예배";
+  /* 제목 칸에 예배 이름(세대통합예배 · 청지기 헌신예배 · 밀알찬양제 …)을 적은 주일은 그 글을 예배 이름(wtype)에도 (2026-12-14) */
+  if(/(예배|찬양제)$/.test(sermonTitle.trim()))wt=sermonTitle.trim();
   return{date:d,wtype:cut(wt,40),passage,sermonTitle,preacher};}
 const bulSunday=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")&&new Date(d+"T12:00:00").getDay()===0;
 async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday))];if(!fs||!dates.length)return true;
@@ -4637,7 +4644,7 @@ function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=
   if(text){x.touch();paint();}}
 /* 작업대는 PC에서만 써요 (왼쪽에 메뉴 기둥이 서는 너비부터) */
 const isPC=()=>!!(window.matchMedia&&matchMedia("(min-width:900px)").matches);
-function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type:"button",class:"btn sm",text:"홈으로",onclick:()=>setTab("home")})));
+function renderWord(m){let wbStick=null;m.append(phead("설교 계획 작업대",h("button",{type:"button",class:"btn sm",text:"홈으로",onclick:()=>setTab("home")})));
   if(!canWord()){m.append(sec(null,null,h("p",{class:"week-main",text:"목사님만 들어오는 곳이에요"}),
     h("p",{class:"note",text:"주일 본문과 제목은 목사님이 직접 넣어요. 리더와 인도자, 팀원은 홈에서 볼 수 있어요."}),
     h("button",{class:"btn wide",style:"margin-top:16px",text:"홈으로 가기",onclick:()=>setTab("home")})));return;}
@@ -4701,14 +4708,18 @@ function renderWord(m){m.append(phead("설교 계획 작업대",h("button",{type
   paintBar();
   const side=h("aside",{class:"wb-side","aria-label":"홈에 보이는 모습"},h("p",{class:"wb-lab",text:"홈에 보이는 모습"}),pvCard,pvHint,h("div",{class:"wb-act"},pvOther,pvWipe),
     h("p",{class:"hint wb-tip",text:"Enter나 ↓ 를 누르면 아래 주일로 내려가요. 「엑셀 출력」으로 받은 파일에 적어서 「엑셀 입력」으로 넣으면 몇 해 치를 한꺼번에 채워요. 본문은 \"잠언\"처럼 책 이름만 적어도 돼요."}));
-  m.append(h("p",{class:"wb-help",text:"주일마다 본문 · 제목 · 설교자를 미리 적어 두는 곳이에요. 적은 것은 바로 저장되고 팀원들 홈 그림에 보여요."}),bar,
+  m.append(h("p",{class:"wb-help",text:"주일마다 본문 · 제목 · 설교자를 미리 적어 두는 곳이에요. 적은 것은 바로 저장되고 팀원들 홈 그림에 보여요."}),wbStick=h("div",{class:"wb-stick"},bar,
     h("div",{class:"wb-tools"},
       h("div",{class:"wb-years",role:"group","aria-label":"연도"},[Y0,Y0+1,Y0+2,Y0+3].map(y=>h("button",{type:"button",class:"opt","aria-pressed":String(y===Y),onclick:()=>{WB.year=y;WB.open="";scrollTo(0,0);render();}},h("b",{text:`${y}년`}),yearCnt[y]=h("small",{})))),
-      h("div",{class:"wb-months",role:"group","aria-label":"달로 건너뛰기"},months.map((ds,i)=>h("button",{type:"button",text:`${i+1}월`,onclick:()=>{const el=document.getElementById(`wb-m${i+1}`);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});}})))),
+      h("div",{class:"wb-months",role:"group","aria-label":"달로 건너뛰기"},months.map((ds,i)=>h("button",{type:"button",text:`${i+1}월`,onclick:()=>{const el=document.getElementById(`wb-m${i+1}`);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});}}))))),
     h("div",{class:"wb-wrap"},h("div",{class:"wb-table",role:"table","aria-label":`${Y}년 설교 계획`},
         h("div",{class:"wb-r wb-head",role:"row"},h("span",{text:"주일"}),h("span",{text:"본문"}),h("span",{text:"제목"}),h("span",{text:"설교자"}),h("span",{text:"그림"})),
         months.map((ds,i)=>[h("div",{class:"wb-mon",id:`wb-m${i+1}`},h("b",{text:`${i+1}월`}),monCnt[i]=h("span",{})),ds.map(rowEl)])),side));
   paintCounts();mark();paintPv();
+  /* 연도 · 달 단추 줄을 저장 줄과 함께 늘 위에 붙여 두고, 표 머리줄은 그 바로 아래에 (2026-12-14) */
+  const fit=()=>{if(wbStick.isConnected)m.style.setProperty("--wbst",wbStick.offsetHeight+"px");};requestAnimationFrame(fit);
+  if(!renderWord.ro&&window.ResizeObserver){renderWord.ro=new ResizeObserver(()=>{const st=document.querySelector(".wb-stick");if(st)st.parentElement.style.setProperty("--wbst",st.offsetHeight+"px");});}
+  renderWord.ro&&renderWord.ro.observe(wbStick);
   if(WB.jump){const j=WB.jump,k=WB.focus||"passage";WB.jump="";WB.focus="";setTimeout(()=>{const r=rows[j];if(!r)return;r.el.scrollIntoView({block:"center"});r[k].focus({preventScroll:true});},70);}}
 /* 내 정보 고치기: 사진 · 이름 · 별명 · 생일 (나 탭) */
 function shrinkPhoto(file,size=256){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
