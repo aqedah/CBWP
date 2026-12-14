@@ -9230,9 +9230,9 @@ function bulWatchContis(fs,s,can){const now=new Map(s.docs.map(d=>{const c=d.dat
 function bulWatchSermons(fs,d,can){const o={};for(const x of (d.exists&&d.data().sermons)||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher,x.img].join("\u0001");
   const prev=BULW.serm;BULW.serm=o;
   if(prev&&(d.metadata||{}).hasPendingWrites&&can){const ds=[...new Set([...Object.keys(o),...Object.keys(prev)])].filter(k=>o[k]!==prev[k]);if(ds.length)bulSync(fs,ds);}}
-/* 처음 채우기: 기드온 앱은 그림까지 고르니 한 번 더(v2) 돌려요. CBWP는 그림을 고를 수 없어 v1 그대로 */
-async function bulFill(fs,contiDates){if(BULW.filled)return;BULW.filled=true;const KEY=typeof wordImg==="function"?"cbwp-bulletin-v2":"cbwp-bulletin-v1";let done=null;try{done=localStorage.getItem(KEY);}catch(e){}if(done)return;
-  const t=todayStr();const ds=contiDates.filter(d=>d&&d>=t);
+/* 처음 채우기: CBWP는 오늘 이후만 한 번(v1). 기드온 앱은 그림까지 고르니, 이미 써 둔 주일 문서(2026년부터)까지 모두 한 번 더(v3) 돌려요 */
+async function bulFill(fs,contiDates){if(BULW.filled)return;BULW.filled=true;const G=typeof wordImg==="function";const KEY=G?"cbwp-bulletin-v3":"cbwp-bulletin-v1";let done=null;try{done=localStorage.getItem(KEY);}catch(e){}if(done)return;
+  const t=G?"2026-01-01":todayStr();const ds=contiDates.filter(d=>d&&d>=t);
   try{const td=await fs.doc("teams/"+BUL.team).get();for(const x of (td.exists&&td.data().sermons)||[])if(x&&x.date>=t)ds.push(x.date);}catch(e){BULW.filled=false;return;}
   if(await bulSync(fs,ds)){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}else BULW.filled=false;}
 function startShared(){if(RR.shared||!S.db)return;RR.shared=true;const db=S.db;
