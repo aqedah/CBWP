@@ -2557,6 +2557,10 @@ const DB={
    말씀은 기드온 설교 계획(teams/gideon의 sermons)이 먼저, 비어 있으면 그 주일 콘티의 본문 · 제목 · 설교자.
    같은 날 기드온 콘티가 둘 이상이면 주일 오후(2시) 예배 콘티만 봐요. 말씀이 하나도 없으면 칸을 지워요. */
 const BUL={team:"gideon",col:"bulletin",two:["","주일예배","주일오후예배"]};
+/* 그 주일 카드 그림(image): 기드온 앱과 같은 그림 — 손으로 고른 그림, 없으면 본문에 맞춰 CBSR 그림. https://aqedah.github.io/CBSR/img/g/g12_01.jpg 모양 (2026-12-14)
+   그림을 고르는 표는 기드온 앱에만 있어서, CBWP에서는 그림을 새로 고르지 않고 본문이 같으면 있던 그림을 그대로 둬요(null = 모름) */
+const bulImgOf=w=>{if(typeof wordImg!=="function"||typeof CBSR_IDX==="undefined"||window.GDN_PICS)return w&&w.img?"https://aqedah.github.io/CBSR/img/g/"+w.img+".jpg":null;
+  const id=wordImg(w);return id?"https://aqedah.github.io/CBSR/img/g/"+id+".jpg":"";};
 function bulPick(cs){cs=(cs||[]).filter(c=>c&&c.team===BUL.team&&!c.noService);if(cs.length<=1)return cs[0]||null;
   return cs.filter(c=>BUL.two.includes(c.wtype||"")).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null;}
 function bulOf(d,cs,w){w=w||{};const c=bulPick(cs)||{};const cut=(s,n)=>String(s||"").trim().slice(0,n);
@@ -2567,7 +2571,9 @@ function bulOf(d,cs,w){w=w||{};const c=bulPick(cs)||{};const cut=(s,n)=>String(s
   let wt=c.wtype==="직접쓰기"?(c.wtypeCustom||""):(c.wtype||"");if(!wt||wt==="주일예배")wt="주일오후예배";
   /* 제목 칸에 예배 이름(세대통합예배 · 청지기 헌신예배 · 밀알찬양제 …)을 적은 주일은 그 글을 예배 이름(wtype)에도 (2026-12-14) */
   if(/(예배|찬양제)$/.test(sermonTitle.trim()))wt=sermonTitle.trim();
-  return{date:d,wtype:cut(wt,40),passage,sermonTitle,preacher};}
+  /* 그림은 홈 카드처럼 설교 계획이 있는 주일에만 (콘티만 있는 주일은 홈에도 그림이 없어요) */
+  const img=plan?bulImgOf(w):"";
+  return{date:d,wtype:cut(wt,40),passage,sermonTitle,preacher,image:img===null?null:cut(img,300)};}
 const bulSunday=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")&&new Date(d+"T12:00:00").getDay()===0;
 async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday))];if(!fs||!dates.length)return true;
   const serm={};try{const t=await fs.doc("teams/"+BUL.team).get();for(const x of (t.exists&&t.data().sermons)||[])if(x&&x.date)serm[x.date]=x;}catch(e){console.warn("bulletin",e);return false;}
@@ -2575,7 +2581,9 @@ async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday)
   for(const d of dates){try{const q=await fs.collection("contis").where("team","==",BUL.team).where("date","==",d).get();
       const want=bulOf(d,q.docs.map(x=>({id:x.id,...x.data()})),serm[d]);const ref=fs.doc(`${BUL.col}/${BUL.team}_${d}`);const cur=await ref.get();
       if(!want){if(cur.exists)await ref.delete();continue;}
-      const o=cur.exists?cur.data():null;if(o&&["date","wtype","passage","sermonTitle","preacher"].every(k=>o[k]===want[k]))continue;
+      const o=cur.exists?cur.data():null;
+      if(want.image===null)want.image=o&&o.passage===want.passage&&typeof o.image==="string"?o.image:"";
+      if(o&&["date","wtype","passage","sermonTitle","preacher","image"].every(k=>o[k]===want[k]))continue;
       await ref.set({...want,updatedAt:Date.now()});}
     catch(e){console.warn("bulletin",d,e);ok=false;}}
   return ok;}
@@ -2588,13 +2596,14 @@ function bulWatchContis(fs,s,can){const now=new Map(s.docs.map(d=>{const c=d.dat
     for(const [id,p] of prev)if(!now.has(id))ds.add(p.date);
     if(ds.size)bulSync(fs,[...ds]);}
   if(!md.fromCache&&can)bulFill(fs,[...now.values()].map(v=>v.date));}
-function bulWatchSermons(fs,d,can){const o={};for(const x of (d.exists&&d.data().sermons)||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher].join("\u0001");
+function bulWatchSermons(fs,d,can){const o={};for(const x of (d.exists&&d.data().sermons)||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher,x.img].join("\u0001");
   const prev=BULW.serm;BULW.serm=o;
   if(prev&&(d.metadata||{}).hasPendingWrites&&can){const ds=[...new Set([...Object.keys(o),...Object.keys(prev)])].filter(k=>o[k]!==prev[k]);if(ds.length)bulSync(fs,ds);}}
-async function bulFill(fs,contiDates){if(BULW.filled)return;BULW.filled=true;let done=null;try{done=localStorage.getItem("cbwp-bulletin-v1");}catch(e){}if(done)return;
+/* 처음 채우기: 기드온 앱은 그림까지 고르니 한 번 더(v2) 돌려요. CBWP는 그림을 고를 수 없어 v1 그대로 */
+async function bulFill(fs,contiDates){if(BULW.filled)return;BULW.filled=true;const KEY=typeof wordImg==="function"?"cbwp-bulletin-v2":"cbwp-bulletin-v1";let done=null;try{done=localStorage.getItem(KEY);}catch(e){}if(done)return;
   const t=todayStr();const ds=contiDates.filter(d=>d&&d>=t);
   try{const td=await fs.doc("teams/"+BUL.team).get();for(const x of (td.exists&&td.data().sermons)||[])if(x&&x.date>=t)ds.push(x.date);}catch(e){BULW.filled=false;return;}
-  if(await bulSync(fs,ds)){try{localStorage.setItem("cbwp-bulletin-v1",String(Date.now()));}catch(e){}}else BULW.filled=false;}
+  if(await bulSync(fs,ds)){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}else BULW.filled=false;}
 function subscribe(){if(DEMO||S.offs.length)return;const db=P.fs;let n=0;
   const first=()=>{if(++n>=3){S.ready=true;}render();};
   const onErr=e=>{console.error(e);S.failed=true;S.ready=true;render();};
