@@ -2362,6 +2362,11 @@ details.jb-fold>summary+.jb-sub{margin-top:0}
 .jb-top .motto small{display:block;font-size:12px;color:var(--mute)}
 .jb-word{background:var(--sel,var(--ink));border-color:transparent;color:var(--sel-on,#fff)}
 .jb-word>h2{color:inherit;opacity:.7}
+.jb-word.pic{position:relative;isolation:isolate;overflow:hidden;background:#27303b center/cover no-repeat;color:#fff;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
+.jb-word.pic::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,13,19,.5) 0%,rgba(9,13,19,.12) 34%,rgba(9,13,19,.4) 58%,rgba(9,13,19,.86) 100%)}
+.jb-word.pic>h2{opacity:.9;margin-bottom:auto}
+.jb-word.pic .t,.jb-word.pic .p,.jb-word.pic .by{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.jb-word.pic .by{opacity:.85}
 .jb-word .t{font-size:21px;font-weight:700;line-height:1.4}
 .jb-word .p{font-size:15px;margin-top:4px;opacity:.9}
 .jb-word .by{font-size:13px;margin-top:10px;opacity:.7}
@@ -5684,7 +5689,9 @@ function renderJubo(m){const now=JB.thisSun();const d=/^\d{4}-\d{2}-\d{2}$/.test
     if(ok){b.textContent="복사했어요";setTimeout(()=>{b.textContent="계좌 복사";},1800);}else toast("복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요.");};
   const top=h("div",{class:"jb-top full"},h("img",{src:"icons/jubo_flame.png",alt:"청년부 불꽃 로고"}),tx(P.logoText)?h("p",{class:"org",text:P.logoText}):null,
     sp&&T.name?h("p",{class:"sp",text:T.name}):null,!sp&&(tx(P.motto)||tx(P.motto2))?h("p",{class:"motto"},tx(P.motto)?h("small",{text:P.motto}):null,P.motto2||""):null);
-  const left=[T.title||T.passage?h("section",{class:"jb-c jb-word"},h("h2",{text:"오늘의 말씀"}),T.title?h("p",{class:"t",text:T.title}):null,T.passage?h("p",{class:"p",text:T.passage}):null,T.by?h("p",{class:"by",text:T.by}):null):null,
+  /* 말씀 카드 그림: 기드온 홈 카드와 같은 그림(그 주일 말씀에 골라 둔 것 → 없으면 주보 본문에 맞춰 자동으로) */
+  let pic="";try{const w=wordOf(d);pic=wordImg(w&&(w.passage||w.title)?w:{passage:T.passage,title:T.title})||"";}catch(e){}
+  const left=[T.title||T.passage?h("section",{class:"jb-c jb-word"+(pic?" pic":""),style:pic?`background-image:url("${picUrl(pic)}")`:null},h("h2",{text:"오늘의 말씀"}),T.title?h("p",{class:"t",text:T.title}):null,T.passage?h("p",{class:"p",text:T.passage}):null,T.by?h("p",{class:"by",text:T.by}):null):null,
     h("section",{class:"jb-c"},h("h2",{text:"예배 순서"}),h("ul",{class:"jb-order"},order)),
     !sp&&tx(P.reading)?h("section",{class:"jb-c"},h("h2",{text:"이번 주 통독"}),h("p",{class:"jb-read",text:P.reading})):null];
   const right=[news.length||bd.length||nc.length?h("section",{class:"jb-c jb-news"},h("h2",{text:"청년부 소식"}),news,
