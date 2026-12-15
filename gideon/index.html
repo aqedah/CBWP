@@ -5648,9 +5648,9 @@ const JB={url:"https://firestore.googleapis.com/v1/projects/cbsr-21238/databases
 function openJubo(d){S.jbDate=d||JB.thisSun();setTab("jubo");}
 /* 홈의 한 줄: 이번 주 주보로 들어가는 문 */
 function juboHomeCard(){const d=JB.thisSun();const P=JB.get(d);const t=P&&P!=="err"?JB.titleOf(P):null;
-  const sub=P===undefined?"불러오는 중이에요":P==="err"?"눌러서 다시 불러와요":!P?"주보를 넣고 있어요":[t.name||t.title,t.passage].filter(Boolean).join(" · ")||"예배 순서 · 소식 · 목장 나눔";
+  const sub=P===undefined?"불러오는 중이에요":P==="err"?"눌러서 다시 불러와요":!P?"주보를 넣고 있어요":"";/* 12-15 목사님: 주보가 있으면 아래 줄(설교 제목 · 본문) 없이 제목만 */
   return h("button",{type:"button",class:"jb-home tw","aria-label":`${JB.day(d)} 청년부 주보 보기`,onclick:()=>{if(P==="err")delete JB.cache[d];openJubo(d);}},
-    h("img",{src:"icons/jubo_flame.png",alt:""}),h("span",{class:"body"},h("b",{text:"이번 주 청년부 주보"}),h("span",{text:sub})),icon("next","ic s"));}
+    h("img",{src:"icons/jubo_flame.png",alt:""}),h("span",{class:"body"},h("b",{text:"이번 주 청년부 주보"}),sub?h("span",{text:sub}):null),icon("next","ic s"));}
 function juboNews(text){const lines=String(text||"").replace(/\t/g,"    ").replace(/\r/g,"").split("\n");
   while(lines.length&&!lines[lines.length-1].trim())lines.pop();while(lines.length&&!lines[0].trim())lines.shift();
   return lines.map(line=>{if(!line.trim())return h("div",{class:"sp0"});const lead=/^\s*/.exec(line)[0],rest=line.slice(lead.length);
