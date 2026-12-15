@@ -2328,6 +2328,71 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] table.reg thead th.miss,:root[data-skin="mb"] .s2-h.miss,:root[data-skin="mb"] .s2-n.miss:not(.zero){color:var(--miss)}
 :root[data-skin="mb"] .rc-d.miss{color:var(--miss)}
 :root[data-skin="mb"] .stats2{grid-template-columns:44px repeat(6,minmax(0,1fr))}
+/* ===== 청년부 주보 열람 (2026-12-15) : CBSR에 올린 주보를 읽어 기드온 앱 모양으로 보여 줘요 ===== */
+.jb-home{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:12px 20px 0;padding:14px 16px;text-align:left;background:var(--paper);border:1px solid var(--band);border-radius:16px;color:var(--ink)}
+.jb-home .ic{flex:none;color:var(--brand-tx,var(--green))}
+.jb-home .body{flex:1;min-width:0;display:flex;flex-direction:column}
+.jb-home .body b{font-weight:700;font-size:16px}
+.jb-home .body span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-home>.ic.s{color:var(--mute)}
+.jb-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 20px 14px}
+.jb-nav .mid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;min-width:0}
+.jb-nav .mid b{font-size:17px;font-weight:700}
+.jb-nav .ar{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--band);background:var(--paper);color:var(--ink);display:grid;place-items:center}
+.jb-nav .now{height:26px;padding:0 10px;border-radius:13px;border:0;background:var(--brand-wash,var(--green-wash));color:var(--brand-wash-tx,var(--green));font-size:12px;font-weight:700}
+.jb{display:grid;gap:12px;margin:0 20px 28px}
+.jb-c{background:var(--paper);border:1px solid var(--band);border-radius:16px;padding:18px 18px 16px;min-width:0}
+.jb-c>h2{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 10px;letter-spacing:0}
+.jb-top{text-align:center;padding:2px 0 0}
+.jb-top .org{font-size:13px;color:var(--mute)}
+.jb-top .sp{font-size:19px;font-weight:700;margin-top:2px}
+.jb-top .motto{font-size:14px;color:var(--ink2);margin-top:4px;white-space:pre-line}
+.jb-top .motto small{display:block;font-size:12px;color:var(--mute)}
+.jb-word{background:var(--sel,var(--ink));border-color:transparent;color:var(--sel-on,#fff)}
+.jb-word>h2{color:inherit;opacity:.7}
+.jb-word .t{font-size:21px;font-weight:700;line-height:1.4}
+.jb-word .p{font-size:15px;margin-top:4px;opacity:.9}
+.jb-word .by{font-size:13px;margin-top:10px;opacity:.7}
+.jb-order{list-style:none;margin:0;padding:0}
+.jb-order li{display:flex;align-items:baseline;gap:8px;padding:7px 0;font-size:15px}
+.jb-order li+li{border-top:1px solid var(--band)}
+.jb-order .l{font-weight:600;flex:none}
+.jb-order .m{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--ink2)}
+.jb-order .gap{flex:1}
+.jb-order .r{flex:none;max-width:56%;text-align:right;color:var(--ink2)}
+.jb-order .r small{display:block;font-size:12px;color:var(--mute)}
+.jb-order .lead{justify-content:flex-end;font-size:13px;color:var(--mute)}
+.jb-order .sermon{display:block;border-top:0;padding:0 0 9px;text-align:center}
+.jb-order .sermon b{display:block;font-size:15px}
+.jb-order .sermon span{font-size:13px;color:var(--mute)}
+.jb-news .ln{display:flex;font-size:15px;line-height:1.6}
+.jb-news .ln .jb-h{flex:none;white-space:pre}
+.jb-news .ln .jb-b{flex:1;min-width:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.jb-news .sp0{height:10px}
+.jb-sub{font-size:13px;font-weight:700;color:var(--brand-tx,var(--green));margin:14px 0 4px}
+.jb-c>h2+.jb-sub{margin-top:0}
+.jb-people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.jb-people li{padding:4px 10px;border-radius:10px;background:var(--fill,var(--band));font-size:14px}
+.jb-help{font-size:13px;color:var(--mute);margin-bottom:6px}
+.jb-sum{font-size:15px;line-height:1.65;white-space:pre-line}
+.jb-q{display:flex;gap:10px;font-size:15px;line-height:1.6;padding:6px 0}
+.jb-q b{flex:none;font-size:12px;font-weight:700;color:var(--mute);padding-top:3px}
+.jb-q span{white-space:pre-line;min-width:0;overflow-wrap:anywhere}
+.jb-read{font-size:15px;white-space:pre-line}
+.jb-info{font-size:14px;color:var(--ink2);white-space:pre-line}
+.jb-info .place{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.jb-acct{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--fill,var(--band));white-space:normal}
+.jb-acct p{flex:1;min-width:0;display:flex;flex-direction:column}
+.jb-acct small{font-size:12px;color:var(--mute)}
+.jb-acct b{font-size:16px;color:var(--ink);overflow-wrap:anywhere}
+.jb-acct span{font-size:12px;color:var(--mute)}
+.jb-wait{text-align:center;padding:36px 18px}
+.jb-wait b{display:block;font-size:19px;margin-bottom:4px}
+.jb-wait p{font-size:14px;color:var(--mute)}
+.jb-wait .btn{margin-top:14px}
+.jb-foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+@media (min-width:900px){#main[data-view="jubo"]{max-width:960px}.jb{grid-template-columns:1fr 1fr;align-items:start}.jb>.full{grid-column:1/-1}.jb-col{display:grid;gap:12px;min-width:0}}
+@media (max-width:899px){.jb-col{display:contents}}
 </style>
 </head>
 <body>
@@ -2434,7 +2499,7 @@ function modal(title,body,foot,opt){let dirty=false;const guard=!!(opt&&opt.guar
   if(guard){panel.addEventListener("input",()=>{dirty=true;});panel.addEventListener("change",()=>{dirty=true;});}
   document.body.append(wrap);scrollLock(true);document.addEventListener("keydown",esc);return{close,dismiss:ask,el:panel,touch(){dirty=true;},clean(){dirty=false;}};}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
-const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8.5 14.5l2.5 2.5 4.5-5",sched:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2",
+const ICONS={paper:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8.5 14.5l2.5 2.5 4.5-5",sched:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2",
   me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
   team:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16.5 4.4a3.5 3.5 0 0 1 0 6.3M18 14.8c2 .7 3.2 2.5 3.6 5.2",
   menu:"M4 7h16M4 12h16M4 17h16",heart:"M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
@@ -2969,6 +3034,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         item("book","회칙","기드온 회칙 찾아보기",()=>setTab("bylaws")),
         item("bell","공지",`${noticeList().length}개`,noticeSheet),
         item("book","주일 말씀 목록","지난 주일 · 다가오는 주일 본문",()=>sermonSheet()),
+        item("paper","청년부 주보","예배 순서 · 소식 · 목장 나눔",()=>openJubo()),
         me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
         canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null),
       h("p",{class:"dr-g",text:"바로가기"}),h("div",{class:"dr-card"},LINKS.map(link))),
@@ -3064,6 +3130,8 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
   if(ask0.length||!me||sum0)m.append(h("section",{class:"week card tw"+(S.cheer===d0?" cheered":"")},h("div",{class:"week-act"},
     ask0.length?h("div",{class:"rrows"},ask0):!me&&!(pl&&pl.off)?h("button",{class:"btn pri wide",style:"margin:14px 0",text:"내 이름 고르기",onclick:nameModal}):null,sum0)));
   /* 이번 주 일은 여기까지: 아래부터는 둘러볼 것 (간격을 넓혀 끝을 보여요) */
+  /* 이번 주 청년부 주보로 가는 문 (CBSR에 올린 주보를 기드온 앱 모양으로) */
+  m.append(juboHomeCard());
   m.append(h("div",{class:"tw-end","aria-hidden":"true"}));
   /* 승인 대기는 홈에 두지 않아요 (팀을 돌보는 일이라 팀 탭에. 맨 위 종이 어느 탭에서든 알려 줌) */
   /* 2. 다음 주부터: 주마다 묶어서 연습 · 예배. 평소엔 접어 두고, 펼친 상태는 다시 그려도 그대로 (CBWP 홈과 같은 자리에 저장돼요) */
@@ -5529,12 +5597,106 @@ function demoWrite(path,body,merge){const[col,id]=path.split("/");
 function demoRead(path){return Promise.resolve(path.startsWith("bylaws/")?clone(DEMO_BYLAWS):null);}
 
 /* =========================================================
+   청년부 주보 열람 (2026-12-15 목사님)
+   CBSR 주보 제작기에서 '올리기' 한 주보(누구나 읽는 열람용 자료)를 그대로 읽어 와서 기드온 앱 모양으로 보여 줘요.
+   고치는 일은 CBSR 주보 제작기에서만 해요. 이름 가림 · 헌금계좌 보이기는 올릴 때 정해진 대로예요.
+   한 주 = 주일–토요일: "이번 주"는 지난(오늘) 주일 주보
+   ========================================================= */
+const JB={url:"https://firestore.googleapis.com/v1/projects/cbsr-21238/databases/(default)/documents/jubo/",paper:"https://aqedah.github.io/CBSR/jubo.html?d=",
+  cache:{},wait:{},
+  HELP:{check:"괄호 안의 구절을 찾아 읽고, 먼저 찾은 사람이 답합니다.",share:"먼저 한 줄씩 적은 뒤, 한 사람씩 짧게 나눕니다.",pray:"함께 나눈 삶과 각자의 기도제목을 붙들고 다같이 기도합니다."},
+  OLD_PRAY:"옆 사람의 나눔을 붙들고 한 문장씩 기도합니다.",
+  TITLES:"형제|자매|집사|권사|장로|목사|전도사|강도사|간사|선교사|사모|선생님|교수",
+  NOT_NAME:/^(담임|부목|원로|협동|모범|전체|우리|모든|여러|담당|교육|청년|초등부|중등부|고등부|유치부|교회|각|새|전|현|前|現)$/,
+  thisSun(){const d=new Date();d.setDate(d.getDate()-d.getDay());return ymd(d);},
+  day(d){return `${+d.slice(5,7)}월 ${+d.slice(8)}일 주일`;},
+  /* 생일자 · 새신자 이름 가리기 (CBSR 열람 화면과 같은 규칙: 가리기 전에 올린 주보도 여기서 가려요) */
+  mask(t){const T=new RegExp("^("+JB.TITLES+")$");
+    const a=String(t||"").replace(new RegExp("(^|[^가-힣])([가-힣])([가-힣]{1,3})(\\s*)("+JB.TITLES+")","g"),(all,pre,x,y,sp,ti)=>JB.NOT_NAME.test(x+y)?all:pre+x+"○".repeat(y.length)+sp+ti);
+    return a.split(/(\([^()]*\))/).map((p,i)=>i%2?p:p.replace(/[가-힣]{2,4}/g,w=>T.test(w)||JB.NOT_NAME.test(w)?w:w[0]+"○".repeat(w.length-1))).join("");},
+  /* 그 주일 주보: 받아 둔 것이 있으면 바로, 없으면 받으러 가고 undefined (다 받으면 화면을 다시 그려요). null = 아직 안 올라옴, "err" = 못 받음 */
+  get(d){if(d in JB.cache)return JB.cache[d];
+    if(!JB.wait[d])JB.wait[d]=fetch(JB.url+d,{cache:"no-cache"}).then(async r=>{if(r.status===404){JB.cache[d]=null;return;}if(!r.ok)throw new Error(r.status);
+        const f=((await r.json())||{}).fields||{};let x=null;try{x=JSON.parse((f.d&&f.d.stringValue)||"null");}catch(e){}
+        if(x){x=Object.assign({order:[],help:{}},x,{date:d});if(!x.bdShow){x.birthdays=JB.mask(x.birthdays);x.newcomers=JB.mask(x.newcomers);}}
+        JB.cache[d]=x||null;})
+      .catch(e=>{console.warn("jubo",d,e);JB.cache[d]="err";})
+      .then(()=>{delete JB.wait[d];if(S.tab==="jubo"||S.tab==="home")renderSoft();});
+    return undefined;},
+  acct(addr){const line=String(addr||"").split("\n").find(l=>/계좌/.test(l));if(!line)return null;const t=line.replace(/^.*?계좌\s*[:：]?\s*/,"").split("/")[0].trim();
+    return /\d{3,}/.test(t)?{no:t,owner:(line.split("/")[1]||"").trim(),line}:null;},
+  titleOf(P){const sp=P.mode==="special";const row=re=>((P.sp||{}).order||[]).find(r=>re.test(r.l||""))||{};
+    return{title:sp?row(/설교|말씀/).m:P.title,passage:sp?row(/성경봉독/).m:P.passage,by:((sp?row(/설교|말씀/):(P.order||[]).find(r=>/말씀|설교/.test(r.l||""))||{}).r)||"",name:sp?(P.sp||{}).title||"":""};}
+};
+function openJubo(d){S.jbDate=d||JB.thisSun();setTab("jubo");}
+/* 홈의 한 줄: 이번 주 주보로 들어가는 문 */
+function juboHomeCard(){const d=JB.thisSun();const P=JB.get(d);const t=P&&P!=="err"?JB.titleOf(P):null;
+  const sub=P===undefined?"불러오는 중이에요":P==="err"?"눌러서 다시 불러와요":!P?"주보를 넣고 있어요":[t.name||t.title,t.passage].filter(Boolean).join(" · ")||"예배 순서 · 소식 · 목장 나눔";
+  return h("button",{type:"button",class:"jb-home tw","aria-label":`${JB.day(d)} 청년부 주보 보기`,onclick:()=>{if(P==="err")delete JB.cache[d];openJubo(d);}},
+    icon("paper","ic"),h("span",{class:"body"},h("b",{text:"이번 주 청년부 주보"}),h("span",{text:sub})),icon("next","ic s"));}
+function juboNews(text){const lines=String(text||"").replace(/\t/g,"    ").replace(/\r/g,"").split("\n");
+  while(lines.length&&!lines[lines.length-1].trim())lines.pop();while(lines.length&&!lines[0].trim())lines.shift();
+  return lines.map(line=>{if(!line.trim())return h("div",{class:"sp0"});const lead=/^\s*/.exec(line)[0],rest=line.slice(lead.length);
+    const mk=/^(\d{1,2}[.)]|\(\d{1,2}\)|[-*·•※▶▷■□●○◆◇▲△♡♥✓]|[가-힣]\.)\s+/.exec(rest);
+    return h("div",{class:"ln"},h("span",{class:"jb-h",text:lead.replace(/ {4}/g,"  ")+(mk?mk[0]:"")}),h("span",{class:"jb-b",text:mk?rest.slice(mk[0].length):rest}));});}
+function renderJubo(m){const now=JB.thisSun();const d=/^\d{4}-\d{2}-\d{2}$/.test(S.jbDate||"")?S.jbDate:now;S.jbDate=d;
+  const go=n=>{S.jbDate=addDays(d,n);render();scrollTo(0,0);};
+  m.append(phead("청년부 주보",h("button",{type:"button",class:"btn sm",text:"홈으로",onclick:()=>setTab("home")})),
+    h("div",{class:"jb-nav"},h("button",{type:"button",class:"ar","aria-label":"지난 주 주보",onclick:()=>go(-7)},icon("prev","ic s")),
+      h("div",{class:"mid"},h("b",{text:JB.day(d)}),d!==now?h("button",{type:"button",class:"now",text:"이번 주",onclick:()=>{S.jbDate=now;render();}}):null),
+      h("button",{type:"button",class:"ar","aria-label":"다음 주 주보",onclick:()=>go(7)},icon("next","ic s"))));
+  const P=JB.get(d);
+  if(P===undefined){m.append(h("div",{class:"jb"},h("section",{class:"jb-c jb-wait full"},h("p",{text:"주보를 불러오는 중이에요."}))));return;}
+  if(P==="err"){m.append(h("div",{class:"jb"},h("section",{class:"jb-c jb-wait full"},h("b",{text:"주보를 불러오지 못했어요"}),h("p",{text:"인터넷 연결을 확인하고 다시 눌러 주세요."}),
+    h("button",{type:"button",class:"btn sm",text:"다시 불러오기",onclick:()=>{delete JB.cache[d];render();}}))));return;}
+  if(!P){const msg=d>addDays(now,7)?["아직 오지 않은 주일이에요","주보는 그 주에 올라와요."]:d>=now?["주보를 넣고 있어요","조금만 기다려 주세요."]:["이 주일 주보는 없어요",""];
+    m.append(h("div",{class:"jb"},h("section",{class:"jb-c jb-wait full"},h("b",{text:msg[0]}),msg[1]?h("p",{text:msg[1]}):null,
+      d!==now?h("button",{type:"button",class:"btn sm",text:"이번 주 주보 보기",onclick:()=>{S.jbDate=now;render();}}):null)));return;}
+  const sp=P.mode==="special",H=Object.assign({},JB.HELP,P.help||{});if(H.pray===JB.OLD_PRAY)H.pray=JB.HELP.pray;
+  const T=JB.titleOf(P),tx=s=>String(s||"").trim();
+  const rows=((sp?(P.sp||{}).order:P.order)||[]).filter(r=>r.l||r.m||r.r),si=sp?-1:rows.findIndex(r=>/말씀|설교/.test(r.l||""));
+  const hasRead=!sp&&rows.some(r=>/성경\s*봉독/.test(r.l||""));
+  const order=[];
+  if(sp&&P.sp&&P.sp.leader)order.push(h("li",{class:"lead",text:`${P.sp.leaderLabel||"사회"} : ${P.sp.leader}`}));
+  if(!sp&&P.leaderOn&&P.leader)order.push(h("li",{class:"lead",text:`인도 : ${P.leader}`}));
+  rows.forEach((r,i)=>{const two=/^(.*?\S)\s*(\([^()]*\))\s*$/.exec(r.r||"");const mid=r.m||(!sp&&/성경\s*봉독/.test(r.l||"")?P.passage||"":"");
+    order.push(h("li",{},h("span",{class:"l",text:r.l||""}),mid?h("span",{class:"m",text:mid}):h("span",{class:"gap"}),h("span",{class:"r"},two?[two[1],h("small",{text:two[2]})]:r.r||"")));
+    if(i===si&&(P.title||(P.passage&&!hasRead)))order.push(h("li",{class:"sermon"},P.title?h("b",{text:P.title}):null,P.passage&&!hasRead?h("span",{text:P.passage}):null));});
+  const list=t=>String(t||"").split("\n").map(s=>s.trim().replace(/^[♥♡]\s*/,"")).filter(Boolean);
+  const news=juboNews(P.news),bd=list(P.birthdays),nc=list(P.newcomers);
+  const qs=[["질문 1",P.q1],["질문 2",P.q2]].filter(x=>tx(x[1])),ss=[["질문 3",P.s1],["질문 4",P.s2]].filter(x=>tx(x[1]));
+  const q=arr=>arr.map(([k,t])=>h("p",{class:"jb-q"},h("b",{text:k}),h("span",{text:t})));
+  const help=t=>tx(t)?h("p",{class:"jb-help",text:t}):null;
+  const acc=JB.acct(P.addr);
+  const copy=async b=>{let ok=false;try{await navigator.clipboard.writeText(acc.no);ok=true;}catch(e){}
+    if(ok){b.textContent="복사했어요";setTimeout(()=>{b.textContent="계좌 복사";},1800);}else toast("복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요.");};
+  const top=tx(P.logoText)||(sp&&T.name)||(!sp&&(tx(P.motto)||tx(P.motto2)))?h("div",{class:"jb-top full"},tx(P.logoText)?h("p",{class:"org",text:P.logoText}):null,
+    sp&&T.name?h("p",{class:"sp",text:T.name}):null,!sp&&(tx(P.motto)||tx(P.motto2))?h("p",{class:"motto"},tx(P.motto)?h("small",{text:P.motto}):null,P.motto2||""):null):null;
+  const left=[T.title||T.passage?h("section",{class:"jb-c jb-word"},h("h2",{text:"오늘의 말씀"}),T.title?h("p",{class:"t",text:T.title}):null,T.passage?h("p",{class:"p",text:T.passage}):null,T.by?h("p",{class:"by",text:T.by}):null):null,
+    h("section",{class:"jb-c"},h("h2",{text:"예배 순서"}),h("ul",{class:"jb-order"},order)),
+    !sp&&tx(P.reading)?h("section",{class:"jb-c"},h("h2",{text:"이번 주 통독"}),h("p",{class:"jb-read",text:P.reading})):null];
+  const right=[news.length||bd.length||nc.length?h("section",{class:"jb-c jb-news"},h("h2",{text:"청년부 소식"}),news,
+      nc.length?[h("p",{class:"jb-sub",text:"새신자"}),h("ul",{class:"jb-people"},nc.map(s=>h("li",{text:s})))]:null,
+      bd.length?[h("p",{class:"jb-sub",text:`${+P.date.slice(5,7)}월 생일자`}),h("ul",{class:"jb-people"},bd.map(s=>h("li",{text:s})))]:null):null,
+    !sp&&(tx(P.summary)||qs.length||ss.length)?h("section",{class:"jb-c"},h("h2",{text:"목장 나눔"}),
+      tx(P.summary)?[h("p",{class:"jb-sub",text:"설교 요약"}),h("p",{class:"jb-sum",text:P.summary})]:null,
+      qs.length?[h("p",{class:"jb-sub",text:"본문 확인"}),help(H.check),q(qs)]:null,
+      ss.length?[h("p",{class:"jb-sub",text:"묵상과 나눔"}),help(H.share),q(ss)]:null,
+      P.prayOn&&tx(H.pray)?[h("p",{class:"jb-sub",text:"함께 기도"}),help(H.pray)]:null):null,
+    tx(P.place)||tx(P.addr)?h("section",{class:"jb-c jb-info"},tx(P.place)?h("p",{class:"place",text:P.place}):null,
+      h("p",{text:String(P.addr||"").split("\n").filter(l=>!acc||l!==acc.line).join("\n")}),
+      acc?h("div",{class:"jb-acct"},h("p",{},h("small",{text:"헌금계좌"}),h("b",{text:acc.no}),acc.owner?h("span",{text:`예금주 ${acc.owner}`}):null),
+        h("button",{type:"button",class:"btn sm",text:"계좌 복사",onclick:e=>copy(e.currentTarget)})):null):null];
+  m.append(h("div",{class:"jb"},top,h("div",{class:"jb-col"},left),h("div",{class:"jb-col"},right),
+    h("div",{class:"jb-foot full"},h("a",{class:"btn sm",href:JB.paper+d,target:"_blank",rel:"noopener",text:"종이 주보 그림 · PDF 보기"}))));}
+
+/* =========================================================
    틀: 들어가기(팀 비밀번호) · 아래 메뉴 네 칸 · 나
    ========================================================= */
 const TABS=[["home","홈"],["attend","출결"],["sched","일정"],["team","팀"],["me","나"]];
-const VIEWS={home:renderHome,attend:renderAttend,sched:renderSched,team:renderTeam,me:renderMe,word:renderWord};
+const VIEWS={home:renderHome,attend:renderAttend,sched:renderSched,team:renderTeam,me:renderMe,word:renderWord,jubo:renderJubo};
 /* 주소 뒤 이름(#week 등) ↔ 탭과 그 안의 보기 */
-const ROUTES={home:["home"],attend:["attend","book"],check:["attend","check"],week:["sched","week"],month:["sched","month"],year:["sched","year"],team:["team","members"],members:["team","members"],bylaws:["team","bylaws"],review:["team","review"],me:["me"],word:["word"]};
+const ROUTES={home:["home"],attend:["attend","book"],check:["attend","check"],week:["sched","week"],month:["sched","month"],year:["sched","year"],team:["team","members"],members:["team","members"],bylaws:["team","bylaws"],review:["team","review"],me:["me"],word:["word"],jubo:["jubo"]};
 const SUBKEY={attend:"attView",sched:"schedView",team:"teamView"};
 function applyRoute(name){if(!ROUTES[name])name="home";const r=ROUTES[name];S.tab=r[0];if(r[1])S[SUBKEY[r[0]]]=r[1];if(r[0]==="sched")store.set("gdn-sched",r[1]);return name;}
 /* 탭 이름으로 부르면 그 탭에서 마지막에 보던 화면으로 */
