@@ -2462,7 +2462,7 @@ const LS_KEYS="gdn-unlocks-v1",LS_NAME="gdn-myname";
 const P={keys:new Set(store.get(LS_KEYS,[])),uid:null,fs:null,auth:null,ready:null,user:null,join:null,joinOff:null};
 const has=k=>P.keys.has(k);
 const isAdmin=()=>has("admin");
-/* 구글 로그인으로 승인받은 사람: 팀원(member) · 임원(team: 일정 쓰기) · 리더(lead). 출결 체크는 리더 · 서기 · 관리자만 (canCheck) */
+/* 구글 로그인으로 승인받은 사람: 팀원(member) · 임원(team: 일정 쓰기) · 리더(lead). 출결 체크는 리더 · 관리자만 (canCheck) */
 const isGoogle=()=>!!(P.user&&!P.user.isAnonymous);
 const joinLevel=()=>!DEMO&&P.join&&P.join.status==="ok"?(P.join.level||"member"):"";
 const canRead=()=>isAdmin()||has(TEAM)||has(TEAM+"_member")||!!joinLevel();
@@ -2646,7 +2646,8 @@ const TITLES=["목사","전도사","장로","권사","집사","청년"];
 const tierOf=mb=>({"정규":"정회원","수습":"준회원"})[mb&&mb.tier]||(mb&&mb.tier)||"정회원";
 const tierLabel=mb=>tierOf(mb)==="직접입력"?((mb&&mb.tierCustom)||"직접입력"):tierOf(mb);
 const tierRank=mb=>{const i=TIERS.indexOf(tierOf(mb));return tierOf(mb)==="휴면"?99:i<0?50:i;};
-const ROLES=["리더","서기","회계","총무"];
+/* 역할은 리더 · 총무뿐 (2026-12-16 목사님: 「역할에 서기와 회계는 없습니다」 — 회칙 13차 임원단: 리더 · 총무 · 인도자 · 부인도자). 그 밖은 「직접 쓰기」 */
+const ROLES=["리더","총무"];
 const roleText=mb=>mb.role==="직접입력"||mb.role==="담당자"?(mb.duty||"역할"):mb.role;
 /* 임원 표시는 정회원만 (2026-12-16, 목사님 — 「리더 · 인도자 · 부인도자 · 총무에 파란 바탕. 단, 정회원에 한한다」).
    준회원 · 임시 · 휴면 · 게스트는 역할(리더 · 총무)이나 자리(인도자 · 부인도자)가 적혀 있어도 알약 · 파란 바탕을 보이지 않아요.
@@ -2672,12 +2673,11 @@ const samePerson=(a,b)=>!!a&&!!b&&pkey(a)===pkey(b);
 const dayRow=(day,name)=>{if(!day||!name)return null;if(day[name])return day[name];const k=Object.keys(day).find(x=>samePerson(x,name));return k?day[k]:null;};
 /* 이름이 이미 쓰이는지 (다른 사람의 이름이나 예전 이름과 같으면 막아요) */
 const nameTaken=(name,exceptId)=>{const k=normName(name);return S.members.find(mb=>mb.id!==exceptId&&(normName(mb.name)===k||akaOf(mb).some(a=>normName(a)===k)))||null;};
-/* 출결 체크: 팀 비밀번호가 있고 (관리자 · 리더 비밀번호 · 명단에서 리더/서기) */
-/* 출결 체크: 관리자(목사님) · 리더 · 서기만 (2026-12-07 목사님). 인도자 · 교역자는 못 함.
+/* 출결 체크: 관리자(목사님) · 리더만. 인도자 · 교역자는 못 함 (2026-12-07 목사님. 서기 역할은 2026-12-16에 없앰).
    리더 권한(승인 · 리더 비밀번호)이 있어도 맡은 자리가 교역자면 막아요 (관리자는 예외) */
 const isClergy=mb=>!!mb&&([].concat(mb.positions||[]).includes("교역자")||/목사|전도사|강도사/.test(String(mb.title||mb.duty||"")));
 const canCheck=()=>{if(!canTeam())return false;if(isAdmin())return true;const mb=meMember();
-  if(mb&&["리더","서기"].includes(mb.role))return true;return (has(TEAM+"_lead")||joinLevel()==="lead")&&!isClergy(mb);};
+  if(mb&&mb.role==="리더")return true;return (has(TEAM+"_lead")||joinLevel()==="lead")&&!isClergy(mb);};
 const canProb=()=>canTeam()&&canLead();
 /* 멤버 넣기 · 고치기 · 빼기: 리더 비밀번호 또는 관리자 (CBWP 규칙과 같음) */
 const canMembers=()=>canLead();
@@ -3233,7 +3233,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const offAsk=()=>{const lb=h("input",{type:"text",id:"att-off","aria-label":"쉬는 까닭",placeholder:"예: 수련회, 다른 팀 담당"});
     const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크한 것도 지워져요.`})),
       [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);delete d.marks[day];});}})]);};
-  /* 팀원은 내 줄만, 체크하는 사람(리더 · 서기)은 모두 */
+  /* 팀원은 내 줄만, 체크하는 사람(리더 · 관리자)은 모두 */
   const rows=can?people:people.filter(n=>me&&normName(n)===normName(meFull));
   /* 빈칸 채우기는 연습과 주일을 따로 (한 번에 둘 다 채워 아직 확인 안 한 쪽까지 출석이 되는 일을 막음). 휴면은 건너뜀 */
   const active=people.filter(n=>!attOutTier(n));
@@ -3278,7 +3278,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
         h("td",{class:"n",text:t.late||""}),h("td",{class:"n",text:t.abs||""}),h("td",{class:"memo",text:(doc.notes||{})[n]||""}));})));
   /* 나 탭에서 왔으면: 이번 달 표를 펼치고 내 줄로 데려가요 */
   if(S.findMe){S.findMe=false;setTimeout(()=>{const r=document.getElementById("reg-me");if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("flash");}},120);}
-  /* 팀원은 한 달 표 · 올해 누계도 내 줄만 (출결은 체크하는 사람(리더 · 서기 · 관리자)만 모두 봐요) */
+  /* 팀원은 한 달 표 · 올해 누계도 내 줄만 (출결은 체크하는 사람(리더 · 관리자)만 모두 봐요) */
   m.append(foldSec("foldReg",`${M}월 출석부`,can?"한 달 표":"내 기록",h("p",{class:"hint",style:"margin:4px 0 12px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이고, 이름 왼쪽에 빨간 줄이 생겨요.`}),h("div",{class:"scroll"},tbl)));
   /* 3. 올해 누계 */
   const yd=attYearDocs(Y);const yr=rows.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
@@ -3304,7 +3304,7 @@ const meter=(label,n,max,cls)=>h("span",{class:"mt "+cls+(n>=max?" full":""),"ar
 /* 점검: 이번 달 한눈에(흰 면) → 수습 대상과 지각 · 무단결석이 있는 사람(흰 면) → 수습 기록(흰 면) → 올해 표와 규칙은 접어 둠 */
 function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;/* 출석부에서 보던 달 그대로 */const[Y,M]=mo.split("-").map(Number);
   const doc=attDoc(mo);const rule=attRule();
-  /* 팀원은 내 기록만 봐요. 모두의 점검은 출결을 체크하는 사람(리더 · 서기 · 관리자)만 */
+  /* 팀원은 내 기록만 봐요. 모두의 점검은 출결을 체크하는 사람(리더 · 관리자)만 */
   const all=canCheck();const meN=myName()?resolveName(myName()):"";
   const people=attPeople(doc).filter(n=>all||(meN&&samePerson(n,meN)));
   /* 휴면은 셈에서 빼요 (출석부의 「출결 대상」과 같은 사람들) */
@@ -4191,7 +4191,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
   const titleSel=h("select",{id:"mb-title",value:(mb&&mb.title)||""},[["","없음"],...[...new Set([...TITLES,...(mb&&mb.title?[mb.title]:[])])].map(x=>[x,x])].map(([v,t])=>h("option",{value:v,text:t})));
   const curRole=mb&&mb.role?(ROLES.includes(mb.role)?mb.role:"직접입력"):"";
   const dutyIn=h("input",{type:"text",id:"mb-duty","aria-label":"역할 이름",placeholder:"역할 이름 (예: 악보 담당)",value:(mb&&(mb.duty||(curRole==="직접입력"&&mb.role!=="직접입력"&&mb.role!=="담당자"?mb.role:"")))||"",style:"margin-top:6px"});dutyIn.hidden=curRole!=="직접입력";
-  /* 리더로 올리고 내리는 일은 목사님만. 리더는 그 밖의 역할(서기 · 회계 · 총무 · 직접 쓰기)을 정해요 */
+  /* 리더로 올리고 내리는 일은 목사님만. 리더는 그 밖의 역할(총무 · 직접 쓰기)을 정해요 */
   const selfLead=false;const leadLock=!isAdmin()&&curRole==="리더";
   const roleSel=h("select",{id:"mb-role",value:curRole,disabled:leadLock,onchange:()=>{dutyIn.hidden=roleSel.value!=="직접입력";if(!dutyIn.hidden)dutyIn.focus();offSync();}},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||leadLock).map(x=>[x,x]),["직접입력","직접 쓰기"]].map(([v,t])=>h("option",{value:v,text:t})));
   /* 리더 역할은 관리자(목사님)만. 이 기기에 관리자 권한이 없으면 어떻게 열지 바로 알려 줘요 */
@@ -4319,8 +4319,8 @@ function keepRoster(){if(!canMembers())return;clearTimeout(rosterTimer);rosterTi
 /* 다음 해 멤버 미리 꾸리기 (리더 · 목사님): 지금 명단(올해 기록)은 건드리지 않고, 팀 문서 rosters.다음해 {draft:true,list}에 따로 적어 둬요.
    해가 바뀐 뒤 「명단 적용하기」를 누르면 그때 멤버 명단(워십플래너와 함께 쓰는 것)을 이 명단으로 바꿔요. 올해 기록은 그대로 남아요 */
 const nextYear=()=>String(+thisYear()+1);
-/* 역할 · 자리 알약: 리더(남색) · 인도자(파랑) · 부인도자(하늘) · 서기/회계/총무(회색) */
-const PILL_POS=["인도자","부인도자"],STAFF=["서기","회계","총무"];
+/* 역할 · 자리 알약: 리더(남색) · 인도자(파랑) · 부인도자(하늘) · 총무(회색) */
+const PILL_POS=["인도자","부인도자"],STAFF=["총무"];
 const rolePills=mb=>{const ps=isFull(mb)?sortPos(mb.positions).filter(p=>PILL_POS.includes(p)):[];const role=shownRole(mb);if(!role&&!ps.length)return null;
   return h("span",{class:"mc-x"},role?h("span",{class:"mc-role"+(role==="리더"?" lead":STAFF.includes(role)?" staff":" plain"),text:roleText(mb)}):null,
     ...ps.map(p=>h("span",{class:"mc-role "+(p==="인도자"?"wl":"swl"),text:p})));};
@@ -4338,8 +4338,10 @@ function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();c
   const fld=(id,l,...el)=>h("div",{class:"field"},h("label",{for:id,text:l}),el);
   const nameIn=h("input",{type:"text",id:"dr-name",autocomplete:"off",placeholder:"이름",value:mb.name||""});
   const offN=officerNote();const offSync=()=>offN.sync(tierSel.value,roleSel.value,f.positions);
-  const tierSel=h("select",{id:"dr-tier",value:tierOf(mb),onchange:()=>offSync()},TIERS.filter(t=>t!=="직접입력").map(t=>h("option",{value:t,text:t})));
-  const roleSel=h("select",{id:"dr-role",value:ROLES.includes(mb.role)?mb.role:"",onchange:()=>offSync()},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||mb.role==="리더").map(x=>[x,x])].map(([v,t])=>h("option",{value:v,text:t})));
+  /* 목록에 없는 구분 · 역할(직접 쓴 것 — 「담당목사」「지도」)은 「그대로」 칸으로 지켜요. 전에는 이 창에서 저장만 눌러도 정회원 · 역할 없음으로 바뀌었음 */
+  const KEEP="__keep";const tOpts=TIERS.filter(t=>t!=="직접입력");const keepTier=!isNew&&!tOpts.includes(tierOf(mb));const keepRole=!isNew&&!!mb.role&&!ROLES.includes(mb.role);
+  const tierSel=h("select",{id:"dr-tier",value:keepTier?KEEP:tierOf(mb),onchange:()=>offSync()},[...tOpts.map(t=>h("option",{value:t,text:t})),keepTier?h("option",{value:KEEP,text:tierLabel(mb)}):null]);
+  const roleSel=h("select",{id:"dr-role",value:keepRole?KEEP:ROLES.includes(mb.role)?mb.role:"",onchange:()=>offSync()},[["","없음"],...ROLES.filter(x=>x!=="리더"||isAdmin()||mb.role==="리더").map(x=>[x,x]),...(keepRole?[[KEEP,roleText(mb)]]:[])].map(([v,t])=>h("option",{value:v,text:t})));
   const noteIn=h("input",{type:"text",id:"dr-note",autocomplete:"off",placeholder:"예: 수능, 군 복무",value:mb.tierNote||""});
   const posBox=h("div",{class:"opts",role:"group","aria-label":"맡는 자리"});
   const allPos=()=>sortPos([...POSITIONS,...S.members.flatMap(x=>x.positions||[]).filter(p=>!POS_HIDE.includes(p)),...f.positions]);
@@ -4347,8 +4349,8 @@ function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();c
   const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const name=nameIn.value.trim();if(!name){st.textContent="이름을 써 주세요.";return nameIn.focus();}
     if(list.some((o,i)=>i!==idx&&sameKey(o.name)===sameKey(name))){st.textContent=`「${name}」 님이 ${Y}년 명단에 이미 있어요.`;return nameIn.focus();}
-    const keep=isNew?{}:{...mb};delete keep.tierCustom;
-    const e={...keep,name,tier:tierSel.value,positions:sortPos(f.positions)};if(roleSel.value)e.role=roleSel.value;else{delete e.role;delete e.duty;}if(noteIn.value.trim())e.tierNote=noteIn.value.trim();else delete e.tierNote;
+    const keep=isNew?{}:{...mb};if(tierSel.value!==KEEP)delete keep.tierCustom;
+    const e={...keep,name,tier:tierSel.value===KEEP?mb.tier:tierSel.value,positions:sortPos(f.positions)};if(roleSel.value===KEEP){}else if(roleSel.value){e.role=roleSel.value;delete e.duty;}else{delete e.role;delete e.duty;}if(noteIn.value.trim())e.tierNote=noteIn.value.trim();else delete e.tierNote;
     if(isNew)list.push(e);else list[idx]=e;if(await saveDraft(Y,list)){x.clean();x.close();toast(isNew?`${name} 님을 ${Y}년 명단에 넣었어요`:"저장했어요");render();}};
   const delOk=h("button",{class:"btn pri danger",text:"빼기",hidden:true,onclick:async()=>{list.splice(idx,1);if(await saveDraft(Y,list)){x.clean();x.close();toast(`${mb.name} 님을 ${Y}년 명단에서 뺐어요`);render();}}});
   const saveBtn=h("button",{class:"btn pri",text:isNew?"넣기":"저장",onclick:save});
@@ -4443,7 +4445,7 @@ function lvSelect(jn,mb){const lv=jn.level||"member";const can=canApprove()&&(is
 
 /* 미리 초대: 그 사람의 구글 메일과 권한을 적어 두면, 그 메일로 처음 로그인할 때 신청 없이 바로 들어와요 */
 const inviteOf=mb=>(S.invites||[]).find(v=>v.memberId===mb.id)||null;
-function inviteBox(mb){const cur=inviteOf(mb);let lv=(cur&&cur.level)||(mb.role==="리더"?"lead":["서기"].includes(mb.role)||(mb.positions||[]).some(p=>["인도자","부인도자"].includes(p))?"team":"member");
+function inviteBox(mb){const cur=inviteOf(mb);let lv=(cur&&cur.level)||(mb.role==="리더"?"lead":mb.role==="총무"||(mb.positions||[]).some(p=>["인도자","부인도자"].includes(p))?"team":"member");
   if(lv==="lead"&&!isAdmin())lv="team";
   const mail=h("input",{type:"email",id:"iv-mail",placeholder:"예: name@gmail.com",autocomplete:"off",value:cur?cur.email:""});
   const opts=[["member","팀원"],["team","임원"],...(isAdmin()?[["lead","리더"]]:[])];
@@ -5222,7 +5224,7 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
   const x=modal("들어오기 신청",h("div",{class:"panel-body"},
     h("div",{class:"pf-top"},avatar(j.name,"xl"),h("div",{},h("p",{class:"me-name",text:j.name}),h("p",{class:"hint",text:j.email||""}),h("p",{class:"hint",text:`${ago(j.at)} 신청`}))),
     h("div",{class:"field"},h("label",{for:"ap-who",text:"명단의 누구인가요?"}),who,whoHint),tierF,
-    h("div",{class:"field"},h("span",{class:"flab",text:"어떤 권한으로 승인할까요?"}),lv,h("p",{class:"hint",text:isAdmin()?"팀원: 보기와 참여 응답 · 임원(서기 · 인도자): 일정 쓰기까지 · 리더: 팀원 승인, 멤버 고치기까지. 출결 체크는 리더 · 서기만 해요.":"팀원: 보기와 참여 응답 · 임원(서기 · 인도자): 일정 쓰기까지. 리더는 목사님이 정해요. 출결 체크는 리더 · 서기만 해요."})),st),[no,ok]);}
+    h("div",{class:"field"},h("span",{class:"flab",text:"어떤 권한으로 승인할까요?"}),lv,h("p",{class:"hint",text:isAdmin()?"팀원: 보기와 참여 응답 · 임원(총무 · 인도자): 일정 쓰기까지 · 리더: 팀원 승인, 멤버 고치기까지. 출결 체크는 리더만 해요.":"팀원: 보기와 참여 응답 · 임원(총무 · 인도자): 일정 쓰기까지. 리더는 목사님이 정해요. 출결 체크는 리더만 해요."})),st),[no,ok]);}
 
 /* =========================================================
    이번 주 콘티(셋리스트): 인도자가 카톡방에 올린 글을 그대로 붙여 넣으면 홈 그림 오른쪽에 곡 순서가 떠요.
@@ -5609,7 +5611,7 @@ const DEMO_BYLAWS={team:TEAM,versions:[
 제6조 (지각과 결석) 지각 3회 또는 무단결석 2회는 수습 절차를 밟는다.
 
 제4장 임원
-제7조 (임원) 임원은 리더와 서기를 둔다.
+제7조 (임원) 임원은 리더와 총무를 둔다.
 제8조 (임기) 임원의 임기는 1년으로 한다.
 
 부칙
@@ -5630,7 +5632,7 @@ const DEMO_BYLAWS={team:TEAM,versions:[
 제6조의2 (수습 절차) 수습은 4주 동안 하며 매주 리더가 확인한다.
 
 제4장 임원
-제7조 (임원) 임원은 리더와 서기, 회계를 둔다.
+제7조 (임원) 임원은 리더와 총무, 인도자를 둔다.
 제8조 (임기) 임원의 임기는 1년으로 한다.
 
 부칙
@@ -5638,7 +5640,7 @@ const DEMO_BYLAWS={team:TEAM,versions:[
 function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
   const hash=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return (x>>>0)/4294967296;};
   const M=(name,tier,positions,role="",title="")=>({id:"m"+uid(5),team:TEAM,name,tier,positions,role,title,duty:"",tierNote:""});
-  S.members=[M("김하늘","정회원",["인도자","싱어"],"리더"),M("이서준","정회원",["메인건반"],"서기"),M("박지우","정회원",["싱어"]),M("최민서","정회원",["싱어"],"회계"),M("정도윤","정회원",["드럼"]),M("강예린","정회원",["베이스"]),
+  S.members=[M("김하늘","정회원",["인도자","싱어"],"리더"),M("이서준","정회원",["메인건반"],"총무"),M("박지우","정회원",["싱어"]),M("최민서","정회원",["싱어"]),M("정도윤","정회원",["드럼"]),M("강예린","정회원",["베이스"]),
     M("윤시우","정회원",["일렉"]),M("임채원","정회원",["세컨건반"]),M("한지호","정회원",["어쿠스틱","싱어"]),M("오수아","준회원",["싱어"]),M("서은우","준회원",["PPT"]),M("권나윤","임시",["음향"]),M("조하준","휴면",["싱어"]),M("문가은","게스트",["싱어"])];
   /* 생일 예시: 이번 달에 둘, 나머지는 다른 달 */
   {const mo=today.slice(5,7);const dd=+today.slice(8);const pick=(n,b)=>{const x=S.members.find(mb=>mb.name===n);if(x)x.birthday=b;};
@@ -5683,7 +5685,7 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
     I("11-15","추수감사 찬양","worship"),I("12-06","정기총회","meet",{memo:"임원 선출 · 회칙 개정"}),I("12-19","송년 모임","fellow"),I("12-25","성탄 찬양예배","worship")]});
   S.all=all;split();
   S.cfg={notices:[{id:"n1",text:"이번 주 연습은 토요일 오전 11시, 본당이에요. 10분 전까지 와서 세팅해 주세요.",name:"김하늘",at:Date.now()-864e5,pin:true},
-      {id:"n2",text:"12월 정기총회 안건을 서기에게 보내 주세요.",name:"이서준",at:Date.now()-5*864e5,pin:false},{id:"n3",text:"새 악보집이 나왔어요. 필요한 사람은 리더에게 말씀해 주세요.",name:"김하늘",at:Date.now()-12*864e5,pin:false},
+      {id:"n2",text:"12월 정기총회 안건을 총무에게 보내 주세요.",name:"이서준",at:Date.now()-5*864e5,pin:false},{id:"n3",text:"새 악보집이 나왔어요. 필요한 사람은 리더에게 말씀해 주세요.",name:"김하늘",at:Date.now()-12*864e5,pin:false},
       {id:"n4",text:"지난 수련회 사진을 톡방에 올렸어요.",name:"최민서",at:Date.now()-40*864e5,pin:false}],
     probation:[{id:"p1",name:"강예린",from:addDays(today,-16),to:"",checks:[true,true,false,false],note:"지각 3회"},{id:"p2",name:"오수아",from:`${Y}-05-03`,to:`${Y}-05-31`,checks:[true,true,true,true],note:"무단결석 1회"}]};
   /* 지난해 멤버 기록 예시 */
