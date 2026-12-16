@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <title>기드온미니스트리</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -2331,6 +2331,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pcard.pa .pa-row{padding-right:0}
 :root[data-skin="mb"] .pcard.pa .pa-foot .pc-edit{flex:none;position:relative;z-index:1;margin:0;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#fff;color:var(--sel,#0F2F47);font-weight:700;white-space:nowrap}
 :root[data-skin="mb"] .pcard.pa .pa-foot .pa-yr{min-width:0}
+:root[data-skin="mb"] .hg-lead{font-size:15px;line-height:1.6;margin:0 0 12px}
+:root[data-skin="mb"] .hg-steps{margin:0 0 12px;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -2984,8 +2986,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       !DEMO&&!isGoogle()&&me?item("me","내 이름 다시 고르기","처음에 이름을 잘못 골랐을 때",nameModal):null,
       !DEMO&&!isGoogle()?item("me","구글 계정 잇기","다른 기기에서도 같은 계정으로 들어오기",async()=>{try{if(await googleLogin())toast(`${P.user.email||"구글 계정"}과 이었어요`);}catch(e){console.error(e);toast(loginErr(e));}}):null,
       !DEMO&&isGoogle()?h("p",{class:"dr-c dr-acct",text:`${P.user.email||"구글 계정"}으로 로그인했어요`}):null,
+      !isStandalone()?item("plus","홈 화면에 추가","앱처럼 바로 열기",()=>{close();addToHome();}):null,
       DEMO?item("out","로그아웃","체험판에서는 로그인 화면으로 가요",()=>{S.demoGate="login";render();}):item("out","로그아웃","이 기기에서 나가요",async()=>{await logout();setTab("home");})),
-      h("p",{class:"dr-c",text:"휴대폰 브라우저 메뉴에서 「홈 화면에 추가」를 누르면 앱처럼 열 수 있어요."}),
       h("a",{class:"dr-c",href:CREDIT.url,target:"_blank",rel:"noopener",text:CREDIT.text})));
   const wrap=h("div",{class:"drawer-wrap"},h("div",{class:"dr-scrim",onclick:()=>close()}),panel);
   document.body.append(wrap);document.body.classList.add("dr-open");scrollLock(true);document.addEventListener("keydown",onKey);
@@ -3099,6 +3101,31 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
    f.addEventListener("toggle",()=>{S.homeCalOpen=f.open;});m.append(f);}
   /* 바로가기는 맨 아래 제작자 줄 밑으로 옮겼어요 (모든 화면) */
 }
+
+/* ---------- 홈 화면에 추가 (2026-12-16) ----------
+   안드로이드 크롬 · 삼성 인터넷 · 웨일 · PC 크롬/엣지는 브라우저가 주는 「설치」 창을 바로 띄우고,
+   그 창이 없는 곳(아이폰 사파리 등)은 브라우저마다 누를 곳을 알려 줘요. 이미 홈 화면 앱으로 열었으면 메뉴에서 숨겨요 */
+let INSTALL_EV=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EV=e;});
+window.addEventListener("appinstalled",()=>{INSTALL_EV=null;toast("홈 화면에 추가했어요");});
+const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){return false;}};
+async function addToHome(){
+  if(INSTALL_EV){const ev=INSTALL_EV;INSTALL_EV=null;try{await ev.prompt();const r=await ev.userChoice;toast(r&&r.outcome==="accepted"?"홈 화면에 추가했어요":"나중에 다시 ☰ 메뉴에서 추가할 수 있어요");}catch(e){console.warn(e);homeGuide();}return;}
+  homeGuide();}
+function homeGuide(){const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const kakao=/KAKAOTALK/i.test(ua),inApp=inAppBrowser(),sam=/SamsungBrowser/i.test(ua),whale=/Whale/i.test(ua),android=/Android/i.test(ua);
+  let steps,lead;
+  if(kakao||inApp){lead=kakao?"카카오톡 안에서는 홈 화면에 추가할 수 없어요. 먼저 다른 브라우저로 열어 주세요.":"이 앱 안의 브라우저에서는 홈 화면에 추가할 수 없어요. 크롬이나 사파리에서 열어 주세요.";
+    steps=[kakao?"아래 「다른 브라우저로 열기」를 눌러요.":"오른쪽 위 메뉴에서 「다른 브라우저로 열기」를 눌러요.","열린 브라우저에서 ☰ 메뉴 → 「홈 화면에 추가」를 다시 눌러요."];}
+  else if(ios){lead="아이폰 · 아이패드에서는 사파리(또는 크롬)의 공유 단추로 추가해요.";
+    steps=["화면 아래(크롬은 주소창 오른쪽)의 공유 단추(네모에서 위로 화살표)를 눌러요.","목록을 내려 「홈 화면에 추가」를 눌러요.","오른쪽 위 「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
+  else if(sam){lead="삼성 인터넷에서 이렇게 추가해요.";steps=["화면 아래 ☰(메뉴)를 눌러요.","「현재 페이지 추가」 → 「홈 화면」을 눌러요.","「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
+  else if(whale){lead="웨일에서 이렇게 추가해요.";steps=["화면 아래(또는 위) ⋯ 메뉴를 눌러요.","「홈 화면에 추가」를 눌러요.","「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
+  else if(android){lead="크롬에서 이렇게 추가해요.";steps=["오른쪽 위 ⋮ 메뉴를 눌러요.","「홈 화면에 추가」(또는 「앱 설치」)를 눌러요.","「설치」 · 「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
+  else{lead="PC에서는 바탕화면 · 작업 표시줄에 앱처럼 둘 수 있어요.";steps=["크롬 · 엣지 주소창 오른쪽 끝의 설치 아이콘(모니터에 아래 화살표)을 눌러요. 없으면 ⋮ 메뉴 → 「저장 및 공유」 → 「앱으로 설치」.","「설치」를 누르면 기드온이 따로 창으로 열려요."];}
+  const x=modal("홈 화면에 추가",h("div",{class:"panel-body"},h("p",{class:"hg-lead",text:lead}),h("ol",{class:"hg-steps"},steps.map(t=>h("li",{text:t}))),
+      h("p",{class:"hint",text:"한 번 추가해 두면 홈 화면의 기드온 아이콘을 눌러 주소창 없이 앱처럼 열려요."})),
+    [kakao?h("button",{class:"btn pri",text:"다른 브라우저로 열기",onclick:()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);}}):h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})]);}
 
 /* =========================================================
    출석부: 달마다 문서 한 개 (events/att_팀_YYYY-MM, post:"attend") — CBWP 출결 화면과 같은 문서
