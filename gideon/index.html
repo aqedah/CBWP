@@ -3653,7 +3653,7 @@ function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const ca
    · 월 칸(합쳐진 칸이라 비어 있으면 위의 달을 이어 씀) · 일/날짜 칸(1/3, 3, 2027-01-03, 엑셀 날짜) · 주차 칸
    · 사역 · 행사 · 일정 · 내용 · 제목 칸은 모두 계획 이름 칸. 한 칸에 여러 줄이면 줄마다 하나씩
    · 「신년특별새벽기도회(4–8)」처럼 끝에 날짜 범위가 있으면 그 달 4~8일로
-   · 이름 칸이 여럿이면 둘째 칸부터는 칸 이름(「교육부 행사」)을 메모로 */
+   · 이름 칸이 여럿이어도 칸 이름(「교육부 행사」)은 메모에 넣지 않음 (2026-12-16) */
 const HWPX_ZIP="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";let zipP=null;
 const loadZip=()=>window.JSZip?Promise.resolve(window.JSZip):(zipP=zipP||new Promise((ok,no)=>{const s=document.createElement("script");s.src=HWPX_ZIP;s.onload=()=>ok(window.JSZip);s.onerror=()=>{zipP=null;no(new Error("zip"));};document.head.append(s);}));
 async function hwpxTable(file){const Z=await loadZip();const zip=await Z.loadAsync(await file.arrayBuffer());
@@ -4372,7 +4372,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   /* 미리 꾸리는 명단 (다음 해, 또는 해가 바뀌었는데 아직 적용하지 않은 올해) */
   const dr=draftOf(RY);
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
-    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":"")+cardTone(mb),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
+    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(mb.role==="리더"?" lead":"")+cardTone(mb),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
       h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),!mb.mid?h("small",{class:"mc-new",text:"새로"}):null,bdOf(mb)),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
@@ -4388,7 +4388,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
     ps.classList.add("roster");m.append(ps);return;}
   if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
     const roleM=mb=>mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null;
-    const pc=mb=>h("div",{class:"mcard mrow past"+cardTone(mb)},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
+    const pc=mb=>h("div",{class:"mcard mrow past"+(tierOf(mb)==="휴면"?" dorm":"")+cardTone(mb)},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),bdOf(mb),mb.title?h("small",{text:mb.title}):null),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
     const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
