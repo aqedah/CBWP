@@ -2036,8 +2036,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .mc-role.staff{background:var(--fill2,#F1F3F5);border-color:var(--rule);color:var(--ink2)}
 @media (max-width:599px){:root[data-skin="mb"] .mcard .mc-x{gap:3px}
 :root[data-skin="mb"] .mc-role.lead,:root[data-skin="mb"] .mc-role.wl,:root[data-skin="mb"] .mc-role.swl,:root[data-skin="mb"] .mc-role.staff{padding:0 6px!important;font-size:10.5px!important}}
-@media (max-width:599px){:root[data-skin="mb"] .mcard:has(.mc-x .mc-role+.mc-role){grid-template-areas:"av n n" "av r r" "av p p" "av b b"}
-:root[data-skin="mb"] .mcard:has(.mc-x .mc-role+.mc-role) .mc-x{justify-self:start;margin:2px 0 1px}}
+:root[data-skin="mb"] .mcard:has(.mc-x .mc-role+.mc-role){grid-template-areas:"av n n" "av r r" "av p p" "av b b"}
+:root[data-skin="mb"] .mcard:has(.mc-x .mc-role+.mc-role) .mc-x{justify-self:start;margin:2px 0 1px}
 :root[data-skin="mb"] .word-share{display:inline-grid;place-items:center;width:36px;padding:0!important}
 :root[data-skin="mb"] .ws-prev{display:grid;place-items:center;min-height:120px;border-radius:14px;overflow:hidden;background:var(--fill2,#F1F3F5)}
 :root[data-skin="mb"] .ws-prev img{display:block;width:100%;height:auto}
@@ -2333,6 +2333,9 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .pcard.pa .pa-foot .pa-yr{min-width:0}
 :root[data-skin="mb"] .hg-lead{font-size:15px;line-height:1.6;margin:0 0 12px}
 :root[data-skin="mb"] .hg-steps{margin:0 0 12px;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.55}
+:root[data-skin="mb"] .mcard.pastor{background:#FFFED2;border-color:#EDE8A0}
+:root[data-skin="mb"] .mcard.pastor .av:not(.pic){background:#fff}
+:root[data-skin="mb"] .mcard.pastor.me{border-color:var(--brand)}
 </style>
 </head>
 <body>
@@ -3489,6 +3492,9 @@ function yPasteModal(y){const ta=h("textarea",{id:"yp-text","aria-label":"계획
     ta.value=p.bad.map(b=>b.raw).join("\n");draw();st.textContent=`${p.out.length}개를 넣었어요. 못 읽은 ${p.bad.length}줄은 남겨 두었으니 고쳐서 다시 넣거나 닫아 주세요.`;ta.focus();};
   const x=modal(`${y}년 계획 여러 줄 넣기`,h("div",{class:"panel-body"},ta,st,pv),[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:true});setTimeout(()=>ta.focus(),60);}
 
+/* 설교 계획 작업대의 제목이 예배 이름(세대통합예배 · 청지기 헌신예배 · 밀알찬양제 …)인 주일은 일정에도 그 이름으로 보여요 (2026-12-16, 목사님).
+   주보 칸(wtype)과 같은 규칙: 제목이 「…예배」「…찬양제」로 끝날 때. 따로 옮겨 적지 않고 작업대에서 바로 읽어서, 작업대를 고치면 일정도 따라 바뀌어요 */
+function svcName(ds){const w=typeof wordOf==="function"?wordOf(ds):null;const t=w?String(w.title||"").trim():"";return /(예배|찬양제)$/.test(t)?t:"";}
 /* ---------- 하루에 걸린 것 모으기 (주간 · 월간이 함께 씀) ---------- */
 const weekStartOf=ds=>{const d=parseD(ds);d.setDate(d.getDate()-d.getDay());return ymd(d);};
 function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
@@ -3502,7 +3508,9 @@ function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
   for(const[py,it]of plans)out.push({type:"plan",y:py,it,title:it.title,time:"",sub:[itEnd(it)!==it.date?`${md(it.date)}~${md(itEnd(it))}`:"",it.memo].filter(Boolean).join(", "),color:catOf(it.cat)[2]});
   for(const e of evs)out.push({type:"ev",e,title:e.title,time:e.date===ds?e.time||"":"",sub:[e.place,evSpan(e)].filter(Boolean).join(", ")});
   if(parseD(ds).getDay()===0&&!evs.some(e=>e.kind==="service")){const pl=planOf(ds);const pos=myPos(pl,myName());
-    if(pl&&pl.off)out.push({type:"svc",d:ds,title:"쉬는 주",sub:pl.label||"",off:true});else if(withService)out.push({type:"svc",d:ds,title:"주일 예배",sub:pos.length?`내 자리 ${pos.join(", ")}`:""});}
+    /* 예배 이름이 있는 주일은 달력 칸 · 달 목록에도 보여요. 같은 이름의 계획이 그날 이미 있으면 한 번만 */
+    const sp0=svcName(ds);const sp=sp0&&!plans.some(([,it])=>normName(it.title)===normName(sp0))&&!evs.some(e=>normName(e.title)===normName(sp0))?sp0:"";
+    if(pl&&pl.off)out.push({type:"svc",d:ds,title:"쉬는 주",sub:pl.label||"",off:true});else if(withService||sp)out.push({type:"svc",d:ds,title:sp||"주일 예배",sub:pos.length?`내 자리 ${pos.join(", ")}`:""});}
   /* 생일: 해마다 같은 날. 그날 일정 맨 아래에 */
   {const bd=ds.slice(5);for(const mb of bdayPeople())if(bdayOf(mb)===bd)out.push({type:"bday",mb,title:`${mb.name} 생일`,short:`${given(mb.name)} 생일`,time:"",sub:""});}
   const key=x=>x.type==="svc"?"00":x.type==="bday"?"99":x.time||"01";return out.sort((a,b)=>key(a).localeCompare(key(b)));}
@@ -3600,7 +3608,10 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
 /* ---------- 연간: 열두 칸 계획표 ---------- */
 /* 그 달에 걸친 계획 · 일정 */
 function monthStuff(y,mi){const mo=`${y}-${pad(mi)}`;const last=`${mo}-31`;const first=`${mo}-01`;
-  const plans=yItems(y).filter(it=>(it.date.slice(0,7)===mo)||(it.date.length>=10&&it.date<=last&&itEnd(it)>=first)).sort(itSort);
+  const plans0=yItems(y).filter(it=>(it.date.slice(0,7)===mo)||(it.date.length>=10&&it.date<=last&&itEnd(it)>=first));
+  /* 설교 계획의 예배 이름(세대통합예배 등)도 그 달 칸에 — 같은 날 같은 이름의 계획이 있으면 빼고 */
+  const sv=Object.keys(S.words||{}).filter(d=>d.slice(0,7)===mo).map(d=>({date:d,endDate:"",title:svcName(d),cat:"worship",word:true})).filter(o=>o.title&&!plans0.some(it=>it.date===o.date&&normName(it.title)===normName(o.title)));
+  const plans=[...plans0,...sv].sort(itSort);
   const evs=S.events.filter(e=>e.date&&e.date<=last&&evEnd(e)>=first);
   const pt=new Set(plans.map(it=>normName(it.title)));
   const practice=evs.filter(e=>e.kind==="practice").length;const sched=evs.filter(e=>e.kind!=="practice"&&!pt.has(normName(e.title))).sort((a,b)=>a.date.localeCompare(b.date));
@@ -3812,7 +3823,7 @@ function matrixPlans(table,y,use,cols){const titles=cols.titles.filter(j=>!use||
               else if(b&&b<a){const Y2=M===12?y+1:y,M2=M===12?1:M+1;if(b<=dimOf(Y2,M2))end=`${Y2}-${pad(M2)}-${pad(b)}`;}
               if(hit[3])rest.push(hit[3].trim());line=pm[1].trim();notes.push(...rest);}}}
         const lab=cols.labels[j]||"";const ck=catKey(lab);
-        out.push({id:uid(6),date,endDate:end,title:line,cat:ck||guessCat(line),memo:[ck?"":lab,...notes].filter(Boolean).join(" · ")});}}}
+        out.push({id:uid(6),date,endDate:end,title:line,cat:ck||guessCat(line),memo:notes.filter(Boolean).join(" · ")});}}}
   /* 날짜 순서로 (날짜 미정은 그 달 끝에) */
   const sk=o=>o.date.length===7?o.date+"-99":o.date;out.sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);
   return{cols,out,bad:0};}
@@ -3865,7 +3876,8 @@ function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{co
         if(om&&+om[1]>=1&&+om[1]<=12&&+om[2]>=1&&+om[2]<=dimOf(y,+om[1])){own=`${y}-${pad(+om[1])}-${pad(+om[2])}`;line=line.slice(om[0].length).trim();if(!line)continue;}
         if(!date&&!own){bad++;continue;}
         const pd=parenDate(line.replace(/\s+/g," "),own||date);const d0=pd.date,end=pd.end;line=pd.title;
-        const memo=[titles.length>1&&j!==titles[0]?cols.labels[j]:"",cols.memo>=0?String(get(cols.memo)||"").trim():"",...pd.notes].filter(Boolean).join(" · ");
+        /* 칸 이름(「교육부 행사」「부서 행사」)은 메모에 넣지 않아요 — 연간계획에서 쓸모없는 글이라서 (2026-12-16). 비고 칸 · 괄호 속 글(밤9시)만 */
+        const memo=[cols.memo>=0?String(get(cols.memo)||"").trim():"",...pd.notes].filter(Boolean).join(" · ");
         const ck=cols.cat>=0?catKey(get(cols.cat)):"";
         out.push({id:uid(6),date:d0,endDate:end,title:line,cat:ck||guessCat(line),memo});}}}
   /* 여러 줄에 되풀이해 적힌 같은 일(같은 날 · 같은 제목)은 하나로 */
@@ -4151,7 +4163,10 @@ function bylEdit(vs,b0){const isNew=!b0;const b=b0||{title:`${TEAM_NAME} 회칙`
   setTimeout(()=>(isNew?ta:rv).focus(),80);}
 
 /* 리더 · 인도자 · 교역자 카드는 바탕색을 달리해요 (부인도자는 아님) */
-const keyMember=mb=>mb&&(mb.role==="리더"||[].concat(mb.positions||[]).some(p=>p==="인도자"||p==="교역자"));
+/* 팀 탭 카드 바탕 (2026-12-16, 목사님): 리더 · 총무 · 인도자 · 부인도자는 옅은 파랑(정회원 · 준회원 · 임시만 — 휴면 · 게스트는 흰 바탕),
+   담당 목사(교역자)는 기드온 노랑 */
+const TONE_TIERS=["정회원","준회원","임시"];
+const cardTone=mb=>!mb?"":isClergy(mb)?" pastor":TONE_TIERS.includes(tierOf(mb))&&(mb.role==="리더"||mb.role==="총무"||[].concat(mb.positions||[]).some(p=>p==="인도자"||p==="부인도자"))?" key":"";
 /* =========================================================
    팀: 명부(멤버) | 회칙
    멤버 넣기 · 고치기 · 빼기는 이 앱에서 해요 (리더 비밀번호 또는 관리자). members 문서를 CBWP와 함께 쓰므로
@@ -4357,7 +4372,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   /* 미리 꾸리는 명단 (다음 해, 또는 해가 바뀌었는데 아직 적용하지 않은 올해) */
   const dr=draftOf(RY);
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
-    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":"")+(keyMember(mb)?" key":""),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
+    const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(mb.role==="리더"?" lead":"")+cardTone(mb),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
       h("span",{class:"mc-face"},mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),!mb.mid?h("small",{class:"mc-new",text:"새로"}):null,bdOf(mb)),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
@@ -4373,7 +4388,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
     ps.classList.add("roster");m.append(ps);return;}
   if(RY!==Y0&&ros[RY]&&ros[RY].list){const snap=ros[RY];const list=(snap.list||[]).slice().sort((a,b)=>tierRank(a)-tierRank(b)||memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));const gs=[...new Set(list.map(tierLabel))];
     const roleM=mb=>mb.role?h("span",{class:"mc-role mc-role-m"+(mb.role==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null;
-    const pc=mb=>h("div",{class:"mcard mrow past"+(keyMember(mb)?" key":"")},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
+    const pc=mb=>h("div",{class:"mcard mrow past"+cardTone(mb)},h("span",{class:"mc-face"},roleM(mb),avatar(mb.name)),
       h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),bdOf(mb),mb.title?h("small",{text:mb.title}):null),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     const at=snap.at?new Date(snap.at):null;
     const ps=sec(`${RY}년 멤버`,`${list.length}명`,yearBar,h("p",{class:"hint mc-tip",text:`${RY}년에 함께한 멤버 기록이에요${at?` (${at.getFullYear()}년 ${at.getMonth()+1}월 ${at.getDate()}일에 마지막으로 맞춤)`:""}. 지난 기록은 고칠 수 없어요.`}),
@@ -4396,7 +4411,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
       h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null),
       /* 역할 · 생일: PC에서는 각자 자리(이름 줄 오른쪽, 자리 줄 오른쪽), 휴대폰에서는 셋째 줄에 나란히 (넘치면 다음 줄) */
       rolePills(mb)];
-    const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"")+(keyMember(mb)?" key":"");
+    const cls="mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(me?" me":"")+(mb.role==="리더"?" lead":"")+cardTone(mb);
     return can?h("button",{type:"button",class:cls,"aria-label":`${mb.name} 고치기`,onclick:()=>memberModal(mb)},kids):
       me?h("button",{type:"button",class:cls,"aria-label":"내 정보 보기",onclick:()=>setTab("me")},kids):h("div",{class:cls},kids);};
   const rosterSec=sec(`${Y0}년 멤버`,addBtn||`${arr.length}명`,yearBar,
