@@ -4381,14 +4381,17 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
   const years=[...new Set([Y0,...Object.keys(ros).filter(y=>ros[y]&&((ros[y].list||[]).length||ros[y].draft)&&(!ros[y].draft||can)),...(can?[Y1]:[])])].sort().reverse();const RY=years.includes(S.rosterY)?S.rosterY:Y0;{/* 먼저 처리할 것(승인 대기)과 이번 달 생일은 흰 띠 하나에, 멤버 목록은 그 아래 바탕 위에 */const js=joinSection(),bs=bdaySection();if(js)m.append(h("div",{class:"team-ctx"},js));if(bs)m.append(bs);/* 생일 알약은 화면 아래에 떠 있어요 */}
   const yearBar=years.length>1?h("div",{class:"ry-bar",role:"group","aria-label":"어느 해 멤버를 볼까요"},years.map(y=>h("button",{type:"button",class:"opt","aria-pressed":String(y===RY),onclick:()=>{S.rosterY=y;render();}},`${y}년`,ros[y]&&ros[y].draft||(y>Y0&&!ros[y])?h("small",{text:" 준비"}):null))):null;
   /* 생일은 기록에 따로 적지 않고, 지금 명단에서 같은 사람(이어진 멤버 또는 같은 이름)을 찾아 보여 줘요 */
-  const bdOf=mb=>{const live=(mb.mid&&S.members.find(x=>x.id===mb.mid))||S.members.find(x=>samePerson(x.name,mb.name));const t=live&&bdayText(live);
+  /* 지금 명단의 같은 사람: 이어진 멤버(mid)이거나 이름이 같은 사람 (명단 적용하기도 이렇게 맞춰요) */
+  const liveOf=mb=>(mb.mid&&S.members.find(x=>x.id===mb.mid))||S.members.find(x=>sameKey(x.name)===sameKey(mb.name)||samePerson(x.name,mb.name))||null;
+  const bdOf=mb=>{const live=liveOf(mb);const t=live&&bdayText(live);
     return t?h("span",{class:"mc-bd","aria-label":`생일 ${t}`},icon("cake","ic xs"),t.replace(/(\d+)월\s*(\d+)일/,"$1.$2")):null;};
   /* 미리 꾸리는 명단 (다음 해, 또는 해가 바뀌었는데 아직 적용하지 않은 올해) */
   const dr=draftOf(RY);
   if(can&&(RY>Y0||dr)){const list=dr?dr.list||[]:[];const due=RY<=Y0;
     const dcard=(mb,i)=>h("button",{type:"button",class:"mcard mrow"+(tierOf(mb)==="휴면"?" dorm":"")+(shownRole(mb)==="리더"?" lead":"")+cardTone(mb),"aria-label":`${mb.name} 고치기`,onclick:()=>draftModal(RY,i)},
       h("span",{class:"mc-face"},shownRole(mb)?h("span",{class:"mc-role mc-role-m"+(shownRole(mb)==="리더"?" lead":" plain"),"aria-hidden":"true",text:roleText(mb)}):null,avatar(mb.name)),
-      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),!mb.mid?h("small",{class:"mc-new",text:"새로"}):null,bdOf(mb)),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
+      h("b",{class:"mc-n"},h("span",{class:"mc-nm",text:mb.name}),/* 「새 멤버」: 지금 명단에 없는 사람만. 전에는 ＋로 넣은 사람이면 지금 명단에 있어도 「새로」가 붙었음 */
+      !liveOf(mb)?h("small",{class:"mc-new",title:"지금 명단에 없는 새 멤버",text:"새 멤버"}):null,bdOf(mb)),rolePills(mb),h("span",{class:"mc-p",text:posRest(mb)},mb.tierNote?h("span",{class:"mc-note",text:mb.tierNote}):null));
     let armed=false;const apply=h("button",{class:"btn pri wide",text:`${RY}년 명단 적용하기`,onclick:async()=>{if(!armed){armed=true;apply.textContent=`정말 바꿀까요? (지금 명단 ${S.members.length}명 → ${list.length}명)`;setTimeout(()=>{armed=false;apply.textContent=`${RY}년 명단 적용하기`;},4000);return;}apply.disabled=true;await applyDraft(RY);}});
     const startBtns=!dr?h("div",{class:"dr-start"},h("p",{class:"note",text:`${RY}년 멤버를 미리 꾸려 둘 수 있어요. 지금 명단과 ${Y0}년 기록은 바뀌지 않아요.`}),
       h("div",{class:"hstack",style:"gap:8px;flex-wrap:wrap"},h("button",{class:"btn pri",text:`${Y0}년 멤버로 시작하기`,onclick:async()=>{if(await saveDraft(RY,S.members.map(x=>({...snapOf(x),mid:x.id})).sort((a,b)=>a.name.localeCompare(b.name,"ko")))){toast(`${Y0}년 멤버를 옮겨 왔어요. 빠질 사람은 빼고, 새 사람은 넣어 주세요`,4200);render();}}}),
