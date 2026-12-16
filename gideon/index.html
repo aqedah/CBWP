@@ -4327,7 +4327,7 @@ const rolePills=mb=>{const ps=isFull(mb)?sortPos(mb.positions).filter(p=>PILL_PO
 /* 정회원이 아니면 인도자 · 부인도자도 알약 없이 다른 자리와 나란히 글로만 */
 const posRest=mb=>{const all=sortPos(mb.positions),rest=isFull(mb)?all.filter(p=>!PILL_POS.includes(p)):all;return rest.join(", ")||(all.length?"":"맡은 자리 없음");};
 /* 고치는 창: 정회원이 아닌데 임원 역할 · 자리를 골라 두면 「카드에는 정회원일 때만 보여요」라고 알려 줘요 */
-const officerNote=()=>{const el=h("p",{class:"hint",hidden:true,text:"리더 · 총무 · 인도자 · 부인도자 표시(알약 · 파란 바탕)는 정회원만 카드에 보여요. 골라 둔 것은 그대로 남아 있다가, 구분을 정회원으로 바꾸면 다시 나와요."});
+const officerNote=()=>{const el=h("p",{class:"hint",hidden:true,text:"리더 · 총무 · 인도자 · 부인도자 표시는 정회원만 카드에 보여요. 구분을 정회원으로 바꾸면 다시 나와요."});
   return {el,sync:(tier,role,pos)=>{el.hidden=tier==="정회원"||!(OFFICER_ROLES.includes(role)||(pos||[]).some(p=>OFFICER_POS.includes(p)));}};};
 const draftLeadId=list=>{const e=(list||[]).find(x=>x&&x.role==="리더");if(!e)return "";if(e.mid)return e.mid;const m=(S.members||[]).find(x=>samePerson(x.name,e.name));return m?m.id:"";};
 async function saveDraft(Y,list){try{const old=(S.cfg.rosters||{})[Y]||{};const lid=isAdmin()?draftLeadId(list):(old.leaderMemberId||draftLeadId(list));
