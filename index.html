@@ -9198,16 +9198,20 @@ function bulOf(d,cs,w){w=w||{};const c=bulPick(cs)||{};const cut=(s,n)=>String(s
   /* 설교 계획에 본문이나 제목이 있으면 계획 것을 통째로, 없으면 콘티 것을 (둘을 섞지 않아요) */
   const plan=!!(String(w.passage||"").trim()||String(w.title||"").trim());
   const passage=cut(plan?w.passage:c.passage,200),sermonTitle=cut(plan?w.title:c.sermonTitle,200),preacher=cut(plan?w.preacher:(c.preacher||w.preacher),60);
-  if(!passage&&!sermonTitle&&!preacher)return null;
+  /* 설교 계획의 「절기 · 예배 이름」 칸(svc, 2026-12-17): 「…예배」「…찬양제」로 끝나는 예배 이름이면 wtype으로. 절기 이름(성탄감사주일)은 주보로 보내지 않아요 */
+  const svc=cut(w.svc,40),svcW=/(예배|찬양제)$/.test(svc)?svc:"";
+  if(!passage&&!sermonTitle&&!preacher&&!svcW)return null;
   let wt=c.wtype==="직접쓰기"?(c.wtypeCustom||""):(c.wtype||"");if(!wt||wt==="주일예배")wt="주일오후예배";
-  /* 제목 칸에 예배 이름(세대통합예배 · 청지기 헌신예배 · 밀알찬양제 …)을 적은 주일은 그 글을 예배 이름(wtype)에도 (2026-12-14) */
-  if(/(예배|찬양제)$/.test(sermonTitle.trim()))wt=sermonTitle.trim();
+  /* 제목 칸에 예배 이름(세대통합예배 · 청지기 헌신예배 · 밀알찬양제 …)을 적은 주일은 그 글을 예배 이름(wtype)에도 (2026-12-14). 이름 칸이 있으면 그쪽이 먼저 */
+  if(svcW)wt=svcW;else if(/(예배|찬양제)$/.test(sermonTitle.trim()))wt=sermonTitle.trim();
   /* 그림은 홈 카드처럼 설교 계획이 있는 주일에만 (콘티만 있는 주일은 홈에도 그림이 없어요) */
   const img=plan?bulImgOf(w):"";
   return{date:d,wtype:cut(wt,40),passage,sermonTitle,preacher,image:img===null?null:cut(img,300)};}
 const bulSunday=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")&&new Date(d+"T12:00:00").getDay()===0;
 async function bulSync(fs,dates){dates=[...new Set((dates||[]).filter(bulSunday))];if(!fs||!dates.length)return true;
-  const serm={};try{const t=await fs.doc("teams/"+BUL.team).get();for(const x of (t.exists&&t.data().sermons)||[])if(x&&x.date)serm[x.date]=x;}catch(e){console.warn("bulletin",e);return false;}
+  const serm={};try{const t=await fs.doc("teams/"+BUL.team).get();const td=(t.exists&&t.data())||{};for(const x of td.sermons||[])if(x&&x.date)serm[x.date]=x;
+    /* 절기 · 예배 이름은 sermonNames:[{date,name}] 에 따로 적혀 있어요 (2026-12-17) → 그 주일 줄의 svc로 */
+    for(const x of td.sermonNames||[])if(x&&x.date&&x.name)serm[x.date]={...(serm[x.date]||{date:x.date}),svc:String(x.name)};}catch(e){console.warn("bulletin",e);return false;}
   let ok=true;
   for(const d of dates){try{const q=await fs.collection("contis").where("team","==",BUL.team).where("date","==",d).get();
       const want=bulOf(d,q.docs.map(x=>({id:x.id,...x.data()})),serm[d]);const ref=fs.doc(`${BUL.col}/${BUL.team}_${d}`);const cur=await ref.get();
@@ -9227,7 +9231,8 @@ function bulWatchContis(fs,s,can){const now=new Map(s.docs.map(d=>{const c=d.dat
     for(const [id,p] of prev)if(!now.has(id))ds.add(p.date);
     if(ds.size)bulSync(fs,[...ds]);}
   if(!md.fromCache&&can)bulFill(fs,[...now.values()].map(v=>v.date));}
-function bulWatchSermons(fs,d,can){const o={};for(const x of (d.exists&&d.data().sermons)||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher,x.img].join("\u0001");
+function bulWatchSermons(fs,d,can){const o={};const td=(d.exists&&d.data())||{};for(const x of td.sermons||[])if(x&&x.date)o[x.date]=[x.passage,x.title,x.preacher,x.img].join("\u0001");
+  for(const x of td.sermonNames||[])if(x&&x.date&&x.name)o[x.date]=(o[x.date]||"")+"\u0002"+x.name;
   const prev=BULW.serm;BULW.serm=o;
   if(prev&&(d.metadata||{}).hasPendingWrites&&can){const ds=[...new Set([...Object.keys(o),...Object.keys(prev)])].filter(k=>o[k]!==prev[k]);if(ds.length)bulSync(fs,ds);}}
 /* 처음 채우기: CBWP는 오늘 이후만 한 번(v1). 기드온 앱은 그림까지 고르니, 이미 써 둔 주일 문서(2026년부터)까지 모두 한 번 더(v3) 돌려요 */
