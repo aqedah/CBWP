@@ -2213,7 +2213,12 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .nx-bo-b .pc-bo-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand-tx);color:#fff;font-size:11px}
 :root[data-skin="mb"] .pcard.pa .pa-row .pc-edit{background:transparent;border:1px solid rgb(255 255 255 / .6);color:#fff;min-height:44px;padding:0 16px;white-space:nowrap;margin:0}
 :root[data-skin="mb"] .pcard.pa .pa-row .pc-edit:hover{background:rgb(255 255 255 / .08)}
-@media (min-width:760px){:root[data-skin="mb"] .who{grid-template-columns:minmax(150px,220px) auto;justify-content:start;column-gap:28px}}
+@media (min-width:760px){:root[data-skin="mb"] .who{grid-template-columns:minmax(150px,220px) auto;justify-content:start;column-gap:28px}
+:root[data-skin="mb"] .att-card:not(.mine-only) .who{grid-template-columns:minmax(150px,min(220px,28%)) minmax(0,1fr);justify-content:stretch}
+:root[data-skin="mb"] .att-card:not(.mine-only) .who .marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+:root[data-skin="mb"] .att-card:not(.mine-only) .who.one .marks{grid-template-columns:minmax(0,1fr)}
+:root[data-skin="mb"] .att-card:not(.mine-only) .who .markline{min-width:0}
+:root[data-skin="mb"] .att-card:not(.mine-only) .who .markline .mk{flex:1 1 0;width:auto;min-width:40px;max-width:none}}
 @media (min-width:900px){:root[data-skin="mb"] .att-card.mine-only{width:fit-content;min-width:min(100%,560px)}}
 :root[data-skin="mb"] .rv-row[role=button]{cursor:pointer}
 :root[data-skin="mb"] .rv-ed{align-self:center}
