@@ -2332,6 +2332,14 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .word .word-when.has-svc>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 :root[data-skin="mb"] .word .word-when.has-svc>.dday{flex:none}
 :root[data-skin="mb"] .sm-svc{margin:0 0 2px!important;font-size:12px;font-weight:700;color:var(--mute)}
+:root[data-skin="mb"] .ev-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#E3F1FA;color:var(--brand,#0B6FA8);font-size:11px;font-weight:700;font-style:normal;line-height:1.5;vertical-align:1px;white-space:nowrap}
+:root[data-skin="mb"] .legend .ev-tag{margin:0 5px 0 0}
+:root[data-skin="mb"] .gc-note{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--band,#F2F4F6);font-size:13px;color:var(--ink2,#4A5560);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:root[data-skin="mb"] .gc-note.err{background:#FDF1EC;color:#9A3B12}
+:root[data-skin="mb"] .gc-pts{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.55}
+:root[data-skin="mb"] .gc-same{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+:root[data-skin="mb"] .gc-list{display:grid;gap:3px;max-height:28vh;overflow:auto;margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--band,#F2F4F6);font-size:13px}
+:root[data-skin="mb"] .gc-when{font-size:16px;margin:0}
 </style>
 </head>
 <body>
@@ -2986,7 +2994,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         item("bell","공지",`${noticeList().length}개`,noticeSheet),
         item("book","주일 말씀 목록","지난 주일 · 다가오는 주일 본문",()=>sermonSheet()),
         me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
-        canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null),
+        canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null,
+        isAdmin()?item("attend","교육부 캘린더",gcalOn()?"연결됨 · 일정에 함께 보여요":"구글 캘린더 일정 읽어 오기",gcalModalSet):null),
       h("p",{class:"dr-g",text:"바로가기"}),h("div",{class:"dr-card"},LINKS.map(link))),
     h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),h("div",{class:"dr-card"},
       /* 구글로 들어온 사람은 이름 · 권한이 계정에 붙어 있어서 비밀번호 · 이름 고르기가 필요 없어요. 비밀번호로 들어온 기기에만 보여요 */
@@ -3510,18 +3519,21 @@ function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
   const evs=S.events.filter(e=>e.date&&e.date<=ds&&evEnd(e)>=ds);
   /* 같은 날 같은 제목의 실제 일정(연습 시간 · 장소 · 응답이 있는 것)이 있으면 그 일정을 남기고 계획은 한 번만 안 보여요 */
   const evT=new Set(evs.filter(e=>e.date===ds).map(e=>normName(e.title)));
-  const plans=plans0.filter(([,it])=>!(it.date===ds&&evT.has(normName(it.title))));
+  /* 교육부 캘린더(구글)에서 읽어 온 일정. 같은 날 같은 이름의 앱 계획은 캘린더 것 하나만 보여요 (14-gcal) */
+  const gl=typeof gcalDay==="function"?gcalDay(ds):[];
+  const plans=plans0.filter(([,it])=>!(it.date===ds&&evT.has(normName(it.title)))&&!(gl.length&&gcSame(it,gl)));
   for(const[py,it]of plans)out.push({type:"plan",y:py,it,title:it.title,time:"",sub:[itEnd(it)!==it.date?`${md(it.date)}~${md(itEnd(it))}`:"",it.memo].filter(Boolean).join(", "),color:catOf(it.cat)[2]});
+  for(const g of gl)out.push({type:"gcal",g,ds,title:g.title,time:g.d===ds?g.t:"",sub:g.e>g.d?`${md(g.d)}~${md(g.e)}`:"",color:catOf(guessCat(g.title))[2]});
   for(const e of evs)out.push({type:"ev",e,title:e.title,time:e.date===ds?e.time||"":"",sub:[e.place,evSpan(e)].filter(Boolean).join(", ")});
   if(parseD(ds).getDay()===0&&!evs.some(e=>e.kind==="service")){const pl=planOf(ds);const pos=myPos(pl,myName());
     /* 예배 이름이 있는 주일은 달력 칸 · 달 목록에도 보여요. 같은 이름의 계획이 그날 이미 있으면 한 번만 */
-    const sp0=svcName(ds);const sp=sp0&&!plans.some(([,it])=>normName(it.title)===normName(sp0))&&!evs.some(e=>normName(e.title)===normName(sp0))?sp0:"";
+    const sp0=svcName(ds);const sp=sp0&&!plans.some(([,it])=>normName(it.title)===normName(sp0))&&!evs.some(e=>normName(e.title)===normName(sp0))&&!gl.some(g=>gcKey(g.title)===gcKey(sp0))?sp0:"";
     if(pl&&pl.off)out.push({type:"svc",d:ds,title:"쉬는 주",sub:pl.label||"",off:true});else if(withService||sp)out.push({type:"svc",d:ds,title:sp||"주일 예배",sub:pos.length?`내 자리 ${pos.join(", ")}`:""});}
   /* 생일: 해마다 같은 날. 그날 일정 맨 아래에 */
   {const bd=ds.slice(5);for(const mb of bdayPeople())if(bdayOf(mb)===bd)out.push({type:"bday",mb,title:`${mb.name} 생일`,short:`${given(mb.name)} 생일`,time:"",sub:""});}
   const key=x=>x.type==="svc"?"00":x.type==="bday"?"99":x.time||"01";return out.sort((a,b)=>key(a).localeCompare(key(b)));}
-const barKind=x=>x.type==="plan"?"t-plan":x.type==="bday"?"t-bday":x.type==="svc"?"t-svc":x.e&&x.e.kind==="practice"?"t-prac":"t-ev";
-const itemMark=x=>x.type==="plan"?h("span",{class:"sq",style:`background:${x.color}`}):h("span",{class:"sq "+(x.type==="svc"?"svc":x.type==="bday"?"bday":"ring")});
+const barKind=x=>x.type==="plan"||x.type==="gcal"?"t-plan":x.type==="bday"?"t-bday":x.type==="svc"?"t-svc":x.e&&x.e.kind==="practice"?"t-prac":"t-ev";
+const itemMark=x=>x.type==="plan"||x.type==="gcal"?h("span",{class:"sq",style:`background:${x.color}`}):h("span",{class:"sq "+(x.type==="svc"?"svc":x.type==="bday"?"bday":"ring")});
 function serviceModal(ds){const pl=planOf(ds);const me=myName();const mb=meMember();const pos=myPos(pl,me);const r=me?respOf(ds,me):null;
   const ans=(ok)=>{x.close();ok?setAvail(ds,true,""):noModal(`${dnum(ds)} 주일 예배`,ds,r);};
   const x=modal(`${dnum(ds)} 주일 예배`,h("div",{class:"panel-body"},
@@ -3533,9 +3545,10 @@ function serviceModal(ds){const pl=planOf(ds);const me=myName();const mb=meMembe
        r?h("p",{class:"hint ans-now",style:"margin-top:12px"},r.ok?"참여한다고 알렸어요.":`어렵다고 알렸어요${r.note?` (${r.note})`:""}.`,pl&&pl.off||(mb&&tierOf(mb)==="휴면")?null:h("button",{type:"button",class:"lnk",text:"응답 취소",onclick:()=>{x.close();clearAvail(ds,`${md(ds)} 예배`);}})):null]),
     pl&&pl.off||!me||(mb&&tierOf(mb)==="휴면")?[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]:
       [h("button",{class:"btn"+(r&&!r.ok?" no":""),text:"어려워요",onclick:()=>ans(false)}),h("button",{class:"btn pri",text:"참여해요",onclick:()=>ans(true)})]);}
-function openItem(x,before){if(before)before();if(x.type==="plan")yItemModal(x.y,x.it);else if(x.type==="ev")eventModal(x.e);else if(x.type==="bday"){S.teamView="members";setTab("team");}else serviceModal(x.d);}
+function openItem(x,before){if(before)before();if(x.type==="plan")yItemModal(x.y,x.it);else if(x.type==="gcal")gcalModal(x.g,x.ds);else if(x.type==="ev")eventModal(x.e);else if(x.type==="bday"){S.teamView="members";setTab("team");}else serviceModal(x.d);}
 const itemRow=(x,before)=>h("button",{type:"button",class:"ev"+(x.off?" off":""),onclick:()=>openItem(x,before)},itemMark(x),
-  h("span",{class:"ev-b"},h("b",{},x.time?h("span",{class:"num",text:x.time+" "}):null,x.title),x.sub?h("span",{text:x.sub}):null));
+  /* 캘린더를 연결해 쓰는 동안에는 앱에서 넣은 계획에 「기드온」 표를 달아요 (표 없는 계획 = 교육부 캘린더) */
+  h("span",{class:"ev-b"},h("b",{},x.time?h("span",{class:"num",text:x.time+" "}):null,x.title,x.type==="plan"&&typeof gcalOn==="function"&&gcalOn()?h("i",{class:"ev-tag",text:"기드온"}):null),x.sub?h("span",{text:x.sub}):null));
 function dayModal(ds){const can=canTeam();const items=dayItems(ds);const hol=HOLIDAYS[ds];
   const x=modal(fmtDate(ds),h("div",{class:"panel-body"},hol?h("p",{class:"hint",style:"color:var(--seal);margin-bottom:8px",text:hol}):null,
     items.length?h("div",{class:"evs"},items.map(i=>itemRow(i,()=>x.close()))):h("p",{class:"empty",text:"이 날은 일정이 없어요."})),
@@ -3568,13 +3581,15 @@ function renderWeek(m){const today=todayStr();const cur=weekStartOf(today);const
       return h("div",{class:"wday"+(d===today?" today":"")+(sun||hol?" red":"")+(items.length?"":" empty")},
         h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:d===today?`${wday(d)}, 오늘`:wday(d)}),hol?h("span",{class:"hol",text:hol}):null),
         h("div",{class:"evs"},items.length?items.map(i=>itemRow(i)):h("span",{class:"none",text:"일정 없음"})),
-        can?h("button",{type:"button",class:"addday","aria-label":`${fmtDate(d)}에 계획 넣기`,onclick:()=>yItemModal(+d.slice(0,4),null,+d.slice(5,7),+d.slice(8,10))},icon("plus","ic s")):null);}))));
+        can?h("button",{type:"button",class:"addday","aria-label":`${fmtDate(d)}에 계획 넣기`,onclick:()=>yItemModal(+d.slice(0,4),null,+d.slice(5,7),+d.slice(8,10))},icon("plus","ic s")):null);})),
+    typeof gcalNote==="function"?gcalNote([...new Set([days[0].slice(0,7),days[6].slice(0,7)])]):null));
   m.append(h("section",{class:"sec"},schedLegend()));}
 /* 달력 칸에는 끝 낱말만 (예: 청년부 연합 기도회 → 기도회). 온전한 이름은 아래 목록과 그날 창에 */
 const calShort=s=>{s=String(s||"");const w=s.trim().split(/\s+/);return w.length>1&&s.length>5?w[w.length-1]:s;};
 /* 범례: 분류마다 색과 이름을 함께 */
 const catLegend=()=>CATS.map(c=>h("span",{},h("span",{class:"sq",style:`background:${c[2]}`}),c[1].split(",")[0]));
-const schedLegend=()=>h("div",{class:"legend"},h("span",{},h("span",{class:"sq svc"}),"주일 예배"),...catLegend(),h("span",{},h("span",{class:"sq ring"}),"워십플래너 일정"));
+const gcLegend=()=>typeof gcalOn==="function"&&gcalOn()?[h("span",{},h("i",{class:"ev-tag",text:"기드온"}),"앱에서 넣은 팀 계획"),h("span",{text:"표 없는 계획은 교육부 캘린더"})]:[];
+const schedLegend=()=>h("div",{class:"legend"},h("span",{},h("span",{class:"sq svc"}),"주일 예배"),...catLegend(),h("span",{},h("span",{class:"sq ring"}),"워십플래너 일정"),...gcLegend());
 
 /* ---------- 월간: 달력 + 그 달 일정 줄 ---------- */
 function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const[Y,M]=mo.split("-").map(Number);const can=canTeam();
@@ -3588,13 +3603,13 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
       onclick:()=>{S.sdate=ds;S.mSel=ds;render();setTimeout(()=>{const p=document.querySelector(".msel");if(p&&p.getBoundingClientRect().bottom>innerHeight)p.scrollIntoView({block:"nearest",behavior:"smooth"});},40);}},
       h("b",{text:String(d.getDate())}),
       items.length?h("span",{class:"dots"},items.slice(0,4).map(itemMark)):null,
-      items.length?h("span",{class:"ttl"},items.slice(0,2).map(x=>h("span",{class:"bar "+barKind(x),style:x.type==="plan"?`--c:${x.color}`:null,text:x.short||calShort(x.title)})),items.length>2?h("span",{class:"more",text:`+${items.length-2}`}):null):null,
+      items.length?h("span",{class:"ttl"},items.slice(0,2).map(x=>h("span",{class:"bar "+barKind(x),style:x.type==="plan"||x.type==="gcal"?`--c:${x.color}`:null,text:x.short||calShort(x.title)})),items.length>2?h("span",{class:"more",text:`+${items.length-2}`}):null):null,
       hol&&!out?h("small",{text:hol}):null));}
   const s=monthStuff(Y,M);
   m.append(sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-6px 0 6px -10px"},stepper(h("b",{text:`${Y}.${pad(M)}`}),()=>to(-1),()=>to(1),"달"),
       h("span",{class:"hstack",style:"gap:6px"},mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.sdate=today;render();}}):null,
         can?h("button",{class:"btn sm",onclick:()=>yItemModal(Y,null,M)},icon("plus","ic s"),"계획 넣기"):null))));
-  m.append(grid);
+  m.append(grid);{const gn=typeof gcalNote==="function"?gcalNote([mo]):null;if(gn)m.append(gn);}
   /* 달력 바로 아래: 고른 날의 일정 (창을 띄우지 않고 여기서 바로 바뀌어요) */
   if(sel){const its=dayItems(sel);const hol=HOLIDAYS[sel];
     m.append(h("section",{class:"msel","aria-live":"polite"},h("div",{class:"msel-h"},h("b",{text:fmtDate(sel)}),sel===today?h("span",{class:"msel-t",text:"오늘"}):null,hol?h("span",{class:"msel-hol",text:hol}):null,
@@ -3614,16 +3629,21 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
 /* ---------- 연간: 열두 칸 계획표 ---------- */
 /* 그 달에 걸친 계획 · 일정 */
 function monthStuff(y,mi){const mo=`${y}-${pad(mi)}`;const last=`${mo}-31`;const first=`${mo}-01`;
-  const plans0=yItems(y).filter(it=>(it.date.slice(0,7)===mo)||(it.date.length>=10&&it.date<=last&&itEnd(it)>=first));
+  /* 교육부 캘린더 일정(14-gcal)도 계획처럼 그 달 칸에. 같은 날 같은 이름의 앱 계획은 캘린더 것 하나만 */
+  const gp=typeof gcalPlans==="function"?gcalPlans(mo):[];const gg=gp.filter(p=>!p.many).map(p=>p.g);
+  const plans0=[...yItems(y).filter(it=>(it.date.slice(0,7)===mo)||(it.date.length>=10&&it.date<=last&&itEnd(it)>=first)).filter(it=>!(gg.length&&gcSame(it,gg))),...gp];
   /* 설교 계획의 예배 이름(세대통합예배 등)도 그 달 칸에 — 같은 날 같은 이름의 계획이 있으면 빼고 */
-  const sv=Object.keys(S.words||{}).filter(d=>d.slice(0,7)===mo).map(d=>({date:d,endDate:"",title:svcName(d),cat:"worship",word:true})).filter(o=>o.title&&!plans0.some(it=>it.date===o.date&&normName(it.title)===normName(o.title)));
+  const sv=Object.keys(S.words||{}).filter(d=>d.slice(0,7)===mo).map(d=>({date:d,endDate:"",title:svcName(d),cat:"worship",word:true})).filter(o=>o.title&&!plans0.some(it=>it.date===o.date&&gcKey(it.title)===gcKey(o.title)));
   const plans=[...plans0,...sv].sort(itSort);
   const evs=S.events.filter(e=>e.date&&e.date<=last&&evEnd(e)>=first);
   const pt=new Set(plans.map(it=>normName(it.title)));
   const practice=evs.filter(e=>e.kind==="practice").length;const sched=evs.filter(e=>e.kind!=="practice"&&!pt.has(normName(e.title))).sort((a,b)=>a.date.localeCompare(b.date));
   const doc=attDoc(mo);let ok=0,tot=0;if(doc){const off=new Set((doc.dates||[]).filter(x=>x.off).map(x=>x.d));for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d))continue;for(const v of Object.values(day))for(const s of v||[])if(ATT.includes(s)){tot++;if(s==="출석")ok++;}}}
   return{mo,plans,sched,practice,rate:tot?Math.round(ok/tot*100):null};}
-function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const can=canTeam();const items=yItems(y);const filt=S.yCat||"";
+function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const can=canTeam();const own=yItems(y);const filt=S.yCat||"";
+  /* 한 해의 계획 = 앱에 넣은 기드온 계획 + 교육부 캘린더 일정 (같은 날 같은 이름은 캘린더 것 하나만) */
+  const gy=typeof gcalYear==="function"?gcalYear(y):[];const gyg=gy.filter(p=>!p.many).map(p=>p.g);const items=[...own.filter(it=>!(gyg.length&&gcSame(it,gyg))),...gy].sort(itSort);
+  const openIt=it=>it.gc?(it.many?(S.sdate=`${it.date}-01`,setTab("month")):gcalModal(it.g)):yItemModal(y,it);
   const months=Array.from({length:12},(_,i)=>monthStuff(y,i+1));
   const evN=S.events.filter(e=>(e.date||"").startsWith(String(y))&&e.kind!=="practice").length;const prN=S.events.filter(e=>(e.date||"").startsWith(String(y))&&e.kind==="practice").length;
   const rates=months.filter(s=>s.rate!=null).map(s=>s.rate);
@@ -3631,18 +3651,19 @@ function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const ca
       y!==now.getFullYear()?h("button",{class:"btn sm",text:"올해",onclick:()=>{S.sdate=todayStr();render();}}):null),
     /* 한 해 요약: 일정이 먼저(다가오는 계획 · 날짜 미정), 출석률은 맨 아래 작은 한 줄 */
     (()=>{const avg=rates.length?Math.round(rates.reduce((a,b)=>a+b,0)/rates.length):null;const td=todayStr();
-      const up=items.filter(it=>it.date.length>=10&&itEnd(it)>=td).sort(itSort).slice(0,3);const und=items.filter(it=>it.date.length<10);
+      const up=items.filter(it=>it.date.length>=10&&itEnd(it)>=td).sort(itSort).slice(0,3);const und=items.filter(it=>!it.gc&&it.date.length<10);
       return h("div",{class:"ysum"},
         h("div",{class:"stats"},h("div",{class:"stat"},h("b",{text:items.length}),h("span",{text:"계획"})),h("div",{class:"stat"},h("b",{text:evN}),h("span",{text:"일정"})),h("div",{class:"stat"},h("b",{text:prN}),h("span",{text:"연습"}))),
-        up.length?h("div",{class:"ys-up"},h("p",{class:"ys-k",text:"다가오는 계획"}),up.map(it=>h("button",{type:"button",class:"ys-it",onclick:()=>yItemModal(y,it)},h("span",{class:"sq",style:`background:${catOf(it.cat)[2]}`}),h("span",{class:"d",text:md(it.date)}),h("span",{class:"t",text:it.title})))):null,
+        up.length?h("div",{class:"ys-up"},h("p",{class:"ys-k",text:"다가오는 계획"}),up.map(it=>h("button",{type:"button",class:"ys-it",onclick:()=>openIt(it)},h("span",{class:"sq",style:`background:${catOf(it.cat)[2]}`}),h("span",{class:"d",text:md(it.date)}),h("span",{class:"t",text:it.title})))):null,
         und.length?h("p",{class:"ys-und"},h("b",{text:`날짜 미정 ${und.length}개`}),`: ${und.slice(0,3).map(it=>it.title).join(", ")}${und.length>3?" 외":""}`):null,
         avg!=null?h("p",{class:"ys-rate2",text:`${y}년 평균 출석률 ${avg}%`}):null);})(),
     items.length?h("div",{class:"cats",role:"group","aria-label":"분류로 걸러 보기"},h("button",{type:"button",class:"cat","aria-pressed":String(!filt),text:"모두",onclick:()=>{S.yCat="";render();}}),
       CATS.map(([k,l,c])=>{const n=items.filter(it=>(it.cat||"etc")===k).length;return n?h("button",{type:"button",class:"cat","aria-pressed":String(filt===k),onclick:()=>{S.yCat=filt===k?"":k;render();}},h("span",{class:"sq",style:`background:${c}`}),`${l} ${n}`):null;})):null,
     can?h("div",{class:"hstack",style:"margin-top:14px"},h("button",{class:"btn pri",onclick:()=>yItemModal(y,null)},icon("plus","ic s"),"계획 넣기"),h("button",{class:"btn",text:"여러 줄 붙여 넣기",onclick:()=>yPasteModal(y)}),h("button",{class:"btn",text:"파일로 넣기",onclick:()=>yFileModal(y)}),
-      !items.length&&yItems(y-1).length?h("button",{class:"btn",text:`${y-1}년 계획 가져오기`,onclick:()=>{const sh=d=>d?String(y)+d.slice(4):"";saveYear(y,yItems(y-1).map(it=>({...it,id:uid(6),date:sh(it.date),endDate:sh(it.endDate)})),`${y-1}년 계획을 가져왔어요. 날짜를 확인해 주세요.`);}}):null):
+      !own.length&&yItems(y-1).length?h("button",{class:"btn",text:`${y-1}년 계획 가져오기`,onclick:()=>{const sh=d=>d?String(y)+d.slice(4):"";saveYear(y,yItems(y-1).map(it=>({...it,id:uid(6),date:sh(it.date),endDate:sh(it.endDate)})),`${y-1}년 계획을 가져왔어요. 날짜를 확인해 주세요.`);}}):null):
       h("p",{class:"hint",style:"margin-top:14px",text:"계획을 넣고 고치는 일은 팀 비밀번호가 있는 사람이 해요."})));
   const cm=y===now.getFullYear()?now.getMonth()+1:0;
+  {const gn=typeof gcalNote==="function"?gcalNote(Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`)):null;if(gn)m.append(gn);}
   m.append(h("div",{class:"plan"},months.map((s,i)=>{const mi=i+1;const pl=s.plans.filter(it=>!filt||(it.cat||"etc")===filt);const sc=filt?[]:s.sched;const all=pl.length+sc.length;const max=5;
     return h("button",{type:"button",class:"mon"+(mi===cm?" now":"")+(cm&&mi<cm?" past":""),"aria-label":`${mi}월, 계획 ${pl.length}개, 일정 ${sc.length}개. 눌러서 월간으로 보기`,onclick:()=>{S.sdate=s.mo===todayStr().slice(0,7)?todayStr():`${s.mo}-01`;setTab("month");}},
       h("span",{class:"mon-h"},h("b",{},String(mi),h("small",{text:"월"})),mi===cm?h("i",{text:"이번 달"}):null,s.rate!=null?h("em",{title:"출석률",text:`출석 ${s.rate}%`}):null),
@@ -3650,7 +3671,7 @@ function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const ca
         sc.slice(0,Math.max(0,max-pl.length)).map(e=>h("span",{class:"it ev0"},h("span",{class:"sq ring"}),h("span",{class:"d",text:String(+e.date.slice(8))}),h("span",{class:"t",text:e.title}))),
         all>max?h("span",{class:"hint",text:`${all-max}개 더 있어요`}):null):h("span",{class:"hint",text:"비어 있어요"}),
       s.practice?h("span",{class:"hint end",text:`연습 ${s.practice}회`}):null);})));
-  m.append(h("section",{class:"sec",style:"border-top:0"},h("div",{class:"legend"},...catLegend(),h("span",{},h("span",{class:"sq ring"}),"워십플래너 일정"),h("span",{text:"오른쪽 위 「출석」은 그 달 출석률"})),
+  m.append(h("section",{class:"sec",style:"border-top:0"},h("div",{class:"legend"},...catLegend(),h("span",{},h("span",{class:"sq ring"}),"워십플래너 일정"),h("span",{text:"오른쪽 위 「출석」은 그 달 출석률"}),gcalOn()?h("span",{text:"교육부 캘린더 일정도 함께 보여요"}):null),
     h("p",{class:"hint",style:"margin-top:6px",text:"달을 누르면 월간으로 넘어가요."})));
 }
 
@@ -5623,6 +5644,121 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   const btn=h("button",{class:"btn pri",text:"저장",onclick:save});
   const x=modal(`${dnum(d)} 주일 편성`,body,[h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),btn],{guard:true});paintOff();
   body.addEventListener("click",e=>{if(e.target.closest(".pl-p"))x.touch();});}
+
+/* =========================================================
+   교육부 캘린더(구글 캘린더) 읽어 오기 — 2026-12-20 목사님
+   · 읽기만 해요. 앱에서 넣은 기드온 계획(연간계획 · 일정)은 앱 저장소에만 있고 구글 캘린더로 가지 않아요
+     (이 앱에는 캘린더에 쓰는 코드가 없고, 연결 주소의 웹 앱도 읽어 주기만 해요).
+   · 읽는 길: 교적부(CBCS)와 같은 작은 웹 앱(Apps Script, CBCS 저장소의 calendar-bridge.gs).
+     「…/exec?from=YYYY-MM-DD&to=YYYY-MM-DD&cal=edu」 → {ok,cal:"edu",events:[{d,e,t,title,c,h}]}  (한 번에 70일까지 → 달마다 물어요)
+   · 연결 주소는 teams/기드온 문서의 gcal 칸에(팀원만 읽는 저장소). 코드 · 공개 저장소에는 두지 않아요.
+   · 화면: 주간 · 월간 · 홈 달력은 그날 일정 사이에(dayItems), 연간은 달 칸의 계획 목록에(monthStuff).
+     같은 날 같은 이름의 앱 계획이 있으면 캘린더 것 하나만 보여요.
+   ========================================================= */
+const GC={m:{},wait:{},q:[],run:0,demoOn:false};
+const GC_TTL=10*60e3,GC_RETRY=60e3,GC_LS="gdn_gcal_v1";
+const gcalOkUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(u||"").trim());
+/* 주소는 구글 Apps Script 웹 앱 꼴일 때만 써요 (저장된 값이 다른 곳을 가리키면 읽지 않음) */
+const gcalUrl=()=>{if(DEMO)return GC.demoOn?"demo":"";const u=String((S.cfg&&S.cfg.gcal)||"").trim();return gcalOkUrl(u)?u:"";};
+const gcalOn=()=>!!gcalUrl();
+const gcKey=t=>normName(String(t||"").replace(/[(（][^)）]*[)）]/g,"")).toLowerCase();
+const gcHash=u=>{let x=0;for(const c of String(u))x=(x*31+c.charCodeAt(0))|0;return String(x);};
+/* 기기에 읽어 둔 것: 앱을 열자마자 지난번 일정을 먼저 보여 주고, 뒤에서 새로 읽어요 */
+function gcalLsLoad(){try{const o=JSON.parse(localStorage.getItem(GC_LS)||"null");if(!o||o.u!==gcHash(gcalUrl()))return;for(const mo of Object.keys(o.m||{}))if(!GC.m[mo])GC.m[mo]=gcIndex(mo,o.m[mo].ev||[],0);}catch(e){}}
+function gcalLsSave(){if(DEMO||!gcalOn())return;try{const ix=mo=>(+mo.slice(0,4))*12+(+mo.slice(5,7)),t=ix(todayStr().slice(0,7));const keep=Object.keys(GC.m).filter(mo=>!GC.m[mo].err&&GC.m[mo].ev).sort((a,b)=>Math.abs(ix(a)-t)-Math.abs(ix(b)-t)).slice(0,30);
+  const m={};for(const mo of keep)m[mo]={ev:GC.m[mo].ev};localStorage.setItem(GC_LS,JSON.stringify({u:gcHash(gcalUrl()),m}));}catch(e){}}
+const gcMonthEnd=mo=>`${mo}-${pad(dimOf(+mo.slice(0,4),+mo.slice(5,7)))}`;
+/* 웹 앱의 답을 고르게: 날짜가 맞는 것만, 휴일 캘린더는 빼고, 같은 일정이 두 번 오면 한 번만 */
+function gcClean(list){const out=[],seen=new Set();for(const x of list||[]){if(!x||x.h||!realDate(x.d))continue;const e=realDate(x.e)&&x.e>=x.d?x.e:x.d;const t=/^\d{2}:\d{2}$/.test(x.t||"")?x.t:"";const title=String(x.title||"").trim();if(!title)continue;
+  const k=`${x.d}|${e}|${t}|${title}`;if(seen.has(k))continue;seen.add(k);out.push({d:x.d,e,t,title});}
+  return out.sort((a,b)=>(a.d+(a.t||"00:00")).localeCompare(b.d+(b.t||"00:00"))||a.title.localeCompare(b.title,"ko"));}
+function gcIndex(mo,ev,at){const first=`${mo}-01`,last=gcMonthEnd(mo);const by={};
+  for(const g of ev){let d=g.d<first?first:g.d;const end=g.e>last?last:g.e;let n=0;while(d<=end&&n++<40){(by[d]=by[d]||[]).push(g);d=addDays(d,1);}}
+  return{at,ev,by};}
+async function gcalRead(url,mo){const from=`${mo}-01`,to=gcMonthEnd(mo);
+  if(DEMO)return gcDemo(mo);
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+  try{const r=await fetch(`${url}?from=${from}&to=${to}&cal=edu`,{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:ac.signal});
+    if(!r.ok)throw new Error("http");const j=await r.json();
+    if(!j||j.ok!==true){const e=new Error(String((j&&j.error)||"bad"));e.code=String((j&&j.error)||"bad");throw e;}
+    /* 예전 코드의 웹 앱은 교육부 것을 모르고 다른 캘린더를 내줘요 — 「교육부 것」이라고 적힌 답만 써요 */
+    if(j.cal!=="edu"){const e=new Error("old");e.code="old";throw e;}
+    if((j.missing||[]).length&&!(j.events||[]).length){const e=new Error("missing");e.code="missing";throw e;}
+    return gcClean(j.events);}finally{clearTimeout(timer);}}
+/* 한꺼번에 여러 달을 물을 때(연간) 세 개씩만 */
+function gcPump(){while(GC.run<3&&GC.q.length){const mo=GC.q.shift();const url=gcalUrl();if(!url){delete GC.wait[mo];continue;}GC.run++;
+  gcalRead(url,mo).then(ev=>{if(gcalUrl()===url)GC.m[mo]=gcIndex(mo,ev,Date.now());},e=>{console.warn("gcal",mo,e&&e.message);if(gcalUrl()===url)GC.m[mo]={...(GC.m[mo]||gcIndex(mo,[],0)),at:Date.now()-GC_TTL+GC_RETRY,err:(e&&e.code)||"net"};})
+    .then(()=>{GC.run--;delete GC.wait[mo];gcalLsSave();clearTimeout(GC.t);GC.t=setTimeout(()=>{if(typeof renderSoft==="function")renderSoft();},60);gcPump();});}}
+/* 그 달의 캘린더 일정(없으면 null). 읽어 둔 것이 없거나 10분이 지났으면 뒤에서 새로 읽어요 */
+function gcalMonth(mo){if(!gcalOn())return null;if(!GC.ls){GC.ls=true;gcalLsLoad();}const c=GC.m[mo];
+  if((!c||Date.now()-c.at>GC_TTL)&&!GC.wait[mo]){GC.wait[mo]=1;GC.q.push(mo);gcPump();}
+  return c||null;}
+const gcalDay=ds=>{const c=gcalMonth(ds.slice(0,7));return c&&c.by[ds]||[];};
+/* 그 달에 걸친 일정 (달 칸 · 한 해 셈) */
+const gcalIn=mo=>{const c=gcalMonth(mo);return c?c.ev:[];};
+function gcalReload(mos){for(const mo of mos){if(GC.m[mo])GC.m[mo].at=0;}mos.forEach(gcalMonth);}
+function gcalReset(){GC.m={};GC.wait={};GC.q=[];GC.ls=false;try{localStorage.removeItem(GC_LS);}catch(e){}}
+/* 계획처럼 다루는 모양: {date,endDate,title,cat,gc:true,g} */
+const gcPlan=g=>({id:"gc|"+g.d+"|"+g.title,date:g.d,endDate:g.e>g.d?g.e:"",title:g.title,cat:guessCat(g.title),memo:"",time:g.t,gc:true,g});
+/* 달 칸(연간)에 넣을 캘린더 일정: 그 달에 시작했거나 걸친 것. 같은 이름이 한 달에 세 번 넘게 나오면(매주 모임) 한 줄로 묶어 횟수만 */
+function gcalPlans(mo){const first=`${mo}-01`;const list=gcalIn(mo);const n={};for(const g of list)if(g.d>=first)n[gcKey(g.title)]=(n[gcKey(g.title)]||0)+1;
+  const out=[],done=new Set();for(const g of list){const k=gcKey(g.title);if(n[k]>=3){if(done.has(k))continue;done.add(k);out.push({...gcPlan(g),title:`${g.title} ${n[k]}회`,many:n[k],date:mo,endDate:""});}else out.push(gcPlan(g));}
+  return out;}
+/* 한 해의 캘린더 일정(달마다 한 번씩만 세요: 그 달에 시작한 것) */
+function gcalYear(y){const out=[];for(let m=1;m<=12;m++){const mo=`${y}-${pad(m)}`;const first=`${mo}-01`;for(const p of gcalPlans(mo))if(p.many||p.date>=first)out.push(p);}return out;}
+/* 앱 계획 가운데 캘린더와 같은 것(같은 날 · 같은 이름) — 화면에는 캘린더 것만 보여요 */
+const gcSame=(it,list)=>it.date.length>=10&&list.some(g=>g.d===it.date&&gcKey(g.title)===gcKey(it.title));
+/* 상태 한 줄: 읽는 중 · 못 읽음(다시 읽기) */
+/* 연결하는 창(목사님)에서는 무엇을 고칠지까지 */
+const GC_ERR_SET={old:"이 주소의 웹 앱이 교육부 캘린더를 내주지 않아요. 교적부 저장소의 새 calendar-bridge 코드로 다시 배포했는지 확인해 주세요.",none:"이 웹 앱에는 교육부 캘린더가 적혀 있지 않아요. 코드 맨 위 EDU_CALENDARS에 교육부 캘린더 이름을 적고 다시 배포해 주세요.",missing:"이 웹 앱을 만든 구글 계정에서 교육부 캘린더가 보이지 않아요. 캘린더 이름이 코드에 적은 것과 같은지 확인해 주세요.",dup:"같은 이름의 캘린더가 둘이라 웹 앱이 읽지 않았어요. 코드에 이름 대신 캘린더 ID를 적어 주세요."};
+const GC_ERR={old:"연결한 주소가 교육부 캘린더를 내주지 않아요. 목사님께 알려 주세요.",none:"연결한 주소가 교육부 캘린더를 내주지 않아요. 목사님께 알려 주세요.",missing:"연결한 구글 계정에서 교육부 캘린더가 보이지 않아요.",dup:"같은 이름의 캘린더가 둘이라 읽지 않았어요. 목사님께 알려 주세요."};
+function gcalNote(mos){if(!gcalOn())return null;const cs=mos.map(mo=>GC.m[mo]);const bad=cs.find(c=>c&&c.err);const loading=cs.some(c=>!c);
+  if(bad)return h("p",{class:"gc-note err",role:"status"},h("span",{text:GC_ERR[bad.err]||"교육부 캘린더를 읽지 못했어요. 인터넷 연결을 확인해 주세요."}),h("button",{type:"button",class:"btn sm txt",text:"다시 읽기",onclick:()=>{gcalReload(mos);render();}}));
+  if(loading)return h("p",{class:"gc-note",role:"status",text:"교육부 캘린더를 읽는 중이에요."});return null;}
+/* 캘린더 일정 창: 보기만 */
+function gcalModal(g,ds){const when=g.e>g.d?`${fmtDate(g.d)} ~ ${fmtDate(g.e)}`:fmtDate(g.d);const d=ds||g.d;
+  const x=modal(g.title,h("div",{class:"panel-body"},h("p",{class:"gc-when"},h("b",{text:when}),g.t?h("span",{class:"num",text:" "+g.t}):null),
+      h("p",{class:"hint",style:"margin-top:10px",text:"교육부 캘린더에서 온 일정이에요. 고치는 일은 구글 캘린더에서 해요."})),
+    [canTeam()?h("button",{class:"btn",text:"이 날에 기드온 계획 넣기",onclick:()=>{x.close();yItemModal(+d.slice(0,4),null,+d.slice(5,7),+d.slice(8,10));}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})].filter(Boolean));}
+/* ---------- 연결 (목사님만): ☰ → 교육부 캘린더 ---------- */
+function gcalModalSet(){const cur=DEMO?"":String((S.cfg&&S.cfg.gcal)||"").trim();const on=gcalOn();const mo=todayStr().slice(0,7);
+  const inp=h("input",{type:"url",id:"gc-url","aria-label":"연결 주소",placeholder:"https://script.google.com/macros/s/…/exec",value:cur,autocomplete:"off",spellcheck:"false"});
+  const st=h("p",{class:"hint",role:"status"});
+  const save=async url=>{const r=await DB.set(`teams/${TEAM}`,{gcal:url,updatedAt:Date.now()},true);gcalReset();return r;};
+  const go=h("button",{class:"btn pri",text:on?"다시 연결":"연결",onclick:async()=>{
+    if(DEMO){GC.demoOn=true;gcalReset();x.clean();x.close();toast("견본 교육부 일정을 켰어요");render();return;}
+    const url=inp.value.trim();if(!gcalOkUrl(url)){st.textContent="주소가 「https://script.google.com/macros/s/…/exec」 꼴이어야 해요. 교적부 설정 → 월간 계획에 적은 주소와 같은 꼴이에요.";return inp.focus();}
+    go.disabled=true;st.textContent="이번 달 일정을 읽어 보는 중이에요.";
+    try{const ev=await gcalRead(url,mo);await save(url);x.clean();x.close();toast(`교육부 캘린더를 연결했어요 · 이번 달 일정 ${ev.length}개`,3600);render();}
+    catch(e){console.error(e);go.disabled=false;st.textContent=GC_ERR_SET[e&&e.code]||"읽지 못했어요. 주소가 맞는지, 웹 앱의 액세스 권한이 「모든 사용자」인지 확인해 주세요.";}}});
+  const off=on?h("button",{class:"btn txt danger",text:"연결 끊기",onclick:async()=>{if(DEMO){GC.demoOn=false;gcalReset();x.close();render();return;}try{await save("");x.clean();x.close();toast("교육부 캘린더 연결을 끊었어요");render();}catch(e){console.error(e);st.textContent="끊지 못했어요.";}}}):null;
+  /* 앱 계획 가운데 캘린더와 똑같은 것 정리 (올해 · 내년) */
+  const Y0=+todayStr().slice(0,4);const ready=[Y0,Y0+1].every(y=>Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`).every(mo=>GC.m[mo]&&!GC.m[mo].err));const same=on?[Y0,Y0+1].flatMap(y=>{const gl=gcalYear(y).filter(p=>!p.many).map(p=>p.g);return yItems(y).filter(it=>gcSame(it,gl)).map(it=>[y,it]);}):[];
+  const sameBox=on?h("div",{class:"gc-same"},h("p",{class:"flab",text:"앱에 넣어 둔 계획 가운데 캘린더와 같은 것"}),
+    same.length?[h("p",{class:"hint",text:`${same.length}개가 같은 날 · 같은 이름이에요. 화면에는 캘린더 것만 한 번 보여요. 앱에서 지워 두면 앱에는 기드온 계획만 남아요.`}),
+      h("div",{class:"gc-list"},same.slice(0,60).map(([y,it])=>h("span",{},h("b",{class:"num",text:md(it.date)+" "}),it.title))),
+      (()=>{let armed=false;const b=h("button",{class:"btn sm",text:`같은 계획 ${same.length}개 앱에서 지우기`,onclick:async()=>{if(!armed){armed=true;b.textContent="정말 지울까요? 한 번 더 누르면 지워요";return;}
+        b.disabled=true;for(const y of [...new Set(same.map(s=>s[0]))]){const ids=new Set(same.filter(s=>s[0]===y).map(s=>s[1].id));await saveYear(y,yItems(y).filter(it=>!ids.has(it.id)),"앱 계획을 정리했어요");}
+        x.clean();x.close();toast(`캘린더와 같은 계획 ${same.length}개를 앱에서 지웠어요`,3600);render();}});return b;})()]
+    :h("p",{class:"hint",text:ready?"같은 것이 없어요. 앱에는 기드온 계획만 있어요.":"올해 · 내년 캘린더를 읽는 중이에요. 잠시 뒤 이 창을 다시 열면 같은 계획을 찾아 드려요."})):null;
+  const x=modal("교육부 캘린더",h("div",{class:"panel-body"},
+      h("p",{class:"hg-lead",text:on?"교육부 캘린더를 읽어 와서 주간 · 월간 · 연간에 함께 보여 주고 있어요.":"구글 캘린더(교육부)의 일정을 읽어 와서 주간 · 월간 · 연간에 함께 보여 줘요."}),
+      h("ul",{class:"gc-pts"},h("li",{text:"읽기만 해요. 앱에서 넣은 기드온 계획은 앱에만 저장되고 구글 캘린더로 가지 않아요."}),h("li",{text:"팀원 · 리더는 구글 캘린더 권한이 없어도 볼 수 있어요."}),h("li",{text:"캘린더를 고치면 앱에는 10분 안에 따라와요."})),
+      DEMO?h("p",{class:"hint",text:"체험판에서는 지어낸 교육부 일정을 보여 줘요."}):h("div",{class:"field"},h("label",{for:"gc-url",text:"연결 주소"}),inp,
+        h("p",{class:"hint",text:"교적부(CBCS)의 calendar-bridge 웹 앱 주소예요. 이 주소를 아는 사람은 일정 제목을 읽을 수 있으니 다른 곳에 올리지 마세요. 팀원만 읽는 저장소에 넣어 둬요."})),
+      st,sameBox),
+    [off,h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go].filter(Boolean),{guard:!DEMO});
+  if(on)[Y0,Y0+1].forEach(y=>gcalYear(y));}
+/* ---------- 체험판: 지어낸 교육부 일정 ---------- */
+function gcDemo(mo){const y=+mo.slice(0,4),m=+mo.slice(5,7);const D=(d,e,t,title)=>({d:`${mo}-${pad(d)}`,e:`${mo}-${pad(e||d)}`,t:t||"",title});
+  const T={1:[D(3,0,"","신년감사주일"),D(9,10,"","교육부 수련회"),D(24,0,"","교사 헌신예배")],2:[D(7,0,"","교육부 졸업예배"),D(21,0,"19:30","교사 총회")],3:[D(7,0,"","새 학기 진급예배"),D(28,0,"","종려주일")],
+    4:[D(4,0,"","부활주일"),D(18,0,"14:00","교사 워크숍")],5:[D(2,0,"","어린이주일"),D(9,0,"","어버이주일"),D(16,0,"","스승의 주일")],6:[D(13,0,"","성령강림주일"),D(27,0,"","여름 행사 답사")],
+    7:[D(4,0,"","맥추감사주일"),D(26,29,"","여름성경학교")],8:[D(5,7,"","청년부 수련회"),D(15,0,"","광복절 연합예배")],9:[D(6,0,"","교육부 개강예배"),D(20,0,"19:30","교사 기도회")],
+    10:[D(4,0,"","세계성찬주일"),D(25,0,"","종교개혁주일")],11:[D(15,0,"","추수감사주일"),D(27,0,"21:00","트리 점등식")],12:[D(20,0,"","성탄감사주일"),D(25,0,"","성탄절 예배"),D(31,0,"23:00","송구영신예배")]};
+  const ev=(T[m]||[]).slice();
+  /* 매주 토요일 아침 교사 기도 모임 (한 달에 여러 번 → 연간에서는 한 줄로) */
+  for(let d=1;d<=dimOf(y,m);d++)if(new Date(y,m-1,d).getDay()===6)ev.push(D(d,0,"07:00","교사 기도 모임"));
+  return Promise.resolve(gcClean(ev));}
 
 /* =========================================================
    체험판 (?demo): 가상의 팀 자료로 모든 화면을 둘러봐요. 실제 저장소에는 연결하지 않고, 고친 내용은 이 창에서만 남아요.
