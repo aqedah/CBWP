@@ -2376,8 +2376,11 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .cd .ttl .bar.span i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-skin="mb"] .cd .ttl .bar.span.s i{position:relative;z-index:1;width:calc(var(--n)*100% + (var(--n) - 1)*(2*var(--cdp) + var(--cdb,0px)))}
 :root[data-skin="mb"] .cd .ttl .bar.ph{visibility:hidden}
-:root[data-skin="mb"] .btn.gc-sync{flex:none;background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
-:root[data-skin="mb"] .btn.gc-sync:disabled{opacity:.6}
+:root[data-skin="mb"] .btn.gc-sync{flex:none}
+:root[data-skin="mb"] .btn.gc-sync:disabled{opacity:.7}
+:root[data-skin="mb"] .gc-sync .ic.spin{animation:gcspin 1s linear infinite}
+@keyframes gcspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="mb"] .gc-sync .ic.spin{animation:none}}
 </style>
 </head>
 <body>
@@ -2489,7 +2492,7 @@ const ICONS={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",attend:"M4 5h16v15H4zM4 
   team:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16.5 4.4a3.5 3.5 0 0 1 0 6.3M18 14.8c2 .7 3.2 2.5 3.6 5.2",
   menu:"M4 7h16M4 12h16M4 17h16",heart:"M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z",lock:"M6.5 10.5h11a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5",sun:"M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4",moon:"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",sunset:"M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M8 21h8",cake:"M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M5.5 16.2c1.1.9 2.2.9 3.3 0s2.1-.9 3.2 0 2.2.9 3.3 0 2.1-.9 3.2 0M12 11.5V8.6M12 6.4c1-1.1 1-1.9 0-3-1 1.1-1 1.9 0 3z",book:"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 21H19v-4",bell:"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.6a2.1 2.1 0 0 0 4 0",
   note:"M9 18V5.5l10-2v12.5M9 18a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0zM19 16a2.75 2.75 0 1 1-5.5 0 2.75 2.75 0 0 1 5.5 0z",play:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.4l5.6 3.6-5.6 3.6z",
-  copy:"M9 9h11v11H9zM5 15H4V4h11v1",share:"M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8",dl:"M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14",link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6L6 18",
+  copy:"M9 9h11v11H9zM5 15H4V4h11v1",share:"M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8",dl:"M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14",link:"M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2",prev:"M14.5 5l-7 7 7 7",next:"M9.5 5l7 7-7 7",out:"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9",plus:"M12 5v14M5 12h14",sync:"M19.4 9.5A7.5 7.5 0 0 0 6 7.2M4.6 14.5A7.5 7.5 0 0 0 18 16.8M6 3.5v3.7h3.7M18 20.5v-3.7h-3.7",close:"M6 6l12 12M18 6L6 18",
   /* 출석부 기호: ○ 출석 · △ 지각 · × 무단결석 (공결은 글자 「공」) */
   ok:"M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z",late:"M12 5l7.5 13.5h-15z",abs:"M6 6l12 12M18 6L6 18"};
 const icon=(n,cls="ic")=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("class",cls);
@@ -5854,7 +5857,7 @@ function gcalNote(mos){if(!gcalOn())return null;const cs=mos.map(mo=>GC.m[mo]);c
   return null;}
 /* 「동기화」 단추: 일정 화면 맨 위 줄(이번 달 · 계획 넣기 옆)에 (2026-12-20 목사님: 눈에 띄게, 설명 글 없이) */
 function gcalSyncBtn(mos){if(!gcalOn())return null;const busy=mos.some(mo=>GC.wait[mo]);
-  return h("button",{type:"button",class:"btn sm gc-sync","aria-label":"교육부 캘린더 동기화",title:"교육부 캘린더를 지금 다시 읽어요",disabled:busy,onclick:()=>{gcalReload(mos);toast("교육부 캘린더를 동기화하고 있어요");render();}},busy?"동기화 중":"동기화");}
+  return h("button",{type:"button",class:"btn sm gc-sync","aria-label":"교육부 캘린더 동기화",title:"교육부 캘린더를 지금 다시 읽어요",disabled:busy,onclick:()=>{gcalReload(mos);toast("교육부 캘린더를 동기화하고 있어요");render();}},icon("sync","ic s"+(busy?" spin":"")),busy?"동기화 중":"동기화");}
 /* 캘린더 일정 창: 보기만 */
 function gcalModal(g,ds){const when=g.e>g.d?`${fmtDate(g.d)} ~ ${fmtDate(g.e)}`:fmtDate(g.d);const d=ds||g.d;
   const x=modal(g.title,h("div",{class:"panel-body"},h("p",{class:"gc-when"},h("b",{text:when}),g.t?h("span",{class:"num",text:" "+g.t}):null),
