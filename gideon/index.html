@@ -2352,6 +2352,22 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .yb-t{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:14px}
 :root[data-skin="mb"] .yb-t small{color:var(--mute);font-size:12px}
 :root[data-skin="mb"] .yb-same{font-style:normal;font-size:11px;font-weight:700;color:var(--brand,#0B6FA8);background:#E3F1FA;border-radius:9px;padding:1px 7px}
+:root[data-skin="mb"] .mk{height:44px}
+@media (max-width:599px){:root[data-skin="mb"] .att-tools .btn.sm,:root[data-skin="mb"] .ck-go,:root[data-skin="mb"] details.ck-done>summary{min-height:44px}}
+:root[data-skin="mb"] .ck-n.unk.on b{color:var(--late)}
+:root[data-skin="mb"] .wk:has(input:disabled){cursor:default}
+:root[data-skin="mb"] table.reg tr.reg-grp td{padding:10px 10px 6px;font-size:12px;font-weight:700;color:var(--mute);text-align:left;background:var(--fill2,#F6F7F9)}
+:root[data-skin="mb"] table.reg td.n.out{color:var(--mute);opacity:.7}
+:root[data-skin="mb"] table.reg th.memo,:root[data-skin="mb"] table.reg td.memo{text-align:left}
+:root[data-skin="mb"] .markline.ro{min-height:36px}
+:root[data-skin="mb"] .att-res{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 14px;border-radius:16px;background:var(--fill2,#F2F4F6);font-size:14px}
+:root[data-skin="mb"] .att-res .g{font-size:14px}
+:root[data-skin="mb"] .att-res.ok{background:var(--brand-wash);color:var(--brand-wash-tx)}
+:root[data-skin="mb"] .att-res.late{background:var(--late-wash);color:var(--late)}
+:root[data-skin="mb"] .att-res.abs{background:var(--seal-wash);color:var(--seal)}
+:root[data-skin="mb"] .att-res.none{color:var(--mute)}
+@media (max-width:420px){:root[data-skin="mb"] .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-skin="mb"] .who.one .who-id .av{display:none}}
 </style>
 </head>
 <body>
@@ -2473,7 +2489,7 @@ const icon=(n,cls="ic")=>{const s=document.createElementNS("http://www.w3.org/20
    비밀번호 종류는 CBWP와 같아요: gideon_member(팀원 · 보기와 참여 응답) · gideon(팀 · 일정 · 출결 쓰기) · gideon_lead(리더) · admin */
 const FB_CFG=window.GDN_FIREBASE_CONFIG||null;
 const KEYS=[TEAM+"_member",TEAM,TEAM+"_lead","admin"];
-const KEY_LABEL={[TEAM+"_member"]:"팀원",[TEAM]:"팀 (출결, 연간계획 쓰기)",[TEAM+"_lead"]:"리더 (멤버, 수습 기록)",admin:"관리자"};
+const KEY_LABEL={[TEAM+"_member"]:"팀원",[TEAM]:"팀 (연간계획 · 일정 쓰기)",[TEAM+"_lead"]:"리더 (출결 체크, 멤버, 수습 기록)",admin:"관리자"};
 const LS_KEYS="gdn-unlocks-v1",LS_NAME="gdn-myname";
 const P={keys:new Set(store.get(LS_KEYS,[])),uid:null,fs:null,auth:null,ready:null,user:null,join:null,joinOff:null};
 const has=k=>P.keys.has(k);
@@ -2645,7 +2661,7 @@ function subscribe(){if(DEMO||S.offs.length)return;const db=P.fs;let n=0;
   const onErr=e=>{console.error(e);S.failed=true;S.ready=true;render();};
   let f1=0,f2=0,f3=0;
   S.offs.push(db.collection("members").where("team","==",TEAM).onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));f1++?renderSoft():first();},onErr));
-  S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.all=s.docs.map(d=>({id:d.id,...d.data()}));split();f2++?renderSoft():first();},onErr));
+  S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.all=s.docs.map(d=>({id:d.id,...d.data()}));if(typeof attReapply==="function")attReapply();split();f2++?renderSoft():first();},onErr));
   /* 워십플래너(CBWP)의 이 팀 콘티: 홈 그림의 곡 순서에 써요. 못 읽어도 앱은 그대로 열려요 */
   S.offs.push(db.collection("contis").where("team","==",TEAM).onSnapshot(s=>{S.contis=s.docs.map(d=>({id:d.id,...d.data()}));if(TEAM===BUL.team)bulWatchContis(db,s,canTeam());if(S.ready)renderSoft();},e=>console.warn("contis",e)));
   S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=d.exists?d.data():{};if(TEAM===BUL.team)bulWatchSermons(db,d,canTeam());syncSermons();f3++?renderSoft():first();},onErr));subJoins();}
@@ -2699,7 +2715,8 @@ const nameTaken=(name,exceptId)=>{const k=normName(name);return S.members.find(m
 const isClergy=mb=>!!mb&&([].concat(mb.positions||[]).includes("교역자")||/목사|전도사|강도사/.test(String(mb.title||mb.duty||"")));
 const canCheck=()=>{if(!canTeam())return false;if(isAdmin())return true;const mb=meMember();
   if(mb&&mb.role==="리더")return true;return (has(TEAM+"_lead")||joinLevel()==="lead")&&!isClergy(mb);};
-const canProb=()=>canTeam()&&canLead();
+/* 수습 기록은 출결을 체크하는 사람 가운데 리더 권한이 있는 사람만 (교역자 · 다음 해 리더는 점검이 반쪽만 열리던 것, 2026-12-20) */
+const canProb=()=>canCheck()&&canLead();
 /* 멤버 넣기 · 고치기 · 빼기: 리더 비밀번호 또는 관리자 (CBWP 규칙과 같음) */
 const canMembers=()=>canLead();
 
@@ -3169,8 +3186,8 @@ const ATT=["출석","지각","공결","무단"];const ATTC={"출석":"ok","지�
 const attVal=x=>ATT.includes(x)?x:"";
 const attRow=(day,name)=>{const r=(dayRow(day,name)||["",""]).slice(0,2);while(r.length<2)r.push("");return r.map(attVal);};
 const attWord=st=>st==="무단"?"무단결석":st;
-const glyph=st=>{const c=ATTC[st];return h("span",{class:"g "+(c||""),title:c?attWord(st):null},!c?null:st==="공결"?"공":icon(c));};
-const legend=()=>h("div",{class:"legend"},ATT.map(st=>h("span",{},glyph(st),attWord(st))));
+const glyph=st=>{const c=ATTC[st];return h("span",{class:"g "+(c||""),title:c?attWord(st):null,role:c?"img":null,"aria-label":c?attWord(st):null},!c?null:st==="공결"?"공":icon(c));};
+const legend=()=>h("div",{class:"legend"},ATT.map(st=>{const g=glyph(st);g.setAttribute("aria-hidden","true");g.removeAttribute("role");g.removeAttribute("aria-label");return h("span",{},g,attWord(st));}));
 const attId=mo=>`att_${TEAM}_${mo}`;
 const attDoc=mo=>S.posts.find(p=>p.id===attId(mo))||null;
 const attRule=()=>Object.assign({late:3,absent:2},S.cfg.attendRule||{});
@@ -3180,7 +3197,8 @@ function sundaysOf(mo){const[y,m]=mo.split("-").map(Number);const out=[];const d
 function attDates(doc,mo){return doc&&doc.dates&&doc.dates.length?doc.dates.slice().sort((a,b)=>a.d.localeCompare(b.d)):sundaysOf(mo).map(d=>({d,label:""}));}
 /* 출결 집계에서 빼는 구분: 준회원 · 임시 · 휴면 (2026-12-14 준회원 · 임시도 따로 빼기, 목사님). 명단 맨 아래에 구분마다 묶어 둬요 */
 const ATT_OUT=["준회원","임시","휴면"];
-const attOutTier=n=>{const t=tierOf(S.members.find(x=>x.name===n));return ATT_OUT.includes(t)?t:"";};
+const attOutTier=n=>{const t=tierOf(S.members.find(x=>x.name===n)||S.members.find(x=>samePerson(x.name,n)));return ATT_OUT.includes(t)?t:"";};
+const attOutWord=t=>({준회원:"준회원이라",임시:"임시라",휴면:"휴면이라"})[t]||`${t}라`;
 function attPeople(doc){const rk=mb=>{const t=tierOf(mb);const o=ATT_OUT.indexOf(t);return o>=0?1000+o:tierRank(mb);};
   const mem=S.members.filter(mb=>tierOf(mb)!=="게스트").sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name,"ko")).map(mb=>mb.name);const extra=new Set();
   if(doc)for(const day of Object.values(doc.marks||{}))for(const n of Object.keys(day))if(!mem.some(x=>samePerson(x,n))&&![...extra].some(x=>samePerson(x,n)))extra.add(n);
@@ -3197,7 +3215,7 @@ function recentMarks(name,n){const k=normName(name);const days=[];
 const attYearDocs=y=>S.posts.filter(p=>p.post==="attend"&&(p.month||"").startsWith(String(y)));
 const rateOf=c=>{const t=ATT.reduce((a,k)=>a+c[k],0);return t?Math.round(c["출석"]/t*100):null;};
 /* 한 달 지각 · 무단 셈 (쉬는 주 빼고) + 언제였는지 */
-function monthTally(doc,mo,name){const act=attDates(doc,mo).filter(x=>!x.off);const out={late:0,abs:0,when:[]};
+function monthTally(doc,mo,name){const td=todayStr();const act=attDates(doc,mo).filter(x=>!x.off&&x.d<=td);const out={late:0,abs:0,when:[]};
   for(const x of act){const v=dayRow(((doc&&doc.marks)||{})[x.d],name)||[];v.forEach((s,i)=>{if(s==="지각"){out.late++;out.when.push(`${dnum(x.d)} ${i?"주일":"연습"} 지각`);}if(s==="무단"){out.abs++;out.when.push(`${dnum(x.d)} ${i?"주일":"연습"} 무단결석`);}});}return out;}
 /* 출석 저장: 달마다 따로 기다렸다가(0.5초) 저장해요. 달을 바꿔도 앞 달 것이 덮이지 않아요.
    저장 상태(저장하는 중 / 저장했어요 / 저장하지 못했어요 · 다시 저장)는 「몇 명 확인」과 따로 보여요 */
@@ -3208,14 +3226,34 @@ let attWaiting=0,attFly=0;
 function attCalc(){attState=attFailed.size?"err":attPending.size||attFly>attWaiting?"saving":attWaiting?"wait":"saved";}
 function attPaint(){const el=document.querySelector(".att-st");if(!el)return;el.className="att-st "+attState;
   el.replaceChildren(...(attState==="saving"?["저장하는 중이에요"]:attState==="wait"?["저장 완료를 기다리고 있어요"]:attState==="saved"?["저장했어요"]:attState==="err"?["저장하지 못했어요 ",h("button",{type:"button",class:"lnk",text:"다시 저장",onclick:()=>{for(const[k,v]of attFailed)attPending.set(k,v);attFailed.clear();attFlush();}})]:[]));}
+/* 바뀐 칸만 저장 (2026-12-20, 코드 감수): 달 문서를 통째로 덮어쓰면 두 사람이 같은 달을 함께 체크하거나
+   워십플래너에서 비고를 고칠 때 나중 저장이 앞의 것을 지웠음. 이제 marks.날짜.이름 칸 하나씩(FieldPath)만 고쳐요.
+   문서가 아직 없으면(그 달 첫 체크) 통째로 만들어요. 저장 전에 다른 기기 소식이 와도 내가 누른 칸은 다시 얹어요(attReapply) */
+const attOps=new Map();const attJ=v=>JSON.stringify(v===undefined?null:v);
+function attDiff(prev,next){const ops=[];const pm=(prev&&prev.marks)||{},nm=next.marks||{};
+  for(const d of new Set([...Object.keys(pm),...Object.keys(nm)])){const a=pm[d],b=nm[d];
+    if(b===undefined){ops.push([["marks",d],undefined]);continue;}
+    if(!a||typeof a!=="object"){ops.push([["marks",d],b]);continue;}
+    for(const n of new Set([...Object.keys(a),...Object.keys(b)]))if(attJ(a[n])!==attJ(b[n]))ops.push([["marks",d,n],b[n]]);}
+  for(const k of Object.keys(next))if(k!=="marks"&&k!=="updatedAt"&&k!=="id"&&attJ((prev||{})[k])!==attJ(next[k]))ops.push([[k],next[k]]);
+  return ops;}
+function attPut(o,path,v){let x=o;for(let i=0;i<path.length-1;i++){if(!x[path[i]]||typeof x[path[i]]!=="object")x[path[i]]={};x=x[path[i]];}const k=path[path.length-1];if(v===undefined)delete x[k];else x[k]=clone(v);}
+function attReapply(){for(const[pid,ops]of attOps){if(!ops.size)continue;const d=S.all.find(e=>e.id===pid);if(!d)continue;for(const[path,v]of ops.values())attPut(d,path,v);}}
+function attWrite(pid,body){if(DEMO||!window.firebase||!firebase.firestore||!firebase.firestore.FieldPath)return DB.setFull(`events/${pid}`,body).then(()=>[]);
+  const ops=attOps.get(pid)||new Map();const sent=[...ops.entries()];if(!sent.length)return Promise.resolve([]);
+  const FP=firebase.firestore.FieldPath,FV=firebase.firestore.FieldValue;const args=[];
+  for(const[,[path,v]]of sent)args.push(new FP(...path),v===undefined?FV.delete():v);args.push("updatedAt",Date.now());
+  const ref=P.fs.doc(`events/${pid}`);
+  return ref.update(...args).catch(e=>{if(e&&e.code==="not-found")return ref.set(body);throw e;}).then(()=>sent);}
 async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const jobs=[...attPending];attPending.clear();attState="saving";attPaint();
   let bad=0;
-  await Promise.all(jobs.map(([pid,body])=>{const w=DB.setFull(`events/${pid}`,body);let slow=false;attFly++;
+  await Promise.all(jobs.map(([pid,body])=>{const w=attWrite(pid,body).then(sent=>{const ops=attOps.get(pid);if(ops)for(const[k,e]of sent)if(ops.get(k)===e)ops.delete(k);});let slow=false;attFly++;
     const t=setTimeout(()=>{slow=true;attWaiting++;attCalc();attPaint();},3500);
     return w.then(()=>{clearTimeout(t);if(slow)attWaiting--;attFailed.delete(pid);},e=>{clearTimeout(t);if(slow)attWaiting--;console.error(e);attFailed.set(pid,body);bad++;})
       .finally(()=>{attFly--;attCalc();attPaint();});}));
   if(bad)toast("출석을 저장하지 못했어요. 인터넷 연결을 확인하고 「다시 저장」을 눌러 주세요.",4200);}
 function attSave(doc){const pid=doc.id;const body={...doc};delete body.id;body.updatedAt=Date.now();
+  const prev=S.all.find(e=>e.id===pid);const ops=attOps.get(pid)||new Map();for(const op of attDiff(prev,body))ops.set(op[0].join("\u0001"),op);attOps.set(pid,ops);
   patchLocal(pid,body);attPending.set(pid,body);attFailed.delete(pid);attState="saving";attPaint();clearTimeout(attT);attT=setTimeout(attFlush,500);}
 addEventListener("pagehide",attFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)attFlush();});
 const monthStep=(mo,go)=>{const[Y,M]=mo.split("-").map(Number);const to=n=>{const d=new Date(Y,M-1+n,1);go(`${d.getFullYear()}-${pad(d.getMonth()+1)}`);};
@@ -3242,14 +3280,20 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const rowFor=(dm,n)=>{const r=(dayRow(dm,n)||["",""]).slice();for(const k of Object.keys(dm))if(k!==n&&samePerson(k,n))delete dm[k];return r;};
   const me=myName();const meFull=me?resolveName(me):"";
   const c=me?attCount(attYearDocs(Y),meFull):null;const rate=c?rateOf(c):null;
+  /* 마지막에 쓴 보기(함께 · 연습만 · 주일만)를 이 기기에 기억해요 */
+  if(S.attKind==null){try{S.attKind=localStorage.getItem("gdn_attKind")||"both";}catch(e){S.attKind="both";}}
   const kind=can?(["pr","sv","both"].includes(S.attKind)?S.attKind:"both"):"both";const kinds=kind==="both"?[0,1]:[kind==="pr"?0:1];
   /* 1. 날짜 고르고 체크 */
   const chips=h("div",{class:"days"},dates.map(x=>h("button",{type:"button",class:"day"+(x.d===day?" on":"")+(x.off?" off":""),"aria-pressed":String(x.d===day),onclick:()=>{S.attDay=x.d;S.attUndo=null;render();}},
     h("b",{text:dnum(x.d)}),h("span",{text:x.off?(x.label||"쉼"):x.label||(x.d===today?"오늘":wday(x.d))}))));
   const pop=S.pop;S.pop=null;
-  const line=(n,i)=>h("div",{class:"markline"},h("span",{text:i?"주일":"연습"}),ATT.map(st=>{const rv=raw(day,n,i),on=rv===st;const key=`${day}|${n}|${i}|${st}`;
-    return h("button",{type:"button",class:`mk ${ATTC[st]}`+(on?" on":"")+(pop===key?" pop":""),"aria-pressed":String(on),"aria-label":`${n} ${i?"주일":"연습"} ${attWord(st)}`,disabled:!can,
-      onclick:()=>{S.attUndo=null;edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);const was=rv===st;row[i]=was?"":st;dm[n]=row;if(!was)S.pop=key;});}},st==="공결"?"공":icon(ATTC[st]));}));
+  /* 팀원(내 기록만): 누를 수 없는 단추 대신 결과만 (2026-12-20, 사용성 감수) */
+  const roLine=(n,i)=>{const rv=raw(day,n,i);return h("div",{class:"markline ro"},h("span",{text:i?"주일":"연습"}),
+    rv?h("span",{class:"att-res "+ATTC[rv]},glyph(rv),h("b",{text:attWord(rv)})):h("span",{class:"att-res none",text:day>todayStr()?"아직 전이에요":"아직 체크 전"}));};
+  if(S.attFocus){const k=S.attFocus;S.attFocus=null;setTimeout(()=>{const b=document.querySelector(`.mk[data-k="${CSS.escape(k)}"]`);if(b)b.focus({preventScroll:true});},0);}
+  const line=(n,i)=>!can?roLine(n,i):h("div",{class:"markline"},h("span",{text:i?"주일":"연습"}),ATT.map(st=>{const rv=raw(day,n,i),on=rv===st;const key=`${day}|${n}|${i}|${st}`;
+    return h("button",{type:"button",class:`mk ${ATTC[st]}`+(on?" on":"")+(pop===key?" pop":""),"aria-pressed":String(on),"aria-label":`${n} ${i?"주일":"연습"} ${attWord(st)}`,"data-k":key,disabled:!can,
+      onclick:e=>{S.attUndo=null;if(e.detail===0)S.attFocus=key;edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);const was=rv===st;row[i]=was?"":st;dm[n]=row;if(!was)S.pop=key;});}},st==="공결"?"공":icon(ATTC[st]));}));
   const offAsk=()=>{const lb=h("input",{type:"text",id:"att-off","aria-label":"쉬는 까닭",placeholder:"예: 수련회, 다른 팀 담당"});
     const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크한 것도 지워져요.`})),
       [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);delete d.marks[day];});}})]);};
@@ -3266,14 +3310,15 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const canUndo=i=>S.attUndo&&S.attUndo.k===ukey(i);
   const done=i=>active.filter(n=>val(day,n,i)).length;
   /* 함께 / 연습만 / 주일만: 접지 않고 늘 보여요 */
-  const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;render();});t.classList.add("in","att-kind");return t;})():null;
+  const kindTabs=can?(()=>{const t=viewTabs(kind,[["both","함께"],["pr","연습만"],["sv","주일만"]],k=>{S.attKind=k;try{localStorage.setItem("gdn_attKind",k);}catch(e){}render();});t.classList.add("in","att-kind");return t;})():null;
   /* 체크 진행: 연습 · 주일마다 몇 명 했는지 막대로, 아래 한 줄은 지금 할 일(남은 사람 · 다 했음)과 저장 상태 */
   /* 진행줄은 없앴어요. 저장 상태만 아래 기호 설명 줄 오른쪽에 조용히 (누를 때만) */
   const tally=null;
-  if(attState==="err")setTimeout(attPaint,0);
+  /* 다시 그려도 저장 상태(저장하는 중 · 저장했어요 · 못 했어요)가 지워지지 않게 */
+  if(attState!=="idle")setTimeout(attPaint,0);
   const main=sec(null,null,chips,kindTabs,tally,
     !cur?h("p",{class:"empty",text:"이 달에 예배 날짜가 없어요."}):cur.off?h("div",{class:"offweek"},stamp(cur.label||"쉬는 주","plain"),h("p",{class:"hint",text:"찬양이 없는 주라 출결을 세지 않아요."}),
-        can?h("button",{class:"btn sm",text:"보통 주로 되돌리기",onclick:()=>edit(d=>{d.dates=d.dates.map(x=>x.d===cur.d?{...x,off:false}:x);})}):null):
+        can?h("button",{class:"btn sm",text:"보통 주로 되돌리기",onclick:()=>edit(d=>{d.dates=d.dates.map(x=>x.d===cur.d?{...x,off:false,label:""}:x);})}):null):
       [h("div",{class:"hstack",style:"justify-content:space-between;margin-bottom:4px"},legend(),null),
        /* 이름 위 도구 줄: 빈칸을 출석으로 채우기(되돌리기) · 쉬는 주 */
        can&&rows.length?h("div",{class:"att-tools"},h("span",{class:"at-l",text:"빈칸 출석"}),
@@ -3281,7 +3326,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
            const b=blanks(i);return h("button",{type:"button",class:"btn sm",disabled:!b,"aria-label":b?`${w} 빈칸 ${b}개를 출석으로`:`${w} 모두 체크했어요`,text:b?`${w} ${b}칸`:`${w} 다 했어요`,onclick:()=>fill(i)});}),
          h("button",{type:"button",class:"btn sm txt at-off",text:"쉬는 주",onclick:offAsk})):null,
        rows.length?h("div",{},rows.map((n,ri)=>{const mb=S.members.find(x=>x.name===n);const t=mb?tierLabel(mb):"";const ot=attOutTier(n);const dm=!!ot;const firstDorm=can&&ot&&!rows.slice(0,ri).some(x=>attOutTier(x)===ot);
-          return [firstDorm?h("div",{class:"grp dorm-h",text:`${ot==="휴면"?"휴면 멤버":ot} ${rows.filter(x=>attOutTier(x)===ot).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(dm?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
+          return [firstDorm?h("div",{class:"grp dorm-h",text:`${ot} ${rows.filter(x=>attOutTier(x)===ot).length}명, 집계에서 빼요`}):null,h("div",{class:"who"+(kinds.length===1?" one":"")+(dm?" dorm":"")},h("div",{class:"who-id"},avatar(n,"av sm"),h("div",{class:"who-n"},h("b",{text:n}),t&&t!=="정회원"?h("span",{text:t}):null)),h("div",{class:"marks"},kinds.map(i=>line(n,i))))];})):
          h("p",{class:"empty",text:me?"이 날 내 출결 기록이 없어요.":"이름을 고르면 내 출결이 보여요."}),
        ]);main.classList.add("card","att-card");if(!can)main.classList.add("mine-only");m.append(main);
   /* 나의 올해: 체크 아래로 */
@@ -3291,17 +3336,20 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   /* 접어 두는 묶음: 펼친 상태는 다시 그려도 그대로 */
   /* 2. 한 달 표 */
   const rule=attRule();const act=dates.filter(x=>!x.off);
-  const tbl=h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{rowspan:"2",text:"이름"}),act.map(x=>h("th",{colspan:"2",class:"dh d0",text:dnum(x.d)})),h("th",{rowspan:"2",text:"지각"}),h("th",{rowspan:"2",text:"무단"}),h("th",{rowspan:"2",text:"비고"})),
+  const tbl=h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{rowspan:"2",text:"이름"}),act.map(x=>h("th",{colspan:"2",class:"dh d0",text:dnum(x.d)})),h("th",{rowspan:"2",text:"지각"}),h("th",{rowspan:"2",text:"무단"}),h("th",{rowspan:"2",class:"memo",text:"비고"})),
       h("tr",{},act.flatMap(()=>[h("th",{class:"d0",text:"연습"}),h("th",{text:"주일"})]))),
-    h("tbody",{},rows.map(n=>{const t=monthTally(doc,mo,n);const hit=t.late>=rule.late||t.abs>=rule.absent;
-      const mine=samePerson(n,myName());return h("tr",{class:(hit?"hit":"")+(mine?" me":""),id:mine?"reg-me":null},h("th",{},n,mine?h("span",{class:"mc-me",text:"나"}):null),act.flatMap(x=>[0,1].map(i=>h("td",{class:i?"c":"c d0"},glyph(val(x.d,n,i))))),
-        h("td",{class:"n",text:t.late||""}),h("td",{class:"n",text:t.abs||""}),h("td",{class:"memo",text:(doc.notes||{})[n]||""}));})));
+    h("tbody",{},rows.flatMap((n,ri)=>{const t=monthTally(doc,mo,n);const ot=attOutTier(n);const hit=!ot&&(t.late>=rule.late||t.abs>=rule.absent);
+      /* 준회원 · 임시 · 휴면은 구분 줄 아래에 (집계에서 빼요) */
+      const gr=can&&ot&&!rows.slice(0,ri).some(x=>attOutTier(x))?h("tr",{class:"reg-grp"},h("td",{colspan:String(4+act.length*2),text:"준회원 · 임시 · 휴면 — 집계에서 빼요"})):null;
+      const note=(doc.notes||{})[n]||Object.entries(doc.notes||{}).find(([k])=>samePerson(k,n))?.[1]||"";
+      const mine=samePerson(n,myName());return [gr,h("tr",{class:(hit?"hit":"")+(mine?" me":""),id:mine?"reg-me":null},h("th",{},n,mine?h("span",{class:"mc-me",text:"나"}):null),act.flatMap(x=>[0,1].map(i=>h("td",{class:i?"c":"c d0"},glyph(val(x.d,n,i))))),
+        h("td",{class:"n"+(ot?" out":""),text:t.late||""}),h("td",{class:"n"+(ot?" out":""),text:t.abs||""}),h("td",{class:"memo",text:note}))];}).filter(Boolean)));
   /* 나 탭에서 왔으면: 이번 달 표를 펼치고 내 줄로 데려가요 */
   if(S.findMe){S.findMe=false;setTimeout(()=>{const r=document.getElementById("reg-me");if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("flash");}},120);}
   /* 팀원은 한 달 표 · 올해 누계도 내 줄만 (출결은 체크하는 사람(리더 · 관리자)만 모두 봐요) */
   m.append(foldSec("foldReg",`${M}월 출석부`,can?"한 달 표":"내 기록",h("p",{class:"hint",style:"margin:4px 0 12px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이고, 이름 왼쪽에 빨간 줄이 생겨요.`}),h("div",{class:"scroll"},tbl)));
   /* 3. 올해 누계 */
-  const yd=attYearDocs(Y);const yr=rows.map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
+  const yd=attYearDocs(Y);const yr=(can?attPeople(null):rows).map(n=>({n,c:attCount(yd,n)})).filter(r=>ATT.some(k=>r.c[k])).sort((a,b)=>b.c["출석"]-a.c["출석"]||a.n.localeCompare(b.n,"ko"));
   m.append(foldSec("foldYear",`${Y}년 누계`,can?"쉬는 주는 빼고 셈":"내 기록",
     /* 연습과 주일은 따로 셈: 한 사람 두 줄 */
     yr.length?h("div",{class:"scroll"},h("table",{class:"reg yr2"},h("thead",{},h("tr",{},h("th",{text:"이름"}),h("th",{text:""}),ATT.map(k=>h("th",{class:ATTC[k],text:attWord(k)})),h("th",{text:"출석률"}))),
@@ -3314,8 +3362,10 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
    점검: 이번 달 수습 대상 · 수습 기록(teams 문서 probation) · 올해 지각과 무단결석 · 출결 규칙
    ========================================================= */
 const probations=()=>(S.cfg.probation||[]).slice();
-async function saveProb(next,okMsg){try{const r=await DB.set(`teams/${TEAM}`,{probation:next,updatedAt:Date.now()},true);toast(r==="wait"?"인터넷이 연결되면 저장돼요":okMsg||"저장했어요");}
-  catch(e){console.error(e);toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");return false;}render();return true;}
+/* 먼저 화면에 반영하고, 못 하면 되돌려요 (빠르게 1주 · 2주를 눌러도 앞의 것이 덮이지 않고, 실패하면 체크가 풀려요) */
+async function saveProb(next,okMsg){const prev=S.cfg.probation;S.cfg={...S.cfg,probation:next};render();
+  try{const r=await DB.set(`teams/${TEAM}`,{probation:next,updatedAt:Date.now()},true);toast(r==="wait"?"인터넷이 연결되면 저장돼요":okMsg||"저장했어요");}
+  catch(e){console.error(e);if(S.cfg.probation===next)S.cfg={...S.cfg,probation:prev};render();toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");return false;}render();return true;}
 /* 접어 두는 묶음 (펼친 상태는 S[key]에 기억) */
 function foldSec(key,title,cnt,...kids){const f=h("details",{class:"sec fold",open:!!S[key]},h("summary",{},h("h2",{text:title}),cnt?h("span",{class:"cnt",text:cnt}):null,icon("next","ic s chev")),kids);f.addEventListener("toggle",()=>{S[key]=f.open;});return f;}
 /* 지각 · 무단결석 점: 기준(지각 3회, 무단결석 2회)까지 몇 개 찼는지 한눈에 */
@@ -3354,12 +3404,13 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   const top=sec(`${M}월 출결 점검`,null,
     doc&&all?h("div",{class:"ck-nums"},
       h("div",{class:"ck-n abs"+(hit.length?" on":"")},h("b",{text:String(hit.length)}),h("span",{text:"수습 대상"})),
-      h("div",{class:"ck-n late"+(near.length?" on":"")},h("b",{text:String(near.length)}),h("span",{text:"지각·결석"})),
-      h("div",{class:"ck-n unk"+(unk.length?" on":"")},h("b",{text:String(unk.length)}),h("span",{text:"확인 안 됨"})),
+      h("div",{class:"ck-n late"+(near.length?" on":"")},h("b",{text:String(near.length)}),h("span",{text:"지각 · 무단"})),
+      h("div",{class:"ck-n unk"+(unk.length+pend.length?" on":"")},h("b",{text:String(unk.length+pend.length)}),h("span",{text:"확인 안 됨"})),
       h("div",{class:"ck-n ok"},h("b",{text:String(tally.length-hit.length-near.length-unk.length-pend.length)}),h("span",{text:"이상 없음"}))):null,
-    doc&&all&&pend.length?h("p",{class:"hint ck-pend",text:`오늘 주일 출결은 아직 확인 전이에요 (${pend.length}명). 체크하면 점검에 들어가요.`}):null,
+    doc&&all&&pend.length?h("p",{class:"hint ck-pend",text:`「확인 안 됨」 가운데 ${pend.length}명은 오늘 주일 칸만 비어 있어요. 체크하면 점검에 들어가요.`}):null,
     doc&&all&&blankAll?h("p",{class:"ck-blank"},`지난 날짜에 아직 체크하지 않은 칸이 ${blankAll}개 있어요. 다 체크해야 점검이 끝나요.`):null,
     !lead&&mine?h("p",{class:"mine"+(hit.includes(mine)?" hit":"")},h("b",{text:`${mine.n} 님`}),`은 ${M}월에 지각 ${mine.late}회, 무단결석 ${mine.abs}회예요. ${hit.includes(mine)?"수습 대상이에요.":"수습 대상이 아니에요."}`):null,
+    !all&&!mine&&meN&&attOutTier(meN)?h("p",{class:"mine",text:`${meN} 님은 ${attOutWord(attOutTier(meN))} 수습 셈에서 빠져요.`}):
     !all&&!mine?h("p",{class:"empty",text:me?`${M}월 내 출결 기록이 아직 없어요.`:"이름을 고르면 내 기록이 보여요."}):null,
     h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (준회원 · 임시 · 휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
   top.classList.add("card","ck-top");m.append(top);
@@ -3372,6 +3423,8 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   /* 3. 수습 시작하기 (리더만): 대상 바로 아래, 기록보다 앞 */
   const cnt={};for(const p of list){const n=resolveName(p.name);cnt[n]=(cnt[n]||0)+1;}
   const act=S.members.filter(mb=>!["게스트",...ATT_OUT].includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  /* 새 수습 시작하기는 진행 중인 수습 아래로 (매주 쓰는 것을 위에, 2026-12-20 사용성 감수) */
+  let startEl=null;
   if(lead){const nameSel=h("select",{id:"pb-name","aria-label":"이름"},[...hit.map(x=>x.n),...act.map(mb=>mb.name).filter(n=>!hit.some(x=>x.n===n))].map(n=>h("option",{value:n,text:n})));
     const fromIn=h("input",{type:"date",id:"pb-from","aria-label":"시작 날짜",value:today});const dateErr=h("p",{class:"hint err",role:"alert"});
     /* 이미 진행 중인 사람을 고르면 새로 만들지 않고 알려 줘요 */
@@ -3381,7 +3434,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
       warn,dateErr,h("button",{class:"btn pri",text:"수습 시작",onclick:async()=>{const n=nameSel.value;if(running(n)){paintWarn();return;}
         if(!fromIn.value){dateErr.textContent="수습을 시작하는 날짜를 골라 주세요.";return fromIn.focus();}dateErr.textContent="";
         await saveProb([...probations(),{id:uid(6),name:n,from:fromIn.value,to:"",checks:[false,false,false,false],note:noteIn.value.trim()}],`${n} 님의 수습을 시작했어요`);}})));
-    st.classList.add("card","ck-start");m.append(h("div",{class:"ck-gap","aria-hidden":"true"}),st);}
+    st.classList.add("card","ck-start");startEl=st;}
   /* 4. 수습 기록: 진행 중 먼저, 끝난 것은 접어 둠. 주마다 날짜를 붙임 */
   const probRow=p=>{const n=resolveName(p.name);const checks=(p.checks||[]).slice(0,4);while(checks.length<4)checks.push(false);const done=checks.every(Boolean);const k=checks.filter(Boolean).length;
       let armed=false;const del=h("button",{class:"btn sm txt danger",text:"지우기",onclick:()=>{if(!armed){armed=true;del.textContent="정말 지울까요?";setTimeout(()=>{armed=false;del.textContent="지우기";},3000);return;}saveProb(probations().filter(x=>x.id!==p.id),"수습 기록을 지웠어요");}});
@@ -3389,18 +3442,18 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
       return h("div",{class:"case prob"},
         h("div",{class:"case-h"},avatar(n),h("div",{class:"pr-n"},h("b",{text:n}),h("span",{class:"num",text:`${p.from?dnum(p.from):""} ~ ${p.to?dnum(p.to):""}${cnt[n]>1?`, ${cnt[n]}번째`:""}`})),
           h("span",{class:"pr-k",text:`${k}/4주`}),stamp(done?"수습 완료":"진행 중",done?"ok":"late")),
-        h("div",{class:"weeks"},checks.map((v,i)=>h("label",{class:"wk"+(v?" on":"")},h("input",{type:"checkbox",checked:!!v,disabled:!lead,onchange:e=>{const nx=checks.map((c,k)=>k===i?e.target.checked:c);
+        h("div",{class:"weeks"},checks.map((v,i)=>h("label",{class:"wk"+(v?" on":"")},h("input",{type:"checkbox",checked:!!v,disabled:!lead,"aria-label":`${n} ${i+1}주 확인`,onchange:e=>{const nx=checks.map((c,k)=>k===i?e.target.checked:c);
           /* 4주를 다 채운 순간에 끝난 날을 적고, 하나라도 풀면 끝난 날도 지워요 */
           const fin=nx.every(Boolean);saveProb(probations().map(x=>x.id===p.id?{...x,checks:nx,to:fin?(done&&x.to?x.to:todayStr()):""}:x),fin&&!done?"4주 확인을 마쳤어요. 끝난 수습으로 옮겼어요":`${i+1}주 확인을 ${e.target.checked?"적었어요":"풀었어요"}`);}}),h("span",{class:"wk-t"},h("b",{text:`${i+1}주`}),wr(i)?h("small",{text:wr(i)}):null)))),
         p.note||lead?h("div",{class:"hstack",style:"margin-top:6px;justify-content:space-between"},h("span",{class:"hint",text:p.note||""}),lead?del:null):null);};
   const runL=list.filter(p=>!doneP(p)),doneL=list.filter(doneP);
   const probs=sec(all?"진행 중인 수습":"내 수습 기록",runL.length?`${runL.length}건`:"",all?h("p",{class:"hint ck-lead",text:"시작한 달과 관계없이 보여요."}):null,
     runL.length?runL.map(probRow):h("p",{class:"empty",text:all?"진행 중인 수습이 없어요.":"진행 중인 수습이 없어요."}),
-    doneL.length?h("details",{class:"more ck-done"},h("summary",{text:`끝난 수습 기록 ${doneL.length}건 보기`}),doneL.map(probRow)):null,
+    doneL.length?h("details",{class:"more ck-done",open:!!S.foldCkDone,ontoggle:e=>{S.foldCkDone=e.target.open;}},h("summary",{text:`끝난 수습 기록 ${doneL.length}건 보기`}),doneL.map(probRow)):null,
     lead?null:h("p",{class:"hint",style:"margin-top:12px",text:"수습 기록은 리더만 고칠 수 있어요."}));
-  probs.classList.add("card","ck-probs");m.append(probs);
+  probs.classList.add("card","ck-probs");m.append(probs);if(startEl)m.append(h("div",{class:"ck-gap","aria-hidden":"true"}),startEl);
   /* 5. 올해 지각 · 무단결석 (접어 둠) */
-  const yd=attYearDocs(Y);const yr=attPeople(null).filter(n=>all||(meN&&samePerson(n,meN))).map(n=>({n,c:attCount(yd,n)})).filter(r=>r.c["지각"]||r.c["무단"]).sort((a,b)=>b.c["무단"]-a.c["무단"]||b.c["지각"]-a.c["지각"]||a.n.localeCompare(b.n,"ko"));
+  const yd=attYearDocs(Y);const yr=attPeople(null).filter(n=>all?!attOutTier(n):(meN&&samePerson(n,meN))).map(n=>({n,c:attCount(yd,n)})).filter(r=>r.c["지각"]||r.c["무단"]).sort((a,b)=>b.c["무단"]-a.c["무단"]||b.c["지각"]-a.c["지각"]||a.n.localeCompare(b.n,"ko"));
   m.append(foldSec("foldCkYear",all?`${Y}년 지각과 무단결석`:`${Y}년 내 지각과 무단결석`,yr.length?`${yr.length}명`:"없음",
     h("p",{class:"hint",style:"margin-bottom:8px",text:"쉬는 주는 빼고 셌어요."}),
     yr.length?h("div",{class:"scroll"},h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{text:"이름"}),h("th",{class:"late",text:"지각"}),h("th",{class:"abs",text:"무단결석"}),h("th",{class:"exc",text:"공결"}),h("th",{class:"ok",text:"출석"}))),
@@ -4561,7 +4614,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
       off?null:h("span",{class:"ns-r"+(r?(r.ok?" yes":" no"):""),text:r?(r.ok?"참여":"불참"):"응답 전"}),icon("next","ic s")));}
   /* 2-1. 못 오는 날: 시험 · 여행처럼 미리 아는 날을 적어 두면 편성할 때 리더가 봐요 */
   /* 3. 내 출결 */
-  if(me){const full=resolveName(me);const c=attCount(attYearDocs(Y),full);const rate=rateOf(c);const mo=today.slice(0,7);const t=monthTally(attDoc(mo),mo,full);const rule=attRule();const hit=t.late>=rule.late||t.abs>=rule.absent;
+  if(me){const full=resolveName(me);const c=attCount(attYearDocs(Y),full);const rate=rateOf(c);const mo=today.slice(0,7);const t=monthTally(attDoc(mo),mo,full);const rule=attRule();const outT=attOutTier(full);const hit=!outT&&(t.late>=rule.late||t.abs>=rule.absent);
     const probs=probations().filter(p=>normName(resolveName(p.name))===normName(full)).sort((a,b)=>(b.from||"").localeCompare(a.from||""));
     const rec=recentMarks(full,8);
     /* 연습과 주일은 따로 셈 */
@@ -4574,7 +4627,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
         h("div",{class:"rc-grid",style:`--n:${rec.length}`},h("span",{class:"rc-l",text:"연습"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[0]]||"none"),title:`${md(d)} 연습 ${v[0]?attWord(v[0]):"기록 없음"}`},glyph(v[0]||""))),
           h("span",{class:"rc-l",text:"주일"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[1]]||"none"),title:`${md(d)} 주일 ${v[1]?attWord(v[1]):"기록 없음"}`},glyph(v[1]||""))),
           h("span",{}),rec.map(([d])=>h("small",{class:"rc-dt",text:md(d)})))):null,
-      h("p",{class:"mine"+(hit?" hit":""),style:"margin-top:14px",text:`${+mo.slice(5)}월에는 지각 ${t.late}회, 무단결석 ${t.abs}회예요. ${hit?"수습 대상이에요.":"수습 대상이 아니에요."}`}),
+      h("p",{class:"mine"+(hit?" hit":""),style:"margin-top:14px",text:`${+mo.slice(5)}월에는 지각 ${t.late}회, 무단결석 ${t.abs}회예요. ${outT?`${attOutWord(outT)} 수습 셈에서 빠져요.`:hit?"수습 대상이에요.":"수습 대상이 아니에요."}`}),
       probs.length?probs.map(p=>{const checks=(p.checks||[]).slice(0,4);while(checks.length<4)checks.push(false);const done=checks.every(Boolean);
         return h("div",{class:"case"},h("div",{class:"case-h"},h("b",{text:"수습"}),stamp(done?"수습 완료":"진행 중",done?"ok":"late"),h("span",{class:"tally num",style:"font-size:16px",text:`${p.from?dnum(p.from):""} ~ ${p.to?dnum(p.to):""}`})),
           h("p",{class:"hint",text:`${checks.filter(Boolean).length}주 확인됨 (모두 4주)${p.note?`, ${p.note}`:""}`}));}):null,
@@ -4593,7 +4646,7 @@ function keyModal(){const pw=h("input",{type:"password",id:"me-pw",autocomplete:
   pw.addEventListener("keydown",e=>{if(e.key==="Enter")add();});
   const x=modal("비밀번호 · 권한",h("div",{class:"panel-body"},h("div",{class:"field"},h("span",{class:"flab",text:"이 기기에 열려 있는 권한"}),list),
     h("div",{class:"field",style:"margin-bottom:0"},h("label",{for:"me-pw",text:"다른 비밀번호 넣기"}),h("div",{class:"hstack"},pw,h("button",{class:"btn",text:"열기",onclick:add})),st,
-      h("p",{class:"hint",text:"출결 체크와 연간계획은 팀 비밀번호, 멤버 고치기와 수습 기록은 리더 비밀번호가 있어야 해요."}))),
+      h("p",{class:"hint",text:"연간계획 · 일정 쓰기는 팀 비밀번호, 출결 체크 · 멤버 고치기 · 수습 기록은 리더 비밀번호가 있어야 해요."}))),
     [h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 
 /* ---------- 못 오는 날 (events/avail_팀_blockout 의 resp[이름] = {days:[{from,to,note}]}) ---------- */
@@ -5955,7 +6008,7 @@ function renderGate(m){const pw=h("input",{type:"password",id:"gate-pw",autocomp
     h("p",{class:"hint",text:"워십플래너에서 쓰는 기드온 비밀번호와 같아요."})));setTimeout(()=>pw.focus(),80);}
 /* 새 자료가 왔을 때: 글을 쓰는 중이면 조금 기다렸다가 다시 그려요 (쓰던 글이 지워지지 않게) */
 function renderSoft(){const m=$("#main"),ae=document.activeElement;clearTimeout(renderSoft.t);
-  if(m&&ae&&m.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=="checkbox"&&ae.value){renderSoft.t=setTimeout(renderSoft,1500);return;}render();}
+  if(m&&ae&&m.contains(ae)&&(/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=="checkbox"&&ae.value||ae.tagName==="SELECT")){renderSoft.t=setTimeout(renderSoft,1500);return;}render();}
 function render(){const m=$("#main");if(!m)return;
   /* 다시 그려도 보던 자리를 지켜요(탭 안에서 고르기 · 응답 등). 탭을 바꿀 때만 setTab이 맨 위로 */
   const keepY=scrollY;
