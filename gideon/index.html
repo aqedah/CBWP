@@ -2368,6 +2368,16 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .att-res.none{color:var(--mute)}
 @media (max-width:420px){:root[data-skin="mb"] .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root[data-skin="mb"] .who.one .who-id .av{display:none}}
+:root[data-skin="mb"] .cal .cd{--cdp:1px}
+@media (min-width:640px){:root[data-skin="mb"] .cal .cd{--cdp:6px;--cdb:1px}}
+:root[data-skin="mb"] .cd .ttl .bar.span{position:relative;overflow:visible;border-radius:0;box-shadow:none;margin-left:calc(-1*(var(--cdp) + var(--cdb,0px)));margin-right:calc(-1*var(--cdp))}
+:root[data-skin="mb"] .cd .ttl .bar.span.s{border-top-left-radius:4px;border-bottom-left-radius:4px;margin-left:0}
+:root[data-skin="mb"] .cd .ttl .bar.span.e{border-top-right-radius:4px;border-bottom-right-radius:4px;margin-right:0}
+:root[data-skin="mb"] .cd .ttl .bar.span i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-skin="mb"] .cd .ttl .bar.span.s i{position:relative;z-index:1;width:calc(var(--n)*100% + (var(--n) - 1)*(2*var(--cdp) + var(--cdb,0px)))}
+:root[data-skin="mb"] .cd .ttl .bar.ph{visibility:hidden}
+:root[data-skin="mb"] .gc-note.ok{background:none;padding:4px 0 0;color:var(--mute);font-size:12.5px}
+:root[data-skin="mb"] .gc-note.ok .btn{min-height:32px}
 </style>
 </head>
 <body>
@@ -2946,10 +2956,11 @@ function bdayBanner(){const me=normName(myName());const ps=bdayToday().filter(mb
 const calSpanText=today=>{const a=weekStartOf(today),z=addDays(a,34);const m1=+a.slice(5,7),m2=+z.slice(5,7);return m1===m2?`${m1}월`:`${m1}월 ~ ${m2}월`;};
 function homeCal(today){const start=weekStartOf(today);
   const grid=h("div",{class:"cal mini",role:"grid","aria-label":"이번 주부터 다섯 주 달력"},WDAY.map((w,i)=>h("div",{class:"cal-wd"+(i===0?" sun":""),text:w})));
-  for(let i=0;i<35;i++){const ds=addDays(start,i);const d=parseD(ds);const hol=HOLIDAYS[ds];const past=ds<today;const items=dayItems(ds,false);const first=d.getDate()===1;
+  const cells=Array.from({length:35},(_,i)=>{const ds=addDays(start,i);return{ds,items:dayItems(ds,false)};});const bars=calBars(cells);
+  for(let i=0;i<35;i++){const ds=cells[i].ds;const d=parseD(ds);const hol=HOLIDAYS[ds];const past=ds<today;const items=cells[i].items;const first=d.getDate()===1;
     grid.append(h("button",{type:"button",class:"cd"+(past?" out":"")+(ds===today?" today":"")+(d.getDay()===0||hol?" red":""),"aria-label":`${fmtDate(ds)}${ds===today?", 오늘":""}${hol?", "+hol:""}, 일정 ${items.length}개`,onclick:()=>dayModal(ds)},
       h("b",{class:first?"mo":null,text:first?`${d.getMonth()+1}/1`:String(d.getDate())}),
-      items.length?h("span",{class:"ttl"},items.slice(0,2).map(x=>h("span",{class:"bar "+barKind(x),style:x.type==="plan"?`--c:${x.color}`:null,text:x.short||calShort(x.title)})),items.length>2?h("span",{class:"more",text:`+${items.length-2}`}):null):null,
+      bars[i],
       hol?h("small",{text:hol}):null));}
   return grid;}
 /* =========================================================
@@ -3681,6 +3692,26 @@ const catLegend=()=>CATS.map(c=>h("span",{},h("span",{class:"sq",style:`backgrou
 const gcLegend=()=>typeof gcalOn==="function"&&gcalOn()?[h("span",{},h("i",{class:"ev-tag",text:"기드온"}),"앱에서 넣은 팀 계획"),h("span",{text:"표 없는 계획은 교육부 캘린더"})]:[];
 const schedLegend=()=>h("div",{class:"legend"},h("span",{},h("span",{class:"sq svc"}),"주일 예배"),...catLegend(),h("span",{},h("span",{class:"sq ring"}),"워십플래너 일정"),...gcLegend());
 
+/* 달력 칸 막대: 여러 날 이어지는 일정(계획 · 교육부 캘린더)은 주마다 한 줄의 띠로 이어요 (2026-12-20 목사님).
+   한 주 안에서 띠마다 줄(자리)을 정해 칸마다 같은 높이에 두고, 이름은 그 주의 첫 칸에만 써서 띠 위로 길게. 칸마다 막대는 두 개까지, 나머지는 +N */
+const spanKey=x=>x.type==="plan"&&itEnd(x.it)>x.it.date?`p|${x.y}|${x.it.id}`:x.type==="gcal"&&x.g.e>x.g.d?`g|${x.g.d}|${x.g.e}|${x.g.title}`:"";
+function calBars(cells,MAX=2){const out=[];
+  for(let r=0;r<cells.length;r+=7){const row=cells.slice(r,r+7);const seen=new Map();
+    row.forEach((c,ci)=>c.items.forEach(x=>{const k=spanKey(x);if(!k)return;const o=seen.get(k);if(o)o.last=ci;else seen.set(k,{k,x,first:ci,last:ci});}));
+    const spans=[...seen.values()].sort((a,b)=>a.first-b.first||(b.last-b.first)-(a.last-a.first));const lanes=[];
+    for(const s of spans){let L=0;while(L<MAX&&(lanes[L]||[]).some(o=>!(o.last<s.first||o.first>s.last)))L++;if(L<MAX){(lanes[L]=lanes[L]||[]).push(s);s.lane=L;}}
+    row.forEach((c,ci)=>{if(!c.items.length){out.push(null);return;}const els=[];let shown=0;
+      /* 이 칸에 걸린 가장 아래 띠까지만 자리를 맞춰요 */
+      let top=-1;lanes.forEach((ln,L)=>{if(ln.some(o=>o.first<=ci&&o.last>=ci))top=L;});
+      for(let L=0;L<=top;L++){const s=lanes[L].find(o=>o.first<=ci&&o.last>=ci);
+        if(!s){els.push(h("span",{class:"bar ph","aria-hidden":"true",text:"\u00a0"}));continue;}
+        const x=c.items.find(y=>spanKey(y)===s.k)||s.x;shown++;const st=ci===s.first,en=ci===s.last;
+        els.push(h("span",{class:"bar span "+barKind(x)+(st?" s":"")+(en?" e":""),style:`--c:${x.color};--n:${s.last-ci+1}`},h("i",st?{text:x.title}:{"aria-hidden":"true",text:"\u00a0"})));}
+      const singles=c.items.filter(y=>{const k=spanKey(y);return !k||!spans.some(s=>s.k===k&&s.lane!=null);});
+      for(const x of singles.slice(0,Math.max(0,MAX-(top+1)))){els.push(h("span",{class:"bar "+barKind(x),style:x.type==="plan"||x.type==="gcal"?`--c:${x.color}`:null,text:x.short||calShort(x.title)}));shown++;}
+      const rest=c.items.length-shown;if(rest>0)els.push(h("span",{class:"more",text:`+${rest}`}));
+      out.push(h("span",{class:"ttl"},els));});}
+  return out;}
 /* ---------- 월간: 달력 + 그 달 일정 줄 ---------- */
 function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const[Y,M]=mo.split("-").map(Number);const can=canTeam();
   const to=n=>{S.sdate=shiftMonth(S.sdate,n);render();};
@@ -3688,12 +3719,13 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
   /* 고른 날: 누른 날(이 달), 없으면 이 달이 이번 달일 때 오늘 */
   const sel=S.mSel&&S.mSel.slice(0,7)===mo?S.mSel:today.slice(0,7)===mo?today:"";
   const grid=h("div",{class:"cal",role:"grid","aria-label":`${Y}년 ${M}월 달력`},WDAY.map((w,i)=>h("div",{class:"cal-wd"+(i===0?" sun":""),text:w})));
-  for(let i=0;i<rows*7;i++){const d=new Date(Y,M-1,1-first.getDay()+i);const ds=ymd(d);const out=d.getMonth()!==M-1;const hol=HOLIDAYS[ds];const items=out?[]:dayItems(ds,false);
+  const cells=Array.from({length:rows*7},(_,i)=>{const d=new Date(Y,M-1,1-first.getDay()+i);const ds=ymd(d);const out=d.getMonth()!==M-1;return{d,ds,out,items:out?[]:dayItems(ds,false)};});const bars=calBars(cells);
+  for(let i=0;i<rows*7;i++){const{d,ds,out,items}=cells[i];const hol=HOLIDAYS[ds];
     grid.append(h("button",{type:"button",class:"cd"+(out?" out":"")+(ds===today?" today":"")+(ds===sel?" sel":"")+(d.getDay()===0||hol?" red":""),"aria-pressed":String(ds===sel),"aria-label":`${fmtDate(ds)}${hol?", "+hol:""}, 일정 ${items.length}개`,
       onclick:()=>{S.sdate=ds;S.mSel=ds;render();setTimeout(()=>{const p=document.querySelector(".msel");if(p&&p.getBoundingClientRect().bottom>innerHeight)p.scrollIntoView({block:"nearest",behavior:"smooth"});},40);}},
       h("b",{text:String(d.getDate())}),
       items.length?h("span",{class:"dots"},items.slice(0,4).map(itemMark)):null,
-      items.length?h("span",{class:"ttl"},items.slice(0,2).map(x=>h("span",{class:"bar "+barKind(x),style:x.type==="plan"||x.type==="gcal"?`--c:${x.color}`:null,text:x.short||calShort(x.title)})),items.length>2?h("span",{class:"more",text:`+${items.length-2}`}):null):null,
+      bars[i],
       hol&&!out?h("small",{text:hol}):null));}
   const s=monthStuff(Y,M);
   m.append(sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-6px 0 6px -10px"},stepper(h("b",{text:`${Y}.${pad(M)}`}),()=>to(-1),()=>to(1),"달"),
@@ -5695,8 +5727,9 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   /* 쉬는 주 */
   const off=h("input",{type:"checkbox",id:"pl-off",checked:!!pl.off});const lab=h("input",{type:"text",id:"pl-label",placeholder:"예: 연합예배로 쉬어요",value:pl.label||""});
   /* 연습 */
-  const pd=h("input",{type:"date",id:"pl-pd",value:(at&&at.date)||sat});const pt=h("input",{type:"time",id:"pl-pt",value:(at&&at.time)||"11:00"});const pp=h("input",{type:"text",id:"pl-pp",placeholder:"장소",value:(at&&at.place)||"본당"});
-  const noPr=h("input",{type:"checkbox",id:"pl-nopr",checked:!!(pl.date&&!pl.practiceAt&&!pl.practice&&!ex)});
+  const pd=h("input",{type:"date",id:"pl-pd",value:(at&&at.date)||sat});const pt=h("input",{type:"time",id:"pl-pt",value:(at&&at.time)||"10:30"});const pp=h("input",{type:"text",id:"pl-pp",placeholder:"장소",value:(at&&at.place)||"본당"});
+  /* 「이번 주는 연습이 없어요」는 뺐어요 (2026-12-20 목사님): 연습이 없는 주는 쉬는 주뿐이고, 토요일 연습 없이 주일 당일 연습만 하는 주는 공지로 알려요 */
+  const noPr={checked:false};
   /* 메모 */
   const note=h("textarea",{id:"pl-note",rows:"2",placeholder:"예: 주일 12시 30분까지 세팅을 마쳐 주세요.",value:pl.note||""});
   /* 라인업: 자리마다 그 자리를 맡는 사람이 먼저, 나머지는 「다른 사람」에서 */
@@ -5713,16 +5746,15 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
       return h("div",{class:"pl-row"},h("b",{class:"pl-pos",text:pos}),h("div",{class:"pl-ppl"},pool.map(chip),add));}));};
   paint();
   const prBox=h("div",{class:"pl-pr"},h("div",{class:"grid3"},pd,pt,pp));
-  const paintOff=()=>{const o=off.checked;lab.hidden=!o;body.querySelectorAll(".pl-on").forEach(e=>e.hidden=o);prBox.hidden=noPr.checked;noPrL.hidden=o;const f=body.querySelector(".pl-prf");if(f)f.hidden=o||noPr.checked;};
-  const noPrL=h("label",{class:"chk",for:"pl-nopr"},noPr,h("span",{text:"이번 주는 연습이 없어요"}));
+  const paintOff=()=>{const o=off.checked;lab.hidden=!o;body.querySelectorAll(".pl-on").forEach(e=>e.hidden=o);prBox.hidden=false;const f=body.querySelector(".pl-prf");if(f)f.hidden=o;};
   const stt=h("p",{class:"hint",role:"status"});
   const body=h("div",{class:"panel-body"},
     /* 쉬는 주 · 연습 없는 주는 맨 위에 한데 모아요 (편성 메모 칸은 없앰) */
-    h("div",{class:"pl-chks"},h("label",{class:"chk",for:"pl-off"},off,h("span",{text:"쉬는 주예요"})),noPrL),lab,
+    h("div",{class:"pl-chks"},h("label",{class:"chk",for:"pl-off"},off,h("span",{text:"쉬는 주예요"}))),lab,
     h("div",{class:"field pl-on pl-prf"},h("span",{class:"flab",text:"연습"}),prBox,
-      h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요. 연습이 없으면 그 주 연습 일정은 지워져요."})),
+      h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요. 기본은 토요일 오전 10시 30분, 본당이에요. 쉬는 주에는 연습이 없어요."})),
     h("div",{class:"field pl-on"},h("span",{class:"flab",text:"라인업"}),h("p",{class:"hint",style:"margin:-2px 0 8px",text:"이름을 누르면 넣고 빼요. 그 자리를 맡는 사람이 먼저 나오고, 예배 응답(참여 · 불참)도 함께 보여요."}),lineup),stt);
-  [off,noPr].forEach(e=>e.addEventListener("change",paintOff));
+  off.addEventListener("change",paintOff);
   const save=async()=>{const isOff=off.checked;const pa=!isOff&&!noPr.checked&&pd.value?{date:pd.value,time:pt.value||"",place:pp.value.trim()}:null;
     const roster=isOff?[]:planPositions(pl).map(pos=>({pos,people:(st.roster[pos]||[]).map(n=>{const mb=S.members.find(x=>samePerson(x.name,n));return{id:(mb&&mb.id)||null,name:mb?mb.name:n,tier:mb?tierOf(mb):""};})})).filter(r=>r.people.length);
     const body2={roster,practice:pa?`${dLabel(pa.date)}${pa.time?` ${pa.time}`:""}${pa.place?`, ${pa.place}`:""}`:"",practiceAt:pa,practiceRoster:pl.practiceRoster||null,note:isOff?"":(pl.note||""),off:isOff,label:isOff?lab.value.trim():""};
@@ -5751,7 +5783,9 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
      같은 날 같은 이름의 앱 계획이 있으면 캘린더 것 하나만 보여요.
    ========================================================= */
 const GC={m:{},wait:{},q:[],run:0,demoOn:false};
-const GC_TTL=10*60e3,GC_RETRY=60e3,GC_LS="gdn_gcal_v1";
+/* 읽은 달은 3분 동안 다시 묻지 않아요. 앱으로 돌아오면(다른 앱 · 탭에 있다가) 바로 새로 읽어요 (2026-12-20: 캘린더에서 제목을 고쳐도 10분 동안 옛 제목이 보이던 것) */
+const GC_TTL=3*60e3,GC_RETRY=60e3,GC_LS="gdn_gcal_v1";
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof gcalOn==="function"&&gcalOn()){for(const mo of Object.keys(GC.m))GC.m[mo].at=0;if(typeof renderSoft==="function")renderSoft();}});
 const gcalOkUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(u||"").trim());
 /* 주소는 구글 Apps Script 웹 앱 꼴일 때만 써요 (저장된 값이 다른 곳을 가리키면 읽지 않음) */
 const gcalUrl=()=>{if(DEMO)return GC.demoOn?"demo":"";const u=String((S.cfg&&S.cfg.gcal)||"").trim();return gcalOkUrl(u)?u:"";};
@@ -5815,7 +5849,9 @@ const GC_ERR_SET={old:"이 주소의 웹 앱이 교육부 캘린더를 내주지
 const GC_ERR={old:"연결한 주소가 교육부 캘린더를 내주지 않아요. 목사님께 알려 주세요.",none:"연결한 주소가 교육부 캘린더를 내주지 않아요. 목사님께 알려 주세요.",missing:"연결한 구글 계정에서 교육부 캘린더가 보이지 않아요.",dup:"같은 이름의 캘린더가 둘이라 읽지 않았어요. 목사님께 알려 주세요."};
 function gcalNote(mos){if(!gcalOn())return null;const cs=mos.map(mo=>GC.m[mo]);const bad=cs.find(c=>c&&c.err);const loading=cs.some(c=>!c);
   if(bad)return h("p",{class:"gc-note err",role:"status"},h("span",{text:GC_ERR[bad.err]||"교육부 캘린더를 읽지 못했어요. 인터넷 연결을 확인해 주세요."}),h("button",{type:"button",class:"btn sm txt",text:"다시 읽기",onclick:()=>{gcalReload(mos);render();}}));
-  if(loading)return h("p",{class:"gc-note",role:"status",text:"교육부 캘린더를 읽는 중이에요."});return null;}
+  if(loading)return h("p",{class:"gc-note",role:"status",text:"교육부 캘린더를 읽는 중이에요."});
+  /* 다 읽었을 때도 「새로 읽기」를 작게 (캘린더를 방금 고쳤을 때) */
+  return h("p",{class:"gc-note ok"},h("span",{text:"교육부 캘린더를 함께 보여요."}),h("button",{type:"button",class:"btn sm txt",text:"새로 읽기",onclick:()=>{gcalReload(mos);render();}}));}
 /* 캘린더 일정 창: 보기만 */
 function gcalModal(g,ds){const when=g.e>g.d?`${fmtDate(g.d)} ~ ${fmtDate(g.e)}`:fmtDate(g.d);const d=ds||g.d;
   const x=modal(g.title,h("div",{class:"panel-body"},h("p",{class:"gc-when"},h("b",{text:when}),g.t?h("span",{class:"num",text:" "+g.t}):null),
@@ -5924,14 +5960,14 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
   const act=S.members.filter(mb=>!["게스트","휴면"].includes(mb.tier)).map(mb=>mb.name);
   const all=[];const ev=(date,title,kind,o={})=>all.push({id:"e"+uid(6),team:TEAM,date,endDate:"",time:"",title,kind,kindName:"",place:"",memo:"",...o});
   /* 일정: 토요일마다 연습 + 한 해 행사 몇 개 */
-  for(const d=new Date(Y,0,1);d.getFullYear()===Y;d.setDate(d.getDate()+1))if(d.getDay()===6)ev(ymd(d),"찬양 연습","practice",{time:"11:00",place:"본당"});
-  for(let i=0;i<5;i++){const d=new Date(Y+1,0,1+i*7);d.setDate(d.getDate()+((6-d.getDay()+7)%7));ev(ymd(d),"찬양 연습","practice",{time:"11:00",place:"본당"});}
+  for(const d=new Date(Y,0,1);d.getFullYear()===Y;d.setDate(d.getDate()+1))if(d.getDay()===6)ev(ymd(d),"찬양 연습","practice",{time:"10:30",place:"본당"});
+  for(let i=0;i<5;i++){const d=new Date(Y+1,0,1+i*7);d.setDate(d.getDate()+((6-d.getDay()+7)%7));ev(ymd(d),"찬양 연습","practice",{time:"10:30",place:"본당"});}
   ev(`${Y}-02-21`,"신입 환영 모임","group",{time:"13:00",place:"교육관"});ev(`${Y}-07-24`,"하계수련회","custom",{kindName:"수련회",endDate:`${Y}-07-26`,time:"10:00",place:"수련원",memo:"2박 3일 · 찬양 인도"});
   ev(`${Y}-10-17`,"좋은만남의축제 리허설","custom",{kindName:"리허설",time:"15:00",place:"본당"});ev(addDays(today,9),"파트별 소모임","group",{time:"19:30",place:"소예배실",memo:"싱어 · 악기 따로 모여요"});
   ev(addDays(today,15),"청년부 연합 기도회","service",{time:"19:30",place:"본당"});
   /* 편성 · 참여 응답 */
   const suns=upcomingDates(3);const roster=[["인도자",["김하늘"]],["싱어",["박지우","최민서","오수아"]],["드럼",["정도윤"]],["베이스",["강예린"]],["일렉",["윤시우"]],["메인건반",["이서준"]],["PPT",["서은우"]]].map(([pos,p])=>({pos,people:p.map(name=>({id:null,name,tier:""}))}));
-  all.push({id:`plan_${TEAM}_${suns[0]}`,team:TEAM,post:"plan",date:suns[0],roster,practice:`${dLabel(addDays(suns[0],-1))} 11:00, 본당`,note:"주일 12시 30분까지 세팅을 마쳐 주세요.",off:false,label:""});
+  all.push({id:`plan_${TEAM}_${suns[0]}`,team:TEAM,post:"plan",date:suns[0],roster,practice:`${dLabel(addDays(suns[0],-1))} 10:30, 본당`,note:"주일 12시 30분까지 세팅을 마쳐 주세요.",off:false,label:""});
   all.push({id:`avail_${TEAM}_${suns[0]}`,team:TEAM,post:"avail",date:suns[0],resp:{"박지우":{ok:true,note:"",at:Date.now()},"한지호":{ok:false,note:"가족 일정",at:Date.now()}}});
   /* 이번 주 콘티 예시 (인도자가 카톡방에 올린 글 그대로) */
   {const raw=`[${md(suns[0])} 기드온 셋리]\n1.나는 보기 원하네(여는 찬양)\n2. 주 하나님 지으신 모든 세계\n3. 내 맘의 눈을 여소서\n4. 시선\n5. 주품에\n6. 왜 슬퍼하느냐(말씀후찬양)\n\n안녕하세요!! 이번주 셋리스트 공유드립니다! 악보도 정리되는대로 올려드리겠습니다.`;const r=parseSet(raw);
