@@ -5711,7 +5711,8 @@ function gcalLsSave(){if(DEMO||!gcalOn())return;try{const ix=mo=>(+mo.slice(0,4)
   const m={};for(const mo of keep)m[mo]={ev:GC.m[mo].ev};localStorage.setItem(GC_LS,JSON.stringify({u:gcHash(gcalUrl()),m}));}catch(e){}}
 const gcMonthEnd=mo=>`${mo}-${pad(dimOf(+mo.slice(0,4),+mo.slice(5,7)))}`;
 /* 웹 앱의 답을 고르게: 날짜가 맞는 것만, 휴일 캘린더는 빼고, 같은 일정이 두 번 오면 한 번만 */
-function gcClean(list){const out=[],seen=new Set();for(const x of list||[]){if(!x||x.h||!realDate(x.d))continue;const e=realDate(x.e)&&x.e>=x.d?x.e:x.d;const t=/^\d{2}:\d{2}$/.test(x.t||"")?x.t:"";const title=String(x.title||"").trim();if(!title)continue;
+/* 기드온 앱에서 캘린더로 보낸 일정(g:1, 제목 「[기드온] …」)은 앱에 원래 있는 것이라 읽어 온 쪽에서 뺌 (2026-12-20) */
+function gcClean(list){const out=[],seen=new Set();for(const x of list||[]){if(!x||x.h||x.g||/^\[기드온\]/.test(String(x.title||"").trim())||!realDate(x.d))continue;const e=realDate(x.e)&&x.e>=x.d?x.e:x.d;const t=/^\d{2}:\d{2}$/.test(x.t||"")?x.t:"";const title=String(x.title||"").trim();if(!title)continue;
   const k=`${x.d}|${e}|${t}|${title}`;if(seen.has(k))continue;seen.add(k);out.push({d:x.d,e,t,title});}
   return out.sort((a,b)=>(a.d+(a.t||"00:00")).localeCompare(b.d+(b.t||"00:00"))||a.title.localeCompare(b.title,"ko"));}
 function gcIndex(mo,ev,at){const first=`${mo}-01`,last=gcMonthEnd(mo);const by={};
@@ -5790,7 +5791,7 @@ function gcalModalSet(){const cur=DEMO?"":String((S.cfg&&S.cfg.gcal)||"").trim()
     :h("p",{class:"hint",text:ready?"같은 것이 없어요. 앱에는 기드온 계획만 있어요.":"올해 · 내년 캘린더를 읽는 중이에요. 잠시 뒤 이 창을 다시 열면 같은 계획을 찾아 드려요."})):null;
   const x=modal("교육부 캘린더",h("div",{class:"panel-body"},
       h("p",{class:"hg-lead",text:on?"교육부 캘린더를 읽어 와서 주간 · 월간 · 연간에 함께 보여 주고 있어요.":"구글 캘린더(교육부)의 일정을 읽어 와서 주간 · 월간 · 연간에 함께 보여 줘요."}),
-      h("ul",{class:"gc-pts"},h("li",{text:"읽기만 해요. 앱에서 넣은 기드온 계획은 앱에만 저장되고 구글 캘린더로 가지 않아요."}),h("li",{text:"팀원 · 리더는 구글 캘린더 권한이 없어도 볼 수 있어요."}),h("li",{text:"캘린더를 고치면 앱에는 10분 안에 따라와요."})),
+      h("ul",{class:"gc-pts"},h("li",{text:"교육부 캘린더 일정은 앱에서 보기만 해요. 지우거나 고칠 수 없어요."}),h("li",{text:"앱에서 넣은 기드온 계획 · 연습은 연결 코드에서 보내기를 켜 두면 10분 안에 캘린더에 「[기드온]」을 붙여 들어가요."}),h("li",{text:"팀원 · 리더는 구글 캘린더 권한이 없어도 볼 수 있어요."}),h("li",{text:"캘린더를 고치면 앱에는 10분 안에 따라와요."})),
       DEMO?h("p",{class:"hint",text:"체험판에서는 지어낸 교육부 일정을 보여 줘요."}):h("div",{class:"field"},h("label",{for:"gc-url",text:"연결 주소"}),inp,
         h("p",{class:"hint",text:"교적부(CBCS)의 calendar-bridge 웹 앱 주소예요. 이 주소를 아는 사람은 일정 제목을 읽을 수 있으니 다른 곳에 올리지 마세요. 팀원만 읽는 저장소에 넣어 둬요."})),
       st,sameBox),
