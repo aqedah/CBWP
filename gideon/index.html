@@ -2376,8 +2376,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .cd .ttl .bar.span i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-skin="mb"] .cd .ttl .bar.span.s i{position:relative;z-index:1;width:calc(var(--n)*100% + (var(--n) - 1)*(2*var(--cdp) + var(--cdb,0px)))}
 :root[data-skin="mb"] .cd .ttl .bar.ph{visibility:hidden}
-:root[data-skin="mb"] .gc-note.ok{background:none;padding:4px 0 0;color:var(--mute);font-size:12.5px}
-:root[data-skin="mb"] .gc-note.ok .btn{min-height:32px}
+:root[data-skin="mb"] .btn.gc-sync{flex:none;background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+:root[data-skin="mb"] .btn.gc-sync:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -3677,7 +3677,7 @@ function renderWeek(m){const today=todayStr();const cur=weekStartOf(today);const
   const days=Array.from({length:7},(_,i)=>addDays(ws,i));
   m.append(sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-6px 0 6px -10px"},
       stepper(h("b",{style:"min-width:7.4em",text:days[0].slice(0,4)!==days[6].slice(0,4)?`${days[0].slice(0,4)}. ${dnum(days[0])} ~ ${days[6].slice(0,4)}. ${dnum(days[6])}`:`${days[0].slice(0,4)}. ${dnum(days[0])} ~ ${dnum(days[6])}`}),()=>{S.sdate=addDays(S.sdate,-7);render();},()=>{S.sdate=addDays(S.sdate,7);render();},"주"),
-      ws!==cur?h("button",{class:"btn sm",text:"이번 주",onclick:()=>{S.sdate=today;render();}}):null),
+      h("span",{class:"hstack",style:"gap:6px"},ws!==cur?h("button",{class:"btn sm",text:"이번 주",onclick:()=>{S.sdate=today;render();}}):null,gcalSyncBtn([...new Set([days[0].slice(0,7),days[6].slice(0,7)])]))),
     h("div",{},days.map(d=>{const items=dayItems(d);const hol=HOLIDAYS[d];const sun=parseD(d).getDay()===0;
       return h("div",{class:"wday"+(d===today?" today":"")+(sun||hol?" red":"")+(items.length?"":" empty")},
         h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:d===today?`${wday(d)}, 오늘`:wday(d)}),hol?h("span",{class:"hol",text:hol}):null),
@@ -3730,7 +3730,7 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
   const s=monthStuff(Y,M);
   m.append(sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-6px 0 6px -10px"},stepper(h("b",{text:`${Y}.${pad(M)}`}),()=>to(-1),()=>to(1),"달"),
       h("span",{class:"hstack",style:"gap:6px"},mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.sdate=today;render();}}):null,
-        can?h("button",{class:"btn sm",onclick:()=>yItemModal(Y,null,M)},icon("plus","ic s"),"계획 넣기"):null))));
+        can?h("button",{class:"btn sm",onclick:()=>yItemModal(Y,null,M)},icon("plus","ic s"),"계획 넣기"):null,gcalSyncBtn([mo])))));
   m.append(grid);{const gn=typeof gcalNote==="function"?gcalNote([mo]):null;if(gn)m.append(gn);}
   /* 달력 바로 아래: 고른 날의 일정 (창을 띄우지 않고 여기서 바로 바뀌어요) */
   if(sel){const its=dayItems(sel);const hol=HOLIDAYS[sel];
@@ -3770,7 +3770,7 @@ function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const ca
   const evN=S.events.filter(e=>(e.date||"").startsWith(String(y))&&e.kind!=="practice").length;const prN=S.events.filter(e=>(e.date||"").startsWith(String(y))&&e.kind==="practice").length;
   const rates=months.filter(s=>s.rate!=null).map(s=>s.rate);
   m.append(sec(null,null,h("div",{class:"hstack",style:"justify-content:space-between;margin:-6px 0 14px -10px"},stepper(h("b",{},String(y),h("small",{text:"년"})),()=>{S.sdate=shiftYear(S.sdate,-1);render();},()=>{S.sdate=shiftYear(S.sdate,1);render();},"해"),
-      y!==now.getFullYear()?h("button",{class:"btn sm",text:"올해",onclick:()=>{S.sdate=todayStr();render();}}):null),
+      h("span",{class:"hstack",style:"gap:6px"},y!==now.getFullYear()?h("button",{class:"btn sm",text:"올해",onclick:()=>{S.sdate=todayStr();render();}}):null,gcalSyncBtn(Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`)))),
     /* 한 해 요약: 일정이 먼저(다가오는 계획 · 날짜 미정), 출석률은 맨 아래 작은 한 줄 */
     (()=>{const avg=rates.length?Math.round(rates.reduce((a,b)=>a+b,0)/rates.length):null;const td=todayStr();
       const up=items.filter(it=>it.date.length>=10&&itEnd(it)>=td).sort(itSort).slice(0,3);const und=items.filter(it=>!it.gc&&it.date.length<10);
@@ -5848,10 +5848,13 @@ const gcSame=(it,list)=>it.date.length>=10&&list.some(g=>g.d===it.date&&gcHas(g.
 const GC_ERR_SET={old:"이 주소의 웹 앱이 교육부 캘린더를 내주지 않아요. 교적부 저장소의 새 calendar-bridge 코드로 다시 배포했는지 확인해 주세요.",none:"이 웹 앱에는 교육부 캘린더가 적혀 있지 않아요. 코드 맨 위 EDU_CALENDARS에 교육부 캘린더 이름을 적고 다시 배포해 주세요.",missing:"이 웹 앱을 만든 구글 계정에서 교육부 캘린더가 보이지 않아요. 캘린더 이름이 코드에 적은 것과 같은지 확인해 주세요.",dup:"같은 이름의 캘린더가 둘이라 웹 앱이 읽지 않았어요. 코드에 이름 대신 캘린더 ID를 적어 주세요."};
 const GC_ERR={old:"연결한 주소가 교육부 캘린더를 내주지 않아요. 목사님께 알려 주세요.",none:"연결한 주소가 교육부 캘린더를 내주지 않아요. 목사님께 알려 주세요.",missing:"연결한 구글 계정에서 교육부 캘린더가 보이지 않아요.",dup:"같은 이름의 캘린더가 둘이라 읽지 않았어요. 목사님께 알려 주세요."};
 function gcalNote(mos){if(!gcalOn())return null;const cs=mos.map(mo=>GC.m[mo]);const bad=cs.find(c=>c&&c.err);const loading=cs.some(c=>!c);
-  if(bad)return h("p",{class:"gc-note err",role:"status"},h("span",{text:GC_ERR[bad.err]||"교육부 캘린더를 읽지 못했어요. 인터넷 연결을 확인해 주세요."}),h("button",{type:"button",class:"btn sm txt",text:"다시 읽기",onclick:()=>{gcalReload(mos);render();}}));
+  if(bad)return h("p",{class:"gc-note err",role:"status"},h("span",{text:GC_ERR[bad.err]||"교육부 캘린더를 읽지 못했어요. 인터넷 연결을 확인해 주세요."}),h("button",{type:"button",class:"btn sm gc-sync",text:"동기화",onclick:()=>{gcalReload(mos);render();}}));
   if(loading)return h("p",{class:"gc-note",role:"status",text:"교육부 캘린더를 읽는 중이에요."});
   /* 다 읽었을 때도 「새로 읽기」를 작게 (캘린더를 방금 고쳤을 때) */
-  return h("p",{class:"gc-note ok"},h("span",{text:"교육부 캘린더를 함께 보여요."}),h("button",{type:"button",class:"btn sm txt",text:"새로 읽기",onclick:()=>{gcalReload(mos);render();}}));}
+  return null;}
+/* 「동기화」 단추: 일정 화면 맨 위 줄(이번 달 · 계획 넣기 옆)에 (2026-12-20 목사님: 눈에 띄게, 설명 글 없이) */
+function gcalSyncBtn(mos){if(!gcalOn())return null;const busy=mos.some(mo=>GC.wait[mo]);
+  return h("button",{type:"button",class:"btn sm gc-sync","aria-label":"교육부 캘린더 동기화",title:"교육부 캘린더를 지금 다시 읽어요",disabled:busy,onclick:()=>{gcalReload(mos);toast("교육부 캘린더를 동기화하고 있어요");render();}},busy?"동기화 중":"동기화");}
 /* 캘린더 일정 창: 보기만 */
 function gcalModal(g,ds){const when=g.e>g.d?`${fmtDate(g.d)} ~ ${fmtDate(g.e)}`:fmtDate(g.d);const d=ds||g.d;
   const x=modal(g.title,h("div",{class:"panel-body"},h("p",{class:"gc-when"},h("b",{text:when}),g.t?h("span",{class:"num",text:" "+g.t}):null),
