@@ -3516,8 +3516,8 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
     return h("button",{type:"button",class:`mk ${ATTC[st]}`+(on?" on":"")+(pop===key?" pop":""),"aria-pressed":String(on),"aria-label":`${n} ${i?"주일":"연습"} ${attWord(st)}`,"data-k":key,disabled:!can,
       onclick:e=>{S.attUndo=null;if(e.detail===0)S.attFocus=key;edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);const was=rv===st;row[i]=was?"":st;dm[n]=row;if(!was)S.pop=key;});}},st==="공결"?"공":icon(ATTC[st]));}));
   const offAsk=()=>{const lb=h("input",{type:"text",id:"att-off","aria-label":"쉬는 까닭",placeholder:"예: 수련회, 다른 팀 담당"});
-    const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크한 것도 지워져요.`})),
-      [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);delete d.marks[day];});}})]);};
+    const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크해 둔 것은 지우지 않고 가려 두기만 해요. 보통 주로 되돌리면 다시 보여요.`})),
+      [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{x.close();edit(d=>{d.dates=d.dates.map(y=>y.d===day?{...y,off:true,label:lb.value.trim()}:y);});}})]);};
   /* 팀원은 내 줄만, 체크하는 사람(리더 · 관리자)은 모두 */
   const rows=can?people:people.filter(n=>me&&normName(n)===normName(meFull));
   /* 빈칸 채우기는 연습과 주일을 따로 (한 번에 둘 다 채워 아직 확인 안 한 쪽까지 출석이 되는 일을 막음). 휴면은 건너뜀 */
@@ -4653,7 +4653,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
     try{const r=isNew?await DB.add("members",{...body,team:TEAM,by:P.uid||null,createdAt:Date.now()}):await DB.update(`members/${mb.id}`,patchB);
       /* 앱 권한은 역할을 「리더」로 바꾸거나 리더에서 내릴 때만 같이 바뀌어요. 이름 · 자리 · 생일 · 메모만 고치면 권한은 그대로 */
       let lvMsg="";const roleWas=(mb&&mb.role)||"";
-      if(jn&&isAdmin()&&roleWas!==body.role){let lv=null;if(body.role==="리더")lv="lead";else if(roleWas==="리더"&&jn.level==="lead")lv="team";
+      if(jn&&isAdmin()&&roleWas!==body.role){let lv=null;if(body.role==="리더")lv="lead";else if(roleWas==="리더"&&jn.level==="lead")lv=needsTeamLv(body)?"team":"member";
         if(lv&&jn.level!==lv){await DB.update("joins/"+jn.id,{level:lv,by:approver(),doneAt:Date.now()});lvMsg=` 앱 권한도 ${levelTo(lv)} 바꿨어요.`;}}
       /* 인도자 · 부인도자 · 총무가 됐는데 앱 권한이 「팀원」이면 「임원」으로 함께 올려요 — 안 올리면 편성 · 콘티 단추는 보이는데 저장이 막혀요 (2026-12-21) */
       if(jn&&!lvMsg&&canApprove()&&(jn.level||"member")==="member"&&needsTeamLv(body)){try{await DB.update("joins/"+jn.id,{level:"team",by:approver(),doneAt:Date.now()});if(DEMO)jn.level="team";lvMsg=" 편성 · 콘티를 저장할 수 있게 앱 권한도 임원으로 올렸어요.";}catch(e){console.warn(e);}}
@@ -4811,7 +4811,7 @@ function draftModal(Y,idx){const d=draftOf(Y);const list=(d?d.list:[]).slice();c
     [del,saveBtn,isNew?null:delOk].filter(Boolean),{guard:true});if(isNew)setTimeout(()=>nameIn.focus(),60);}
 /* 새해가 되면: 멤버 명단을 미리 꾸린 명단으로 바꿔요 (같은 사람은 고치고, 새 사람은 넣고, 빠진 사람은 명단에서 빼요. 생일 · 사진은 그대로) */
 async function applyDraft(Y){const d=draftOf(Y);if(!d)return;const list=d.list||[];const prevY=String(+Y-1);
-  const orig=S.members.slice();const byId=new Map(orig.map(x=>[x.id,x]));const used=new Set();const ent=new Map();let add=0,upd=0,del=0,out=0,lvNote="";const lvFail=[];
+  const orig=S.members.slice();const byId=new Map(orig.map(x=>[x.id,x]));const used=new Set();const ent=new Map();let add=0,upd=0,del=0,out=0,lvNote="";const lvFail=[],lvDone=[];
   {const bad=list.map(e=>[e,draftClash(e,e)]).find(([,hit])=>hit);
     if(bad){toast(`「${bad[0].name}」은 지금 명단 ${bad[1].name} 님의 예전 이름이에요. ${Y}년 준비 명단에서 이름을 구별해 적은 뒤 다시 적용해 주세요.`,7000);return;}}
   try{if(!((S.cfg.rosters||{})[prevY]||{}).list){await rosterPut(prevY,{at:Date.now(),list:S.members.map(snapOf)});}
@@ -4823,9 +4823,13 @@ async function applyDraft(Y){const d=draftOf(Y);if(!d)return;const list=d.list||
     /* 앱 권한 맞추기: 인도자 · 부인도자 · 총무는 임원으로. 리더는 목사님이 적용할 때만 함께 바꾸고(규칙), 리더가 적용했으면 목사님께 부탁하라고 알려요 */
     for(const j of (S.joins||[]).filter(z=>z.status==="ok")){const e=ent.get(j.memberId);if(!e)continue;const lvl=j.level||"member";let want=null;
       if(e.role==="리더"){if(lvl!=="lead"){if(isAdmin())want="lead";else lvNote+=` 새 리더(${e.name})의 앱 권한은 목사님이 「리더」로 올려 주셔야 해요.`;}}
-      else if(lvl==="lead"){if(isAdmin())want="team";else lvNote+=` 전 리더(${e.name})의 앱 권한은 아직 「리더」예요. 목사님이 바꿔 주셔야 해요.`;}
+      /* 지난해와 새해는 따로예요(목사님 2026-12-21): 지난해 리더 · 임원이 새해에 무엇이 될지는 새해 명단이 정해요.
+         새해 명단에서 인도자 · 부인도자 · 총무면 임원, 아니면 팀원. 전에는 전 리더가 늘 임원으로 남았어요 */
+      else if(lvl==="lead"){if(isAdmin())want=needsTeamLv(e)?"team":"member";else lvNote+=` 전 리더(${e.name})의 앱 권한은 아직 「리더」예요. 목사님이 바꿔 주셔야 해요.`;}
       else if(lvl==="member"&&needsTeamLv(e))want="team";
-      if(want){try{await DB.update("joins/"+j.id,{level:want,by:approver(),doneAt:Date.now()});if(DEMO)j.level=want;}catch(e2){console.warn("lv",e2);lvFail.push(e.name);}}}
+      else if(lvl==="team"&&!needsTeamLv(e))want="member";
+      if(want){try{await DB.update("joins/"+j.id,{level:want,by:approver(),doneAt:Date.now()});if(DEMO)j.level=want;lvDone.push(`${e.name} → ${({lead:"리더",team:"임원",member:"팀원"})[want]}`);}catch(e2){console.warn("lv",e2);lvFail.push(e.name);}}}
+    if(lvDone.length)lvNote+=` 앱 권한도 새 명단에 맞췄어요(${lvDone.join(", ")}).`;
     /* 앱 권한을 못 바꾼 사람이 있으면 「다 됐다」고 하지 않고 알려요 (G13) */
     if(lvFail.length)lvNote+=` 앱 권한을 바꾸지 못한 사람: ${lvFail.join(", ")} — 팀 탭 맨 위 알림에서 다시 올려 주세요.`;
     const after=list.map(e=>snapOf(e)).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
