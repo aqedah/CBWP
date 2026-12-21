@@ -3222,7 +3222,7 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
   /* 일정 탭과 겹치니 평소엔 접어 둬요 (펼친 상태는 기억) */
   {const f=h("details",{class:"sec homecal card fold",open:!!S.homeCalOpen},h("summary",{},h("h2",{text:`${calSpanText(today)} 달력`}),icon("next","ic s chev")),
     h("div",{class:"hstack",style:"justify-content:flex-end;margin-top:6px"},h("button",{class:"btn sm",text:"달력 크게 보기",onclick:()=>{S.sdate=today;setTab("month");}})),homeCal(today));
-   f.addEventListener("toggle",()=>{S.homeCalOpen=f.open;});m.append(f);}
+   f.addEventListener("toggle",()=>{S.homeCalOpen=f.open;if(f.open&&typeof calFit==="function")calFit(f);});m.append(f);}
   /* 바로가기는 맨 아래 제작자 줄 밑으로 옮겼어요 (모든 화면) */
 }
 
@@ -3814,8 +3814,16 @@ function renderWeek(m){const today=todayStr();const cur=weekStartOf(today);const
         can?h("button",{type:"button",class:"addday","aria-label":`${fmtDate(d)}에 일정 넣기`,onclick:()=>yItemModal(+d.slice(0,4),null,+d.slice(5,7),+d.slice(8,10))},icon("plus","ic s")):null);})),
     typeof gcalNote==="function"?gcalNote([...new Set([days[0].slice(0,7),days[6].slice(0,7)])]):null));
   m.append(h("section",{class:"sec"},schedLegend()));}
-/* 달력 칸에는 끝 낱말만 (예: 청년부 연합 기도회 → 기도회). 온전한 이름은 아래 목록과 그날 창에 */
+/* 달력 칸의 이름: 칸에 들어가는 만큼 다 보여 줘요 (2026-12-21 목사님: 「밀알선교팀 발족」이 「발족」으로만, 「중고등부 임원단 워크숍」이 「워크숍」으로만 보여
+   뒤에서 잘린 것처럼 보였음). 전에는 칸 너비와 상관없이 늘 끝 낱말만 썼어요.
+   이제 온전한 이름 → 앞 낱말을 하나씩 뺀 이름 → 끝 낱말 차례로 넣어 보고, 칸에 다 들어가는 가장 긴 것을 골라요(calFit).
+   넓은 화면에서는 이름이 다 나오고, 휴대폰처럼 칸이 좁으면 전처럼 끝 낱말이 남아요. 온전한 이름은 늘 아래 목록과 그날 창에 */
 const calShort=s=>{s=String(s||"");const w=s.trim().split(/\s+/);return w.length>1&&s.length>5?w[w.length-1]:s;};
+const calNames=x=>{const full=String(x.title||"").trim();if(x.short)return [...new Set([full,x.short])];const w=full.split(/\s+/);return [...new Set([...w.map((_,i)=>w.slice(i).join(" ")),calShort(full)])];};
+function calFit(root){for(const el of (root||document).querySelectorAll(".cd .ttl .bar[data-names]")){if(!el.offsetParent)continue;let names;try{names=JSON.parse(el.dataset.names);}catch(e){continue;}
+    let pick=names[names.length-1];for(const n of names){el.textContent=n;if(el.scrollWidth<=el.clientWidth+1){pick=n;break;}}if(el.textContent!==pick)el.textContent=pick;}}
+/* 창 크기가 바뀌거나 글꼴이 늦게 오면 다시 맞춰요 */
+{let t=0;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>calFit(),120);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>calFit()).catch(()=>{});}
 /* 범례: 분류마다 색과 이름을 함께 */
 const catLegend=()=>CATS.map(c=>h("span",{},h("span",{class:"sq",style:`background:${c[2]}`}),c[1].split(",")[0]));
 const gcLegend=()=>typeof gcalOn==="function"&&gcalOn()?[h("span",{},h("i",{class:"ev-tag",text:"기드온"}),"앱에서 넣은 팀 일정"),h("span",{text:"표 없는 일정은 교육부 캘린더"})]:[];
@@ -3837,7 +3845,7 @@ function calBars(cells,MAX=2){const out=[];
         const x=c.items.find(y=>spanKey(y)===s.k)||s.x;shown++;const st=ci===s.first,en=ci===s.last;
         els.push(h("span",{class:"bar span "+barKind(x)+(st?" s":"")+(en?" e":""),style:`--c:${x.color};--n:${s.last-ci+1}`},h("i",st?{text:x.title}:{"aria-hidden":"true",text:"\u00a0"})));}
       const singles=c.items.filter(y=>{const k=spanKey(y);return !k||!spans.some(s=>s.k===k&&s.lane!=null);});
-      for(const x of singles.slice(0,Math.max(0,MAX-(top+1)))){els.push(h("span",{class:"bar "+barKind(x),style:x.type==="plan"||x.type==="gcal"?`--c:${x.color}`:null,text:x.short||calShort(x.title)}));shown++;}
+      for(const x of singles.slice(0,Math.max(0,MAX-(top+1)))){els.push(h("span",{class:"bar "+barKind(x),style:x.type==="plan"||x.type==="gcal"?`--c:${x.color}`:null,"data-names":JSON.stringify(calNames(x)),text:x.short||calShort(x.title)}));shown++;}
       const rest=c.items.length-shown;if(rest>0)els.push(h("span",{class:"more",text:`+${rest}`}));
       out.push(h("span",{class:"ttl"},els));});}
   return out;}
@@ -6271,6 +6279,8 @@ function render(){const m=$("#main");if(!m)return;
   if(!S.ready){m.append(h("section",{class:"sec"},h("p",{class:"hint",text:"자료를 불러오는 중이에요."})));return;}
   if(S.failed)m.append(h("p",{class:"alert",text:"자료를 다 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요."}));
   (VIEWS[S.tab]||renderHome)(m);
+  /* 달력 칸의 이름을 칸 너비에 맞춰 고름 (04-year.js calFit) */
+  if(typeof calFit==="function")calFit(m);
   if(keepY&&Math.abs(scrollY-keepY)>2)scrollTo(0,keepY);
   /* 제작자 줄은 ☰ 메뉴 맨 아래로 옮겼어요 */}
 /* 들어온 뒤: 자료 받기 시작 · 이름이 없으면 먼저 고르기 */
