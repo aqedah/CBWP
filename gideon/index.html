@@ -2905,7 +2905,7 @@ function subscribe(){if(DEMO||subscribe.on)return;subscribe.on=true;const db=P.f
   const onErr=e=>{console.error(e);S.failed=true;S.ready=true;render();};
   let f1=0,f2=0,f3=0;
   S.offs.push(db.collection("members").where("team","==",TEAM).onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));S.memAt=Date.now();f1++?renderSoft():first();},onErr));
-  S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.all=s.docs.map(d=>({id:d.id,...d.data()}));if(typeof attReapply==="function")attReapply();split();f2++?renderSoft():first();},onErr));
+  S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.evN=(S.evN||0)+1;S.all=s.docs.map(d=>({id:d.id,...d.data()}));if(typeof attReapply==="function")attReapply();split();f2++?renderSoft():first();},onErr));
   /* 워십플래너(CBWP)의 이 팀 콘티: 홈 그림의 곡 순서에 써요. 못 읽어도 앱은 그대로 열려요 */
   S.offs.push(db.collection("contis").where("team","==",TEAM).onSnapshot(s=>{S.contis=s.docs.map(d=>({id:d.id,...d.data()}));if(TEAM===BUL.team)bulWatchContis(db,s,canTeam());if(S.ready)renderSoft();},e=>console.warn("contis",e)));
   S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=cfgFix(d.exists?d.data():{});if(TEAM===BUL.team)bulWatchSermons(db,d,canTeam());syncSermons();f3++?renderSoft():first();},onErr));subJoins();}
@@ -3619,13 +3619,13 @@ function attWrite(pid,body){const none={sent:[],conf:[],known:[]};if(DEMO||!wind
   const sent=[...ops.entries()].map(([k,e])=>[k,e,e[2]?{...e[2]}:null,e[4]?{...e[4]}:null,e[3]?(Array.isArray(e[3])?e[3]:{...e[3]}):null]);if(!sent.length)return Promise.resolve(none);
   const FP=firebase.firestore.FieldPath,FV=firebase.firestore.FieldValue;
   /* conf: 다른 기기가 먼저 바꿔서 건드리지 않은 칸 [열쇠, 칸, 서버 값, 길]. known: 이 요청 뒤에 서버가 갖게 되는 값 [열쇠, 칸, 값] */
-  let conf=[],known=[];
-  const plan=data=>{conf=[];known=[];const args=[];
+  let conf=[],known=[],dup=[];   /* dup: 이미 서버에 같은 값이 있어 쓰지 않은 칸 (다른 기기가 먼저 같은 값으로 체크) */
+  const plan=data=>{conf=[];known=[];dup=[];const args=[];
     for(const[k,[path,v],idx,,bs]of sent){
       if(!idx){let val=v;if(path.length===1&&path[0]==="dates"&&Array.isArray(bs))val=attDatesMerge(data.dates,bs,v);args.push(new FP(...path),val===undefined?FV.delete():val);continue;}
       const cur=attGet(data,path);const r=Array.isArray(cur)?cur.slice():[];while(r.length<2)r.push("");let ch=false;
       for(const i of Object.keys(idx)){const sv=r[+i]||"",want=idx[i]||"",b=(bs&&bs[i])||"";
-        if(sv===want){known.push([k,i,sv]);continue;}
+        if(sv===want){known.push([k,i,sv]);if(sv!==b)dup.push([k,i]);continue;}
         if(sv===b){r[+i]=want;ch=true;known.push([k,i,want]);continue;}
         conf.push([k,i,sv,path]);known.push([k,i,sv]);}
       if(ch)args.push(new FP(...path),r);}
@@ -3646,7 +3646,14 @@ function attWrite(pid,body){const none={sent:[],conf:[],known:[]};if(DEMO||!wind
   const plain=()=>{const a=plan(S.all.find(e=>e.id===pid)||body);return (a.length?ref.update(...a):Promise.resolve()).catch(e=>{if(ep!==attEpoch)gone();if(e&&e.code==="not-found")return ref.set(body,{merge:true});throw e;});};
   /* 끊겨서 실패하면 기기에 맡기지 않고 실패로 돌려요 — 못 보낸 칸은 attOps 에 남아 「다시 저장」으로 가요 */
   const run=!P.fs.runTransaction?plain():tx().catch(e=>{if(ep!==attEpoch)gone();throw e;});
-  return run.then(()=>({sent,conf,known}));}
+  return run.then(()=>({sent,conf,known,dup}));}
+/* 저장이 끝난 뒤 그 달을 서버에서 한 번 더 읽어 화면을 맞춰요. 기다리게 하지 않고(다음 저장이 막히지 않게), 「서버」에서 온 것만 믿고,
+   읽는 사이 새 소식이 왔으면 옛 답으로 덮지 않아요. 359a0b9 에서는 실시간 받기만 끊겼을 때 기기에 남은 옛 달로 갈아 끼워서
+   방금 찍은 칸이 비고, 혼자 고쳐도 「다른 기기에서 먼저 바꾼 칸」이라며 거절했어요 (GPT 7차 G192) */
+function attReread(pid,ep,n){if(DEMO||!P.fs)return;const n0=S.evN||0;P.fs.doc(attPath(pid)).get({source:"server"}).then(sn=>{if(ep!==attEpoch||attBusy.get(pid))return;
+    if((S.evN||0)!==n0){if((n||0)<2)attReread(pid,ep,(n||0)+1);return;}
+    if(!sn.exists)return;const d={id:pid,...sn.data()};const j=S.all.findIndex(z=>z.id===pid);if(j>=0)S.all[j]=d;else S.all.push(d);attReapply();split();if(typeof renderSoft==="function")renderSoft();}).catch(e=>console.warn("att-read",e));}
+const attPath=pid=>`events/${pid}`;
 /* 같은 달의 저장은 한 번에 하나만 보내요. 보내는 사이 더 누른 것은 모아 두었다가 앞의 것이 끝난 뒤에 보내요.
    전에는 0.5초 넘게 띄워 누르면 두 건이 함께 날아가, 거꾸로 끝나면 옛 값이 마지막에 적히거나 실패했는데 「저장했어요」가 떴어요 (GPT 2차 G68).
    못 보낸 변경(attOps)이 남아 있는 달은 「저장했어요」로 치지 않아요 */
@@ -3667,7 +3674,9 @@ async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const ep
           for(const i of Object.keys(idx)){const kn=res.known.find(x=>x[0]===k&&x[1]===i);const isConf=res.conf.some(x=>x[0]===k&&x[1]===i);const sv=kn?kn[2]:(idx[i]||"");
             /* 다른 기기가 먼저 바꿔서 안 쓴 칸은, 그 사이 내가 다시 눌렀더라도 못 보낸 변경에서 빼요 — 뒤따라가서 그 값을 덮지 않게.
                f51a76e 에서는 「그대로 뒀어요」라고 알린 직후 다시 누른 값이 따라가 그 값을 덮었어요 (GPT 6차 G159) */
-            if(isConf||(c[4]||{})[i]===(seq||{})[i]){delete c[2][i];if(c[3])delete c[3][i];if(c[4])delete c[4][i];setCell(c[0],i,sv);}
+            /* 다른 기기가 먼저 같은 값을 넣어 둔 칸을 「되돌리기」로 비우려던 것이면 비우지 않아요 — 내가 채운 칸이 아니니까 (GPT 7차 3절) */
+            const isDup=(res.dup||[]).some(x=>x[0]===k&&x[1]===i);if(isDup&&S.attUndo&&S.attUndo.names){const nm=c[0][2];if(S.attUndo.k===`${pid.slice(-7)}|${c[0][1]}|${i}`)S.attUndo={...S.attUndo,names:S.attUndo.names.filter(x=>x!==nm)};if(S.attUndo&&!S.attUndo.names.length)S.attUndo=null;}
+            if(isConf||(isDup&&c[2][i]==="")||(c[4]||{})[i]===(seq||{})[i]){delete c[2][i];if(c[3])delete c[3][i];if(c[4])delete c[4][i];setCell(c[0],i,sv);}
             /* 그 사이 다시 누른 칸: 다음 요청의 기준은 「내 앞 요청이 서버에 남긴 값」이에요. 보내는 사이 도착한 다른 기기의 값을 기준으로 삼으면
                내가 보지도 못한 정정을 「보고 고친 것」으로 쳐서 덮어요 (G159) */
             else{c[3]=c[3]||{};c[3][i]=sv;}}
@@ -3675,9 +3684,7 @@ async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const ep
         if(!ops||!ops.size){attLocal.delete(pid);attRaw.delete(pid);}
         if(res.conf.length){const who=[...new Set(res.conf.map(x=>`${dnum(x[3][1])} ${x[3][2]} ${+x[1]?"주일":"연습"}`))];
           toast(`다른 기기에서 먼저 바꾼 칸은 그대로 뒀어요: ${who.slice(0,3).join(", ")}${who.length>3?` 외 ${who.length-3}칸`:""}. 지금 값을 확인하고, 바꾸려면 다시 눌러 주세요.`,6400);}
-        /* 화면은 서버의 지금 모습으로: 그 달을 한 번 다시 읽어 얹어요(못 보낸 내 칸은 그 위에 다시). 받은 소식의 앞뒤를 짐작하지 않아요 (GPT 6차 G160) */
-        if(!DEMO&&P.fs&&res.sent.length){try{const sn=await P.fs.doc(`events/${pid}`).get();if(ep!==attEpoch)return;
-            if(sn.exists){const d={id:pid,...sn.data()};const j=S.all.findIndex(z=>z.id===pid);if(j>=0)S.all[j]=d;else S.all.push(d);attReapply();if(typeof split==="function")split();}}catch(e){console.warn("att-read",e);}}
+        if(res.sent.length)setTimeout(()=>attReread(pid,ep),0);
         if(typeof renderSoft==="function")renderSoft();});let slow=false;attFly++;
     const t=setTimeout(()=>{if(ep!==attEpoch)return;slow=true;attWaiting++;attCalc();attPaint();},3500);
     return w.then(()=>{clearTimeout(t);if(ep!==attEpoch)return;if(slow)attWaiting--;attFailed.delete(pid);},e=>{clearTimeout(t);if(ep!==attEpoch)return;if(slow)attWaiting--;console.error(e);
@@ -3779,7 +3786,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   if(S.attFocus){const k=S.attFocus;S.attFocus=null;setTimeout(()=>{const b=document.querySelector(`.mk[data-k="${CSS.escape(k)}"]`);if(b)b.focus({preventScroll:true});},0);}
   const line=(n,i)=>!can?roLine(n,i):h("div",{class:"markline"},h("span",{text:i?"주일":"연습"}),ATT.map(st=>{const rv=raw(day,n,i),on=rv===st;const key=`${day}|${n}|${i}|${st}`;
     return h("button",{type:"button",class:`mk ${ATTC[st]}`+(on?" on":"")+(pop===key?" pop":""),"aria-pressed":String(on),"aria-label":`${n} ${i?"주일":"연습"} ${attWord(st)}`,"data-k":key,disabled:!can,
-      onclick:e=>{if(e.detail===0)S.attFocus=key;if(edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);const was=rv===st;row[i]=was?"":st;dm[n]=row;if(!was)S.pop=key;}))S.attUndo=null;}},st==="공결"?"공":icon(ATTC[st]));}));
+      onclick:e=>{if(e.detail===0)S.attFocus=key;const u0=S.attUndo;S.attUndo=null;/* 그리기 전에 비워야 못 쓰는 「되돌리기」가 남지 않아요 (GPT 6차 G176) */if(!edit(d=>{const dm=d.marks[day]=d.marks[day]||{};const row=rowFor(dm,n);const was=rv===st;row[i]=was?"":st;dm[n]=row;if(!was)S.pop=key;}))S.attUndo=u0;}},st==="공결"?"공":icon(ATTC[st]));}));
   const offAsk=()=>{const lb=h("input",{type:"text",id:"att-off","aria-label":"쉬는 까닭",placeholder:"예: 수련회, 다른 팀 담당"});
     const x=modal("쉬는 주로 표시",h("div",{class:"panel-body"},lb,h("p",{class:"hint",style:"margin-top:8px",text:`${fmtDate(day)}을 출석 셈에서 빼요. 이 날 체크해 둔 것은 지우지 않고 가려 두기만 해요. 보통 주로 되돌리면 다시 보여요.`})),
       [h("button",{class:"btn",text:"취소",onclick:()=>x.dismiss()}),h("button",{class:"btn pri",text:"쉬는 주로 표시",onclick:()=>{/* 못 받았으면(끊김) 창과 적은 까닭을 그대로 둬요 (GPT 5차 G150) */
@@ -4270,7 +4277,8 @@ function dayModal(ds){const can=canTeam();const items=dayItems(ds);const hol=HOL
 /* 주간 · 월간 · 연간은 보던 날짜 하나(S.sdate)를 함께 써요: 2027년 7월을 보다가 주간으로 바꾸면 그 달의 주가 열려요 */
 const sdate=()=>S.sdate||(S.sdate=todayStr());
 const shiftMonth=(ds,n)=>{const d=parseD(ds);const t=new Date(d.getFullYear(),d.getMonth()+n,1);const mo=`${t.getFullYear()}-${pad(t.getMonth()+1)}`;const today=todayStr();return mo===today.slice(0,7)?today:`${mo}-01`;};
-const shiftYear=(ds,n)=>{const y=+ds.slice(0,4)+n,m=+ds.slice(5,7);const today=todayStr();const r=`${y}-${pad(m)}-${pad(Math.min(+ds.slice(8,10),dimOf(y,m)))}`;return r.slice(0,7)===today.slice(0,7)?today:r;};
+/* 연간에서 해를 옮기면 그 해 1월로(올해로 돌아오면 오늘로). 전에는 보던 달을 그대로 지녀서, 12월에 2027년으로 넘기고 월간을 누르면 2027년 12월이 나왔어요 (2026-12-22 목사님) */
+const shiftYear=(ds,n)=>{const y=+ds.slice(0,4)+n;const today=todayStr();return y===+today.slice(0,4)?today:`${y}-01-01`;};
 /* 일정: 좌우로 밀면 주간 ↔ 월간 ↔ 연간 (가로로 넘기는 칸 위에서는 그 칸만 넘어가요) */
 const SCHED_ORDER=["week","month","year"];
 function schedSwipe(m){if(m.dataset.swipe)return;m.dataset.swipe="1";let x0=0,y0=0,t0=0,on=false;
@@ -4373,7 +4381,7 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
 function monthStuff(y,mi){const mo=`${y}-${pad(mi)}`;const last=`${mo}-31`;const first=`${mo}-01`;
   /* 교육부 캘린더 일정(14-gcal)도 계획처럼 그 달 칸에. 같은 날 같은 이름의 앱 계획은 캘린더 것 하나만 */
   const gp=typeof gcalPlans==="function"?gcalPlans(mo):[];const gg=gp.filter(p=>!p.many).map(p=>p.g);
-  const plans0=[...yItems(y).filter(it=>(it.date.slice(0,7)===mo)||(it.date.length>=10&&it.date<=last&&itEnd(it)>=first)).filter(it=>!(gg.length&&gcSame(it,gg))),...gp];
+  const plans0=[...(mi===1?yItems(y-1).filter(it=>it.date.length>=10&&itEnd(it)>=first):[]),...yItems(y).filter(it=>(it.date.slice(0,7)===mo)||(it.date.length>=10&&it.date<=last&&itEnd(it)>=first)).filter(it=>!(gg.length&&gcSame(it,gg))),...gp];
   /* 설교 계획의 예배 이름(세대통합예배 등)도 그 달 칸에 — 같은 날 같은 이름의 계획이 있으면 빼고 */
   const sv=Object.keys(S.words||{}).filter(d=>d.slice(0,7)===mo).map(d=>({date:d,endDate:"",title:svcName(d),cat:"worship",word:true})).filter(o=>o.title&&!plans0.some(it=>it.date===o.date&&(it.gc&&!it.many?gcHas(it.title,o.title):gcKey(it.title)===gcKey(o.title))));
   const plans=[...plans0,...sv].sort(itSort);
@@ -4385,7 +4393,7 @@ function monthStuff(y,mi){const mo=`${y}-${pad(mi)}`;const last=`${mo}-31`;const
 function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const can=canTeam();const own=yItems(y);const filt=S.yCat||"";
   /* 한 해의 계획 = 앱에 넣은 기드온 계획 + 교육부 캘린더 일정 (같은 날 같은 이름은 캘린더 것 하나만) */
   const gy=typeof gcalYear==="function"?gcalYear(y):[];const gyg=gy.filter(p=>!p.many).map(p=>p.g);const items=[...own.filter(it=>!(gyg.length&&gcSame(it,gyg))),...gy].sort(itSort);
-  const openIt=it=>it.gc?(it.many?(S.sdate=`${it.date}-01`,setTab("month")):gcalModal(it.g)):yItemModal(y,it);
+  const openIt=it=>it.gc?(it.many?(S.sdate=`${it.date}-01`,setTab("month")):gcalModal(it.g)):yItemModal(+it.date.slice(0,4)||y,it);
   const months=Array.from({length:12},(_,i)=>monthStuff(y,i+1));
   const evN=S.events.filter(e=>(e.date||"").startsWith(String(y))&&e.kind!=="practice").length;const prN=S.events.filter(e=>(e.date||"").startsWith(String(y))&&e.kind==="practice").length;
   const rates=months.filter(s=>s.rate!=null).map(s=>s.rate);
@@ -4490,7 +4498,7 @@ async function pdfTable(file){const L=await loadPdf();const doc=await L.getDocum
   if(!keyIdx.length)return rows0;
   /* 날짜가 없는 줄(한 칸 안의 여러 줄)은 세로로 가장 가까운 날짜 줄에 붙여요 (칸 가운데 맞춤이라 날짜보다 위에 있는 줄도 있어요) */
   /* 날짜 줄: 날짜 · 주차 칸에 숫자가 있는 줄 (뒤에 붙은 다른 표 — 예산표 등 — 는 숫자가 없어서 빠져요) */
-  const DKEY=/^\s*\d{1,2}(?:\s*[\/.월]\s*\d{1,2})?\s*일?\s*$/;
+  const DKEY=/^\s*(?:\d{4}\s*[-.\/년]\s*)?\d{1,2}(?:\s*[-\/.월]\s*\d{1,2})?\s*일?\s*(?:[~–∼\-]\s*(?:\d{4}\s*[-.\/년]\s*)?(?:\d{1,2}\s*[-\/.월]\s*)?\d{1,2}\s*일?\s*)?$/;
   const keyed=raw.filter(x=>(cols.day>=0&&DKEY.test(String(x.r[cols.day]||"")))||(cols.week>=0&&/^\s*\d{1,2}\s*(주|주차)?\s*$/.test(String(x.r[cols.week]||""))));const extra=new Map(keyed.map(k=>[k,[]]));
   const afterLast=keyed.length?keyed[keyed.length-1].y:0;
   const lh=(()=>{const g=keyed.slice(1).map((k,i)=>k.y-keyed[i].y).filter(d=>d>0).sort((a,b)=>a-b);return g.length?g[Math.floor(g.length/2)]:20;})();
@@ -4641,14 +4649,18 @@ function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{co
   if(cols.mon>=0){for(const row of table.slice(cols.head+1)){const m=String(row[cols.mon]==null?"":row[cols.mon]).match(/^\s*(\d{1,2})/);if(m&&+m[1]>=1&&+m[1]<=12){curM=+m[1];break;}}}const exc=v=>v instanceof Date?v:(typeof v==="number"&&v>20000?new Date(Math.round((v-25569)*864e5)):null);
   for(const row of table.slice(cols.head+1)){const get=j=>j>=0?row[j]:"";
     let mset=false;const mv=get(cols.mon);if(mv!==""&&mv!=null){const m=String(mv).match(/(\d{1,2})/);if(m&&+m[1]>=1&&+m[1]<=12&&+m[1]>=curM){if(+m[1]!==curM)lastD=0;curM=+m[1];mset=true;}}
-    let date="";const dv=get(cols.day);const dx=exc(dv);
-    if(dx&&!isNaN(dx)){date=ymd(dx);curM=dx.getMonth()+1;}
+    let date="",dEnd="",dBad=false;const dv=get(cols.day);const dx=exc(dv);
+    /* 「12/30~1/2」 · 「2026-12-24」처럼 달까지 적힌 날짜는 직접 넣기와 같은 읽기로: 끝나는 날도 읽고, 없는 날짜(13/10 · 2/0)는 못 읽은 줄로 알려요 (GPT 1차 G42) */
+    const pw=!dx&&/^\s*\d{1,4}\s*[-.\/년월]\s*\d/.test(String(dv==null?"":dv))?parseWhen(dv,y):null;
+    if(pw&&pw.err)dBad=true;else if(pw&&pw.date.length===10){date=pw.date;dEnd=pw.endDate;curM=+pw.date.slice(5,7);}
+    else if(dx&&!isNaN(dx)){date=ymd(dx);curM=dx.getMonth()+1;}
     else if(dv!==""&&dv!=null){const s=String(dv).trim();let m;
       if((m=s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))date=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`,curM=+m[2];
       else if((m=s.match(/^(\d{1,2})\s*[\/.월\-]\s*(\d{1,2})/)))date=`${y}-${pad(+m[1])}-${pad(+m[2])}`,curM=+m[1];
       else if((m=s.match(/^(\d{1,2})\s*일?$/))){if(!curM)curM=1;if(!mset&&lastD&&+m[1]<lastD&&curM<12)curM++;lastD=+m[1];date=`${y}-${pad(curM)}-${pad(+m[1])}`;}}
     else if(curM)date=`${y}-${pad(curM)}`;
     if(date.length===10){const [Y,M,D]=date.split("-").map(Number);if(D>dimOf(Y,M)){bad++;continue;}}
+    if(dBad){if(titles.some(j=>String(get(j)==null?"":get(j)).trim()))bad++;continue;}
     for(const j of titles){const cell=String(get(j)==null?"":get(j));if(!cell.trim())continue;
       /* 한 줄에 「2/1 장기 결석자 관리 · 2/1 명절활동」처럼 날짜가 붙은 여러 일이면 나눠요 */
       const segs=cell.split(/\n|\r/).flatMap(l=>/\d{1,2}\s*\/\s*\d{1,2}/.test(l)&&/·/.test(l)?l.split(/\s*·\s*(?=\d{1,2}\s*\/\s*\d{1,2})/):[l]).flatMap(splitSlash);
@@ -4656,7 +4668,7 @@ function tableToPlans(table,y,use){const cols=planCols(table);if(!cols)return{co
         let own="";const om=line.match(/^(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)\s*/);
         if(om&&+om[1]>=1&&+om[1]<=12&&+om[2]>=1&&+om[2]<=dimOf(y,+om[1])){own=`${y}-${pad(+om[1])}-${pad(+om[2])}`;line=line.slice(om[0].length).trim();if(!line)continue;}
         if(!date&&!own){bad++;continue;}
-        const pd=parenDate(line.replace(/\s+/g," "),own||date);const d0=pd.date,end=pd.end;line=pd.title;
+        const pd=parenDate(line.replace(/\s+/g," "),own||date);const d0=pd.date,end=pd.end||(!own&&pd.date===date?dEnd:"");line=pd.title;
         /* 칸 이름(「교육부 행사」「부서 행사」)은 메모에 넣지 않아요 — 연간계획에서 쓸모없는 글이라서 (2026-12-16). 비고 칸 · 괄호 속 글(밤9시)만 */
         const memo=[cols.memo>=0?String(get(cols.memo)||"").trim():"",...pd.notes].filter(Boolean).join(" · ");
         const ck=cols.cat>=0?catKey(get(cols.cat)):"";
@@ -5022,7 +5034,7 @@ async function rosterDrop(mb){const Y=thisYear();try{await DB.edit(`teams/${TEAM
       if(S.members.some(z=>z.id!==mb.id&&sameKey(z.name)===sameKey(mb.name)))return null;
       const list=r.list.filter(x=>sameKey(x.name)!==sameKey(mb.name));if(list.length===r.list.length)return null;return{[`rosters.${Y}`]:{...r,at:Date.now(),list}};},S.cfg,{update:true});return true;}catch(e){console.warn("roster",e);return false;}}
 /* 올해 기록 고치기가 실패하면(잠깐 끊김) 몇 번 더 해 봐요. 전에는 실패해도 「올해 기록에서도 빠져요」라고만 했어요 (GPT 6차 G174) */
-async function rosterDropRetry(mb,ses,n){if(ses!==SES)return false;if(await rosterDrop(mb))return true;if((n||0)>=4)return false;await new Promise(r=>setTimeout(r,3000*((n||0)+1)));return rosterDropRetry(mb,ses,(n||0)+1);}
+async function rosterDropRetry(mb,ses,n){if(ses!==SES)return false;if(await rosterDrop(mb))return true;if((n||0)>=12)return false;await new Promise(r=>setTimeout(r,(n||0)>=4?60000:3000*((n||0)+1)));return rosterDropRetry(mb,ses,(n||0)+1);}
 function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positions)||[])]};
   const fld=(id,l,...el)=>h("div",{class:"field"},h("label",{for:id,text:l}),el);
   const nameIn=h("input",{type:"text",id:"mb-name",autocomplete:"off",placeholder:"이름",value:mb?mb.name:""});
@@ -5132,7 +5144,7 @@ const firstSunday=Y=>{let d=`${Y}-01-01`;while(parseD(d).getDay()!==0)d=addDays(
 function restModal(d){const pl=planOf(d)||{};const inp=h("input",{type:"text",id:"rs-why",value:pl.off?(pl.label||""):"",placeholder:"예: 여름 수련회, 성탄 연합예배",autocomplete:"off"});
   const save=async()=>{const why=inp.value.trim();if(!why){inp.focus();return;}btn.disabled=true;
     /* 편성 창의 「쉬는 주」와 같은 저장: 편성 문서 한 장만 바꿔요. 그 주 연습 일정은 지우지 않고 접어 둬요(쉬는 동안 안 보이고 응답도 안 물어요) */
-    try{await savePlanDoc(d,{roster:pl.roster||[],practice:"",practiceAt:null,practiceRoster:pl.practiceRoster||null,note:pl.note||"",off:true,label:why,offKeep:pl.offKeep||null});x.close();toast(`${md(d)}은 「${why}」로 적었어요`);render();}
+    try{await savePlanDoc(d,{roster:pl.roster||[],practice:pl.practice||"",practiceAt:pl.practiceAt||null,practiceRoster:pl.practiceRoster||null,note:pl.note||"",off:true,label:why,offKeep:pl.offKeep||null});x.close();toast(`${md(d)}은 「${why}」로 적었어요`);render();}
     catch(e){console.error(e);btn.disabled=false;toast("저장하지 못했어요. 다시 눌러 주세요");}};
   const btn=h("button",{class:"btn pri",text:"적기",onclick:save});
   const x=modal(`${md(d)} 주일 · 쉰 사유`,h("div",{class:"panel-body"},h("div",{class:"field"},h("label",{for:"rs-why",text:"사유"}),inp),
@@ -5704,7 +5716,9 @@ function bulRetry(fs){if(DEMO||!fs||TEAM!==BUL.team||bulRetry.busy||typeof canTe
   const ds0=bulLeft().filter(d=>!BULP.has(d));if(!ds0.length)return;bulRetry.busy=true;
   /* 먼저 서버에 정말 닿는지 봐요(기기에 보관된 것만 읽고 맞추면, 옛 제목을 다시 적거나 대기 목록을 잘못 비워요 — GPT 6차 G168). 못 닿으면 그대로 둬요 */
   fs.doc("teams/"+TEAM).get({source:"server"}).then(()=>{const ds=bulLeft().filter(d=>!BULP.has(d));if(!ds.length){bulRetry.busy=false;return;}const q=bulQueue(ds);const job=bulSync(fs,q);
-    return job.then(ok=>{bulDone(q,ok,job.bad);bulRetry.busy=false;if(WB.paint)WB.paint();});}).catch(e=>{console.warn("bul-retry",e);bulRetry.busy=false;});}
+    return job.then(ok=>{bulDone(q,ok,job.bad);bulRetry.busy=false;if(WB.paint)WB.paint();if(ok)bulRetry.n=0;else bulAgain(fs);});}).catch(e=>{console.warn("bul-retry",e);bulRetry.busy=false;bulAgain(fs);});}
+/* 서버에 못 닿았으면 잠시 뒤 다시 해 봐요(20초 · 40초 … 5분까지, 여덟 번). 전에는 브라우저가 「연결됨」인 채 서버만 끊겼다 돌아오면 다시 해 보는 일이 없었어요 (GPT 7차 G194) */
+function bulAgain(fs){const n=bulRetry.n||0;if(n>=8)return;bulRetry.n=n+1;clearTimeout(bulRetry.t);bulRetry.t=setTimeout(()=>{if(P.fs===fs&&S.ready)bulRetry(fs);},Math.min(300000,20000*2**n));}
 addEventListener("online",()=>setTimeout(()=>{try{if(typeof P!=="undefined"&&P.fs&&S.ready)bulRetry(P.fs);}catch(e){}},3000));
 /* 창을 잠그고 저장한 뒤 「반드시」 풀어요. 저장이나 그 뒤 화면 그리기가 던져도 창이 읽기 전용으로 남지 않게 (GPT 5차 3-4②) */
 async function wbSaveHeld(x){x.hold(true);try{return await wbSave();}catch(e){console.error(e);return "err";}finally{x.hold(false);}}
@@ -6345,7 +6359,7 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
   let whoPicked=false,oldTouched=false;const oldChk=h("input",{type:"checkbox",id:"ap-old",checked:false,onchange:()=>{oldTouched=true;}});const oldBox=h("label",{class:"chk",for:"ap-old",hidden:true,style:"margin-top:8px"},oldChk,h("span",{text:"예전 계정은 앱에서 내보내기"}));
   const drawLv=()=>lv.replaceChildren(...[["member","팀원"],["team","임원"],...(isAdmin()?[["lead","리더"]]:[])].map(([k,l])=>h("button",{type:"button",class:"opt","aria-pressed":String(level===k),text:l,onclick:()=>{level=k;picked=true;drawLv();}})));drawLv();
   who.addEventListener("change",()=>{whoPicked=true;sync();});sync();
-  const st=h("p",{class:"hint",role:"status"});let madeId="",made=null;
+  const st=h("p",{class:"hint",role:"status"});let madeId="",made=null,didLv="";
   const ok=h("button",{class:"btn pri",text:"승인",onclick:async()=>{if(who.value==="+"&&same){sync();who.focus();return;}ok.disabled=true;
     try{let id=who.value;const role=level==="lead"?{role:"리더",duty:""}:{};
       /* 명단에 새로 넣은 뒤 승인만 실패했으면, 다시 누를 때 또 만들지 않고 그 사람을 써요 (같은 이름이 두 줄 생기던 것, G10) */
@@ -6370,10 +6384,14 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
             /* 신청이 아직 「기다림」일 때만 승인해요(그 사이 다른 리더가 거절 · 승인했으면 덮지 않아요) */
             const jd=await t.get(jref);step=2;const js=(jd.exists&&jd.data())||null;
             /* 이미 이 사람으로 승인돼 있으면(앞에서 승인은 됐고 예전 계정 내보내기만 실패한 뒤 다시 누른 경우) 승인은 건너뛰고 뒤의 정리로 가요 (GPT 6차 G172) */
-            if(js&&js.status==="ok"&&js.memberId===id)return;
+            /* 다만 「이 창에서 이미 승인했고 권한도 그대로」일 때만이에요. 권한을 바꿔 다시 눌렀거나 다른 기기가 승인한 것이면 멈춰요 —
+               359a0b9 에서는 「팀원으로 승인했어요」라고 하고 실제로는 임원으로 남고, 예전 계정까지 풀렸어요 (GPT 7차 G193) */
+            if(js&&js.status==="ok"&&js.memberId===id&&didLv&&js.level===level)return;
+            if(js&&js.status==="ok")throw Object.assign(new Error("already"),{code:"already",lv:js.level});
             if(!js||(js.status||"wait")!=="wait")throw tk();
             if(roleFix)t.update(mref,roleFix);t.update(jref,appr);});}
         catch(e){
+          if(e&&e.code==="already"){ok.disabled=false;st.textContent=`이 신청은 이미 ${levelTo(e.lv||"member")} 승인돼 있어요. 바뀐 것은 없어요. 권한을 바꾸려면 창을 닫고 팀 탭의 멤버 고치기에서 바꿔 주세요.`;return;}
           if(e&&(e.code==="taken"||(e.code==="permission-denied"&&step===1))){ok.disabled=false;st.textContent="이 신청은 그 사이 다른 기기에서 처리됐거나(승인 · 거절) 취소됐어요. 창을 닫고 목록을 확인해 주세요.";return;}
           /* 없는 문서는 규칙이 읽기부터 막아요. 다만 읽기가 막혔다고 곧 「지워진 사람」은 아니에요 — 내 화면의 명단에 그 사람이 아직 있으면 권한 · 연결 문제로 보고,
              만들어 둔 번호를 버리지 않아요. b046992 에서는 버려서, 다시 누르면 같은 신청으로 두 사람이 생겼어요 (GPT 5차 G148) */
@@ -6381,7 +6399,8 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
           if(e&&(e.code==="memgone"||(e.code==="permission-denied"&&step===0))){const was=id===madeId;if(was){madeId="";made=null;}ok.disabled=false;
             st.textContent=was?"방금 명단에 넣은 사람이 그 사이 다른 기기에서 지워졌어요. 승인은 하지 않았어요. 「승인」을 다시 누르면 명단에 새로 넣고 승인해요.":"고른 사람이 그 사이 명단에서 지워졌어요. 승인은 하지 않았어요. 창을 닫았다가 다시 열어 누구로 승인할지 골라 주세요.";return;}
           throw e;}}
-      let outN=0;if(oldChk.checked&&linked.has(who.value)){for(const o of (S.joins||[]).filter(z=>z.status==="ok"&&z.memberId===id&&z.id!==j.id&&(isAdmin()||z.level!=="lead"))){await DB.update("joins/"+o.id,{status:"no",by:approver(),doneAt:Date.now()});outN++;}}
+      didLv=level;let outN=0;try{if(oldChk.checked&&linked.has(who.value)){for(const o of (S.joins||[]).filter(z=>z.status==="ok"&&z.memberId===id&&z.id!==j.id&&(isAdmin()||z.level!=="lead"))){await DB.update("joins/"+o.id,{status:"no",by:approver(),doneAt:Date.now()});outN++;}}}
+      catch(e){console.error(e);ok.disabled=false;st.textContent=`${j.name} 님은 ${levelTo(level)} 승인됐어요. 예전 계정만 내보내지 못했어요. 인터넷을 확인하고 「승인」을 한 번 더 누르면 예전 계정을 내보내요.`;return;}
       x.close();toast(`${j.name} 님을 ${levelTo(level)} 승인했어요`+(outN?". 예전 계정은 내보냈어요":""),outN?4200:undefined);render();}
     catch(e){console.error(e);ok.disabled=false;st.textContent="승인하지 못했어요. 인터넷 연결을 확인해 주세요.";}}});
   let armed=false;const no=h("button",{class:"btn txt danger",text:"거절",onclick:async()=>{if(!armed){armed=true;no.textContent="정말 거절할까요?";setTimeout(()=>{armed=false;no.textContent="거절";},3000);return;}
@@ -6817,7 +6836,11 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   /* keep: 예전 방식(쉬는 주로 저장할 때 연습 일정을 지우고 날짜 · 번호만 적어 둠)으로 쉬게 한 주의 기록. 그런 주를 보통 주로 돌릴 때만 써요 */
   const keep=pl.offKeep||null;
   /* 편성에 적힌 연습 칸에 날짜가 없으면(b046992 가 장소만 적어 둔 문서) 믿지 않고 실제 연습 일정을 봐요 (GPT 5차 G144) */
-  const at=(pl.practiceAt&&pl.practiceAt.date?pl.practiceAt:null)||(ex?{date:ex.date,time:ex.time||"",place:ex.place||""}:(keep&&keep.at)||null);
+  /* 연습 일정이 있는데 편성에 적힌 것과 맞는 연습이 없으면, 편성에 적힌 옛 날짜가 아니라 실제 연습을 보여 줘요 */
+  const prs=pracAll(d);const pa0=pl.practiceAt&&pl.practiceAt.date?pl.practiceAt:null;const sameT=pa0?prs.filter(e=>e.date===pa0.date&&(e.time||"")===(pa0.time||"")):[];
+  /* 같은 시각에 두 곳에서 연습하는 주는 장소까지 맞는 연습을 골라요. 전에는 첫 연습을 골라, 본당을 보고 고쳤는데 교육관 일정이 바뀌었어요 (GPT 7차 3절) */
+  const exM=sameT.find(e=>(e.place||"")===(pa0.place||""))||sameT[0]||ex;
+  const at=(pa0&&(sameT.length||!prs.length)?pa0:null)||(ex?{date:ex.date,time:ex.time||"",place:ex.place||""}:(keep&&keep.at)||null);
   /* 창을 열 때의 모습(쉬는 주 · 까닭 · 라인업 · 메모). 저장할 때 「바꾼 것」만 실어요 — 전에는 매번 다 보내서,
      창을 연 뒤 다른 사람이 쉬는 주로 바꾸거나 라인업에 넣은 사람이 내 메모 저장에 사라졌어요 (GPT 5차 3-4③) */
   const open0={off:!!pl.off,label:pl.label||"",note:pl.note||"",roster:JSON.stringify((pl.roster||[]).map(r=>[r.pos,(r.people||[]).map(p=>p.name)]))};
@@ -6836,7 +6859,7 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   /* 이 창이 보여 주는 연습(열 때 정함)과, 열 때의 날짜 · 시간 · 장소. 저장할 때 이 연습 하나만, 그리고 실제로 바꿨을 때만 고쳐요.
      전에는 저장할 때마다 「그 주의 첫 연습」을 창의 값으로 다시 써서 ① 쉬는 주만 풀어도 비어 있던 시간 · 장소가 10:30 · 본당이 되고
      ② 연습이 둘인 주에서 하나를 옮긴 뒤 다시 저장하면 다른 연습까지 같은 날로 옮겨졌어요 (GPT 3차 G17) */
-  const exId=((pracAll(d).find(e=>at&&e.date===at.date&&(e.time||"")===(at.time||""))||ex)||{}).id||"";const f0={d:pd.value,t:pt.value,p:pp.value.trim()};
+  const exId=(exM||{}).id||"";const f0={d:pd.value,t:pt.value,p:pp.value.trim()};
   /* 메모 */
   const note=h("textarea",{id:"pl-note",rows:"2",placeholder:"예: 주일 12시 30분까지 세팅을 마쳐 주세요.",value:pl.note||""});
   /* 라인업: 자리마다 그 자리를 맡는 사람이 먼저, 나머지는 「다른 사람」에서 */
@@ -6877,7 +6900,8 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
     /* 쉬는 주 · 연습 없는 주는 맨 위에 한데 모아요 (편성 메모 칸은 없앰) */
     h("div",{class:"pl-chks"},h("label",{class:"chk",for:"pl-off"},off,h("span",{text:"쉬는 주예요"}))),lab,
     h("div",{class:"field pl-on pl-prf"},h("span",{class:"flab",text:"연습"}),prBox,
-      h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요. 기본은 토요일 오전 10시 30분, 본당이에요. 쉬는 주에는 연습이 없어요."})),
+      h("p",{class:"hint",text:"바꾸면 팀원들이 참여 · 불참을 누르는 연습 일정도 같이 바뀌어요. 기본은 토요일 오전 10시 30분, 본당이에요. 쉬는 주에는 연습이 없어요."}),
+      prs.length>1?h("p",{class:"hint",text:`이 주에는 연습이 ${prs.length}번 있어요. 여기서는 ${dLabel(exM.date)}${exM.time?` ${exM.time}`:""}${exM.place?`, ${exM.place}`:""} 연습만 바뀌어요.`}):null),
     h("div",{class:"field pl-on"},h("span",{class:"flab",text:"라인업"}),h("p",{class:"hint",style:"margin:-2px 0 8px",text:"이름을 누르면 넣고 빼요. 그 자리를 맡는 사람이 먼저 나오고, 예배 · 연습 응답도 함께 보여요."}),whyBox,lineup),noteF,stt);
   off.addEventListener("change",paintOff);
   const save=async()=>{const isOff=off.checked;
@@ -6899,12 +6923,13 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
       /* 창을 연 뒤 다른 기기가 이 주를 쉬는 주로 바꿨거나 풀었으면, 아무것도 저장하지 않고 알려요. f51a76e 에서는 받은 때에 따라 내 장소 수정이 말없이 빠지거나
          접어 둔 연습에 들어갔고, 쉬는 주가 아닌데 쉬는 까닭이 남기도 했어요 (GPT 6차 G164) */
       {const lv0=planOf(d);if(lv0&&!!lv0.off!==open0.off){x.hold(false);btn.disabled=false;stt.textContent=`그 사이 다른 기기에서 이 주를 ${lv0.off?"쉬는 주로 바꿨어요":"보통 주로 돌렸어요"}. 아무것도 저장하지 않았고 적은 내용은 그대로 있어요. 창을 닫았다가 다시 열어 확인해 주세요.`;return;}}
-      const now=Date.now();const jobs=[];   /* [길, 본문, "set"|"update"] */
+      const now=Date.now();/* 쉬는 주로 해도 어느 연습을 쓰던 주인지는 지우지 않아요. 전에는 비워서, 연습이 두 번인 주를 쉬었다 풀면 다른 날 연습을 가리켰어요 (GPT 7차 3절) */
+      if(isOff){body2.practice=pl.practice||"";body2.practiceAt=pl.practiceAt||null;}const jobs=[];   /* [길, 본문, "set"|"update"] */
       /* 편성 문서는 「합쳐 쓰기」로 보내요. 연습을 손대지 않았으면 연습 칸(practice · practiceAt)은 아예 싣지 않고, 손댔으면 바꾼 칸만 실어요.
          bbcc3f2 에서는 문서를 통째로 바꾸면서 기기에 남아 있던 연습 날짜를 다시 적어, 다른 사람이 연습을 옮긴 직후 메모만 고쳐도
          홈(연습 일정)과 주일 상세(편성)의 날짜가 달라졌어요. 장소만 고쳐도 날짜가 옛것으로 돌아갔어요 (GPT 4차 G125) */
       let pM={practice:body2.practice,practiceAt:body2.practiceAt};let txE=null;   /* txE: 연습 일정을 고칠 때 — 서버의 그 일정을 읽고 고치는 길로 */
-      const lv=planOf(d)||null;const labOf=v=>`${dLabel(v.date)}${v.time?` ${v.time}`:""}${v.place?`, ${v.place}`:""}`;
+      const lv=planOf(d)||null;if(isOff&&lv)pM={};const labOf=v=>`${dLabel(v.date)}${v.time?` ${v.time}`:""}${v.place?`, ${v.place}`:""}`;
       if(pa){const e=(exId&&pracAll(d).find(z=>z.id===exId))||(exId?null:pracAll(d)[0])||null;const cd=pd.value!==f0.d,ct=pt.value!==f0.t,cp=pp.value.trim()!==f0.p;const touched=cd||ct||cp;
         /* 이 창이 보여 주던 연습이 그 사이 지워지거나 다른 주로 옮겨졌으면 새로 만들지 않아요. bbcc3f2 에서는 메모만 저장해도 새 번호의 연습이 생기고 편성 날짜가 옛것으로 돌아갔어요 (GPT 4차 G126) */
         if(exId&&!e){x.hold(false);btn.disabled=false;stt.textContent="이 창을 연 뒤에 이 주의 연습 일정이 다른 기기에서 지워지거나 다른 주로 옮겨졌어요. 적은 내용은 그대로 두었으니, 창을 닫았다가 다시 열어 확인해 주세요.";return;}
@@ -6936,11 +6961,13 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
            안 바꾼 칸은 서버의 값 그대로 두고, 편성의 연습 칸과 안내 글도 그 결과로 만들어요.
            b046992 에서는 날짜가 옮겨진 걸 아직 못 받은 기기가 장소만 고치면 안내 글이 옛 날짜로 적혔고, 다른 주로 옮겨진 연습의 장소를 바꿨어요 (GPT 5차 G145) */
         const eref=P.fs.doc(`events/${txE.id}`),pref=P.fs.doc(`events/${planId(d)}`);let st2=0;const mv=()=>Object.assign(new Error("moved"),{code:"moved"});
-        try{await P.fs.runTransaction(async t=>{st2=0;const es=await t.get(eref);st2=1;if(!es.exists)throw mv();const ed=es.data()||{};if(ed.kind!=="practice"||!ed.date||weekOf(ed.date)!==d)throw mv();
+        try{await P.fs.runTransaction(async t=>{st2=0;const es=await t.get(eref);st2=1;
+            /* 편성의 「쉬는 주」도 같은 순간의 서버 값으로 확인해요 (GPT 7차 G164) */
+            if(lv){const ps=await t.get(pref);if(ps.exists&&!!(ps.data()||{}).off!==open0.off)throw Object.assign(new Error("offch"),{code:"offch",off:!!(ps.data()||{}).off});}if(!es.exists)throw mv();const ed=es.data()||{};if(ed.kind!=="practice"||!ed.date||weekOf(ed.date)!==d)throw mv();
             const v={date:txE.cd?pa.date:ed.date,time:txE.ct?pa.time:(ed.time||""),place:txE.cp?pa.place:(ed.place||"")};
             t.update(eref,{...(txE.cd?{date:pa.date}:{}),...(txE.ct?{time:pa.time}:{}),...(txE.cp?{place:pa.place}:{}),updatedAt:now,...(txE.cd&&ed.date!==pa.date?{movedAt:now}:{})});
             t.set(pref,{...docM,practice:labOf(v),practiceAt:v},{merge:true});});r="ok";}
-        catch(e2){/* 없는 문서는 규칙이 읽기부터 막아요 → 읽기 단계의 거절도 「없어진 연습」으로 봐요 */
+        catch(e2){if(e2&&e2.code==="offch"){x.hold(false);btn.disabled=false;stt.textContent=`그 사이 다른 기기에서 이 주를 ${e2.off?"쉬는 주로 바꿨어요":"보통 주로 돌렸어요"}. 아무것도 저장하지 않았고 적은 내용은 그대로 있어요. 창을 닫았다가 다시 열어 확인해 주세요.`;return;}/* 없는 문서는 규칙이 읽기부터 막아요 → 읽기 단계의 거절도 「없어진 연습」으로 봐요 */
           if(e2&&(e2.code==="moved"||(e2.code==="permission-denied"&&st2===0))){x.hold(false);btn.disabled=false;stt.textContent="이 주의 연습 일정이 그 사이 다른 기기에서 지워지거나 다른 주로 옮겨졌어요. 아무것도 바꾸지 않았고 적은 내용은 그대로 있어요. 창을 닫았다가 다시 열어 확인해 주세요.";return;}
           throw e2;}}
       else if(!DEMO&&P.fs&&P.fs.batch){const bt=P.fs.batch();
