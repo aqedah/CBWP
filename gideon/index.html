@@ -2701,7 +2701,7 @@ function sessionReset(){SES++;try{if(typeof attReset==="function")attReset();}ca
 function unsubAll(){for(const off of S.offs.splice(0))try{off();}catch(e){}subscribe.on=false;try{if(subJoins.stop)subJoins.stop();}catch(e){}subJoins.on=false;}
 async function logout(){if(DEMO)return;sessionReset();if(P.joinOff){P.joinOff();P.joinOff=null;}P.join=null;S.joins=[];S.invites=[];try{await P.auth.signOut();}catch(e){}P.uid=null;P.user=null;P.keys.clear();store.set(LS_KEYS,[]);store.del(LS_NAME);
   unsubAll();
-  S.all=[];S.members=[];S.cfg={};split();try{await signIn();}catch(e){}}
+  S.all=[];S.ev=null;S.members=[];S.cfg={};OWN.phase="";OWN.known=false;ownStop();ownQ.clear();ownSeen.sig="";split();try{await signIn();}catch(e){}}
 /* 내 이름: 구글로 승인받은 사람은 리더가 이어 준 명단의 이름, 아니면 이 기기에서 고른 이름 */
 const myName=()=>{if(!DEMO&&P.join&&P.join.status==="ok"){const mb=P.join.memberId&&(S.members||[]).find(x=>x.id===P.join.memberId);if(mb)return mb.name;if(P.join.name)return P.join.name;}
   return String((DEMO?S.demoName:store.get(LS_NAME,""))||"").trim();};
@@ -2905,11 +2905,11 @@ function subscribe(){if(DEMO||subscribe.on)return;subscribe.on=true;const db=P.f
   const first=()=>{if(++n>=3){S.ready=true;}render();};
   const onErr=e=>{console.error(e);S.failed=true;S.ready=true;render();};
   let f1=0,f2=0,f3=0;
-  S.offs.push(db.collection("members").where("team","==",TEAM).onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));S.memAt=Date.now();f1++?renderSoft():first();},onErr));
-  S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.evN=(S.evN||0)+1;S.all=s.docs.map(d=>({id:d.id,...d.data()}));if(typeof attReapply==="function")attReapply();split();f2++?renderSoft():first();},onErr));
+  S.offs.push(db.collection("members").where("team","==",TEAM).onSnapshot(s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));S.memAt=Date.now();ownSubs();if(ownOn()){ownRefresh();ownCheckSoon();}f1++?renderSoft():first();},onErr));
+  S.offs.push(db.collection("events").where("team","==",TEAM).onSnapshot(s=>{S.evN=(S.evN||0)+1;S.ev=s.docs.map(d=>({id:d.id,...d.data()}));S.all=ownCompose(S.ev);if(typeof attReapply==="function")attReapply();split();f2++?renderSoft():first();},onErr));
   /* 워십플래너(CBWP)의 이 팀 콘티: 홈 그림의 곡 순서에 써요. 못 읽어도 앱은 그대로 열려요 */
   S.offs.push(db.collection("contis").where("team","==",TEAM).onSnapshot(s=>{S.contis=s.docs.map(d=>({id:d.id,...d.data()}));if(TEAM===BUL.team)bulWatchContis(db,s,canTeam());if(S.ready)renderSoft();},e=>console.warn("contis",e)));
-  S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=cfgFix(d.exists?d.data():{});if(TEAM===BUL.team)bulWatchSermons(db,d,canTeam());syncSermons();f3++?renderSoft():first();},onErr));subJoins();}
+  S.offs.push(db.doc(`teams/${TEAM}`).onSnapshot(d=>{S.cfg=ownCfg(cfgFix(d.exists?d.data():{}));ownSubs();if(TEAM===BUL.team)bulWatchSermons(db,d,canTeam());syncSermons();f3++?renderSoft():first();},onErr));ownWatch(db);subJoins();}
 /* 들어오기 신청 목록: 승인할 수 있는 사람(목사님 · 리더)만 받아요 */
 /* 신청 · 초대 목록 받기(리더 · 목사님만). 앱을 연 채로 리더가 되면 그때 시작하고, 리더에서 내려오면 끊어요.
    전에는 앱을 처음 열 때만 시작해서, 방금 리더가 된 사람에게는 승인된 사람도 「미가입」으로 보였고 그대로 명단에서 빼면 승인이 남았어요.
@@ -2922,7 +2922,7 @@ function subJoins(){if(DEMO||subJoins.on||!P.fs||!leadCap())return;subJoins.on=t
   const both=()=>{subJoins.ready=gotJ&&gotI;};
   offs.push(P.fs.collection("joins").where("team","==",TEAM).onSnapshot(s=>{S.joins=s.docs.map(d=>({id:d.id,...d.data()}));gotJ=true;both();renderSoft();},e=>{console.warn("joins",e);stop();renderSoft();}));
   offs.push(P.fs.collection("invites").where("team","==",TEAM).onSnapshot(s=>{S.invites=s.docs.map(d=>({id:d.id,...d.data()}));gotI=true;both();renderSoft();},e=>{console.warn("invites",e);stop();renderSoft();}));}
-function leadSubs(){if(DEMO)return;if(leadCap())subJoins();else if(subJoins.on&&subJoins.stop)subJoins.stop();}
+function leadSubs(){if(DEMO)return;ownSubs();if(leadCap())subJoins();else if(subJoins.on&&subJoins.stop)subJoins.stop();}
 
 /* ---------- 멤버 ---------- */
 const TIERS=["정회원","준회원","임시","게스트","휴면","직접입력"];
@@ -2969,7 +2969,7 @@ const nameTaken=(name,exceptId)=>{const k=normName(name);return S.members.find(m
 /* 출결 체크: 관리자(목사님) · 리더만. 인도자 · 교역자는 못 함 (2026-12-07 목사님. 서기 역할은 2026-12-16에 없앰).
    리더 권한(승인 · 리더 비밀번호)이 있어도 맡은 자리가 교역자면 막아요 (관리자는 예외) */
 const isClergy=mb=>!!mb&&([].concat(mb.positions||[]).includes("교역자")||/목사|전도사|강도사/.test(String(mb.title||mb.duty||"")));
-const canCheck=()=>{if(!canTeam())return false;if(isAdmin())return true;const mb=meMember();
+const canCheck=()=>{if(!canTeam())return false;/* 출석부를 떼어 낸 뒤에는 개인 계정으로 승인받은 리더와 목사님만 */if(ownOn()&&!ownCap())return false;if(isAdmin())return true;const mb=meMember();
   if(mb&&mb.role==="리더")return true;return (has(TEAM+"_lead")||joinLevel()==="lead")&&!isClergy(mb);};
 /* 수습 기록은 출결을 체크하는 사람 가운데 리더 권한이 있는 사람만 (교역자 · 다음 해 리더는 점검이 반쪽만 열리던 것, 2026-12-20) */
 const canProb=()=>canCheck()&&canLead();
@@ -3068,7 +3068,8 @@ async function setAvail(k,ok,note,what,sub,pd0){const name=myName();if(!name)ret
   const v={ok,note:note||"",at:Date.now(),proxy:delField(),sub:delField()};const id=`avail_${TEAM}_${k}`;{const pd=prDate(k);if(pd)v.pd=pd;}
   /* 같은 사람의 예전 이름으로 남은 응답은 지우고, 지금 이름으로 하나만 남겨요 */
   const resp={[name]:v};Object.keys(availOf(k)).forEach(x=>{if(x!==name&&samePerson(x,name))resp[x]=delField();});
-  try{const r=await DB.set(`events/${id}`,{team:TEAM,post:"avail",date:k,resp,updatedAt:Date.now()},true);
+  if(ownOn())v.note="";
+  try{const r=await ownPut(k,name,{team:TEAM,post:"avail",date:k,resp,updatedAt:Date.now()},ownWhyN(k,ok?"":note||""));
     toast(r==="wait"?"인터넷이 연결되면 저장돼요":`${what?what+" ":""}${ok?"참여로 응답했어요. 다시 누르면 취소돼요":"불참으로 응답했어요. 다시 누르면 사유를 고치거나 취소할 수 있어요"}`,3600);}
   catch(e){console.error(e);toast("응답을 보내지 못했어요. 다시 보내 주세요.");return false;}
   S.cheer=ok?k:null;render();S.cheer=null;
@@ -3088,7 +3089,8 @@ async function putResp(k,name,v,label){const keys=Object.keys(availOf(k)).filter
      「새 날짜에 다시 답한 것」처럼 적혀, 날짜가 바뀌기 전의 응답이라는 표시가 사라졌어요 (GPT 3차 G18) */
   const was=keys.map(x=>availOf(k)[x]).find(Boolean);const same=!!(v&&was&&!!was.ok===!!v.ok);
   resp[name]=v===null?delField():{...v,at:same&&was.at?was.at:Date.now(),proxy:myName()||"리더",sub:delField(),...(same?(was.pd?{pd:was.pd}:{}):(prDate(k)?{pd:prDate(k)}:{}))};
-  return DB.set(`events/avail_${TEAM}_${k}`,{team:TEAM,post:"avail",date:k,resp,updatedAt:Date.now()},true);}
+  const nt=v&&!v.ok?v.note||"":"";if(ownOn()&&v)resp[name].note="";
+  return ownPut(k,name,{team:TEAM,post:"avail",date:k,resp,updatedAt:Date.now()},ownWhyN(k,nt));}
 function respSheet(k,label){const edit=canProxy(),view=edit||canSeeResp();let openNote="",busy="";const typed={};const pd0=prDate(k);
   const body=h("div",{class:"panel-body rsheet"});
   const paint=()=>{const act=respCrew(k).sort((a,b)=>memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));
@@ -3119,7 +3121,7 @@ async function clearAvail(k,what,pd0){const name=myName();if(!name)return;const 
   if(pd0!==undefined&&prDate(k)!==pd0){toast("그 사이 연습 날짜가 바뀌었어요. 바뀐 날짜를 확인하고 다시 눌러 주세요",4600);render();return;}
   const keys=Object.keys(availOf(k)).filter(x=>normName(x)===n||normName(resolveName(x))===n);if(!keys.length)return;
   const resp={};keys.forEach(x=>{resp[x]=delField();});
-  try{const r=await DB.set(`events/avail_${TEAM}_${k}`,{resp,updatedAt:Date.now()},true);
+  try{const r=await ownPut(k,name,{...(ownOn()?{team:TEAM}:{}),resp,updatedAt:Date.now()},ownWhyN(k,""));
     toast(r==="wait"?"인터넷이 연결되면 저장돼요":`${what?what+" ":""}응답을 취소했어요`);}
   catch(e){console.error(e);return toast("응답을 취소하지 못했어요. 인터넷 연결을 확인해 주세요.");}
   render();}
@@ -3351,6 +3353,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         /* 사용 가이드: 체험판에서 직접 눌러 보며 익혀요(실제 자료는 건드리지 않음). 체험판 안에서는 고르는 창을 바로 열어요 */
         item("play","사용 가이드","체험판에서 눌러 보며 익히기",()=>{if(DEMO)guidePick();else location.href=guideHref();}),
         canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null,
+        isAdmin()&&!DEMO&&OWN.phase!=="new"?item("attend","출결 자료 옮기기",OWN.phase==="moving"?"옮기다 멈췄어요. 이어서 해 주세요":"팀원 기기에 자기 기록만 내려가게",ownModal):null,
         isAdmin()?item("attend","교육부 캘린더",gcalOn()?"연결됨 · 일정에 함께 보여요":"구글 캘린더 일정 읽어 오기",gcalModalSet):null),
       h("p",{class:"dr-g",text:"바로가기"}),h("div",{class:"dr-card"},LINKS.map(link))),
     h("div",{class:"dr-f"},h("p",{class:"dr-g",text:"이 기기"}),h("div",{class:"dr-card"},
@@ -3614,7 +3617,7 @@ function attReapply(){for(const[pid,ops]of attOps){if(!ops.size)continue;let d=S
     if(!d){const b=attLocal.get(pid);if(!b)continue;d={...clone(b),id:pid};S.all.push(d);}
     else attRaw.set(pid,{doc:clone(d),at:Date.now()});
     for(const[path,v,idx]of ops.values())attPut(d,path,attMerge(attGet(d,path),v,idx));}}
-function attWrite(pid,body){const none={sent:[],conf:[],known:[]};if(DEMO||!window.firebase||!firebase.firestore||!firebase.firestore.FieldPath)return DB.setFull(`events/${pid}`,body).then(()=>none);
+function attWrite(pid,body){const none={sent:[],conf:[],known:[]};if(DEMO||!window.firebase||!firebase.firestore||!firebase.firestore.FieldPath)return DB.setFull(attPath(pid),body).then(()=>none);
   const ops=attOps.get(pid)||new Map();
   /* 보낼 때의 모습을 따로 떠 둬요: [열쇠, 변경 줄, 바꾼 칸, 누른 순번, 누르기 전 값] */
   const sent=[...ops.entries()].map(([k,e])=>[k,e,e[2]?{...e[2]}:null,e[4]?{...e[4]}:null,e[3]?(Array.isArray(e[3])?e[3]:{...e[3]}):null]);if(!sent.length)return Promise.resolve(none);
@@ -3631,7 +3634,7 @@ function attWrite(pid,body){const none={sent:[],conf:[],known:[]};if(DEMO||!wind
         conf.push([k,i,sv,path]);known.push([k,i,sv]);}
       if(ch)args.push(new FP(...path),r);}
     if(args.length)args.push("updatedAt",Date.now());return args;};
-  const ref=P.fs.doc(`events/${pid}`);
+  const ref=P.fs.doc(attPath(pid));
   const ep=attEpoch;const gone=()=>{throw Object.assign(new Error("session"),{code:"session"});};
   /* 서버의 최신 문서를 읽고 그 위에 얹어요(트랜잭션). 문서가 없을 때만 새로 만들어요 —
      전에는 「없으면 합쳐 만들기」라서, 그 사이 다른 기기가 만든 달의 쉬는 주 · 비고를 내 기본값이 덮을 수 있었어요 (G15).
@@ -3654,7 +3657,7 @@ function attWrite(pid,body){const none={sent:[],conf:[],known:[]};if(DEMO||!wind
 function attReread(pid,ep,n){if(DEMO||!P.fs)return;const n0=S.evN||0;P.fs.doc(attPath(pid)).get({source:"server"}).then(sn=>{if(ep!==attEpoch||attBusy.get(pid))return;
     if((S.evN||0)!==n0){if((n||0)<2)attReread(pid,ep,(n||0)+1);return;}
     if(!sn.exists)return;const d={id:pid,...sn.data()};const j=S.all.findIndex(z=>z.id===pid);if(j>=0)S.all[j]=d;else S.all.push(d);attReapply();split();if(typeof renderSoft==="function")renderSoft();}).catch(e=>console.warn("att-read",e));}
-const attPath=pid=>`events/${pid}`;
+const attPath=pid=>ownAtt(pid);
 /* 같은 달의 저장은 한 번에 하나만 보내요. 보내는 사이 더 누른 것은 모아 두었다가 앞의 것이 끝난 뒤에 보내요.
    전에는 0.5초 넘게 띄워 누르면 두 건이 함께 날아가, 거꾸로 끝나면 옛 값이 마지막에 적히거나 실패했는데 「저장했어요」가 떴어요 (GPT 2차 G68).
    못 보낸 변경(attOps)이 남아 있는 달은 「저장했어요」로 치지 않아요 */
@@ -3685,7 +3688,7 @@ async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const ep
         if(!ops||!ops.size){attLocal.delete(pid);attRaw.delete(pid);}
         if(res.conf.length){const who=[...new Set(res.conf.map(x=>`${dnum(x[3][1])} ${x[3][2]} ${+x[1]?"주일":"연습"}`))];
           toast(`다른 기기에서 먼저 바꾼 칸은 그대로 뒀어요: ${who.slice(0,3).join(", ")}${who.length>3?` 외 ${who.length-3}칸`:""}. 지금 값을 확인하고, 바꾸려면 다시 눌러 주세요.`,6400);}
-        if(res.sent.length)setTimeout(()=>attReread(pid,ep),0);
+        if(res.sent.length){setTimeout(()=>attReread(pid,ep),0);ownMirror(pid.slice(-7),res.sent.map(x=>x[1][0]).filter(q=>q[0]==="marks"&&q[2]).map(q=>q[2]));}
         if(typeof renderSoft==="function")renderSoft();});let slow=false;attFly++;
     const t=setTimeout(()=>{if(ep!==attEpoch)return;slow=true;attWaiting++;attCalc();attPaint();},3500);
     return w.then(()=>{clearTimeout(t);if(ep!==attEpoch)return;if(slow)attWaiting--;attFailed.delete(pid);},e=>{clearTimeout(t);if(ep!==attEpoch)return;if(slow)attWaiting--;console.error(e);
@@ -3752,6 +3755,7 @@ function renderMyAtt(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
   m.append(phead("출결",null,true),attMonthBar("book"));
   if(!me){m.append(h("section",{class:"sec card"},h("p",{class:"empty",text:"이름을 고르면 내 출결 기록이 보여요."})));renderCheck(m,{noTop:true});return;}
   const full=resolveName(me);
+  if(ownOn()&&!ownCap()&&!ownMid()){m.append(h("section",{class:"sec card"},h("p",{class:"empty",text:"내 출결 기록은 본인만 볼 수 있어요. 구글로 로그인해 승인받으면 여기에 보여요."})));return;}
   m.append(myMonthCard(full,mo));
   /* 그 아래는 점검에 있던 내 것들: (이번 달 지각 · 무단결석이 있으면 그 날짜) → 올해 → 내 수습 기록 → 올해 지각과 무단결석 → 출결 규칙 */
   renderCheck(m,{noTop:true,mid:myYearCard(full,+mo.slice(0,4))});}
@@ -3767,7 +3771,7 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   /* 누르는 그 순간의 최신 자료에서 시작해요. 화면을 그릴 때(또는 「쉬는 주」 창을 열 때) 읽어 둔 것을 쓰면,
      그 사이 다른 리더가 체크한 다른 날짜가 「없던 것」으로 보여 함께 지워졌어요 (GPT 1차 G2, 2026-12-21) */
   /* 돌려주는 값: 받았으면 true. 못 받았으면(끊김 · 권한 없음) false — 부른 쪽이 「채웠어요」 알림이나 되돌리기 기록을 만들지 않게 (GPT 5차 G139) */
-  const edit=fn=>{if(!can)return false;if(attOff()){toast("인터넷이 끊겼어요. 연결된 뒤에 체크해 주세요. (끊긴 채로는 저장되지 않아요)",4200);return false;}const live=attDoc(mo);const cur=live||doc;const d=clone(cur);d.id=cur.id;if(!d.dates||!d.dates.length)d.dates=attDates(cur,mo).map(x=>x.poff?{d:x.d,label:""}:{...x});d.marks=d.marks||{};d.notes=d.notes||{};
+  const edit=fn=>{if(!can)return false;if(ownBusy()){toast(OWN.phase==="moving"?"출결 자료를 옮기는 중이에요. 끝난 뒤에 체크해 주세요.":"출석부를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.",4200);return false;}if(attOff()){toast("인터넷이 끊겼어요. 연결된 뒤에 체크해 주세요. (끊긴 채로는 저장되지 않아요)",4200);return false;}const live=attDoc(mo);const cur=live||doc;const d=clone(cur);d.id=cur.id;if(!d.dates||!d.dates.length)d.dates=attDates(cur,mo).map(x=>x.poff?{d:x.d,label:""}:{...x});d.marks=d.marks||{};d.notes=d.notes||{};
     const base=clone(d);fn(d);attSave(d,base);render();return true;};
   const raw=(d,n,i)=>attVal((dayRow((doc.marks||{})[d],n)||[])[i]||"");const val=raw;
   /* 쓸 때는 지금 이름으로, 같은 날 예전 이름 줄은 합쳐서 지워요 */
@@ -3872,17 +3876,17 @@ async function saveProb(next,okMsg){const base=S.cfg.probation||[];const ses=SES
   if(!pbBusy||pbSes!==ses){pbGood=base;pbBusy=0;pbBad=false;pbSes=ses;pbQ=Promise.resolve();}
   pbBusy++;S.cfg={...S.cfg,probation:next};render();let fin=next;let goneIds=[];
   const run=()=>{if(ses!==SES)throw Object.assign(new Error("session"),{code:"session"});
-    return DB.edit(`teams/${TEAM}`,cur=>{const theirs=withIds((cur&&cur.probation)||[]);const m=merge3(base,next,theirs,x=>x.id);if(m.gone.length){goneIds=m.gone.map(x=>x.id);throw goneErr();}
+    return DB.edit(ownOn()?"gprob/all":`teams/${TEAM}`,cur=>{const theirs=withIds((cur&&cur.probation)||[]);const m=merge3(base,next,theirs,x=>x.id);if(m.gone.length){goneIds=m.gone.map(x=>x.id);throw goneErr();}
       /* 주별 확인 네 칸은 「칸마다」 합쳐요: 내가 바꾼 주만 내 값, 나머지는 서버의 지금 값. 끝난 날짜는 네 칸이 모두 찼을 때만 둬요.
          전에는 네 칸을 한 묶음으로 바꿔서 다른 기기가 방금 체크한 주가 사라졌고, 08ece08 에서는 거기에 「확인은 2/4 인데 끝난 날짜가 남는」 일까지 생겼어요 (GPT 3차 G106) */
       const B=new Map(base.map(x=>[x.id,x])),N=new Map(next.map(x=>[x.id,x])),T=new Map(theirs.map(x=>[x.id,x]));
       fin=m.list.map(x=>{const b=B.get(x.id),n=N.get(x.id),t=T.get(x.id);if(!b||!n||!t||!Array.isArray(x.checks))return x;
         const ck=[0,1,2,3].map(i=>!!(b.checks||[])[i]!==!!(n.checks||[])[i]?!!(n.checks||[])[i]:!!(t.checks||[])[i]);
         return{...x,checks:ck,to:ck.every(Boolean)?(x.to||t.to||n.to||todayStr()):""};});
-      return{probation:fin,updatedAt:Date.now()};},{probation:base});};
+      return{...(ownOn()?{team:TEAM}:{}),probation:fin,updatedAt:Date.now()};},{probation:base});};
   const job=pbQ.then(run,run);pbQ=job.catch(()=>{});
   const settle=()=>{pbBusy--;if(!pbBusy){if(pbBad)S.cfg={...S.cfg,probation:pbGood||[]};pbGood=null;pbBad=false;}};
-  try{const r=await job;if(ses!==SES)return false;pbGood=fin;settle();
+  try{const r=await job;if(ses!==SES)return false;pbGood=fin;settle();ownMirrorProb(base,fin);
     /* 알림 글은 「합쳐진 결과」를 보고 정해요(okMsg 가 함수면 결과를 넘겨줘요). 전에는 합치기 전에 정한 글을 써서, 3주로 합쳐졌는데 「4주 확인을 마쳤어요」라고 했어요 (GPT 4차 G135) */
     toast(r==="wait"?"인터넷이 연결되면 저장돼요":(typeof okMsg==="function"?okMsg(fin):okMsg)||"저장했어요");render();return true;}
   catch(e){console.error(e);if(ses!==SES)return false;pbBad=true;
@@ -4395,7 +4399,7 @@ function monthStuff(y,mi){const mo=`${y}-${pad(mi)}`;const last=`${mo}-31`;const
   const evs=S.events.filter(e=>e.date&&e.date<=last&&evEnd(e)>=first);
   const pt=new Set(plans.map(it=>normName(it.title)));
   const practice=evs.filter(e=>e.kind==="practice").length;const sched=evs.filter(e=>e.kind!=="practice"&&!pt.has(normName(e.title))).sort((a,b)=>a.date.localeCompare(b.date));
-  const doc=attDoc(mo);let ok=0,tot=0;if(doc){/* 쉬는 주는 출결 화면과 같은 기준으로(출석부에서 쉰 주 + 편성에서 쉰 주, GPT 2차 A2) */const off=attOffSet(doc);const td=todayStr();for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d)||d>td)continue;for(const[n,v]of Object.entries(day)){if(attOutTier(n))continue;for(const s of v||[])if(ATT.includes(s)){tot++;if(s==="출석")ok++;}}}}
+  const doc=attDoc(mo);let ok=0,tot=0;if(doc&&doc.sum){ok=doc.sum.ok;tot=doc.sum.tot;}else if(doc){/* 쉬는 주는 출결 화면과 같은 기준으로(출석부에서 쉰 주 + 편성에서 쉰 주, GPT 2차 A2) */const off=attOffSet(doc);const td=todayStr();for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d)||d>td)continue;for(const[n,v]of Object.entries(day)){if(attOutTier(n))continue;for(const s of v||[])if(ATT.includes(s)){tot++;if(s==="출석")ok++;}}}}
   return{mo,plans,sched,practice,rate:tot?Math.round(ok/tot*100):null};}
 function renderYear(m){const now=new Date();const y=+sdate().slice(0,4);const can=canTeam();const own=yItems(y);const filt=S.yCat||"";
   /* 한 해의 계획 = 앱에 넣은 기드온 계획 + 교육부 캘린더 일정 (같은 날 같은 이름은 캘린더 것 하나만) */
@@ -5113,7 +5117,7 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
          그 사이 다른 기기가 넣은 사람까지 올해 기록에서 사라졌고, 지우기가 거절돼도 빈 명단이 적혔어요 (GPT 4차 G133) */
       /* 지우기가 서버에서 확정된 뒤에, 올해 기록에서 그 사람 줄만 빼요(바로 확정되면 바로, 늦게 확정되면 그때) */
       const ses=SES;const pr=DEMO?null:P.fs.doc(`members/${mb.id}`).delete();const dr=DEMO?await DB.del(`members/${mb.id}`):await DB._race(pr);
-      let rosOk=true;if(dr!=="wait"){rosOk=await rosterDrop(mb);if(!rosOk)rosterDropRetry(mb,ses,1);}else if(pr)pr.then(()=>rosterDropRetry(mb,ses,0),()=>{});
+      if(dr!=="wait")ownForget(mb.id);let rosOk=true;if(dr!=="wait"){rosOk=await rosterDrop(mb);if(!rosOk)rosterDropRetry(mb,ses,1);}else if(pr)pr.then(()=>rosterDropRetry(mb,ses,0),()=>{});
       x.close();toast(dr==="wait"?`${mb.name} 님을 빼는 중이에요. 인터넷이 연결되면 명단과 ${thisYear()}년 기록에서 빠져요`:`${mb.name} 님을 명단에서 뺐어요.`+(rosOk?` ${thisYear()}년 기록에서도 빠져요`:` ${thisYear()}년 기록은 아직 못 고쳤어요. 연결되면 다시 맞춰요`)+(outN?". 앱에서도 내보냈어요":""),3600);render();keepRoster();}catch(e){console.error(e);delOk.disabled=false;st.textContent="빼지 못했어요. 인터넷 연결을 확인해 주세요.";}}});
   let armed=false;const arm=on=>{armed=on;del.textContent=on?"취소":"명단에서 빼기";del.classList.toggle("danger",!on);saveBtn.hidden=on;delOk.hidden=!on;st.textContent=on?`${mb.name} 님을 명단에서 뺄까요? 빼면 되돌릴 수 없어요.${jn?" 앱에서도 내보내요.":""}`:"";if(on)delOk.focus();};
   const del=!isNew?h("button",{class:"btn txt danger",text:"명단에서 빼기",onclick:()=>arm(!armed)}):null;
@@ -5507,7 +5511,8 @@ const blockDays=name=>{const r=availOf("blockout");for(const[x,v]of Object.entri
 /* 그날 못 오는 날로 적어 둔 것(없으면 null) */
 const blockOn=(name,d)=>blockDays(name).find(b=>b.from<=d&&(b.to||b.from)>=d)||null;
 async function saveBlock(name,days){const resp={[name]:{days,at:Date.now()}};Object.keys(availOf("blockout")).forEach(x=>{if(x!==name&&samePerson(x,name))resp[x]=delField();});
-  try{const r=await DB.set(`events/avail_${TEAM}_blockout`,{team:TEAM,post:"avail",date:"blockout",resp,updatedAt:Date.now()},true);toast(r==="wait"?"인터넷이 연결되면 저장돼요":"저장했어요");render();return true;}
+  const b={};for(const x of blockDays(name))b[bkey(x)]=delField();for(const x of days)if(x.note)b[bkey(x)]=x.note;if(ownOn())resp[name].days=days.map(x=>({...x,note:""}));
+  try{const r=await ownPut("blockout",name,{team:TEAM,post:"avail",date:"blockout",resp,updatedAt:Date.now()},{has:days.some(x=>x.note),body:{b}});toast(r==="wait"?"인터넷이 연결되면 저장돼요":"저장했어요");render();return true;}
   catch(e){console.error(e);toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");return false;}}
 const spanTxt=b=>b.to&&b.to!==b.from?`${md(b.from)}(${wday(b.from)}) ~ ${md(b.to)}(${wday(b.to)})`:`${md(b.from)}(${wday(b.from)})`;
 const blockUp=me=>{const td=todayStr();return blockDays(me).filter(b=>(b.to||b.from)>=td).sort((a,b)=>a.from.localeCompare(b.from));};
@@ -7166,6 +7171,151 @@ function gcDemo(mo){const y=+mo.slice(0,4),m=+mo.slice(5,7);const D=(d,e,t,title
   /* 매주 토요일 아침 교사 기도 모임 (한 달에 여러 번 → 연간에서는 한 줄로) */
   for(let d=1;d<=dimOf(y,m);d++)if(new Date(y,m-1,d).getDay()===6)ev.push(D(d,0,"07:00","교사 기도 모임"));
   return Promise.resolve(gcClean(ev));}
+
+/* =========================================================
+   볼 사람만 보는 자리 (2026-12-22): 출석부 · 수습 기록 · 불참 사유를 모두가 받는 문서에서 떼어 냈어요.
+   전에는 화면에서만 가려져 있고 자료는 승인된 팀원 기기에도 모두 내려갔어요 (GPT 1차 G4 · G5 · G6)
+     gatt/att_팀_YYYY-MM   한 달 출석부 원본 — 리더 · 목사님만
+     gprob/all             수습 기록 원본 — 리더 · 목사님만
+     gmy/회원번호          그 사람의 출결 · 수습 사본 — 본인과 리더 · 목사님
+     gsum/att_팀_YYYY-MM   날짜 · 쉬는 주 · 팀 출석률(이름 없음) — 팀 모두
+     gwhy/회원번호         불참 사유 · 못 오는 날 사유 — 본인, 편성을 짜는 인도자 · 부인도자, 리더 · 목사님
+     gmig/state            옮긴 상태 {phase:"moving"|"new", step, run}. 없으면 예전 방식 그대로
+     gbak/…                옮기기 전 원본 보관 — 목사님만
+   화면 코드는 예전 모양(S.all 의 출석부 문서 · S.cfg.probation · 응답의 note)을 그대로 읽어요. 여기서 그 모양으로 끼워 넣어요(ownCompose).
+   원본이 늘 기준이고 사본은 원본을 다시 읽어 만들어요. 사본이 어긋나면 리더가 앱을 열 때 저절로 맞춰요(ownCheck) */
+const OWN={phase:"",known:false,ready:false,att:[],prob:null,my:null,sum:[],why:{},offs:[],key:"",err:false};
+const ownOn=()=>!DEMO&&OWN.phase==="new";
+const ownBusy=()=>!DEMO&&(!OWN.known||OWN.phase==="moving");
+const ownCap=()=>isAdmin()||joinLevel()==="lead";
+const ownMid=()=>(!DEMO&&P.join&&P.join.status==="ok"&&P.join.memberId)||"";
+const ownIdOf=name=>{const mb=S.members.find(x=>x.name===name)||S.members.find(x=>samePerson(x.name,name));return mb?mb.id:`x_${normName(name)}`;};
+const ownAtt=pid=>`${ownOn()?"gatt":"events"}/${pid}`;
+const bkey=b=>`${b.from}|${b.to||""}`;
+/* 받은 것(ev = 모두가 받는 일정 문서)에 내가 볼 수 있는 것만 얹어 예전 모양으로 */
+function ownCompose(ev){if(!ownOn())return ev;const out=ev.filter(e=>e.post!=="attend");
+  if(ownCap())out.push(...OWN.att.map(clone));
+  else{const nm=myName();const my=(OWN.my&&OWN.my.m)||{};const S1=new Map(OWN.sum.map(x=>[x.month,x]));
+    for(const mo of new Set([...S1.keys(),...Object.keys(my)])){const s=S1.get(mo)||{};out.push({id:attId(mo),team:TEAM,post:"attend",month:mo,dates:clone(s.dates||[]),marks:nm?Object.fromEntries(Object.entries(my[mo]||{}).map(([d,v])=>[d,{[nm]:v}])):{},notes:{},sum:{ok:s.ok||0,tot:s.tot||0}});}}
+  return out.map(e=>{if(e.post!=="avail"||!e.resp)return e;const k=e.date;let ch=false;const resp={};
+    for(const[n,v]of Object.entries(e.resp)){resp[n]=v;if(!v)continue;const w=OWN.why[ownIdOf(n)];if(!w)continue;
+      if(k==="blockout"&&Array.isArray(v.days)){resp[n]={...v,days:v.days.map(b=>b.note||!(w.b||{})[bkey(b)]?b:{...b,note:w.b[bkey(b)]})};ch=true;}
+      else if(v.ok===false&&!v.note&&(w.n||{})[k]){resp[n]={...v,note:w.n[k].t||""};ch=true;}}
+    return ch?{...e,resp}:e;});}
+const ownCfg=c=>ownOn()?{...c,probation:pbBusy&&S.cfg.probation?S.cfg.probation:withIds((ownCap()?OWN.prob:OWN.my&&OWN.my.prob)||[])}:c;
+function ownRefresh(soft){if(DEMO||!S.ev)return;S.all=ownCompose(S.ev);attReapply();split();S.cfg=ownCfg(S.cfg);if(soft)renderSoft();}
+function ownStop(){for(const f of OWN.offs.splice(0))try{f();}catch(e){}OWN.key="";OWN.ready=false;OWN.att=[];OWN.prob=null;OWN.my=null;OWN.sum=[];OWN.why={};}
+/* 상태를 지켜봐요. 새 규칙을 올리기 전에는 읽기가 막히는데, 그때는 예전 방식 그대로 */
+function ownWatch(db){OWN.known=false;OWN.phase="";OWN.err=false;
+  S.offs.push(db.doc("gmig/state").onSnapshot(d=>{if(!d.exists&&d.metadata&&d.metadata.fromCache)return;OWN.known=true;OWN.err=false;OWN.st=d.exists?d.data():null;const p=(OWN.st&&OWN.st.phase)||"";
+      if(p!==OWN.phase){OWN.phase=p;ownStop();ownSubs();ownRefresh(true);}else ownSubs();},e=>{OWN.known=true;OWN.err=true;OWN.phase="";ownStop();ownRefresh(true);}));
+  S.offs.push(ownStop);}
+/* 내 권한에 맞는 것만 받아요. 권한 · 맡은 자리가 바뀌면 끊고 다시 */
+function ownSubs(){if(!ownOn()||!P.fs)return;const cap=ownCap(),mid=ownMid(),why=!cap&&!!mid&&canSeeResp();const key=[cap,mid,why].join("|");if(OWN.key===key)return;ownStop();OWN.key=key;const db=P.fs;
+  const on=(ref,fn,er)=>OWN.offs.push(ref.onSnapshot(s=>{if(OWN.key!==key)return;fn(s);ownRefresh(true);},e=>{console.warn("own",e);if(er&&OWN.key===key)er();}));
+  const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));const whyAll=s=>{OWN.why=Object.fromEntries(rows(s).map(x=>[x.id,x]));};
+  const whyMe=()=>{if(mid)on(db.doc(`gwhy/${mid}`),d=>{OWN.why=d.exists?{[mid]:d.data()}:{};});};
+  if(cap){on(db.collection("gatt").where("team","==",TEAM),s=>{S.evN=(S.evN||0)+1;OWN.att=rows(s);if(!(s.metadata&&s.metadata.fromCache)){OWN.ready=true;ownCheckSoon();}});
+    on(db.doc("gprob/all"),d=>{OWN.prob=d.exists?d.data().probation||[]:[];});on(db.collection("gwhy").where("team","==",TEAM),whyAll);}
+  else{on(db.collection("gsum").where("team","==",TEAM),s=>{OWN.sum=rows(s);});if(mid)on(db.doc(`gmy/${mid}`),d=>{OWN.my=d.exists?d.data():null;});
+    if(why)on(db.collection("gwhy").where("team","==",TEAM),whyAll,whyMe);else whyMe();}}
+
+/* ---------- 원본 → 사본 ---------- */
+const ownRow=(doc,mb)=>{const o={};for(const d of new Set([...Object.keys(doc.marks||{}),...(doc.dates||[]).map(x=>x.d)]))o[d]=attRow((doc.marks||{})[d],mb.name);return o;};
+function ownSum(doc,mo){const off=attOffSet({...doc,month:mo});const td=todayStr();let ok=0,tot=0;const who=new Set();
+  for(const[d,day]of Object.entries(doc.marks||{})){if(off.has(d)||d>td)continue;for(const[n,v]of Object.entries(day||{})){if(attOutTier(n))continue;for(const s of v||[])if(ATT.includes(s)){tot++;who.add(pkey(n));if(s==="출석")ok++;}}}
+  /* 다섯 사람이 안 되면 누구인지 짐작할 수 있어서 비율을 내보내지 않아요 */
+  if(who.size<5){ok=0;tot=0;}
+  return{team:TEAM,month:mo,dates:(doc.dates||[]).map(x=>({d:x.d,off:!!x.off,label:x.label||""})),ok,tot};}
+const ownProbOf=(list,mb)=>(list||[]).filter(p=>samePerson(p.name,mb.name));
+/* 원본을 서버에서 다시 읽고 그 자리에서 사본을 적어요(읽기와 쓰기를 한 번에). 그래서 늦게 도착해도 옛 값이 남지 않아요. 세 사람씩 */
+async function ownPush(mo,mbs){const pid=attId(mo);const src=P.fs.doc(`gatt/${pid}`);
+  await P.fs.runTransaction(async t=>{const s=await t.get(src);if(s.exists)t.set(P.fs.doc(`gsum/${pid}`),{...ownSum(s.data(),mo),updatedAt:Date.now()});});
+  for(let i=0;i<mbs.length;i+=3)await P.fs.runTransaction(async t=>{const s=await t.get(src);if(!s.exists)return;for(const mb of mbs.slice(i,i+3))t.set(P.fs.doc(`gmy/${mb.id}`),{team:TEAM,m:{[mo]:ownRow(s.data(),mb)},updatedAt:Date.now()},{merge:true});});}
+async function ownPushProb(mbs){const src=P.fs.doc("gprob/all");
+  for(let i=0;i<mbs.length;i+=3)await P.fs.runTransaction(async t=>{const s=await t.get(src);const l=(s.exists&&s.data().probation)||[];for(const mb of mbs.slice(i,i+3))t.set(P.fs.doc(`gmy/${mb.id}`),{team:TEAM,prob:ownProbOf(l,mb),updatedAt:Date.now()},{merge:true});});}
+/* 출석을 저장한 뒤 3초 모아서 그 사람들 사본만 고쳐요. 못 하면 다음에 앱을 열 때 ownCheck 가 맞춰요 */
+const ownQ=new Map();let ownT=null;
+function ownMirror(mo,names){if(!ownOn()||!ownCap())return;const q=ownQ.get(mo)||new Set();for(const n of names)q.add(n);ownQ.set(mo,q);clearTimeout(ownT);
+  ownT=setTimeout(async()=>{const ses=SES;const jobs=[...ownQ];ownQ.clear();for(const[m,ns]of jobs){if(ses!==SES)return;try{await ownPush(m,S.members.filter(mb=>[...ns].some(n=>samePerson(n,mb.name))));}catch(e){console.warn("own-mirror",e);ownCheckSoon(60000);}}},3000);}
+function ownMirrorProb(a,b){if(!ownOn()||!ownCap())return;const ses=SES;const ns=[...(a||[]),...(b||[])].map(p=>p.name);const mbs=S.members.filter(mb=>ns.some(n=>samePerson(n,mb.name)));
+  setTimeout(()=>{if(ses===SES)ownPushProb(mbs).catch(e=>{console.warn("own-prob",e);ownCheckSoon(60000);});},50);}
+/* 리더 · 목사님이 앱을 열 때: 사본이 원본과 같은지 보고 다른 것만 고쳐요(새로 들어온 사람 · 끊겨서 못 적은 것). 예전 판 앱이 응답 문서에 적은 사유도 옮겨요 */
+let ownCT=null;const ownSeen={sig:"",at:0};
+function ownCheckSoon(ms){clearTimeout(ownCT);ownCT=setTimeout(()=>ownCheck().catch(e=>console.warn("own-check",e)),ms||4000);}
+async function ownCheck(){if(!ownOn()||!ownCap()||!OWN.ready||!S.members.length||attUnsaved()||OWN.prob===null)return;
+  const sig=stableJ([S.members.map(m=>[m.id,m.name,m.aka||0,m.tier]),OWN.att.map(d=>[d.id,d.updatedAt]),S.posts.filter(p=>p.post==="plan"&&p.off).map(p=>p.date)]);if(ownSeen.sig===sig&&Date.now()-ownSeen.at<18e5)return;
+  const ses=SES;const srv={source:"server"};const col=c=>P.fs.collection(c).where("team","==",TEAM).get(srv);const[my,sum]=await Promise.all([col("gmy"),col("gsum")]);if(ses!==SES||!ownOn())return;
+  const M=new Map(my.docs.map(d=>[d.id,d.data()])),Sm=new Map(sum.docs.map(d=>[d.id,d.data()]));
+  for(const doc of OWN.att){const mo=doc.month||doc.id.slice(-7);const bad=S.members.filter(mb=>stableJ(((M.get(mb.id)||{}).m||{})[mo]||{})!==stableJ(ownRow(doc,mb)));const c=Sm.get(doc.id);const{updatedAt,...c1}=c||{};
+    if(bad.length||!c||stableJ(c1)!==stableJ(ownSum(doc,mo)))await ownPush(mo,bad);if(ses!==SES)return;}
+  const bp=S.members.filter(mb=>stableJ((M.get(mb.id)||{}).prob||[])!==stableJ(ownProbOf(OWN.prob,mb)));if(bp.length)await ownPushProb(bp);
+  if(ses!==SES)return;for(const e of (S.ev||[]).filter(e=>ownNotes(e).length))await ownMoveNotes(e.id);
+  ownSeen.sig=sig;ownSeen.at=Date.now();}
+async function ownForget(mid){if(!ownOn()||!ownCap())return;for(const c of ["gmy","gwhy"])try{await P.fs.doc(`${c}/${mid}`).delete();}catch(e){console.warn("own-forget",e);}}
+
+/* ---------- 불참 사유 ---------- */
+/* 응답 문서에 남아 있는 사유: [이름, 그 사람 번호, 옮길 모양] */
+function ownNotes(e){if(!e||e.post!=="avail"||!e.resp)return[];const out=[];for(const[n,v]of Object.entries(e.resp)){if(!v)continue;
+    if(e.date==="blockout"){const b=Object.fromEntries((v.days||[]).filter(x=>x.note).map(x=>[bkey(x),x.note]));if(Object.keys(b).length)out.push([n,ownIdOf(n),{b}]);}
+    else if(v.note)out.push([n,ownIdOf(n),{n:{[e.date]:{t:v.note}}}]);}return out;}
+/* 사유를 볼 사람만 보는 자리로 옮기고 응답 문서에서는 지워요(한 번에). 다섯 사람씩 */
+async function ownMoveNotes(id){const ref=P.fs.doc(`events/${id}`),FP=firebase.firestore.FieldPath;for(let i=0;i<20;i++){let left=0;
+    await P.fs.runTransaction(async t=>{const s=await t.get(ref);const e=s.exists?s.data():null;const l=ownNotes(e);left=l.length;if(!left)return;const args=[];
+      for(const[n,mid,body]of l.slice(0,5)){t.set(P.fs.doc(`gwhy/${mid}`),{team:TEAM,...body,updatedAt:Date.now()},{merge:true});
+        if(body.b)args.push(new FP("resp",n,"days"),e.resp[n].days.map(x=>({...x,note:""})));else args.push(new FP("resp",n,"note"),"");}
+      t.update(ref,...args);});if(left<=5)return;}}
+/* 응답 저장: 사유는 따로, 참여 · 불참은 팀이 함께 보는 문서에. 둘을 한 묶음으로 보내요. why: {n:{…}} 또는 {b:{…}} */
+function ownPut(k,name,body,why){const path=`events/avail_${TEAM}_${k}`;if(!ownOn())return DB.set(path,body,true);
+  const mid=ownIdOf(name);const can=ownCap()||mid===ownMid()||(joinLevel()&&nextLeader());
+  if(!can){if(why.has)toast("사유는 저장되지 않았어요. 구글로 로그인해 승인받은 뒤에 적을 수 있어요",4600);return DB.set(path,body,true);}
+  const bt=P.fs.batch();bt.set(P.fs.doc(path),body,{merge:true});bt.set(P.fs.doc(`gwhy/${mid}`),{team:TEAM,...why.body,updatedAt:Date.now()},{merge:true});return DB._race(bt.commit());}
+const ownWhyN=(k,note)=>({has:!!note,body:{n:{[k]:note?{t:note}:delField()}}});
+
+/* ---------- 옮기기 (목사님만) ---------- */
+async function ownMigrate(say){const db=P.fs,srv={source:"server"};const sref=db.doc("gmig/state");const st0=await sref.get(srv);let st=st0.exists?st0.data():null;
+  if(st&&st.phase==="new")return"done";const run=(st&&st.run)||uid(6);
+  const read=async()=>{const[ev,tm,mem]=await Promise.all([db.collection("events").where("team","==",TEAM).get(srv),db.doc(`teams/${TEAM}`).get(srv),db.collection("members").where("team","==",TEAM).get(srv)]);
+    const E=ev.docs.map(d=>({id:d.id,...d.data()}));S.members=mem.docs.map(d=>({id:d.id,...d.data()}));return{att:E.filter(e=>e.post==="attend"&&e.id.startsWith(`att_${TEAM}_`)),av:E.filter(e=>e.post==="avail"),prob:withIds((tm.data()||{}).probation||[])};};
+  const strip=({id,...r})=>r;const bak=id=>db.doc(`gbak/${run}_${id}`);
+  if(!st||st.step!=="clean"){
+    say("저장을 잠시 멈추고 원본을 읽는 중이에요.");await sref.set({phase:"moving",step:"copy",run,at:Date.now()});
+    try{const src=await read();say(`원본을 따로 보관하는 중이에요. (출석부 ${src.att.length}달, 수습 ${src.prob.length}건)`);
+      for(const d of [...src.att,...src.av.filter(e=>ownNotes(e).length)])await bak(d.id).set(strip(d));await bak("probation").set({team:TEAM,probation:src.prob});
+      for(const d of src.att){const mo=d.id.slice(-7);say(`${mo} 출석부를 옮기는 중이에요.`);await db.doc(`gatt/${d.id}`).set({...strip(d),team:TEAM,month:mo});await ownPush(mo,S.members);}
+      say("수습 기록을 옮기는 중이에요.");await db.doc("gprob/all").set({team:TEAM,probation:src.prob,updatedAt:Date.now()});await ownPushProb(S.members);
+      say("옮긴 것이 원본과 같은지 하나씩 비교하는 중이에요.");const now=await read();const G=await db.collection("gatt").where("team","==",TEAM).get(srv);const GM=new Map(G.docs.map(d=>[d.id,d.data()]));const Y=await db.collection("gmy").where("team","==",TEAM).get(srv);const YM=new Map(Y.docs.map(d=>[d.id,d.data()]));const pr=await db.doc("gprob/all").get(srv);
+      const no=m=>{throw Object.assign(new Error(m),{code:"diff"});};
+      if(GM.size!==now.att.length)no("달 수가 달라요");
+      for(const d of now.att){const g=GM.get(d.id)||{};const b=await bak(d.id).get(srv);for(const k of ["marks","dates","notes"]){if(stableJ(g[k]||0)!==stableJ(d[k]||0))no(`${d.id.slice(-7)} 출석부가 달라요`);if(stableJ((b.data()||{})[k]||0)!==stableJ(d[k]||0))no(`${d.id.slice(-7)} 보관본이 달라요`);}
+        for(const mb of S.members)if(stableJ((((YM.get(mb.id)||{}).m||{})[d.id.slice(-7)])||0)!==stableJ(ownRow(d,mb)))no(`${d.id.slice(-7)} 개인 기록이 달라요`);}
+      if(stableJ(pr.data().probation)!==stableJ(now.prob))no("수습 기록이 달라요");
+      for(const mb of S.members)if(stableJ((YM.get(mb.id)||{}).prob||[])!==stableJ(ownProbOf(now.prob,mb)))no("개인 수습 기록이 달라요");
+      await sref.set({phase:"moving",step:"clean",run,at:Date.now()});}
+    catch(e){/* 아직 아무것도 지우지 않았으니 예전 방식으로 되돌려요 */try{await sref.delete();}catch(_){}throw e;}}
+  /* 여기부터는 다시 눌러도 이어서 해요 */
+  const s2=await read();let i=0;for(const e of s2.av.filter(e=>ownNotes(e).length)){say(`불참 사유를 옮기는 중이에요. (${++i})`);await ownMoveNotes(e.id);}
+  say("모두가 받던 자리에서 출석부와 수습 기록을 빼는 중이에요.");
+  for(const d of s2.att){const b=await bak(d.id).get(srv);if(!b.exists)throw new Error("보관본이 없어요");await db.doc(`events/${d.id}`).delete();}
+  await db.doc(`teams/${TEAM}`).update({probation:firebase.firestore.FieldValue.delete()});
+  const left=await read();if(left.att.length||left.prob.length||left.av.some(e=>ownNotes(e).length))throw new Error("아직 남은 것이 있어요");
+  await sref.set({phase:"new",run,at:Date.now()});return"ok";}
+function ownModal(){const cont=OWN.phase==="moving";const st=h("p",{class:"hint",role:"status",style:"margin-top:12px"});
+  const J=(S.joins||[]).filter(j=>j.status==="ok");const nm=id=>(S.members.find(m=>m.id===id)||{}).name;const odd=J.filter(j=>!nm(j.memberId)||!samePerson(nm(j.memberId),j.name));
+  const dup=[...new Set(J.map(j=>j.memberId))].filter(id=>J.filter(j=>j.memberId===id).length>1);
+  let armed=false,busy=false;const go=h("button",{class:"btn pri",text:cont?"이어서 옮기기":"옮기기",disabled:OWN.err||!OWN.known,onclick:async()=>{if(busy)return;if(attUnsaved()){st.textContent="저장하지 못한 출석이 있어요. 먼저 저장한 뒤 다시 눌러 주세요.";return;}
+      if(!armed){armed=true;go.textContent="지금 옮길까요?";setTimeout(()=>{armed=false;if(!busy)go.textContent=cont?"이어서 옮기기":"옮기기";},4000);return;}
+      busy=true;go.disabled=true;x.hold(true);try{await ownMigrate(t=>{st.textContent=t;});x.hold(false);x.close();toast("출결 자료를 옮겼어요. 이제 팀원 기기에는 자기 기록만 내려가요",5200);render();}
+      catch(e){console.error(e);x.hold(false);busy=false;go.disabled=false;armed=false;go.textContent=OWN.phase==="moving"?"이어서 옮기기":"다시 옮기기";const mv=await P.fs.doc("gmig/state").get({source:"server"}).then(d=>d.exists).catch(()=>true);
+        st.textContent=`다 옮기지 못했어요${e.code==="diff"?` (${e.message})`:""}. ${mv?"원본은 따로 보관돼 있어요. 인터넷을 확인하고 「이어서 옮기기」를 눌러 주세요. 그때까지 출석 체크는 쉬어요.":"아무것도 지우지 않았고 예전 방식 그대로 쓸 수 있어요. 인터넷을 확인하고 다시 눌러 주세요."}`;}}});
+  const x=modal("출결 자료 옮기기",h("div",{class:"panel-body"},
+    h("p",{text:"지금은 모두의 출석부 · 수습 기록 · 불참 사유가 팀원 기기에도 내려가요. 화면에서만 가려져 있어요."}),
+    h("p",{style:"margin-top:8px",text:"옮기고 나면 팀원 기기에는 자기 기록만 내려가요. 리더와 목사님 화면은 지금과 같아요."}),
+    OWN.err?h("p",{class:"hint err",style:"margin-top:12px",text:"새 보안 규칙이 아직 올라가지 않았어요. 규칙을 먼저 올린 뒤 다시 열어 주세요."}):null,
+    odd.length?h("p",{class:"hint err",style:"margin-top:12px",text:`계정과 명단의 이름이 다른 사람이 있어요: ${odd.map(j=>`${j.name} → ${nm(j.memberId)||"명단에 없음"}`).join(", ")}. 같은 사람인지 먼저 확인해 주세요. 다르면 남의 출결이 보여요.`}):null,
+    dup.length?h("p",{class:"hint",style:"margin-top:12px",text:`계정이 둘 이상인 사람: ${dup.map(id=>nm(id)||"명단에 없음").join(", ")}. 모두 본인 계정인지 확인해 주세요.`}):null,
+    h("p",{class:"hint",style:"margin-top:12px",text:"1~2분쯤 걸려요. 다른 사람이 출석을 체크하지 않는 때에, 이 화면을 켜 둔 채로 해 주세요. 옮기기 전 원본은 목사님만 볼 수 있는 곳에 보관해요."}),st),
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.close()}),go]);}
 
 /* =========================================================
    체험판 (?demo): 가상의 팀 자료로 모든 화면을 둘러봐요. 실제 저장소에는 연결하지 않고, 고친 내용은 이 창에서만 남아요.
