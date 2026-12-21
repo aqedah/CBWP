@@ -259,6 +259,7 @@ table.reg thead th.ok{color:var(--green)}table.reg thead th.late{color:var(--lat
 .sq.svc{background:var(--ink)}
 .wday{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;padding:12px 0;align-items:start}
 .wday+.wday{border-top:1px solid var(--rule)}
+.wd-mo .wday{grid-template-columns:72px minmax(0,1fr) auto}.wd-mo .when b{white-space:nowrap;letter-spacing:-.02em}
 .wday .when{display:flex;flex-direction:column;line-height:1.15}
 .wday .when b{font:600 20px/1.1 var(--num)}.wday .when span{font-size:12px;color:var(--mute)}
 .wday.red .when b{color:var(--seal)}.wday .when .hol{color:var(--seal)}
@@ -4366,12 +4367,18 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
         can?h("button",{class:"btn sm",onclick:()=>yItemModal(+sel.slice(0,4),null,+sel.slice(5,7),+sel.slice(8,10))},icon("plus","ic s"),"이 날에 일정"):null),
       its.length?h("div",{class:"evs"},its.map(i=>itemRow(i))):h("p",{class:"empty",text:"이 날은 일정이 없어요."})));}
   /* 그 달 일정 줄: 일정이 있는 날만 */
-  const days=[];for(let d=1;d<=dim;d++){const ds=`${mo}-${pad(d)}`;const items=dayItems(ds,false);if(items.length)days.push([ds,items]);}
+  /* 여러 날 이어지는 일정은 첫날에 한 줄로 묶어요(왼쪽 날짜에 「02.12~13」). 지난달에 시작한 일정은 1일에. 전에는 날마다 되풀이해서 목록이 너무 길었어요 (2026-12-22 목사님) */
+  const spanOf=x=>x.type==="plan"?[x.it.date,itEnd(x.it)]:x.type==="ev"?[x.e.date,evEnd(x.e)]:x.type==="gcal"?[x.g.d,x.g.e||x.g.d]:null;
+  const days=[];for(let d=1;d<=dim;d++){const ds=`${mo}-${pad(d)}`;const one=[],many=new Map();
+    for(const x of dayItems(ds,false)){const sp=spanOf(x);if(!sp||sp[1]<=sp[0]){one.push(x);continue;}if(sp[0]<ds&&d>1)continue;
+      const inMo=sp[0]===ds&&sp[1].slice(0,7)===mo;const k=inMo?sp[1]:"";const rg=`${md(sp[0])}~${md(sp[1])}`;
+      const y2=inMo?{...x,sub:String(x.sub||"").split(", ").filter(t=>t!==rg).join(", ")}:x;many.set(k,[...(many.get(k)||[]),y2]);}
+    if(one.length)days.push([ds,one,""]);for(const[e,items]of many)days.push([ds,items,e]);}
   /* 날짜 미정 + 예전에 잘못 들어간 없는 날짜(2월 31일 등)도 여기 모아서 다시 정하게 */
   const undated=yItems(Y).filter(it=>it.date.slice(0,7)===mo&&(it.date.length<10||!realDate(it.date))).sort(itSort);
   m.append(sec(`${M}월 일정`,[s.practice?`연습 ${s.practice}회`:"",s.rate!=null?`출석률 ${s.rate}%`:""].filter(Boolean).join(", "),
-    days.length?h("div",{},days.map(([d,items])=>h("div",{class:"wday"+(d===today?" today":"")+(parseD(d).getDay()===0||HOLIDAYS[d]?" red":"")},
-      h("div",{class:"when"},h("b",{text:dnum(d)}),h("span",{text:d===today?`${wday(d)}, 오늘`:wday(d)})),h("div",{class:"evs"},items.map(i=>itemRow(i)))))):h("p",{class:"empty",text:"이 달에 잡힌 일정이 없어요."}),
+    days.length?h("div",{class:"wd-mo"},days.map(([d,items,e])=>h("div",{class:"wday"+(d===today||(e&&d<=today&&e>=today)?" today":"")+(parseD(d).getDay()===0||HOLIDAYS[d]?" red":"")},
+      h("div",{class:"when"},h("b",{text:e?`${dnum(d)}~${e.slice(8)}`:dnum(d)}),h("span",{text:e?`${wday(d)}~${wday(e)}`:d===today?`${wday(d)}, 오늘`:wday(d)})),h("div",{class:"evs"},items.map(i=>itemRow(i)))))):h("p",{class:"empty",text:"이 달에 잡힌 일정이 없어요."}),
     undated.length?[h("div",{class:"grp",text:"날짜를 아직 못 정한 일정"}),h("div",{class:"evs"},undated.map(it=>itemRow({type:"plan",y:Y,it,title:it.title,time:"",sub:it.date.length>=10?`${+it.date.slice(8)}일은 없는 날짜예요. 눌러서 다시 정해 주세요.`:it.memo||"",color:catOf(it.cat)[2]})))]:null,
 
     h("div",{style:"margin-top:16px"},schedLegend())));}
