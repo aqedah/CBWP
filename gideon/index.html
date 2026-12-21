@@ -2411,6 +2411,10 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .ym-i .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 :root[data-skin="mb"] .ym-i .body b{font-size:15px;font-weight:700}
 :root[data-skin="mb"] .ym-i .body span{font-size:13px;line-height:1.4;color:var(--ink2)}
+:root[data-skin="mb"] .recent.mo{margin-top:4px}
+:root[data-skin="mb"] .rc-grid .rc-d.off{font-size:11px;font-weight:600;color:var(--ink3)}
+:root[data-skin="mb"] .sec.card.myatt.my-mo .legend{margin-top:10px}
+:root[data-skin="mb"] .nextseat.myatt-go.hit .mg-s{color:var(--seal);font-weight:600}
 </style>
 </head>
 <body>
@@ -3345,7 +3349,41 @@ function attMonthBar(v){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
     /* 출석부 저장 상태는 달 줄 오른쪽에 조용히 (누를 때만) */
     v==="book"&&canCheck()?h("span",{class:"att-st "+attState,role:"status"}):null,
     mo!==today.slice(0,7)?h("button",{class:"btn sm",text:"이번 달",onclick:()=>{S.attMonth=today.slice(0,7);S.attDay=null;render();}}):null);}
-function renderAttend(m){const v=S.attView==="check"?"check":"book";
+/* ───── 팀원(출결을 체크하지 않는 사람)의 출결 탭: 한 화면 (2026-12-21 목사님) ─────
+   전에는 출석부 · 점검 두 탭 + 나 탭의 「내 출결」 세 곳에 내 기록이 나뉘어 있고, 올해 표와 이번 달 문장이 두 곳에 똑같이 나왔어요.
+   이제 출결 탭 한 화면에: 이번 달(주일마다 연습 · 주일 + 지각 · 무단결석) → 올해(누계 · 최근 8주) → 수습 기록 → 올해 지각과 무단결석 → 규칙.
+   리더 · 목사님(canCheck)은 그대로 「출석부 | 점검」 두 탭에서 체크해요. */
+/* 이번 달 내 기록: 주일마다 위는 연습, 아래는 주일. 쉬는 주는 「쉼」, 아직 안 온 날은 빈칸 */
+function myMonthCard(full,mo){const[,M]=mo.split("-").map(Number);const today=todayStr();const doc=attDoc(mo);const ds=attDates(doc,mo);const rule=attRule();
+  const row=d=>attRow(((doc&&doc.marks)||{})[d],full);
+  const cell=(x,i)=>{const v=row(x.d)[i];const w=`${md(x.d)} ${i?"주일":"연습"}`;
+    return x.off?h("span",{class:"rc-d off",title:`${md(x.d)} 쉬는 주${x.label?` (${x.label})`:""}`,text:"쉼"}):
+      !v&&x.d>today?h("span",{class:"rc-d fut",title:`${w} 아직`}):h("span",{class:"rc-d "+(ATTC[v]||"none"),title:`${w} ${v?attWord(v):"기록 없음"}`},glyph(v||""));};
+  const t=monthTally(doc,mo,full);const outT=attOutTier(full);const hit=!outT&&(t.late>=rule.late||t.abs>=rule.absent);
+  const s=sec(`${M}월`,"내 기록",
+    ds.length?h("div",{class:"recent mo"},h("div",{class:"rc-grid",style:`--n:${ds.length}`},h("span",{class:"rc-l",text:"연습"}),ds.map(x=>cell(x,0)),h("span",{class:"rc-l",text:"주일"}),ds.map(x=>cell(x,1)),h("span",{}),ds.map(x=>h("small",{class:"rc-dt",text:md(x.d)})))):null,
+    legend(),
+    h("p",{class:"mine"+(hit?" hit":""),style:"margin-top:12px",text:`${M}월에는 지각 ${t.late}회, 무단결석 ${t.abs}회예요. ${outT?`${attOutWord(outT)} 수습 셈에서 빠져요.`:hit?"수습 대상이에요.":"수습 대상이 아니에요."}`}),
+    h("p",{class:"hint",style:"margin-top:8px",text:`지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
+  s.classList.add("card","myatt","my-mo");return s;}
+/* 올해 내 기록: 연습 · 주일 누계와 출석률, 최근 8주 (나 탭 「내 출결」에 있던 것) */
+function myYearCard(full,Y){const c=attCount(attYearDocs(Y),full);const rP=rateOf(c.p),rS=rateOf(c.s);const rec=recentMarks(full,8);
+  const s=sec(`${Y}년`,"올해 내 기록",
+    h("div",{class:"stats2"},h("span",{}),ATT.map(k=>h("span",{class:"s2-h "+ATTC[k],text:attWord(k)})),h("span",{class:"s2-h",text:"출석률"}),
+      ...[["p","연습",rP],["s","주일",rS]].flatMap(([k2,l,rt])=>[h("span",{class:"s2-k",text:l}),...ATT.map(k=>h("b",{class:"s2-n "+ATTC[k]+(c[k2][k]?"":" zero"),text:c[k2][k]})),h("b",{class:"s2-n rt",text:rt!=null?`${rt}%`:"—"})])),
+    rec.length?h("div",{class:"recent"},h("span",{class:"rc-k",text:`최근 ${rec.length}주`}),
+      h("div",{class:"rc-grid",style:`--n:${rec.length}`},h("span",{class:"rc-l",text:"연습"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[0]]||"none"),title:`${md(d)} 연습 ${v[0]?attWord(v[0]):"기록 없음"}`},glyph(v[0]||""))),
+        h("span",{class:"rc-l",text:"주일"}),rec.map(([d,v])=>h("span",{class:"rc-d "+(ATTC[v[1]]||"none"),title:`${md(d)} 주일 ${v[1]?attWord(v[1]):"기록 없음"}`},glyph(v[1]||""))),
+        h("span",{}),rec.map(([d])=>h("small",{class:"rc-dt",text:md(d)})))):null);
+  s.classList.add("card","myatt","my-yr");return s;}
+function renderMyAtt(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;const me=myName();
+  m.append(phead("출결",null,true),attMonthBar("book"));
+  if(!me){m.append(h("section",{class:"sec card"},h("p",{class:"empty",text:"이름을 고르면 내 출결 기록이 보여요."})));renderCheck(m,{noTop:true});return;}
+  const full=resolveName(me);
+  m.append(myMonthCard(full,mo));
+  /* 그 아래는 점검에 있던 내 것들: (이번 달 지각 · 무단결석이 있으면 그 날짜) → 올해 → 내 수습 기록 → 올해 지각과 무단결석 → 출결 규칙 */
+  renderCheck(m,{noTop:true,mid:myYearCard(full,+mo.slice(0,4))});}
+function renderAttend(m){if(!canCheck())return renderMyAtt(m);const v=S.attView==="check"?"check":"book";
   m.append(phead("출결",null,true),viewTabs(v,[["book","출석부"],["check","점검"]],k=>setTab(k==="check"?"check":"attend")),attMonthBar(v));
   (v==="check"?renderCheck:renderBook)(m);}
 
@@ -3454,7 +3492,7 @@ function foldSec(key,title,cnt,...kids){const f=h("details",{class:"sec fold",op
 const meter=(label,n,max,cls)=>h("span",{class:"mt "+cls+(n>=max?" full":""),"aria-label":`${label} ${n}회, 기준 ${max}회`},h("em",{text:label}),
   h("span",{class:"mt-d","aria-hidden":"true"},Array.from({length:Math.min(Math.max(max,n),6)},(_,i)=>h("i",{class:i<n?"on":""}))),n>6?h("b",{text:`+${n-6}`}):null);
 /* 점검: 이번 달 한눈에(흰 면) → 수습 대상과 지각 · 무단결석이 있는 사람(흰 면) → 수습 기록(흰 면) → 올해 표와 규칙은 접어 둠 */
-function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;/* 출석부에서 보던 달 그대로 */const[Y,M]=mo.split("-").map(Number);
+function renderCheck(m,opt){opt=opt||{};const today=todayStr();if(!S.attMonth)S.attMonth=today.slice(0,7);const mo=S.attMonth;/* 출석부에서 보던 달 그대로 */const[Y,M]=mo.split("-").map(Number);
   const doc=attDoc(mo);const rule=attRule();
   /* 팀원은 내 기록만 봐요. 모두의 점검은 출결을 체크하는 사람(리더 · 관리자)만 */
   const all=canCheck();const meN=myName()?resolveName(myName()):"";
@@ -3495,7 +3533,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
     !all&&!mine&&meN&&attOutTier(meN)?h("p",{class:"mine",text:`${meN} 님은 ${attOutWord(attOutTier(meN))} 수습 셈에서 빠져요.`}):
     !all&&!mine?h("p",{class:"empty",text:me?`${M}월 내 출결 기록이 아직 없어요.`:"이름을 고르면 내 기록이 보여요."}):null,
     h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (준회원 · 임시 · 휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
-  top.classList.add("card","ck-top");m.append(top);
+  top.classList.add("card","ck-top");if(!opt.noTop)m.append(top);
   /* 2. 수습 대상과 지각 · 무단결석이 있는 사람 */
   const ppl=sec(`${M}월 수습 대상`,doc?`${hit.length}명`:"",
     !doc?h("p",{class:"empty",text:`${M}월 출결 기록이 아직 없어요.`}):
@@ -3537,6 +3575,7 @@ function renderCheck(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.s
     runL.length?runL.map(probRow):h("p",{class:"empty",text:all?"진행 중인 수습이 없어요.":"진행 중인 수습이 없어요."}),
     doneL.length?h("details",{class:"more ck-done",open:!!S.foldCkDone,ontoggle:e=>{S.foldCkDone=e.target.open;}},h("summary",{text:`끝난 수습 기록 ${doneL.length}건 보기`}),doneL.map(probRow)):null,
     lead?null:h("p",{class:"hint",style:"margin-top:12px",text:"수습 기록은 리더만 고칠 수 있어요."}));
+  if(opt.mid)m.append(opt.mid);
   probs.classList.add("card","ck-probs");m.append(probs);if(startEl)m.append(h("div",{class:"ck-gap","aria-hidden":"true"}),startEl);
   /* 5. 올해 지각 · 무단결석 (접어 둠) */
   const yd=attYearDocs(Y);const yr=attPeople(null).filter(n=>all?!attOutTier(n):(meN&&samePerson(n,meN))).map(n=>({n,c:attCount(yd,n)})).filter(r=>r.c["지각"]||r.c["무단"]).sort((a,b)=>b.c["무단"]-a.c["무단"]||b.c["지각"]-a.c["지각"]||a.n.localeCompare(b.n,"ko"));
@@ -4769,7 +4808,13 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
     const rec=recentMarks(full,8);
     /* 연습과 주일은 따로 셈 */
     const rP=rateOf(c.p),rS=rateOf(c.s);
-    const attSec=sec("내 출결",`${Y}년`,
+    /* 팀원(출결을 체크하지 않는 사람): 「내 출결」은 한 줄. 누르면 출결 탭 한 화면으로 가요 — 올해 표 · 최근 8주 · 이번 달 문장이 출결 탭과 나 탭 두 곳에
+       똑같이 나오던 것을 한곳으로 모음 (2026-12-21 목사님). 리더 · 목사님은 출결 탭이 모두의 출석부라서, 자기 기록은 전처럼 여기 카드로 봐요 */
+    if(!canCheck()){const run=probs.find(p=>(p.checks||[]).slice(0,4).filter(Boolean).length<4);const pc=v=>v!=null?`${v}%`:"—";
+      m.append(h("button",{type:"button",class:"card nextseat myatt-go"+(hit?" hit":""),"aria-label":"내 출결 자세히 보기",onclick:()=>{S.attMonth=mo;setTab("attend");}},
+        h("span",{class:"ns-b"},h("span",{class:"ns-k",text:`내 출결 · ${Y}년 출석률`}),h("b",{text:rP==null&&rS==null?"아직 기록이 없어요":`연습 ${pc(rP)} · 주일 ${pc(rS)}`}),
+          h("span",{class:"mg-s",text:`${+mo.slice(5)}월: 지각 ${t.late}회 · 무단결석 ${t.abs}회 · ${outT?"수습 셈에서 빠짐":hit?"수습 대상":"수습 대상 아님"}${run?" · 수습 진행 중":""}`})),icon("next","ic s")));}
+    else{const attSec=sec("내 출결",`${Y}년`,
       h("div",{class:"stats2"},h("span",{}),ATT.map(k=>h("span",{class:"s2-h "+ATTC[k],text:attWord(k)})),h("span",{class:"s2-h",text:"출석률"}),
         ...[["p","연습",rP],["s","주일",rS]].flatMap(([k2,l,rt])=>[h("span",{class:"s2-k",text:l}),...ATT.map(k=>h("b",{class:"s2-n "+ATTC[k]+(c[k2][k]?"":" zero"),text:c[k2][k]})),h("b",{class:"s2-n rt",text:rt!=null?`${rt}%`:"—"})])),
       /* 최근 8주: 주마다 위는 연습, 아래는 주일 (둘을 합치지 않고 따로 보여요) */
@@ -4781,7 +4826,7 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
       probs.length?probs.map(p=>{const checks=(p.checks||[]).slice(0,4);while(checks.length<4)checks.push(false);const done=checks.every(Boolean);
         return h("div",{class:"case"},h("div",{class:"case-h"},h("b",{text:"수습"}),stamp(done?"수습 완료":"진행 중",done?"ok":"late"),h("span",{class:"tally num",style:"font-size:16px",text:`${p.from?dnum(p.from):""} ~ ${p.to?dnum(p.to):""}`})),
           h("p",{class:"hint",text:`${checks.filter(Boolean).length}주 확인됨 (모두 4주)${p.note?`, ${p.note}`:""}`}));}):null,
-      h("button",{class:"btn sm",style:"margin-top:14px",text:"이번 달 출석부에서 내 기록 보기",onclick:()=>{S.attView="book";S.attTab="book";S.attMonth=todayStr().slice(0,7);S.attDay=null;S.foldReg=true;S.findMe=true;setTab("attend");}}));attSec.classList.add("card","myatt");m.append(attSec);}
+      h("button",{class:"btn sm",style:"margin-top:14px",text:"이번 달 출석부에서 내 기록 보기",onclick:()=>{S.attView="book";S.attTab="book";S.attMonth=todayStr().slice(0,7);S.attDay=null;S.foldReg=true;S.findMe=true;setTab("attend");}}));attSec.classList.add("card","myatt");m.append(attSec);}}
   /* 비밀번호 · 권한과 로그아웃은 ☰ 메뉴로 옮겼어요 (나 탭은 나에 대한 것만) */
   /* 2-2. 올해 결산: 한 줄 단추 (누르면 맡은 자리 횟수 · 많이 부른 곡 · 지난 콘티) */
   /* 올해 결산은 위 남색 카드 아랫줄로 옮겼어요 */
