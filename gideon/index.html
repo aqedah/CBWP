@@ -3131,7 +3131,7 @@ function noModal(title,k,r,what){const pd0=prDate(k);
     /* 저장된 때에만 닫아요. 날짜가 바뀌어 저장하지 않은 때("moved")는 적은 사유를 남겨 둬요 — 전에는 성공으로 보고 닫아서 글이 사라졌어요 (GPT 3차 G82) */
     if(okd===true){m.clean();m.close();}else if(okd==="moved"){err.textContent="날짜가 바뀌어서 저장하지 않았어요. 적은 사유는 그대로 있어요. 창을 닫고 바뀐 날짜를 확인한 뒤 다시 응답해 주세요.";}else{err.textContent="응답을 보내지 못했어요. 다시 보내 주세요.";}};
   ni.addEventListener("keydown",e=>{if(e.key==="Enter")go();});ni.addEventListener("input",()=>m.touch&&m.touch());
-  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,err,h("p",{class:"hint",style:"margin-top:8px",text:"내 사유는 나와 리더만 볼 수 있어요. 인도자가 편성할 때 함께 봐요."})),
+  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,err,h("p",{class:"hint",style:"margin-top:8px",text:"사유는 비워도 돼요. 적으면 리더와, 편성을 짜는 인도자 · 부인도자가 함께 봐요. 개인적인 내용은 적지 마세요."})),
     was?[h("button",{class:"btn",text:"응답 취소",onclick:()=>{m.close();clearAvail(k,what,pd0);}}),h("button",{class:"btn pri",text:"사유 고치기",onclick:go})]:
       [h("button",{class:"btn",text:"닫기",onclick:()=>m.dismiss()}),h("button",{class:"btn pri",text:"불참으로 응답하기",onclick:go})],{guard:true});if(!was)setTimeout(()=>ni.focus(),60);}
 /* 종의 할 일에서 누르면 홈의 그 응답 줄로 데려가서 잠깐 표시해요 */
