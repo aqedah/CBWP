@@ -1,11 +1,15 @@
 /* 오프라인: 앱은 인터넷이 될 때마다 새로 받고(네트워크 먼저), 글꼴 · 아이콘 · 도구는 한 번 받은 것을 계속 써요.
    팀 자료는 Firestore가 따로 기기에 보관해요. */
-const V="gdn-v8";
+const V="gdn-v9";
 const SHELL=["./","index.html","manifest.webmanifest","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png"];
 /* 저장소 도구(Firebase): 처음 설치할 때 함께 받아 둬요. 전에는 설치 전에 읽은 도구가 보관되지 않아, 설치 직후 인터넷이 끊기면 앱이 안 열렸어요 (GPT 2차 G47) */
 const EXT=["app","auth","firestore"].map(x=>"https://www.gstatic.com/firebasejs/10.14.1/firebase-"+x+"-compat.js");
 const ROOT=new URL(self.registration.scope).pathname;
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).then(()=>Promise.all(EXT.map(u=>fetch(u,{mode:"no-cors"}).then(res=>c.put(u,res)).catch(()=>{}))))).then(()=>self.skipWaiting()));});
+/* 도구는 「제대로 받았는지 확인할 수 있는 방식」(cors)으로 받아, 정상(200)일 때만 보관해요. v8 에서는 확인할 수 없는 방식(no-cors)으로 받아
+   그대로 보관해서, 설치하는 순간에만 서버가 오류(503)를 주면 그 오류가 굳어 인터넷이 돌아와도 앱이 안 열렸어요 (GPT 3차 G113).
+   보관함 이름을 v9 로 올려 예전에 잘못 보관된 것도 비워요 */
+const okGet=u=>fetch(u,{mode:"cors",credentials:"omit"});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).then(()=>Promise.all(EXT.map(u=>okGet(u).then(res=>res.ok?c.put(u,res):null).catch(()=>{}))))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("gdn-")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
   if(/googleapis\.com$|firebaseio\.com$|identitytoolkit|securetoken/.test(u.hostname)&&!/fonts\.googleapis\.com/.test(u.hostname))return;
@@ -24,4 +28,6 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
     /* 그 밖의 같은 곳 파일(manifest 등): 새로 받고, 안 되면 보관본. 화면이 아닌 요청에는 첫 화면을 주지 않아요 */
     e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})
       .catch(()=>caches.match(r).then(m=>m||Response.error())));return;}
-  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})));});
+  /* 다른 곳의 파일(글꼴 · 도구): 보관본이 있으면 그것, 없으면 받아서 「정상인 것만」 보관해요. 확인할 수 없는 응답(opaque)은 보관하지 않고 그때그때 받아요 (G113) */
+  const keep=res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;};
+  e.respondWith(caches.match(r).then(m=>m||(r.mode==="no-cors"?okGet(r.url).then(res=>res.ok?keep(res):fetch(r)).catch(()=>fetch(r)):fetch(r).then(keep))));});
