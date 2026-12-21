@@ -2417,6 +2417,43 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .gc-list.pick .chk{align-items:flex-start;gap:8px;padding:6px 0;min-height:36px}
 :root[data-skin="mb"] .gc-list.pick .chk em{font-style:normal;color:var(--muted,#6B7280)}
 :root[data-skin="mb"] .panel:focus{outline:none}
+:root[data-skin="mb"] .demo .gd-go{display:inline-flex;align-items:center;gap:5px;margin-left:auto}
+:root[data-skin="mb"] .demo .gd-go .ic{width:14px;height:14px}
+:root[data-skin="mb"] .demo.gd-mini{padding-top:6px;padding-bottom:6px;font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] .gate .gd-try{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:var(--brand-tx)}
+:root[data-skin="mb"] .gd-pick .gd-li{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:12px 4px;border:0;border-bottom:1px solid var(--band);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+:root[data-skin="mb"] .gd-pick .gd-li:last-child{border-bottom:0}
+:root[data-skin="mb"] .gd-pick .gd-li .body{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+:root[data-skin="mb"] .gd-pick .gd-li .body b{font-size:16px;font-weight:700}
+:root[data-skin="mb"] .gd-pick .gd-li .body span{font-size:13.5px;color:var(--mute)}
+:root[data-skin="mb"] .gd-pick .gd-mine{margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--sun);font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink);vertical-align:2px}
+:root[data-skin="mb"] .gdspot{position:fixed;left:0;top:0;z-index:70;pointer-events:none}
+:root[data-skin="mb"] .gdcard{position:fixed;z-index:75;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:12px 14px 12px;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 10px 34px rgb(15 47 71 / .28),0 0 0 1px rgb(15 47 71 / .08);word-break:keep-all}
+:root[data-skin="mb"] .gdcard .gd-top{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] .gdcard .gd-top b{font-weight:700;color:var(--brand-tx)}
+:root[data-skin="mb"] .gdcard .gd-n{margin-left:auto;font-variant-numeric:tabular-nums}
+:root[data-skin="mb"] .gdcard .gd-x{display:grid;place-items:center;width:32px;height:32px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer}
+:root[data-skin="mb"] .gdcard .gd-bar{height:3px;margin:8px 0 10px;border-radius:2px;background:var(--band);overflow:hidden}
+:root[data-skin="mb"] .gdcard .gd-bar i{display:block;height:100%;background:var(--brand)}
+:root[data-skin="mb"] .gdcard h3{margin:0 0 5px;font-size:16.5px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
+:root[data-skin="mb"] .gdcard .gd-x2{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--ink2)}
+:root[data-skin="mb"] .gdcard .gd-task{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--sun-wash);font-size:13.5px;line-height:1.5;color:var(--ink)}
+:root[data-skin="mb"] .gdcard .gd-task.ok{background:var(--brand-wash);font-weight:600}
+:root[data-skin="mb"] .gdcard .gd-btns{display:flex;align-items:center;gap:8px}
+:root[data-skin="mb"] .gdcard .gd-btns>span:first-child{flex:1}
+:root[data-skin="mb"] .gdcard .gd-btns>.btn:first-child{margin-right:auto}
+:root[data-skin="mb"] .gdcard .gd-btns .btn{min-height:40px}
+:root[data-skin="mb"] .gdcard #gd-next{min-width:76px}
+:root[data-skin="mb"] body.gd-top .gdcard{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}
+:root[data-skin="mb"] body.gd-top .gdcard .gd-x2{font-size:13.5px;margin-bottom:8px}
+:root[data-skin="mb"] body.gd-top .modal .panel{max-height:calc(100dvh - var(--gd-h,170px) - 20px)}
+:root[data-skin="mb"] body.gd-on .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 62px)}
+:root[data-skin="mb"] body.gd-on.gd-top .toast{top:calc(env(safe-area-inset-top,0px) + var(--gd-h,170px) + 18px)}
+:root[data-skin="mb"] body.gd-on .bd-pill{display:none}
+@media (min-width:900px){:root[data-skin="mb"] .gdcard{left:16px;right:auto;bottom:16px;width:320px;margin:0}
+:root[data-skin="mb"] body.gd-top .gdcard{top:auto;bottom:16px}
+:root[data-skin="mb"] body.gd-top .modal .panel{max-height:calc(100% - 0px)}
+:root[data-skin="mb"] body.gd-on .toast,:root[data-skin="mb"] body.gd-on.gd-top .toast{top:auto;bottom:24px}}
 </style>
 </head>
 <body>
@@ -3244,6 +3281,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         item("bell","공지",`${noticeList().length}개`,noticeSheet),
         item("book","주일 말씀 목록",canWord()?"본문 · 제목 넣기 · 고치기":"지난 주일 · 다가오는 주일 본문",()=>sermonSheet(null,nextSunday())),
         me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
+        /* 사용 가이드: 체험판에서 직접 눌러 보며 익혀요(실제 자료는 건드리지 않음). 체험판 안에서는 고르는 창을 바로 열어요 */
+        item("play","사용 가이드","체험판에서 눌러 보며 익히기",()=>{if(DEMO)guidePick();else location.href=guideHref();}),
         canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null,
         isAdmin()?item("attend","교육부 캘린더",gcalOn()?"연결됨 · 일정에 함께 보여요":"구글 캘린더 일정 읽어 오기",gcalModalSet):null),
       h("p",{class:"dr-g",text:"바로가기"}),h("div",{class:"dr-card"},LINKS.map(link))),
@@ -5911,7 +5950,9 @@ function renderLogin(m){const st=h("p",{class:"hint",role:"status"});
   const kakao=!DEMO&&inAppBrowser()?h("div",{class:"alert inapp"},h("p",{text:inKakao()?"카카오톡 안에서는 구글 로그인이 막혀 있어요. 아래 단추로 크롬이나 사파리에서 열어 주세요.":"이 앱 안의 화면에서는 구글 로그인이 막힐 수 있어요. 오른쪽 위 메뉴에서 「다른 브라우저로 열기」를 눌러 주세요."}),
     inKakao()?h("button",{type:"button",class:"btn wide",text:"다른 브라우저로 열기",onclick:()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);}}):null):null;
   m.append(h("div",{class:"gate login"},logoSvg("full","logo full"),h("h1",{class:"sr",text:"기드온미니스트리"}),h("p",{text:"찬양팀이 함께 쓰는 곳이에요. 이번 주 내 자리와 연습, 주일 말씀을 여기서 봐요."}),kakao,go,st,
-    h("p",{class:"hint",text:"처음 들어올 때 한 번만 신청하면 돼요. 리더가 확인하면 바로 열려요."}),DEMO?null:pwFold("팀 비밀번호로 들어가기")));}
+    h("p",{class:"hint",text:"처음 들어올 때 한 번만 신청하면 돼요. 리더가 확인하면 바로 열려요."}),
+    /* 들어오기 전에 먼저 눌러 보기: 체험판의 사용 가이드로 */
+    DEMO?null:h("a",{class:"lnk gd-try",href:location.pathname+"?demo=1&guide=member",text:"들어오기 전에 먼저 눌러 보기 (체험판)"}),DEMO?null:pwFold("팀 비밀번호로 들어가기")));}
 const loginErr=e=>{const c=e&&e.code||"";return c==="auth/unauthorized-domain"?"이 주소에서는 아직 구글 로그인을 쓸 수 없어요. 목사님께 알려 주세요.":c==="auth/operation-not-allowed"?"구글 로그인이 아직 켜져 있지 않아요. 목사님께 알려 주세요.":c==="auth/network-request-failed"?"인터넷에 연결되어 있지 않아요.":"로그인하지 못했어요. 잠시 뒤 다시 눌러 주세요.";};
 /* 구글 「G」 표시 (흰 바탕 동그라미 안에 넣어 파란 단추 위에서도 잘 보이게) */
 function gMark(){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 48 48");s.setAttribute("aria-hidden","true");s.setAttribute("class","gmark");
@@ -6779,6 +6820,129 @@ function demoWrite(path,body,merge){const[col,id]=path.split("/");
 function demoRead(path){return Promise.resolve(path.startsWith("bylaws/")?clone(DEMO_BYLAWS):null);}
 
 /* =========================================================
+   사용 가이드 (체험판에서 따라 하기) — 2026-12-21
+   글로 읽는 설명서보다 「보고 눌러 보는」 쪽이 익히기 쉬워서(목사님), 워십플래너(CBWP)의 튜토리얼 방식을 옮겨 왔어요.
+   · 체험판의 가상 자료로만 돌아가요(실제 팀 자료는 건드리지 않아요). 실제 앱의 ☰ 메뉴 「사용 가이드」가 체험판 주소(?demo=1&guide=…)를 열어요.
+   · 화면 아래(창이 떠 있으면 위)에 작은 안내 카드가 뜨고, 설명하는 곳만 밝게 비춰요. 비춘 곳은 그대로 눌러져요.
+   · 「직접 해 보기」 단계는 해내면 저절로 알아채고 「다음」이 켜져요. 「건너뛰기」는 그 단계를 대신 해 두고 넘어가요.
+   · 가이드는 셋: 팀원 · 인도자 · 리더. 저마다 매주 하는 일만 담아 짧게 — 리더가 걱정하는 「복잡함」을 덜려는 것이라 기능 소개를 늘리지 않아요.
+   · 예시에 「연습에 못 오는 사람」을 쓰지 않아요(리더는 토요일에도 출근해 연습에 못 나오고 주일에만 서요). 불참은 「사정은 누구에게나 있어요」로.
+   ========================================================= */
+let GD=null;                                   /* 지금 보는 가이드: {kind,i,iv,raf,b0} */
+const gdD0=()=>upcomingDates(1)[0];            /* 가이드가 쓰는 주일(이번 주일) */
+const gdQ=s=>document.querySelector(s);
+const gdModal=re=>[...document.querySelectorAll(".modal .panel")].find(p=>re.test(p.getAttribute("aria-label")||""))||null;
+const gdAttDoc=()=>S.all.find(e=>e.id===attId(S.attMonth||""))||null;
+const gdMarks=()=>{const d=gdAttDoc();return JSON.stringify(((d&&d.marks)||{})[S.attDay]||{});};
+const gdPressed=()=>document.querySelectorAll('.modal .pl-p[aria-pressed="true"]').length;
+const gdRoster=()=>JSON.stringify(((planOf(gdD0())||{}).roster||[]).map(r=>[r.pos,(r.people||[]).map(p=>p.name)]));
+/* 콘티 올리기 연습: 아직 올린 콘티가 없을 때(빈 틀만 있을 때) 연습용 글을 넣어 둬요 */
+function gdFillSet(){const ta=gdQ("#set-raw");if(!ta||!GD||!GD.raw||ownSet(gdD0())||ta.value===GD.raw)return;ta.value=GD.raw;ta.dispatchEvent(new Event("input",{bubbles:true}));}
+const GUIDES={
+  /* ── 팀원: 이번 주 보기 · 참여 · 불참 ── */
+  member:{name:"팀원 가이드",who:"모든 팀원",sum:"이번 주 내 자리 보기, 참여 · 불참 누르기",min:2,
+    init(){demoRole("member");const a=S.all.find(e=>e.id===`avail_${TEAM}_${gdD0()}`);if(a&&a.resp)delete a.resp["박지우"];split();},
+    steps:[
+      {go:"home",t:"이번 주에 필요한 건 이 카드에 다 있어요",x:"주일 말씀, 곡 순서(콘티), 누가 어느 자리에 서는지(편성)가 한 장에 모여 있어요. 지금은 팀원 「박지우」로 보고 있어요.",sel:()=>gdQ("#main .word")},
+      {t:"곡 순서를 눌러 보세요",x:"카드 안의 콘티를 누르면 곡마다 설명과 인도자의 한마디가 보여요.",sel:()=>gdQ("#main .word .word-set"),done:()=>!!gdModal(/콘티/),ok:"연습할 때 이 창을 보면 돼요.",auto(){const b=gdQ("#main .word .word-set");if(b)b.click();}},
+      {pre:()=>closeAllModals(),t:"올 수 있으면 「참여」",x:"매주 할 일은 이것 하나예요. 예배 줄의 「참여」를 눌러 보세요.",sel:()=>gdQ("#main .week .rrow.sv"),done:()=>{const r=respOf(gdD0(),myName());return !!(r&&r.ok);},ok:"파랗게 체크되면 끝이에요. 한 번 더 누르면 취소돼요.",auto:()=>setAvail(gdD0(),true,"","예배")},
+      {t:"못 오게 되면 「불참」",x:"사정은 누구에게나 있어요. 미리 알려 주면 인도자가 준비하기 쉬워져요. 방금 누른 예배 줄에서 「불참」을 누르고 「불참으로 응답하기」까지 눌러 보세요. 사유는 안 적어도 돼요.",
+        sel:()=>gdModal(/불참/)?gdQ(".modal .panel-f .btn.pri"):gdQ("#main .week .rrow.sv"),done:()=>{const r=respOf(gdD0(),myName());return !!(r&&!r.ok)&&!gdModal(/불참/);},ok:"사유는 나와 리더, 편성을 짜는 인도자만 봐요.",auto:()=>{closeAllModals();return setAvail(gdD0(),false,"","예배");}},
+      {pre:()=>closeAllModals(),t:"미리 아는 날은 한 번만 적어 두세요",x:"시험이나 여행처럼 미리 아는 날은 「못 오는 날」에 한 번 적어 두면, 그 기간은 매번 누르지 않아도 돼요.",sel:()=>gdQ("#main .nx-bo")},
+      {t:"아래 메뉴는 홈만 알아도 충분해요",x:"출결은 내 출석 기록, 일정은 달력, 팀은 명단과 회칙, 나는 내 사진과 생일이에요. 필요한 날에만 열어 보면 돼요.",sel:()=>gdQ("#bnav")}]},
+  /* ── 인도자: 편성 짜기 · 콘티 올리기 ── */
+  plan:{name:"인도자 가이드",who:"인도자 · 부인도자",sum:"응답을 보며 편성 짜기, 콘티 올리기",min:3,
+    init(){demoRole("lead");const d=gdD0();const own=S.all.find(e=>e.id===setId(d));GD.raw=(own&&own.raw)||"";S.all=S.all.filter(e=>e.id!==setId(d));split();},
+    steps:[
+      {go:"home",t:"편성은 응답을 보면서 짜요",x:"지금은 인도자 「김하늘」로 보고 있어요. 카드 아래의 「편성 고치기」를 눌러 보세요.",sel:()=>gdQ("#main .word .lu-edit")||[...document.querySelectorAll("#main .word .word-edit")].find(b=>/편성/.test(b.textContent)),
+        done:()=>!!gdModal(/편성$/),ok:"못 오는 사람이 맨 위에 먼저 보여요.",auto:()=>planModal(gdD0())},
+      {pre:()=>{if(!gdModal(/편성$/))planModal(gdD0());},base:gdPressed,t:"이름을 눌러 넣고 빼요",x:"자리마다 이름을 누르면 들어가고, 한 번 더 누르면 빠져요. 「불참」이 붙은 이름은 피해서 한 사람을 넣거나 빼 보세요.",
+        sel:()=>gdQ(".modal .pl-lineup"),done:st=>!!gdModal(/편성$/)&&gdPressed()!==st.b0,ok:"한 사람이 두 자리를 맡아도 돼요.",auto(){const b=gdQ('.modal .pl-p[aria-pressed="false"]:not(.no)')||gdQ(".modal .pl-p");if(b)b.click();}},
+      {base:gdRoster,t:"저장하면 팀원 홈에 바로 보여요",x:"창 아래의 「저장」을 눌러 보세요. 따로 알리지 않아도 팀원 홈의 카드가 바뀌어요.",sel:()=>gdModal(/편성$/)?gdQ(".modal .panel-f .btn.pri"):null,
+        done:st=>!gdModal(/편성$/)&&gdRoster()!==st.b0,ok:"연습 날짜와 시간도 그 창에서 바꿔요.",auto(){const b=gdModal(/편성$/)&&gdQ(".modal .panel-f .btn.pri");if(b)b.click();}},
+      {pre:()=>closeAllModals(),t:"콘티는 카톡에 올리던 글 그대로",x:"카드의 「콘티 올리기」를 눌러 보세요.",sel:()=>[...document.querySelectorAll("#main .word .word-edit")].find(b=>/콘티/.test(b.textContent)),done:()=>!!gdQ("#set-raw"),ok:"글 칸이 열렸어요.",auto:()=>setModal(gdD0())},
+      {pre(){if(!gdQ("#set-raw"))setModal(gdD0());setTimeout(gdFillSet,120);},
+        t:"붙여 넣고 「올리기」",x:"연습용 글을 미리 넣어 뒀어요. 평소 카톡방에 올리던 글을 그대로 붙이면 앱이 곡 순서로 읽어요. 읽은 순서를 확인하고 아래 「올리기」를 눌러 보세요.",
+        sel:()=>gdQ("#set-raw")?[gdQ("#set-raw"),gdQ(".modal .setpv"),gdQ(".modal .panel-f .btn.pri")]:null,done:()=>!!ownSet(gdD0())&&!gdQ("#set-raw"),ok:"팀원 홈의 카드에 곡 순서가 떴어요.",
+        auto(){gdFillSet();const b=gdQ("#set-raw")&&gdQ(".modal .panel-f .btn.pri");if(b)b.click();}},
+      {pre:()=>closeAllModals(),t:"올린 콘티는 그대로 카톡에 보낼 수 있어요",x:"카드의 콘티를 누르면 「카톡에 보낼 글 복사」와, 로그인 없이 보는 「보기 링크 복사」가 나와요.",sel:()=>gdQ("#main .word .word-set")}]},
+  /* ── 리더: 응답 모아 보기 · 출석 체크 · 승인 · 공지 ── */
+  lead:{name:"리더 가이드",who:"리더",sum:"응답 모아 보기, 출석 체크, 새 사람 승인",min:3,
+    init(){demoRole("lead");
+      /* 출석 연습용: 가장 최근에 체크한 주일의 칸을 몇 사람만 남기고 비워 둬요 */
+      const docs=S.all.filter(e=>e.post==="attend"&&Object.keys(e.marks||{}).length).sort((a,b)=>String(a.month).localeCompare(String(b.month)));const doc=docs[docs.length-1];
+      if(doc){const days=Object.keys(doc.marks).sort();const dd=days[days.length-1];Object.keys(doc.marks[dd]).forEach((n,i)=>{if(i>1)doc.marks[dd][n]=["",""];});S.attMonth=doc.month;S.attDay=dd;S.attView="book";}split();},
+    steps:[
+      {go:"home",t:"누가 오는지 한 명씩 묻지 않아도 돼요",x:"지금은 리더 「김하늘」로 보고 있어요. 팀원이 누른 응답이 여기 모여요. 「예배 응답」 줄을 눌러 펼쳐 보세요.",sel:()=>gdQ("#main .week details.resp-sum"),
+        done:()=>{const d=gdQ("#main .week details.resp-sum");return !!(d&&d.open);},ok:"참여, 불참, 아직 답하지 않은 사람이 보여요.",auto(){const d=gdQ("#main .week details.resp-sum");if(d)d.open=true;}},
+      {pre(){const d=gdQ("#main .week details.resp-sum");if(d)d.open=true;},t:"개인톡으로 들은 답은 대신 넣어 둘 수 있어요",x:"「응답 현황 · 고치기」를 누르고, 아직 답하지 않은 사람 옆의 「참여」를 눌러 보세요.",
+        sel:()=>{const m=gdModal(/응답 현황/);if(m){const r=[...m.querySelectorAll(".rs-row")].find(x=>x.querySelector(".rs-seg")&&!x.querySelector('.rs-seg [aria-pressed="true"]'));return r&&r.querySelector(".rs-seg");}return gdQ("#main .week .resp-sum .rs-list>.btn")||gdQ("#main .week details.resp-sum");},
+        done:()=>Object.values(availOf(gdD0())).some(r=>r&&r.proxy),ok:"누가 대신 넣었는지 함께 적혀요.",auto(){const d=gdD0();const mb=respCrew(d).find(x=>!respOf(d,x.name));return mb?putResp(d,mb.name,{ok:true,note:""}).then(()=>render()):null;}},
+      {pre:()=>closeAllModals(),t:"출석 체크는 예배 뒤에 한 번",x:"홈의 「참여」 응답은 오겠다는 뜻일 뿐, 출석부에 저절로 들어가지 않아요. 아래 메뉴의 「출결」을 눌러 보세요.",sel:()=>document.querySelectorAll("#bnav .navb")[1],done:()=>S.tab==="attend",ok:"출석부가 열렸어요.",auto:()=>setTab("attend")},
+      {go:"attend",base:gdMarks,t:"지각 · 공결 · 결석인 사람만 먼저",x:"한 사람의 칸을 하나 눌러 보세요. ○ 출석, △ 지각, 「공」 공결, × 무단결석이에요. 연습과 주일을 따로 적어요.",
+        sel:()=>{const w=[...document.querySelectorAll("#main .att-card .who")].find(x=>!x.querySelector(".mk.on"));return (w||gdQ("#main .att-card .who"));},done:st=>gdMarks()!==st.b0,ok:"누르는 대로 저장돼요.",
+        auto(){const w=[...document.querySelectorAll("#main .att-card .who")].find(x=>!x.querySelector(".mk.on"));const b=w&&w.querySelectorAll(".mk")[1];if(b)b.click();}},
+      {go:"attend",base:gdMarks,t:"나머지는 한 번에 출석으로",x:"「빈칸 출석」 옆의 단추(예: 주일 7칸)를 누르면 남은 빈칸이 한꺼번에 출석으로 채워져요.",sel:()=>gdQ("#main .att-card .att-tools"),done:st=>gdMarks()!==st.b0,ok:"지각과 결석 횟수는 「점검」에 저절로 모여요.",
+        auto(){const b=[...document.querySelectorAll("#main .att-tools .btn:not(.at-off)")].find(x=>/칸/.test(x.textContent));if(b)b.click();}},
+      {go:"team",t:"새 사람이 신청하면 알려 줘요",x:"오른쪽 위 종과 팀 탭 맨 위에 「승인 대기」가 떠요. 누르면 명단의 누구인지 고르고 승인해요. 승인하면 그 사람 앱이 바로 열려요.",sel:()=>gdQ("#main .team-ctx")},
+      {go:"home",t:"공지는 홈에서",x:"「공지 쓰기」로 올리면 팀원 홈에 바로 보여요. 맨 위에 둘 공지는 하나만 고정하면 돼요.",sel:()=>{const b=gdQ("#nt-add");return b&&b.closest("section");}}]}};
+/* 가이드 고르기 */
+function guidePick(){const from=new URLSearchParams(location.search).get("guide");const order=["member","plan","lead"];const mine=order.includes(from)?from:"";
+  const x=modal("사용 가이드",h("div",{class:"panel-body gd-pick"},
+    h("p",{class:"hint",style:"margin:0 0 12px",text:"체험판의 가상 자료로 직접 눌러 보며 익혀요. 무엇을 눌러도 실제 팀 자료는 바뀌지 않아요."}),
+    h("div",{class:"rows"},[...order].sort((a,b)=>(b===mine)-(a===mine)).map(k=>{const G=GUIDES[k];return h("button",{type:"button",class:"li gd-li",onclick:()=>{x.close();guideStart(k);}},
+      h("div",{class:"body"},h("b",{},G.who,k===mine?h("i",{class:"gd-mine",text:"내 역할"}):null),h("span",{text:`${G.sum} · ${G.min}분쯤`})),icon("next","ic s"));}))),
+    [from?h("a",{class:"btn",href:location.pathname,text:"앱으로 돌아가기"}):null,h("button",{class:"btn",text:"닫기",onclick:()=>x.close()})]);}
+function guideStart(kind){const G=GUIDES[kind];if(!G||!DEMO)return;guideEnd(true);closeAllModals();
+  demoInit();S.demoGate=false;GD={kind,i:0};try{G.init();}catch(e){console.warn(e);}S.ready=true;applyRoute("home");render();scrollTo(0,0);guideShow();}
+function guideEnd(quiet){if(!GD)return;clearInterval(GD.iv);gdSpotOff();GD=null;const c=document.getElementById("gdcard");if(c)c.remove();document.body.classList.remove("gd-on","gd-top");document.documentElement.style.removeProperty("--gd-h");if(!quiet)render();}
+function guideShow(){if(!GD)return;const G=GUIDES[GD.kind],st=G.steps[GD.i],n=G.steps.length,last=GD.i===n-1;clearInterval(GD.iv);gdSpotOff();
+  if(st.go&&S.tab!==st.go){closeAllModals();setTab(st.go);}
+  if(st.pre){try{st.pre();}catch(e){console.warn(e);}}
+  GD.b0=st.base?st.base():0;
+  let card=document.getElementById("gdcard");if(!card){card=h("div",{id:"gdcard",class:"gdcard",role:"dialog","aria-label":G.name});document.body.append(card);}document.body.classList.add("gd-on");
+  const from=new URLSearchParams(location.search).get("guide");
+  const task=st.done?h("p",{class:"gd-task",id:"gd-task",role:"status",text:"직접 눌러 보세요. 하면 저절로 넘어갈 수 있게 돼요."}):null;
+  const next=h("button",{type:"button",id:"gd-next",class:"btn sm pri",disabled:!!st.done,text:last?"끝내기":"다음",onclick:()=>{if(last)return guideDone();GD.i++;guideShow();}});
+  card.replaceChildren(...[
+    h("div",{class:"gd-top"},h("b",{text:G.name}),h("span",{class:"gd-n",text:`${GD.i+1} / ${n}`}),h("button",{type:"button",class:"gd-x","aria-label":"가이드 닫기",onclick:()=>guideEnd()},icon("close","ic s"))),
+    h("div",{class:"gd-bar","aria-hidden":"true"},h("i",{style:`width:${(GD.i+1)/n*100}%`})),
+    h("h3",{text:st.t}),h("p",{class:"gd-x2",text:st.x}),task,
+    h("div",{class:"gd-btns"},GD.i?h("button",{type:"button",class:"btn sm",text:"이전",onclick:()=>{GD.i--;guideShow();}}):h("span"),
+      st.done?h("button",{type:"button",class:"btn sm txt gd-skip",text:"건너뛰기",title:"이 단계를 대신 해 두고 넘어가요",onclick:async()=>{const at=GD&&GD.i;try{if(st.auto)await st.auto();}catch(e){console.warn(e);}
+        setTimeout(()=>{if(!GD||GD.i!==at)return;if(last)return guideDone();GD.i++;guideShow();},st.auto?350:0);}}):null,next)].filter(Boolean));
+  if(st.done){const iv=setInterval(()=>{if(!GD||GUIDES[GD.kind]!==G||G.steps[GD.i]!==st)return clearInterval(iv);let ok=false;try{ok=!!st.done({b0:GD.b0});}catch(e){}
+      if(!ok)return;clearInterval(iv);const tk=document.getElementById("gd-task");if(tk){tk.classList.add("ok");tk.textContent=`잘하셨어요. ${st.ok||""}`.trim();}next.disabled=false;const sk=card.querySelector(".gd-skip");if(sk)sk.remove();},400);GD.iv=iv;}
+  setTimeout(()=>{if(!GD||G.steps[GD.i]!==st)return;gdPlace();const get=()=>{let e=null;try{e=st.sel?st.sel():null;}catch(_){}return (Array.isArray(e)?e:[e]).filter(x=>x&&x.isConnected&&x.getClientRects().length>0);};
+    const els=get();if(els.length){const e0=els[0];if(e0.closest(".modal")||e0.closest("#bnav"))e0.scrollIntoView({block:"center"});else{
+        const tb=gdQ(".topbar");const top=tb?Math.max(0,tb.getBoundingClientRect().bottom):0;const cr=card.getBoundingClientRect();const bot=cr.top>innerHeight/2?cr.top:innerHeight;
+        const r=e0.getBoundingClientRect(),room=Math.max(80,bot-top-16);const want=r.height>=room?top+8:top+8+(room-r.height)/2;scrollTo({top:Math.max(0,scrollY+r.top-want)});}}
+    gdSpotOn(get);},300);}
+function guideDone(){const kind=GD&&GD.kind;const from=new URLSearchParams(location.search).get("guide");guideEnd();
+  const G=GUIDES[kind];const x=modal("가이드를 마쳤어요",h("div",{class:"panel-body"},h("p",{style:"font-weight:700;margin:0 0 6px",text:`${G.who} 가이드는 여기까지예요.`}),
+    h("p",{class:"hint",text:"이제 체험판에서 마음껏 눌러 봐도 돼요. 무엇을 눌러도 실제 팀 자료는 바뀌지 않아요."})),
+    [h("button",{class:"btn",text:"다른 가이드 보기",onclick:()=>{x.close();guidePick();}}),from?h("a",{class:"btn pri",href:location.pathname,text:"앱으로 돌아가기"}):h("button",{class:"btn pri",text:"체험판 둘러보기",onclick:()=>x.close()})]);}
+/* 안내 카드 자리: 보통은 화면 아래(아래 메뉴 위). 창이 떠 있으면 창의 단추를 가리지 않게 위로 올리고, 그만큼 창 키를 줄여요 */
+function gdPlace(){const card=document.getElementById("gdcard");if(!card)return;const up=!!document.querySelector(".modal");document.body.classList.toggle("gd-top",up);document.documentElement.style.setProperty("--gd-h",Math.ceil(card.getBoundingClientRect().height)+"px");}
+/* 어두운 막 + 구멍: 설명하는 곳만 밝게. 누르는 것은 막지 않아요. 가리킬 곳이 창 밖인데 창이 떠 있으면 막을 잠깐 걷어요 */
+function gdSpotOn(getEls){gdSpotOff();if(!GD)return;const NS="http://www.w3.org/2000/svg";const svg=document.createElementNS(NS,"svg");svg.id="gdspot";svg.setAttribute("class","gdspot");svg.setAttribute("aria-hidden","true");
+  const path=document.createElementNS(NS,"path");path.setAttribute("fill-rule","evenodd");path.setAttribute("fill","rgba(15,47,71,.5)");svg.append(path);
+  const ring=document.createElementNS(NS,"path");ring.setAttribute("fill","none");ring.setAttribute("stroke","#FFD84D");ring.setAttribute("stroke-width","3");svg.append(ring);document.body.append(svg);
+  const rr=(x,y,w,hh,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+hh-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+hh}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+hh-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
+  let lastKey="";const tick=()=>{if(!GD||!document.getElementById("gdspot"))return;const W=innerWidth,H=innerHeight;gdPlace();
+    const els=getEls();const inModal=els.some(e=>e.closest(".modal"));const hide=(!inModal&&!!document.querySelector(".modal"))||!!document.querySelector(".drawer-wrap");svg.style.display=hide?"none":"";
+    const holes=els.map(e=>{const r=e.getBoundingClientRect();return [r.left-5,r.top-5,r.width+10,r.height+10];}).filter(([x,y,w,hh])=>w>10&&hh>10&&y<H&&y+hh>0);
+    const key=W+","+H+";"+holes.map(a=>a.map(Math.round).join(",")).join(";");
+    if(key!==lastKey){lastKey=key;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("preserveAspectRatio","none");svg.style.width=W+"px";svg.style.height=H+"px";
+      const d=holes.map(([x,y,w,hh])=>rr(x,y,w,hh,Math.min(12,w/2,hh/2))).join("");path.setAttribute("d",`M0 0H${W}V${H}H0Z`+d);ring.setAttribute("d",d);}
+    GD.raf=requestAnimationFrame(tick);};tick();}
+function gdSpotOff(){const s=document.getElementById("gdspot");if(s)s.remove();if(GD&&GD.raf)cancelAnimationFrame(GD.raf);}
+/* 주소로 바로 열기: ?demo=1&guide=member | plan | lead (실제 앱의 ☰ 메뉴 「사용 가이드」가 내 역할을 붙여 열어요). 고르는 창부터 보여 줘요 */
+function guideFromUrl(){try{if(!DEMO)return;const k=new URLSearchParams(location.search).get("guide");if(k)setTimeout(guidePick,250);}catch(e){}}
+/* 실제 앱에서 가이드 열기: 체험판 주소로 가요(내 역할을 붙여서) */
+const guideHref=()=>location.pathname+"?demo=1&guide="+(typeof canLead==="function"&&canLead()?"lead":typeof canPlan==="function"&&canPlan()?"plan":"member");
+
+/* =========================================================
    틀: 들어가기(팀 비밀번호) · 아래 메뉴 네 칸 · 나
    ========================================================= */
 const TABS=[["home","홈"],["attend","출결"],["sched","일정"],["team","팀"],["me","나"]];
@@ -6817,7 +6981,10 @@ function render0(){const m=$("#main");if(!m)return;
   const open=DEMO?!S.demoGate:canRead();document.body.classList.toggle("locked",!open);
   $("#bnav").replaceChildren(...(open?TABS.map(([k,l])=>h("button",{type:"button",class:"navb"+(S.tab===k?" on":""),"aria-current":S.tab===k?"page":null,onclick:()=>setTab(k)},icon(k),h("span",{text:l}))):[]));
   m.replaceChildren();m.dataset.view=open?routeOf(S.tab):"gate";
-  if(DEMO)m.append(h("div",{class:"demo"},h("span",{text:"체험판이에요. 가상의 자료라서 고쳐도 저장되지 않아요. 누구로 볼지 골라 보세요."}),
+  /* 가이드를 보는 동안에는 「누구로 볼지」를 숨겨요(가이드가 역할을 정해 둬요) */
+  if(DEMO&&typeof GD!=="undefined"&&GD)m.append(h("div",{class:"demo gd-mini"},h("span",{text:"체험판이에요. 무엇을 눌러도 실제 자료는 바뀌지 않아요."})));
+  else if(DEMO)m.append(h("div",{class:"demo"},h("span",{text:"체험판이에요. 가상의 자료라서 고쳐도 저장되지 않아요. 누구로 볼지 골라 보세요."}),
+    h("button",{type:"button",class:"btn sm pri gd-go",onclick:()=>guidePick()},icon("play","ic s"),"따라 하기 가이드"),
     h("span",{class:"seg2",role:"group","aria-label":"보는 사람"},[["admin","목사님"],["lead","리더"],["member","팀원"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String(S.demoRole===k&&!S.demoGate),text:l,onclick:()=>{S.demoGate=false;demoRole(k);if(S.tab==="word"&&k!=="admin")applyRoute("home");render();}})),
       h("button",{type:"button","aria-pressed":String(!!S.demoGate),text:"처음 온 사람",onclick:()=>{S.demoGate="login";render();}}))));
   if(!open){if(DEMO)return S.demoGate==="join"?renderJoin(m):S.demoGate==="wait"?renderWait(m):renderLogin(m);
@@ -6839,7 +7006,7 @@ function start(){subscribe();render();const ask=()=>{if(!nameFixed()&&!myName()&
   if(csid){if(DEMO){demoInit();guestPage((S.demoShares||{})[csid]||null);splash.done();return;}
     try{if(!window.firebase||!FB_CFG)throw new Error("firebase");firebase.initializeApp(FB_CFG);const sn=await firebase.firestore().doc(`shares/${csid}`).get();guestPage(sn.exists&&sn.data().gideon?sn.data():null);}
     catch(e){console.error(e);guestPage(null);}splash.done();return;}
-  if(DEMO){demoInit();S.ready=true;render();splash.done();return;}
+  if(DEMO){demoInit();S.ready=true;render();splash.done();guideFromUrl();return;}
   render();
   try{await fbInit();}catch(e){splash.done();console.error(e);document.body.classList.add("locked");$("#main").replaceChildren(h("div",{class:"gate"},h("h1",{text:"연결하지 못했어요"}),h("p",{text:"인터넷 연결을 확인하고 다시 열어 주세요."}),h("button",{class:"btn pri wide",text:"다시 열기",onclick:()=>location.reload()})));return;}
   if(canRead())start();else render();
