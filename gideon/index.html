@@ -6798,14 +6798,19 @@ const pracOfWeek=d=>S.events.filter(e=>e.kind==="practice"&&e.date&&weekOf(e.dat
 const pracAll=d=>[...S.events,...(S.restPr||[])].filter(e=>e.kind==="practice"&&e.date&&weekOf(e.date)===d).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
 /* 편성에 쓰는 자리: 정해진 차례(교역자 · PPT · 음향 빼고) + 이미 편성에 있던 자리 */
 const planPositions=pl=>sortPos([...POSITIONS.filter(p=>p!=="교역자"),...((pl&&pl.roster)||[]).map(r=>r.pos)].filter(Boolean));
-/* 화면에 보여 줄 「연습」 안내 글: 실제 연습 일정(팀원이 참여 · 불참을 누르는 그 일정)에서 만들어요. 일정이 없을 때만 편성에 적힌 것으로.
-   전에는 편성에 적어 둔 글을 그대로 보여 줘서, 연습 일정과 편성이 어긋나면 홈과 주일 상세 · 「나」가 서로 다른 날을 알렸어요 (GPT 5차 G143 · G145) */
+/* 화면에 보여 줄 「연습」 안내 글: 실제 연습 일정(팀원이 참여 · 불참을 누르는 그 일정)에서 만들어요. 일정이 하나도 없을 때만 편성에 적힌 것으로.
+   전에는 편성에 적어 둔 글을 그대로 보여 줘서, 연습 일정과 편성이 어긋나면 홈과 주일 상세 · 「나」가 서로 다른 날을 알렸어요 (GPT 5차 G143 · G145).
+   - 연습이 한 건이면 그 연습
+   - 여러 건이면 편성에 적힌 날짜 · 시간 · 장소가 맞는 연습 (같은 시각에 두 곳에서 연습하는 주, GPT 6차 G165)
+   - 여러 건인데 맞는 것이 없으면 실제 연습을 모두 적어요. 359a0b9 에서는 이때 편성에 적힌 옛 날짜를 보여 줘서 「없는 연습」을 알렸어요 (GPT 7차 G191). 하나를 골라 알리지도 않아요 */
 function pracText(pl,d){if(!pl||pl.off)return "";const at=(pl.practiceAt&&pl.practiceAt.date)?pl.practiceAt:null;
   const evs=S.events.filter(e=>e.kind==="practice"&&e.date&&weekOf(e.date)===d).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
-  /* 편성에 적힌 날짜 · 시간 · 장소가 모두 맞는 연습을 먼저 찾아요. 같은 시각에 두 곳에서 연습하는 주에 첫 줄만 보고 다른 장소를 알렸어요 (GPT 6차 G165).
-     하나로 정할 수 없으면(연습이 여럿인데 맞는 것이 없으면) 편성에 적힌 것을 그대로 보여 줘요 */
-  const e=(at&&(evs.find(z=>z.date===at.date&&(z.time||"")===(at.time||"")&&(z.place||"")===(at.place||""))||evs.filter(z=>z.date===at.date&&(z.time||"")===(at.time||"")).length===1&&evs.find(z=>z.date===at.date&&(z.time||"")===(at.time||""))))||(evs.length===1||!at?evs[0]:null)||at;
-  return e?`${dLabel(e.date)}${e.time?` ${e.time}`:""}${e.place?`, ${e.place}`:""}`:(pl.practice||"");}
+  const fmt=e=>`${dLabel(e.date)}${e.time?` ${e.time}`:""}${e.place?`, ${e.place}`:""}`;
+  const same=at?evs.filter(z=>z.date===at.date&&(z.time||"")===(at.time||"")):[];
+  const e=evs.length===1?evs[0]:(same.find(z=>(z.place||"")===(at.place||""))||(same.length===1?same[0]:null));
+  if(e)return fmt(e);
+  if(evs.length)return evs.slice(0,3).map(fmt).join(" · ")+(evs.length>3?` 외 ${evs.length-3}건`:"");
+  return at?fmt(at):(pl.practice||"");}
 async function savePlanDoc(d,body){const doc={team:TEAM,post:"plan",date:d,...body,by:P.uid||null,updatedAt:Date.now()};
   const r=await DB.set(`events/${planId(d)}`,doc);if(DEMO)patchLocal(planId(d),doc);return r;}
 function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pracAll(d)[0]||null;
