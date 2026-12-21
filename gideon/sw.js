@@ -1,8 +1,11 @@
 /* 오프라인: 앱은 인터넷이 될 때마다 새로 받고(네트워크 먼저), 글꼴 · 아이콘 · 도구는 한 번 받은 것을 계속 써요.
    팀 자료는 Firestore가 따로 기기에 보관해요. */
-const V="gdn-v7";
+const V="gdn-v8";
 const SHELL=["./","index.html","manifest.webmanifest","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
+/* 저장소 도구(Firebase): 처음 설치할 때 함께 받아 둬요. 전에는 설치 전에 읽은 도구가 보관되지 않아, 설치 직후 인터넷이 끊기면 앱이 안 열렸어요 (GPT 2차 G47) */
+const EXT=["app","auth","firestore"].map(x=>"https://www.gstatic.com/firebasejs/10.14.1/firebase-"+x+"-compat.js");
+const ROOT=new URL(self.registration.scope).pathname;
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).then(()=>Promise.all(EXT.map(u=>fetch(u,{mode:"no-cors"}).then(res=>c.put(u,res)).catch(()=>{}))))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("gdn-")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
   if(/googleapis\.com$|firebaseio\.com$|identitytoolkit|securetoken/.test(u.hostname)&&!/fonts\.googleapis\.com/.test(u.hostname))return;
@@ -10,11 +13,15 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
      아래 「한 번 받은 것을 계속 쓰기」에 걸려, 달마다 처음 받은 답이 굳어 캘린더에서 고치거나 지운 것이 영영 안 보이던 것 (2026-12-21) */
   if(/(^|\.)script\.google\.com$|(^|\.)script\.googleusercontent\.com$/.test(u.hostname))return;
   if(u.origin===location.origin&&!/\/icons\//.test(u.pathname)){
-    /* 화면을 여는 요청(nav)일 때만, 인터넷이 안 되면 보관해 둔 첫 화면을 대신 줘요. 정상 응답만 보관해요 —
-       전에는 서버 오류(503) 화면도 보관돼 다음 오프라인 첫 화면이 됐고, 스크립트 같은 다른 요청에도 첫 화면을 줬어요 (GPT 1차 G46 · G47, 2026-12-21).
-       화면은 주소가 달라도(./ · index.html · ?c=…) 같은 앱이라, 받은 최신본을 "index.html" 이름으로도 함께 보관해요(옛 판과 새 판이 섞이지 않게) */
-    const nav=r.mode==="navigate";
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>{c.put(r,nav?cp.clone():cp);if(nav)c.put("index.html",cp);});return res;}
-        if(nav&&res.status>=500)return caches.match(r).then(m=>m||caches.match("index.html")).then(m=>m||res);return res;})
-      .catch(()=>caches.match(r).then(m=>m||(nav?caches.match("index.html"):Response.error()))));return;}
+    /* 앱 화면을 여는 요청(주소가 앱 첫 주소이거나 index.html, 뒤에 ?c=… · ?demo=1 이 붙어도 같은 앱)은 보관본을 하나만 둬요("index.html").
+       전에는 주소마다 따로 보관해서, 예전에 열어 본 공유 주소 · 체험판은 오프라인에서 옛 판이 떴어요 (GPT 2차 G46).
+       정상으로 받은 HTML 만 보관해요 — 같은 폴더의 다른 파일(sw.js)을 주소창에서 열어도 그 글이 첫 화면으로 보관되지 않게 (GPT 2차 G90) */
+    const nav=r.mode==="navigate";const app=nav&&(u.pathname===ROOT||u.pathname===ROOT+"index.html");
+    const html=res=>/text\/html/i.test(res.headers.get("content-type")||"");
+    if(app){e.respondWith(fetch(r).then(res=>{if(res.ok&&html(res)){const cp=res.clone();caches.open(V).then(c=>c.put("index.html",cp));return res;}
+          if(res.status>=500)return caches.match("index.html").then(m=>m||res);return res;})
+        .catch(()=>caches.match("index.html").then(m=>m||caches.match("./")).then(m=>m||Response.error())));return;}
+    /* 그 밖의 같은 곳 파일(manifest 등): 새로 받고, 안 되면 보관본. 화면이 아닌 요청에는 첫 화면을 주지 않아요 */
+    e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})
+      .catch(()=>caches.match(r).then(m=>m||Response.error())));return;}
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})));});
