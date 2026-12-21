@@ -2693,6 +2693,10 @@ function merge3(base,mine,theirs,key){const J=x=>JSON.stringify(x);const obj=v=>
   return{list:[...head,...out,...tail],gone};}
 /* 다른 기기가 그 사이 지운 것을 내가 고쳤을 때: 저장하지 않고 던져요(부른 쪽이 「그 사이 지워졌어요」로 알리고 쓰던 글을 남김, GPT 2차 G72) */
 const goneErr=()=>Object.assign(new Error("gone"),{code:"gone"});
+/* 아직 없는 문서(새 달의 출석부 · 새 해의 연간 일정)는 규칙이 읽기를 막아요 — 읽기 규칙이 「문서 안의 팀 이름」을 보는데 문서가 없으니까요.
+   그래서 「읽고 그 위에 고치기」(트랜잭션)가 그 달 · 그 해의 첫 저장에서 거절됐어요 (GPT 3차 G15 · G26, 2026-12-21. fbe753d 부터 생긴 문제).
+   읽기가 권한으로 거절되면: 팀 · 종류 · 해 · 달만 든 뼈대 문서를 먼저 만들고(그 사이 다른 기기가 만들었으면 같은 값이 합쳐질 뿐 아무것도 안 바뀜) 다시 읽고 고쳐요 */
+const seedDoc=(ref,body)=>{const b={team:TEAM};for(const k of ["team","post","year","month"])if(body&&body[k]!=null&&typeof body[k]!=="object")b[k]=body[k];return ref.set(b,{merge:true});};
 const DB={
   /* 저장: 인터넷이 느리면 기다리지 않고 "연결되면 저장돼요"로 알려요 */
   async set(path,body,merge){if(DEMO)return demoWrite(path,body,merge);const ref=P.fs.doc(path);
@@ -2713,7 +2717,11 @@ const DB={
     /* 저장하는 사이 나갔으면(다른 사람이 들어왔으면) 결과를 알리지 않아요: 부른 쪽이 다음 사람 화면을 바꾸지 않게 "session" 으로 던져요 (GPT 2차 G69) */
     const ses=SES;const gone=()=>Object.assign(new Error("session"),{code:"session"});
     let none=false;const slow=setTimeout(()=>{if(ses===SES)toast("저장 결과를 기다리고 있어요. 창을 닫지 말고 잠시만 기다려 주세요",6000);},20000);
-    try{await P.fs.runTransaction(async t=>{const d=await t.get(ref);const body=fn(d.exists?d.data():null);none=!body;if(body)put(t,body);});}
+    const run=()=>P.fs.runTransaction(async t=>{const d=await t.get(ref);const body=fn(d.exists?d.data():null);none=!body;if(body)put(t,body);});
+    try{try{await run();}catch(e){
+        /* 아직 없는 문서라 읽기가 거절된 경우(새 해의 첫 연간 일정): 뼈대를 만들고 한 번 더 */
+        if(!(e&&e.code==="permission-denied"&&how!=="update"&&/^events\//.test(path)&&ses===SES))throw e;
+        const b0=fn(null);if(!b0)none=true;else{await seedDoc(ref,b0);if(ses!==SES)throw gone();await run();}}}
     catch(e){if(ses!==SES)throw gone();throw e;}
     finally{clearTimeout(slow);}
     if(ses!==SES)throw gone();return none?"none":"ok";},
@@ -2963,7 +2971,8 @@ const offWeekOf=ds=>{const p=planOf(weekOf(ds));return !!(p&&p.off);};
 async function setAvail(k,ok,note,what,sub,pd0){const name=myName();if(!name)return nameModal();
   if(pd0!==undefined&&prDate(k)!==pd0){toast("그 사이 연습 날짜가 바뀌었어요. 바뀐 날짜를 확인하고 다시 응답해 주세요",4600);render();return"moved";}
   /* 합쳐 저장은 안쪽 칸을 지워 주지 않아서, 리더가 대신 넣은 뒤 본인이 다시 응답하면 「○○ 님이 넣음 · 대타 필요」가 남았어요. 안 쓰는 칸은 지운다고 적어 보내요 (GPT 1차 G32) */
-  const v={ok,note:note||"",at:Date.now(),proxy:delField(),sub:!ok&&sub?true:delField()};const id=`avail_${TEAM}_${k}`;{const pd=prDate(k);if(pd)v.pd=pd;}
+  /* 「대신 설 사람이 필요해요」 체크는 뺐어요 — 못 나오면 인도자가 당연히 대타를 생각하니까요(목사님, 2026-12-21). 예전에 적힌 표시(sub)는 다음 응답 때 지워요 */
+  const v={ok,note:note||"",at:Date.now(),proxy:delField(),sub:delField()};const id=`avail_${TEAM}_${k}`;{const pd=prDate(k);if(pd)v.pd=pd;}
   /* 같은 사람의 예전 이름으로 남은 응답은 지우고, 지금 이름으로 하나만 남겨요 */
   const resp={[name]:v};Object.keys(availOf(k)).forEach(x=>{if(x!==name&&samePerson(x,name))resp[x]=delField();});
   try{const r=await DB.set(`events/${id}`,{team:TEAM,post:"avail",date:k,resp,updatedAt:Date.now()},true);
@@ -2982,14 +2991,14 @@ const respCrew=k=>{const got=Object.keys(availOf(k));return S.members.filter(mb=
 /* 응답 현황: 연습 · 예배 하나에 누가 참여 · 불참 · 응답 전인지 한눈에.
    목사님 · 리더는 줄마다 참여 / 불참을 눌러 본인 대신 넣어 둘 수 있어요(결산 · 사후 보고용). 넣은 사람이 함께 적혀요 */
 async function putResp(k,name,v,label){const keys=Object.keys(availOf(k)).filter(x=>samePerson(x,name));const resp={};keys.forEach(x=>{if(x!==name)resp[x]=delField();});
-  resp[name]=v===null?delField():{...v,at:Date.now(),proxy:myName()||"리더",sub:v.sub?true:delField(),...(prDate(k)?{pd:prDate(k)}:{})};
+  resp[name]=v===null?delField():{...v,at:Date.now(),proxy:myName()||"리더",sub:delField(),...(prDate(k)?{pd:prDate(k)}:{})};
   return DB.set(`events/avail_${TEAM}_${k}`,{team:TEAM,post:"avail",date:k,resp,updatedAt:Date.now()},true);}
 function respSheet(k,label){const edit=canProxy(),view=edit||canSeeResp();let openNote="",busy="";const typed={};const pd0=prDate(k);
   const body=h("div",{class:"panel-body rsheet"});
   const paint=()=>{const act=respCrew(k).sort((a,b)=>memberRank(a)-memberRank(b)||a.name.localeCompare(b.name,"ko"));
     const rows=act.map(mb=>[mb,respOf(k,mb.name)]);const yes=rows.filter(x=>x[1]&&x[1].ok),no=rows.filter(x=>x[1]&&!x[1].ok),wait=rows.filter(x=>!x[1]);
     const row=([mb,r])=>{const bo=!r&&typeof blockOn==="function"?blockOn(mb.name,/^\d{4}-/.test(k)?k:""):null;
-      const sub=[r&&!r.ok?(r.note?`사유: ${r.note}`:"사유 없음"):"",r&&!r.ok&&r.sub?"대타 필요":"",bo&&!(r&&r.block)?`못 오는 날${bo.note?`: ${bo.note}`:""}`:"",r&&r.proxy?`${r.proxy} 님이 넣음`:"",r&&r.moved?"연습 날짜가 바뀌기 전의 응답":""].filter(Boolean).join(" · ");
+      const sub=[r&&!r.ok?(r.note?`사유: ${r.note}`:"사유 없음"):"",bo&&!(r&&r.block)?`못 오는 날${bo.note?`: ${bo.note}`:""}`:"",r&&r.proxy?`${r.proxy} 님이 넣음`:"",r&&r.moved?"연습 날짜가 바뀌기 전의 응답":""].filter(Boolean).join(" · ");
       /* 누른 줄은 저장이 끝날 때까지 잠가요 (느릴 때 안 눌린 줄 알고 한 번 더 눌러 응답이 뒤집히던 것, 2026-12-21) */
       const set=async v=>{if(busy)return false;
         if(prDate(k)!==pd0){toast("그 사이 연습 날짜가 바뀌었어요. 창을 닫고 바뀐 날짜에서 다시 열어 주세요",4600);return false;}busy=mb.name;paint();let done=false;try{const w=await putResp(k,mb.name,v,label);if(w==="wait")toast("인터넷이 연결되면 저장돼요");openNote=v&&!v.ok?mb.name:"";done=w==="wait"?"wait":true;}catch(e){console.error(e);toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");}busy="";paint();return done;};
@@ -3001,9 +3010,8 @@ function respSheet(k,label){const edit=canProxy(),view=edit||canSeeResp();let op
       if(edit&&openNote===mb.name&&r&&!r.ok&&!r.block){const ni=h("input",{type:"text","aria-label":`${mb.name} 불참 사유`,placeholder:"불참 사유 (선택)",value:typed[mb.name]!=null?typed[mb.name]:(r.note||"")});
         /* 저장하지 못하면 칸을 닫지 않고 쓴 글을 그대로 둬요 (전에는 칸이 닫히며 글이 사라졌음) */
         ni.addEventListener("input",()=>{typed[mb.name]=ni.value;});
-        /* 사유만 고칠 때는 본인이 적어 둔 「대타 필요」를 지켜요. 전에는 리더가 사유만 고쳐도 대타 표시가 지워졌어요 (GPT 2차 G81) */
         /* 느려서 「연결되면 저장돼요」로 먼저 돌아온 때는 쓴 글을 버리지 않아요(나중에 거절되면 다시 열었을 때 그대로 있게, GPT 2차 G32) */
-        const ok=async()=>{typed[mb.name]=ni.value;const res=await set({ok:false,note:ni.value.trim(),sub:!!r.sub});if(res===true){delete typed[mb.name];openNote="";}else if(res==="wait")openNote="";else openNote=mb.name;paint();};ni.addEventListener("keydown",e=>{if(e.key==="Enter")ok();});
+        const ok=async()=>{typed[mb.name]=ni.value;const res=await set({ok:false,note:ni.value.trim()});if(res===true){delete typed[mb.name];openNote="";}else if(res==="wait")openNote="";else openNote=mb.name;paint();};ni.addEventListener("keydown",e=>{if(e.key==="Enter")ok();});
         noteBox=h("div",{class:"rs-note"},ni,h("button",{type:"button",class:"btn sm",text:"사유 저장",onclick:ok}),h("button",{type:"button",class:"btn sm txt",text:"응답 지우기",onclick:()=>set(null)}));setTimeout(()=>ni.focus(),30);}
       return h("li",{class:"rs-row"},avatar(mb.name),h("span",{class:"rs-pt"},h("b",{text:mb.name}),sub&&(view||samePerson(mb.name,myName()))?h("span",{text:sub}):null),btns,noteBox);};
     const grp=(t,list)=>list.length?[h("p",{class:"rs-g",text:`${t} ${list.length}명`}),h("ul",{class:"rs-rows"},list.map(row))]:null;
@@ -3025,11 +3033,9 @@ function noModal(title,k,r,what){const pd0=prDate(k);
   const was=!!(r&&!r.ok&&!r.block);const ni=h("input",{type:"text",id:"av-note","aria-label":"불참 사유",placeholder:"예: 가족 일정, 시험",value:r&&!r.ok?r.note||"":""});
   /* 저장이 끝난 뒤에 창을 닫아요. 못 보내면 적은 사유를 그대로 두고 알려 줘요 */
   const err=h("p",{class:"hint err",role:"alert"});
-  /* 예배 불참이고 편성에 자리가 있으면: 「대신 설 사람이 필요해요」를 고를 수 있어요 (리더의 편성 창에 표시) */
-  const sv=/^\d{4}-\d{2}-\d{2}$/.test(k);const subBox=sv?h("input",{type:"checkbox",id:"av-sub",checked:!!(r&&!r.ok&&r.sub)}):null;
-  let busy=false;const go=async()=>{if(busy)return;busy=true;err.textContent="";const okd=await setAvail(k,false,ni.value.trim(),what,subBox&&subBox.checked,pd0);busy=false;if(okd){m.clean();m.close();}else{err.textContent="응답을 보내지 못했어요. 다시 보내 주세요.";}};
+  let busy=false;const go=async()=>{if(busy)return;busy=true;err.textContent="";const okd=await setAvail(k,false,ni.value.trim(),what,false,pd0);busy=false;if(okd){m.clean();m.close();}else{err.textContent="응답을 보내지 못했어요. 다시 보내 주세요.";}};
   ni.addEventListener("keydown",e=>{if(e.key==="Enter")go();});ni.addEventListener("input",()=>m.touch&&m.touch());
-  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,subBox?h("label",{class:"chk av-sub",for:"av-sub"},subBox,h("span",{text:"대신 설 사람이 필요해요"})):null,err,h("p",{class:"hint",style:"margin-top:8px",text:"내 사유는 나와 리더만 볼 수 있어요. 인도자가 편성할 때 함께 봐요."})),
+  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,err,h("p",{class:"hint",style:"margin-top:8px",text:"내 사유는 나와 리더만 볼 수 있어요. 인도자가 편성할 때 함께 봐요."})),
     was?[h("button",{class:"btn",text:"응답 취소",onclick:()=>{m.close();clearAvail(k,what);}}),h("button",{class:"btn pri",text:"사유 고치기",onclick:go})]:
       [h("button",{class:"btn",text:"닫기",onclick:()=>m.dismiss()}),h("button",{class:"btn pri",text:"불참으로 응답하기",onclick:go})],{guard:true});if(!was)setTimeout(()=>ni.focus(),60);}
 /* 종의 할 일에서 누르면 홈의 그 응답 줄로 데려가서 잠깐 표시해요 */
@@ -3037,8 +3043,8 @@ function goResp(k){setTab("home");setTimeout(()=>{const b=document.querySelector
   row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});row.classList.add("flash");b.focus({preventScroll:true});setTimeout(()=>row.classList.remove("flash"),1800);},80);}
 /* 참여 · 불참 두 단추 (누른 쪽이 채워짐) */
 function duo(k,r,title,short,what){const yes=!!(r&&r.ok),no=!!(r&&!r.ok);const pre=what?what+" ":"";
-  return h("div",{class:"duo",role:"group","aria-label":title},h("button",{type:"button",class:"btn"+(yes?" yes":"")+(yes&&S.cheer===k?" pop":""),"data-k":k,"aria-pressed":String(yes),"aria-label":pre+"참여",text:short?"참여":"참여해요",onclick:()=>yes?clearAvail(k,what):setAvail(k,true,"",what)}),
-    h("button",{type:"button",class:"btn"+(no?" no":""),"aria-pressed":String(no),"aria-label":pre+"불참",text:short?"불참":"어려워요",onclick:()=>noModal(title,k,r,what)}));}
+  return h("div",{class:"duo",role:"group","aria-label":title},h("button",{type:"button",class:"btn"+(yes?" yes":"")+(yes&&S.cheer===k?" pop":""),"data-k":k,"data-fk":k+"|yes","aria-pressed":String(yes),"aria-label":pre+"참여",text:short?"참여":"참여해요",onclick:()=>yes?clearAvail(k,what):setAvail(k,true,"",what)}),
+    h("button",{type:"button",class:"btn"+(no?" no":""),"data-fk":k+"|no","aria-pressed":String(no),"aria-label":pre+"불참",text:short?"불참":"어려워요",onclick:()=>noModal(title,k,r,what)}));}
 /* 참여 응답 한 줄: 「연습」인지 「예배」인지 표를 먼저 달고, 그 옆에 날짜, 오른쪽에 참여 · 불참 */
 const weekOf=d=>{const x=parseD(d);x.setDate(x.getDate()+((7-x.getDay())%7));return ymd(x);};
 const dayWord=d=>`${md(d)} ${wday(d)==="주일"?"주일":wday(d)+"요일"}`;
@@ -3047,7 +3053,8 @@ function respRow(kind,k,d,sub,me,sub2){const r=respOf(k,me);const what=kind==="p
   return h("div",{class:"rrow "+kind},
     h("div",{class:"body"},h("p",{class:"rt"},h("b",{class:"rk",text:what}),h("span",{class:"rd",text:`${dLabel(d)}${sub?" "+sub:""}`})),
       /* 장소(연습) · 내 자리(예배)는 둘째 줄에 — 첫 줄에 이어 쓰면 휴대폰에서 「10:30, ...」로 잘려 장소를 알 수 없었어요 (2026-12-21) */
-      sub2?h("span",{class:"rp",text:sub2}):null,r&&!r.ok&&r.note?h("span",{class:"rs",text:`사유: ${r.note}`}):null),duo(k,r,`${dayWord(d)} ${what}`,true,`${md(d)} ${what}`));}
+      sub2?h("span",{class:"rp",text:sub2}):null,r&&!r.ok&&r.note?h("span",{class:"rs",text:`사유: ${r.note}`}):null),/* 같은 날 연습이 둘이면 창 제목으로 구별되게 시각을 넣어요 (GPT 3차 G114) */
+      duo(k,r,`${dayWord(d)}${kind==="pr"&&sub?" "+sub:""} ${what}`,true,`${md(d)} ${what}`));}
 /* 일정 창 안의 응답 한 줄: 「참여 5 · 불참 1 · 응답 전 6」, 누르면 응답 현황 */
 function respLine(k,label,close){const act=respCrew(k);const rs=act.map(mb=>respOf(k,mb.name));
   const y=rs.filter(r=>r&&r.ok).length,n=rs.filter(r=>r&&!r.ok).length,w=rs.filter(r=>!r).length;
@@ -3235,7 +3242,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
       h("div",{class:"dr-card"},
         item("book","회칙","기드온 회칙 찾아보기",()=>setTab("bylaws")),
         item("bell","공지",`${noticeList().length}개`,noticeSheet),
-        item("book","주일 말씀 목록","지난 주일 · 다가오는 주일 본문",()=>sermonSheet()),
+        item("book","주일 말씀 목록",canWord()?"본문 · 제목 넣기 · 고치기":"지난 주일 · 다가오는 주일 본문",()=>sermonSheet(null,nextSunday())),
         me?item("me","내 정보 고치기","사진, 이름, 별명, 생일",profileModal):null,
         canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null,
         isAdmin()?item("attend","교육부 캘린더",gcalOn()?"연결됨 · 일정에 함께 보여요":"구글 캘린더 일정 읽어 오기",gcalModalSet):null),
@@ -3451,9 +3458,9 @@ let attT=null;const attPending=new Map();let attState="idle",attFailed=new Map()
 /* 저장 상태: 저장하는 중 → (3.5초 넘게 답이 없으면) 저장 완료를 기다리는 중 → 저장했어요 / 저장하지 못했어요.
    한 달이라도 못 한 게 남아 있으면 다른 달이 저장돼도 「저장하지 못했어요」를 계속 보여요 */
 let attWaiting=0,attFly=0;
-function attCalc(){attState=attFailed.size?"err":attPending.size||attFly>attWaiting?"saving":attWaiting?"wait":"saved";}
+function attCalc(){attState=attFailed.size?"err":typeof attPlainN==="function"&&attPlainN()&&!attPending.size?"off":attPending.size||attFly>attWaiting?"saving":attWaiting?"wait":"saved";}
 function attPaint(){const el=document.querySelector(".att-st");if(!el)return;el.className="att-st "+attState;
-  el.replaceChildren(...(attState==="saving"?["저장하는 중이에요"]:attState==="wait"?["저장 완료를 기다리고 있어요"]:attState==="saved"?["저장했어요"]:attState==="err"?["저장하지 못했어요 ",h("button",{type:"button",class:"lnk",text:"다시 저장",onclick:()=>{for(const[k,v]of attFailed)attPending.set(k,v);attFailed.clear();attFlush();}})]:[]));}
+  el.replaceChildren(...(attState==="saving"?["저장하는 중이에요"]:attState==="wait"?["저장 완료를 기다리고 있어요"]:attState==="off"?["인터넷이 끊겼어요. 이 기기에 맡겨 뒀고, 연결되면 저장돼요"]:attState==="saved"?["저장했어요"]:attState==="err"?["저장하지 못했어요 ",h("button",{type:"button",class:"lnk",text:"다시 저장",onclick:()=>{for(const[k,v]of attFailed)attPending.set(k,v);attFailed.clear();attFlush();}})]:[]));}
 /* 바뀐 칸만 저장 (2026-12-20, 코드 감수): 달 문서를 통째로 덮어쓰면 두 사람이 같은 달을 함께 체크하거나
    워십플래너에서 비고를 고칠 때 나중 저장이 앞의 것을 지웠음. 이제 marks.날짜.이름 칸 하나씩(FieldPath)만 고쳐요.
    문서가 아직 없으면(그 달 첫 체크) 통째로 만들어요. 저장 전에 다른 기기 소식이 와도 내가 누른 칸은 다시 얹어요(attReapply) */
@@ -3461,9 +3468,13 @@ const attOps=new Map();const attJ=v=>JSON.stringify(v===undefined?null:v);
 /* 계정이 바뀌면(나가기) 앞사람이 저장하지 못한 체크 · 대기 · 다시 저장 거리를 모두 버려요. 전에는 같은 기기의 다음 사람 화면에
    앞사람의 체크가 얹히고 「다시 저장」으로 보내지기까지 했어요 (GPT 1차 G3, 2026-12-21). attEpoch: 나간 뒤 늦게 온 답은 버려요 */
 let attEpoch=0;
-const attBusy=new Set();   /* 지금 보내는 중인 달 (같은 달은 한 번에 하나만 보내요) */
+const attBusy=new Map();   /* 지금 보내는 중인 달 → 몇 건 (인터넷이 될 때는 같은 달을 한 번에 하나만 보내요) */
+/* 인터넷이 끊겨 「기기에 맡긴」 저장이 걸려 있는 달 → 몇 건. 맡긴 저장은 연결될 때까지 끝나지 않아요.
+   08ece08 에서는 그 달의 다음 체크가 앞의 것이 끝나길 기다리느라 앱 안에만 있어서, 끊긴 채 두 사람을 체크하고 새로고침하면 둘째가 사라졌어요 (GPT 3차 G98).
+   이제 끊겼을 때는 누르는 대로 기기에 맡겨요 — 기기가 맡은 저장은 누른 차례대로 가니 거꾸로 끝날 일이 없어요(G68 은 인터넷이 될 때의 문제) */
+const attPlain=new Map();const attPlainN=()=>{let n=0;for(const v of attPlain.values())n+=v;return n;};
 const attUnsaved=()=>attPending.size+attFailed.size+attFly;
-function attReset(){attEpoch++;clearTimeout(attT);attOps.clear();attLocal.clear();attPending.clear();attFailed.clear();attBusy.clear();attWaiting=0;attFly=0;attState="idle";}
+function attReset(){attEpoch++;clearTimeout(attT);attOps.clear();attLocal.clear();attPending.clear();attFailed.clear();attBusy.clear();attPlain.clear();attWaiting=0;attFly=0;attState="idle";}
 /* 변경 한 줄 = [길, 값, 바꾼 칸]. 한 사람의 값은 [연습, 주일] 한 묶음이라, 바꾼 칸 번호(0=연습, 1=주일)를 함께 적어 둬요.
    저장할 때와 다른 기기 소식을 받을 때 최신 줄에 「내가 바꾼 칸만」 얹어요 — 두 기기가 같은 사람의 연습과 주일을 따로 체크해도 둘 다 남게 (G16) */
 function attDiff(prev,next){const ops=[];const pm=(prev&&prev.marks)||{},nm=next.marks||{};
@@ -3484,34 +3495,42 @@ const attLocal=new Map();
 function attReapply(){for(const[pid,ops]of attOps){if(!ops.size)continue;let d=S.all.find(e=>e.id===pid);
     if(!d){const b=attLocal.get(pid);if(!b)continue;d={...clone(b),id:pid};S.all.push(d);}
     for(const[path,v,idx]of ops.values())attPut(d,path,attMerge(attGet(d,path),v,idx));}}
-function attWrite(pid,body){if(DEMO||!window.firebase||!firebase.firestore||!firebase.firestore.FieldPath)return DB.setFull(`events/${pid}`,body).then(()=>[]);
+function attWrite(pid,body,opt){if(DEMO||!window.firebase||!firebase.firestore||!firebase.firestore.FieldPath)return DB.setFull(`events/${pid}`,body).then(()=>[]);
   const ops=attOps.get(pid)||new Map();const sent=[...ops.entries()];if(!sent.length)return Promise.resolve([]);
   const FP=firebase.firestore.FieldPath,FV=firebase.firestore.FieldValue;
   /* 보낼 값: 사람 줄은 「지금 그 줄 + 내가 바꾼 칸」 */
   const argsFor=data=>{const args=[];for(const[,[path,v,idx]]of sent){const val=attMerge(attGet(data,path),v,idx);args.push(new FP(...path),val===undefined?FV.delete():val);}args.push("updatedAt",Date.now());return args;};
   const ref=P.fs.doc(`events/${pid}`);
+  const ep=attEpoch;const gone=()=>{throw Object.assign(new Error("session"),{code:"session"});};
   /* 인터넷이 될 때: 서버의 최신 문서를 읽고 그 위에 얹어요(트랜잭션). 문서가 없을 때만 새로 만들어요 —
      전에는 「없으면 합쳐 만들기」라서, 그 사이 다른 기기가 만든 달의 쉬는 주 · 비고를 내 기본값이 덮을 수 있었어요 (G15) */
-  const tx=()=>P.fs.runTransaction(async t=>{const snap=await t.get(ref);if(!snap.exists)t.set(ref,body);else t.update(ref,...argsFor(snap.data()||{}));});
+  const tx1=()=>P.fs.runTransaction(async t=>{const snap=await t.get(ref);if(!snap.exists)t.set(ref,body);else t.update(ref,...argsFor(snap.data()||{}));});
+  /* 그 달 문서가 아직 없으면 규칙이 읽기부터 막아요(새 달의 첫 체크가 「저장하지 못했어요」가 됐어요 — GPT 3차 G15).
+     그럴 때는 팀 · 달만 든 뼈대를 먼저 만들고 다시 읽어서, 내가 누른 칸만 얹어요 */
+  const tx=()=>tx1().catch(e=>{if(!(e&&e.code==="permission-denied")||ep!==attEpoch)throw e;return seedDoc(ref,body).then(()=>{if(ep!==attEpoch)gone();return tx1();});});
   /* 인터넷이 안 될 때: 기기에 맡겨 두는 저장(연결되면 감). 지금까지 받은 소식 위에 내 칸을 얹은 값을 보내요 */
-  const plain=()=>ref.update(...argsFor(S.all.find(e=>e.id===pid)||body)).catch(e=>{if(e&&e.code==="not-found")return P.fs.runTransaction?tx():ref.set(body,{merge:true});throw e;});
+  const plain=()=>ref.update(...argsFor(S.all.find(e=>e.id===pid)||body)).catch(e=>{if(ep!==attEpoch)gone();if(e&&e.code==="not-found")return P.fs.runTransaction?tx():ref.set(body,{merge:true});throw e;});
   const off=e=>!!e&&(e.code==="unavailable"||e.code==="failed-precondition"||e.code==="deadline-exceeded"||/offline/i.test(String(e.message||"")));
   /* 나간 뒤(세대가 바뀐 뒤)에는 앞사람의 요청이 늦게 실패해도 새 쓰기를 시작하지 않아요 — 전에는 다음 사람 화면의 줄에 앞사람 칸을 얹어 다시 보냈어요 (GPT 2차 G69) */
-  const ep=attEpoch;const gone=()=>{throw Object.assign(new Error("session"),{code:"session"});};
-  const run=!P.fs.runTransaction||(typeof navigator!=="undefined"&&navigator.onLine===false)?plain():tx().catch(e=>{if(ep!==attEpoch)gone();if(off(e)&&e.code!=="failed-precondition")return plain();throw e;});
+  /* 끊겼을 때 기기에 맡기는 저장으로 가면 부른 쪽에 알려요(onPlain) — 그 달은 앞의 것이 끝나길 기다리지 않고 누르는 대로 맡겨요 (GPT 3차 G98) */
+  const offNow=typeof navigator!=="undefined"&&navigator.onLine===false;const toPlain=()=>{if(opt&&opt.onPlain)opt.onPlain();return plain();};
+  const run=!P.fs.runTransaction?plain():offNow||(opt&&opt.plain)?toPlain():tx().catch(e=>{if(ep!==attEpoch)gone();if(off(e)&&e.code!=="failed-precondition")return toPlain();throw e;});
   return run.then(()=>sent);}
 /* 같은 달의 저장은 한 번에 하나만 보내요. 보내는 사이 더 누른 것은 모아 두었다가 앞의 것이 끝난 뒤에 보내요.
    전에는 0.5초 넘게 띄워 누르면 두 건이 함께 날아가, 거꾸로 끝나면 옛 값이 마지막에 적히거나 실패했는데 「저장했어요」가 떴어요 (GPT 2차 G68).
    못 보낸 변경(attOps)이 남아 있는 달은 「저장했어요」로 치지 않아요 */
-async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const ep=attEpoch;const jobs=[...attPending].filter(([pid])=>!attBusy.has(pid));if(!jobs.length)return;
+async function attFlush(){clearTimeout(attT);if(!attPending.size)return;const ep=attEpoch;const jobs=[...attPending].filter(([pid])=>!attBusy.get(pid)||attPlain.get(pid)>0);if(!jobs.length)return;
   for(const[pid]of jobs)attPending.delete(pid);attState="saving";attPaint();
-  let bad=0;
-  await Promise.all(jobs.map(([pid,body])=>{attBusy.add(pid);const w=attWrite(pid,body).then(sent=>{if(ep!==attEpoch)return;const ops=attOps.get(pid);if(ops)for(const[k,e]of sent)if(ops.get(k)===e)ops.delete(k);if(!ops||!ops.size)attLocal.delete(pid);});let slow=false;attFly++;
+  let bad=0;const up=(m,k,n)=>{const v=(m.get(k)||0)+n;if(v>0)m.set(k,v);else m.delete(k);};
+  await Promise.all(jobs.map(([pid,body])=>{up(attBusy,pid,1);let pl=false;
+    /* 그 달에 기기에 맡긴 저장이 걸려 있으면 이번 것도 같은 길(기기에 맡기기)로 보내요 — 한 줄로 서서 누른 차례대로 가요 */
+    const w=attWrite(pid,body,{plain:attPlain.get(pid)>0,onPlain:()=>{if(ep!==attEpoch||pl)return;pl=true;up(attPlain,pid,1);attCalc();attPaint();if(attPending.has(pid)){clearTimeout(attT);attT=setTimeout(attFlush,60);}}})
+      .then(sent=>{if(ep!==attEpoch)return;const ops=attOps.get(pid);if(ops)for(const[k,e]of sent)if(ops.get(k)===e)ops.delete(k);if(!ops||!ops.size)attLocal.delete(pid);});let slow=false;attFly++;
     const t=setTimeout(()=>{if(ep!==attEpoch)return;slow=true;attWaiting++;attCalc();attPaint();},3500);
     return w.then(()=>{clearTimeout(t);if(ep!==attEpoch)return;if(slow)attWaiting--;attFailed.delete(pid);},e=>{clearTimeout(t);if(ep!==attEpoch)return;if(slow)attWaiting--;console.error(e);
         /* 그 사이 더 누른 것이 기다리고 있으면 그것과 함께 다시 보내요(못 보낸 변경은 attOps 에 그대로 있어요). 없으면 「다시 저장」으로 */
         if(!attPending.has(pid)){attFailed.set(pid,(S.all.find(x=>x.id===pid)&&(({id,...r})=>r)(S.all.find(x=>x.id===pid)))||body);bad++;}})
-      .finally(()=>{if(ep!==attEpoch)return;attBusy.delete(pid);attFly--;attCalc();attPaint();if(attPending.has(pid)){clearTimeout(attT);attT=setTimeout(attFlush,60);}});}));
+      .finally(()=>{if(ep!==attEpoch)return;up(attBusy,pid,-1);if(pl)up(attPlain,pid,-1);attFly--;attCalc();attPaint();if(attPending.has(pid)){clearTimeout(attT);attT=setTimeout(attFlush,60);}});}));
   if(bad)toast("출석을 저장하지 못했어요. 인터넷 연결을 확인하고 「다시 저장」을 눌러 주세요.",4200);}
 /* base: 그 달 문서가 아직 없을 때 견줄 기본 모양. 기본값(날짜 목록 · 빈 비고)까지 「바꾼 것」으로 세어 보내면
    그 사이 다른 기기가 만든 달의 쉬는 주 · 비고를 지워요 (G15). 실제로 누른 것만 변경으로 남겨요 */
@@ -4621,7 +4640,7 @@ function renderBylaws(m){const box=h("section",{class:"sec"},h("p",{class:"hint"
     /* 처음엔 지금 회칙만 읽어요. 앞 판과 견주기는 눌렀을 때만 */
     const o=bylawDiffOpt(b,vs);const dif=S.bylDiff?o:{};const body=h("div",{class:"bylaw-text"});
     /* 앞 판과 견주기: 꺼져 있으면 단추 하나, 켜면 범례 한 줄 */
-    const bar=o.pv&&S.bylDiff?(()=>{const d=h("div",{class:"bl-diffbar"});d.innerHTML=`<b>${blEsc(o.pv.revision||"이전 판")}</b>과 견주는 중 · 개정 ${o.changes.filter(x=>x.kind==="개정").length}, 신설 ${o.changes.filter(x=>x.kind==="신설").length}, 빠진 곳 ${o.removed.length} <span class="lg"><ins class="bl-add">새 글</ins> <del class="bl-del">빠진 글</del></span>`;return d;})():null;
+    const bar=o.pv&&S.bylDiff?(()=>{const d=h("div",{class:"bl-diffbar"});d.innerHTML=`<b>${blEsc(o.pv.revision||"이전 판")}</b>과 비교하는 중 · 개정 ${o.changes.filter(x=>x.kind==="개정").length}, 신설 ${o.changes.filter(x=>x.kind==="신설").length}, 빠진 곳 ${o.removed.length} <span class="lg"><ins class="bl-add">새 글</ins> <del class="bl-del">빠진 글</del></span>`;return d;})():null;
     /* 장마다 흰 카드 한 장으로 묶어요 (엔진이 만든 글은 그대로, 감싸기만) */
     const cardify=()=>{let card=null;[...body.childNodes].forEach(n=>{if(n.nodeType===1&&n.classList.contains("bl-chap")){card=h("div",{class:"bl-card"});body.insertBefore(card,n);}if(card&&n!==card)card.append(n);});};
     function drawBody(){const qq=bylQ.trim();if(!qq){body.innerHTML=bylawHTML(b.text,dif)||'<p class="hint">본문이 없어요.</p>';cardify();
@@ -4701,7 +4720,10 @@ function bylEdit(vs,b0){const isNew=!b0;const b=b0||{title:`${TEAM_NAME} 회칙`
       /* 예전에 PDF 쪽으로만 올려 둔 회칙(번호가 임시 "pdf")을 처음 고칠 때는 정식 번호를 줘요. 전에는 고친 판이 임시 번호 그대로라 저장할 때 걸러져 빈 목록이 저장됐어요 (G34) */
       const nb={...b,id:(b.id&&b.id!=="pdf")?b.id:("v"+Date.now().toString(36)),title:b.title||`${TEAM_NAME} 회칙`,revision:bylRevName(rv.value),date:dt.value.trim(),status:stS.value,text};delete nb.pdf;
       let next=isNew?[...vs,nb]:vs.map(v=>v.id===b.id?nb:v);if(nb.status==="current")next=next.map(v=>v.id!==nb.id&&v.status==="current"?{...v,status:"old"}:v);
-      next=next.filter(v=>v.id!=="pdf");
+      /* 예전에 PDF 로만 올려 둔 회칙(임시 번호 "pdf")이 있는 채로 새 판을 넣으면: 옛 원문에 정식 번호를 붙여 판 목록에 남겨요
+         (새 판이 현행이면 「이전 판」으로, 개정안이면 그대로 현행). 08ece08 에서는 임시 번호를 걸러 낸 뒤 원문(pages)까지 지워서
+         새 판 한 건만 남고 옛 회칙이 사라졌어요 (GPT 3차 G99) */
+      next=next.map((v,i)=>v.id==="pdf"?{...v,id:"v"+(Date.now()-1-i).toString(36)+"p"}:v);
       try{const r=await bylSaveAll(next);x.clean&&x.clean();x.close();S.bylSel=nb.id;S.bylDiff=false;toast(r==="wait"?"인터넷이 연결되면 저장돼요":isNew?"새 판을 넣었어요":"회칙을 고쳤어요");render();}
       catch(e){console.error(e);st.textContent="저장하지 못했어요. 관리자 권한(관리자 비밀번호)과 인터넷 연결을 확인해 주세요.";}}})]);
   setTimeout(()=>(isNew?ta:rv).focus(),80);}
@@ -4775,7 +4797,8 @@ function memberModal(mb){const isNew=!mb;const f={positions:[...((mb&&mb.positio
       /* 앱 권한은 역할을 「리더」로 바꾸거나 리더에서 내릴 때만 같이 바뀌어요. 이름 · 자리 · 생일 · 메모만 고치면 권한은 그대로 */
       let lvMsg="";const roleWas=(mb&&mb.role)||"";
       /* 한 사람에게 이어진 계정이 둘 이상이면(휴대폰 · PC 의 구글 계정이 다를 때) 모두 함께 맞춰요. 전에는 첫 계정만 바뀌었어요 (GPT 2차 G10) */
-      const jns=(S.joins||[]).filter(j=>j.status==="ok"&&j.memberId===mb.id);
+      /* 새로 넣는 사람은 이어진 계정이 없어요. 08ece08 에서는 여기서 없는 mb 를 읽다 넘어져, 멤버는 들어갔는데 「저장하지 못했어요」가 떴어요 (GPT 3차 G107) */
+      const jns=mb?(S.joins||[]).filter(j=>j.status==="ok"&&j.memberId===mb.id):[];
       if(jn&&isAdmin()&&roleWas!==body.role){for(const j of jns){let lv=null;if(body.role==="리더")lv="lead";else if(roleWas==="리더"&&j.level==="lead")lv=needsTeamLv(body)?"team":"member";
           if(lv&&j.level!==lv){await DB.update("joins/"+j.id,{level:lv,by:approver(),doneAt:Date.now()});if(DEMO)j.level=lv;lvMsg=` 앱 권한도 ${levelTo(lv)} 바꿨어요.`;}}}
       /* 인도자 · 부인도자 · 총무가 됐는데 앱 권한이 「팀원」이면 「임원」으로 함께 올려요 — 안 올리면 편성 · 콘티 단추는 보이는데 저장이 막혀요 (2026-12-21) */
@@ -5302,11 +5325,12 @@ function wordCard(d0,dleft,nav){const w0=wordOf(d0);const pl0=planOf(d0);const o
   const w=offWk?null:w0;const has=wordHas(w);const img=wordImg(w);const wv=wordView(w);
   const sp=setPanel(d0),lu=null;
   /* 오른쪽은 늘 콘티 자리(없으면 빈 자리 + 콘티 올리기) — 어느 주나 같은 모양 */
-  const right=offWk&&!sp?null:h("div",{class:"word-r"},sp||(offWk?null:h("div",{class:"word-noset"},h("span",{class:"set-cap"},"콘티"),
+  const right=offWk&&!sp?null:h("div",{class:"word-r"},sp||(offWk?null:h("div",{class:"word-noset"},
+    /* 콘티가 없는 주에는 「콘티」 머리 글자를 두지 않아요 — 콘티가 있는 주와 글자 자리가 달라 보였어요 (목사님, 2026-12-21) */
     h("div",{class:"set-empty"},h("p",{text:"아직 콘티가 없어요"}),canSet(d0)?h("button",{type:"button",class:"word-edit mini",text:"콘티 올리기",onclick:e=>{e.stopPropagation();setModal(d0);}}):null))));
   const when=h("p",{class:"word-when"+(wv.svc?" has-svc":"")},h("span",{text:`${+d0.slice(5,7)}월 ${+d0.slice(8)}일 ${wv.svc||"주일"}`}),nav&&nav.home?h("button",{type:"button",class:"dday back",text:"이번 주로","aria-label":"이번 주일로 돌아가기",onclick:e=>{e.stopPropagation();nav.home();}}):null);
+  /* 카드 오른쪽 위에는 공유 단추만 둬요. 성경책(주일 말씀 목록) 단추는 뺐어요 — ☰ 메뉴에 「주일 말씀 목록」이 있어요 (목사님, 2026-12-21) */
   const acts=[
-    h("button",{type:"button",class:"word-edit word-share word-list","aria-label":canWord()?"주일 말씀 목록 · 고치기":"주일 말씀 목록",title:canWord()?"주일 말씀 보기 · 고치기":"지난 · 다가오는 주일 말씀",onclick:e=>{e.stopPropagation();sermonSheet(null,d0);}},icon("book","ic s")),
     has?h("button",{type:"button",class:"word-edit word-share","aria-label":"말씀 공유하기",title:"공유하기",onclick:e=>{e.stopPropagation();wordShare(d0);}},icon("share","ic s")):null].filter(Boolean);
   /* 휴대폰: 말씀 고치기는 설교자 줄 아래 작은 단추 (위 날짜 줄이 좁아서) */
   const wEdit=null;
@@ -5539,7 +5563,11 @@ function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=
        전에는 「12/20 / 요 1:1 / 제목」이 12 · 20 · 요 1:1 · 제목 네 칸으로 갈려 엉뚱한 한 주에 겹쳐 들어갔어요 (GPT 1차 G35) */
     const DATE0=/^(\d{4}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}\.?|\d{1,2}\s*[\/.]\s*\d{1,2}\.?|\d{1,2}\s*월\s*\d{1,2}\s*일)(?:\s*[\/|]\s*|\s+)(\S.*)$/;
     /* 탭이 있으면 줄을 다듬기 전에 먼저 나눠요. 전에는 줄 양 끝을 먼저 다듬어서, 본문 칸이 빈 줄(⇥제목⇥설교자)이 한 칸씩 앞으로 밀렸어요 (GPT 2차 G79) */
-    const cut=ln=>{if(!ln.trim())return[];if(ln.includes("\t"))return Object.assign(ln.split("\t").map(v=>v.trim()),{tab:true});ln=ln.trim();const m=ln.match(DATE0);return m?[m[1],...m[2].split(/\s*[\/|]\s*/)]:ln.split(/\s*[\/|]\s*/);};
+    /* 날짜만 있고 내용이 없는 줄(엑셀에서 빈 칸까지 함께 복사한 줄)은 빈 줄로 봐요. 08ece08 에서는 그 줄이 「본문 · 제목을 비워라」로 읽혀
+       이미 넣어 둔 그 주의 본문과 제목이 지워지고 주보 칸까지 비었어요 (GPT 3차 G97) */
+    const DATE1=/^(\d{4}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}\.?|\d{1,2}\s*[\/.]\s*\d{1,2}\.?|\d{1,2}\s*월\s*\d{1,2}\s*일)$/;
+    const cut=ln=>{if(!ln.trim())return[];if(ln.includes("\t")){const c=ln.split("\t").map(v=>v.trim());return c.slice(1).every(v=>!v)&&DATE1.test(c[0])?[]:Object.assign(c,{tab:true});}
+      ln=ln.trim();if(DATE1.test(ln))return[];const m=ln.match(DATE0);return m?[m[1],...m[2].split(/\s*[\/|]\s*/)]:ln.split(/\s*[\/|]\s*/);};
     const cells=lines.map(cut);
     const dated=cells.filter(c=>c.length).every(c=>sunOfCell(c[0],WB.year)&&c.length>=2&&!parseRef((c[0]||"").trim()));
     const start=all.indexOf(from.value);
@@ -5547,12 +5575,14 @@ function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=
     const mixed=!dated&&cells.some(c=>c.length&&/^(\d{4}\s*[-.\/]\s*\d|\d{1,2}\s*[\/.]\s*\d{1,2}|\d{1,2}\s*월\s*\d)/.test(String(c[0]).trim())&&!parseRef(String(c[0]).trim()));
     return cells.map((c,i)=>{if(!c.length)return null;let d,p;if(dated){d=sunOfCell(c[0],WB.year);p=c.slice(1);}else{d=all[start+i];p=c;}if(!d)return null;
       const raw=(p[0]||"").trim();const r=parseRef(raw);const tab=!!c.tab;
-      return{d,passage:r?r.text:raw,title:(p[1]||"").trim(),preacher:(tab?(p[2]||""):p.slice(2).join(" ")).trim(),svc:tab?(p[3]||"").trim():"",bad:!!raw&&!r,dated,mixed};}).filter(Boolean)
+      const row={d,passage:r?r.text:raw,title:(p[1]||"").trim(),preacher:(tab?(p[2]||""):p.slice(2).join(" ")).trim(),svc:tab?(p[3]||"").trim():"",bad:!!raw&&!r,dated,mixed};
+      /* 주차(날짜 · 「1주차」)만 있고 나머지가 다 빈 줄은 건너뛰어요 — 채우는 수에도 넣지 않아요 (G97) */
+      return dated&&!(row.passage||row.title||row.preacher||row.svc)?null:row;}).filter(Boolean)
       .map((r,i,a)=>({...r,dup:a.findIndex(o=>o.d===r.d)!==i}));};
   const paint=()=>{const rows=read();from.disabled=!!(rows[0]&&rows[0].dated);if(!rows.length){st.textContent="";return;}const over=rows.filter(x=>!wbEmpty(wbDraft()[x.d])).length;const bad=rows.filter(x=>x.bad).length;const dup=rows.filter(x=>x.dup).length;const ds=rows.map(x=>x.d).sort();const a=ds[0],z=ds[ds.length-1];
     const mixed=rows.some(x=>x.mixed);st.classList.toggle("bad",!!dup||mixed);
     st.textContent=mixed?"날짜로 시작하는 줄을 주일로 읽지 못했어요. 모든 줄을 「12/27 / 본문 / 제목」처럼 주일 날짜로 시작하거나, 날짜를 모두 빼 주세요.":dup?`같은 주일이 두 번 적힌 줄이 ${dup}개 있어요 (${dnum(rows.find(x=>x.dup).d)}). 한 주일에 한 줄만 남기고 지워 주세요.`:
-      `${rows.length}주를 채워요 (${+a.slice(5,7)}월 ${+a.slice(8)}일부터 ${z.slice(0,4)!==a.slice(0,4)?z.slice(0,4)+"년 ":""}${+z.slice(5,7)}월 ${+z.slice(8)}일까지).${over?` 이미 적힌 ${over}주는 덮어써요.`:""}${bad?` 책 이름을 알아보지 못한 줄이 ${bad}개 있어요.`:""}`;};
+      `${rows.length}주를 채워요 (${+a.slice(5,7)}월 ${+a.slice(8)}일부터 ${z.slice(0,4)!==a.slice(0,4)?z.slice(0,4)+"년 ":""}${+z.slice(5,7)}월 ${+z.slice(8)}일까지).${over?` 이미 적힌 ${over}주는 붙여 넣은 칸만 바꾸고, 빈 칸은 그대로 둬요.`:""}${bad?` 책 이름을 알아보지 못한 줄이 ${bad}개 있어요.`:""}`;};
   ta.addEventListener("input",paint);from.addEventListener("change",paint);
   let going=false;
   const go=async()=>{if(going)return;const rows=read();if(!rows.length){st.textContent="채울 줄이 없어요. 한 줄에 한 주일씩 적어 주세요.";return ta.focus();}
@@ -5560,7 +5590,8 @@ function pasteModal(text,startD){const next=nextSunday();const all=[];for(let y=
     /* 저장이 안 되면 이 창이 넣은 것만 초안에서 되돌려요. 전에는 「버리고 닫기」를 해도 그 주일들이 초안에 남아 다음 저장 때 따라갔어요.
        보내는 동안에는 글 · 시작 주일 · 단추를 잠가요 — 느릴 때 글을 고치면 앞 요청의 성공이 고친 글을 버리고 창을 닫았어요 (GPT 2차 G78) */
     wbDraft();const keep=rows.map(r=>[r.d,WB.draft[r.d]?clone(WB.draft[r.d]):null]);
-    for(const r of rows){const cur=wbRow(r.d);wbPut(r.d,{passage:r.passage,title:r.title,img:r.passage===cur.passage?cur.img:"",preacher:r.preacher||cur.preacher,...(r.svc?{svc:r.svc}:{})});}
+    /* 빈 칸은 「지워라」가 아니라 「그대로 둬라」예요(파일로 채우기와 같은 규칙). 한 주를 비우려면 그 주의 「이 주 비우기」를 써요 (G97) */
+    for(const r of rows){const cur=wbRow(r.d);const ps=r.passage||cur.passage||"";wbPut(r.d,{passage:ps,title:r.title||cur.title||"",img:ps===cur.passage?cur.img:"",preacher:r.preacher||cur.preacher,...(r.svc?{svc:r.svc}:{})});}
     going=true;const lock=on=>{ta.readOnly=on;from.disabled=on||!!(rows[0]&&rows[0].dated);for(const b of x.el.querySelectorAll("button"))b.disabled=on;};lock(true);
     const res=await wbSave();going=false;lock(false);
     if(res==="err"){if(WB.draft){for(const[d,v]of keep){if(v)WB.draft[d]=v;else delete WB.draft[d];}
@@ -6378,25 +6409,25 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
   /* 메모 */
   const note=h("textarea",{id:"pl-note",rows:"2",placeholder:"예: 주일 12시 30분까지 세팅을 마쳐 주세요.",value:pl.note||""});
   /* 라인업: 자리마다 그 자리를 맡는 사람이 먼저, 나머지는 「다른 사람」에서 */
-  /* 응답 표: 참여 / 불참 / 불참 · 대타 필요(본인이 골랐을 때) / 못 오는 날(나 탭에 미리 적어 둔 날, 응답 전일 때) */
+  /* 응답 표: 참여 / 불참 / 못 오는 날(나 탭에 미리 적어 둔 날, 응답 전일 때) */
   /* 토요일 연습에 못 오는 사람도 함께 (예배는 오는데 연습은 못 오는 사람을 모르고 세우던 것, 2026-12-21) */
   /* 연습에 못 오는 사람은 「지금 창에서 고른 연습 날짜」로 따져요. 전에는 저장된 날짜로만 따져서, 날짜를 바꿔 고른 직후에는
      새 날짜가 「못 오는 날」인 사람이 빠져 있었어요(저장하고 다시 열어야 보였음, GPT 2차 G18) */
   const prK=ex?`pr-${ex.id}`:"";const prNo=n=>{const day=pd.value||"";
     if(!prK){const b=day&&typeof blockOn==="function"?blockOn(n,day):null;return b?{ok:false,block:true,note:b.note?`못 오는 날 · ${b.note}`:"못 오는 날"}:null;}
     const p=respOf(prK,n,day||undefined);return p&&!p.ok?p:null;};
-  const respTag=n=>{const r=respOf(d,n);let t=r?(r.ok?"참여":r.block?"못 오는 날":r.sub?"불참 · 대타 필요":"불참"):(blockOn(n,d)?"못 오는 날":"");
+  const respTag=n=>{const r=respOf(d,n);let t=r?(r.ok?"참여":r.block?"못 오는 날":"불참"):(blockOn(n,d)?"못 오는 날":"");
     if((!t||t==="참여")&&prNo(n))t=t?"참여 · 연습 불참":"연습 불참";return t;};
   /* 못 오는 사람과 사유: 불참 창에 「인도자가 편성할 때 함께 봐요」라고 적어 둔 그대로, 편성 창에서 한눈에 */
   const why=v=>v.note&&v.note!=="못 오는 날"?` (${v.note.replace(/^못 오는 날 · /,"")})`:"";
   const whyRows=()=>act.map(mb=>{const r=respOf(d,mb.name),p=prNo(mb.name);const bits=[];
-      if(r&&!r.ok)bits.push(`예배 ${r.block?"못 오는 날":"불참"}${why(r)}${r.sub?" · 대타 필요":""}`);if(p)bits.push(`연습 ${p.block?"못 오는 날":"불참"}${why(p)}${p.moved?" · 날짜가 바뀌기 전의 응답":""}`);
+      if(r&&!r.ok)bits.push(`예배 ${r.block?"못 오는 날":"불참"}${why(r)}`);if(p)bits.push(`연습 ${p.block?"못 오는 날":"불참"}${why(p)}${p.moved?" · 날짜가 바뀌기 전의 응답":""}`);
       return bits.length?[mb.name,bits.join(" / ")]:null;}).filter(Boolean);
   const lineup=h("div",{class:"pl-lineup"});
   const paint=()=>{lineup.replaceChildren(...planPositions(pl).map(pos=>{const picked=st.roster[pos]||[];
       const cand=act.filter(mb=>(mb.positions||[]).includes(pos)).map(mb=>mb.name);const pool=[...new Set([...cand,...picked])];
       const chip=n=>{const on=picked.some(x=>samePerson(x,n));const t=respTag(n);
-        return h("button",{type:"button",class:"opt pl-p"+(t&&t!=="참여"?(/^(참여 · )?연습 불참$/.test(t)?" prno":" no"):"")+(t.includes("대타")?" sub":""),"aria-pressed":String(on),onclick:()=>{st.roster[pos]=on?picked.filter(x=>!samePerson(x,n)):[...picked,n];x.touch();paint();}},n,t?h("small",{text:t}):null);};
+        return h("button",{type:"button",class:"opt pl-p"+(t&&t!=="참여"?(/^(참여 · )?연습 불참$/.test(t)?" prno":" no"):""),"aria-pressed":String(on),onclick:()=>{st.roster[pos]=on?picked.filter(x=>!samePerson(x,n)):[...picked,n];x.touch();paint();}},n,t?h("small",{text:t}):null);};
       const others=act.filter(mb=>!pool.some(n=>samePerson(n,mb.name)));
       const add=others.length?h("select",{class:"pl-add","aria-label":`${pos}에 다른 사람 넣기`,onchange:e=>{const v=e.target.value;if(!v)return;st.roster[pos]=[...picked,v];x.touch();paint();}},
         [h("option",{value:"",text:"+"}),...others.map(mb=>{const t=respTag(mb.name);return h("option",{value:mb.name,text:mb.name+(t&&t!=="참여"?` (${t})`:"")});})]):null;
@@ -6775,9 +6806,11 @@ function renderSoft(){const m=$("#main"),ae=document.activeElement;clearTimeout(
    전에는 다른 기기 소식으로 화면이 다시 그려지면 초점이 화면 밖(문서 맨 위)으로 빠졌어요 (GPT 2차 G50) */
 function render(){const m=$("#main");let fk=null;
   try{const ae=document.activeElement;if(m&&ae&&ae!==document.body&&m.contains(ae)){const al=ae.getAttribute("aria-label");
-      fk=ae.dataset&&ae.dataset.k?`[data-k="${CSS.escape(ae.dataset.k)}"]`:ae.id?`#${CSS.escape(ae.id)}`:al?`${ae.tagName.toLowerCase()}[aria-label="${CSS.escape(al)}"]`:null;}}catch(e){}
+      /* 참여 · 불참 단추는 「일정 번호 + 동작」 열쇠(data-fk)로 찾아요. 전에는 같은 날 연습이 둘이면 이름표가 같은 첫 「불참」으로 초점이 옮겨 가
+         엔터를 치면 다른 시간의 연습에 불참이 적혔어요 (GPT 3차 G114) */
+      fk=ae.dataset&&ae.dataset.fk?`[data-fk="${CSS.escape(ae.dataset.fk)}"]`:ae.dataset&&ae.dataset.k?`[data-k="${CSS.escape(ae.dataset.k)}"]`:ae.id?`#${CSS.escape(ae.id)}`:al?`${ae.tagName.toLowerCase()}[aria-label="${CSS.escape(al)}"]`:null;}}catch(e){}
   render0();
-  if(fk&&m)setTimeout(()=>{try{const a=document.activeElement;if(a&&a!==document.body)return;const el=m.querySelector(fk);if(el&&!el.disabled)el.focus({preventScroll:true});}catch(e){}},0);}
+  if(fk&&m)setTimeout(()=>{try{const a=document.activeElement;if(a&&a!==document.body)return;const els=m.querySelectorAll(fk);const el=els.length===1?els[0]:null;if(el&&!el.disabled)el.focus({preventScroll:true});}catch(e){}},0);}
 function render0(){const m=$("#main");if(!m)return;
   /* 다시 그려도 보던 자리를 지켜요(탭 안에서 고르기 · 응답 등). 탭을 바꿀 때만 setTab이 맨 위로 */
   const keepY=scrollY;
