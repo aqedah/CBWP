@@ -3493,7 +3493,8 @@ function guessCat(t){t=String(t||"");
   /* 「○○주일」 · 성찬 · 성례는 예배 */
   if(/주일|성찬|성례/.test(t))return "worship";
   if(/예배/.test(t)&&!/연습|준비|워크숍|워크샵|세미나/.test(t))return "worship";
-  if(/수련회|축제|행사|캠프|콘서트|버스킹|초청|전도|선교|봉사|발표/.test(t))return "event";
+  /* 성경학교 · 달란트시장 · 눈썰매장 · 수여식 같은 부서 행사도 행사 (2026-12-21 목사님) */
+  if(/수련회|축제|행사|캠프|콘서트|버스킹|초청|전도|선교|봉사|발표|성경학교|달란트|시장|바자|눈썰매|수여식|졸업식|입학식|수료식|체육대회|음악회|잔치/.test(t))return "event";
   if(/연습|훈련|워크숍|워크샵|세미나|강습|레슨|교육|필사|묵상|오디션|수습/.test(t))return "train";
   if(/예배|집회|기도회|찬양|부활절|성탄|추수감사|맥추|송구영신|사순절|고난주간|대림절/.test(t))return "worship";
   if(/교제|MT|엠티|야유회|소풍|식사|회식|생일|송년|신년회|나들이|운동회/i.test(t))return "fellow";return "etc";}
@@ -5781,6 +5782,8 @@ function planModal(d){const pl=planOf(d)||{};const sat=addDays(d,-1);const ex=pr
      (이 앱에는 캘린더에 쓰는 코드가 없고, 연결 주소의 웹 앱도 읽어 주기만 해요).
    · 읽는 길: 교적부(CBCS)와 같은 작은 웹 앱(Apps Script, CBCS 저장소의 calendar-bridge.gs).
      「…/exec?from=YYYY-MM-DD&to=YYYY-MM-DD&cal=edu」 → {ok,cal:"edu",events:[{d,e,t,title,c,h}]}  (한 번에 70일까지 → 달마다 물어요)
+   · 물을 때마다 주소 끝에 시각(&_=…)을 붙여요. 서비스 워커(sw.js)가 바깥 주소를 한 번 받으면 계속 쓰던 탓에, 달마다 처음 받은 답이
+     굳어 캘린더에서 고친 제목 · 지운 일정이 안 보였어요(2026-12-21). sw.js 도 이 웹 앱은 보관하지 않게 고침.
    · 연결 주소는 teams/기드온 문서의 gcal 칸에(팀원만 읽는 저장소). 코드 · 공개 저장소에는 두지 않아요.
    · 화면: 주간 · 월간 · 홈 달력은 그날 일정 사이에(dayItems), 연간은 달 칸의 계획 목록에(monthStuff).
      같은 날 같은 이름의 앱 계획이 있으면 캘린더 것 하나만 보여요.
@@ -5811,7 +5814,7 @@ function gcIndex(mo,ev,at){const first=`${mo}-01`,last=gcMonthEnd(mo);const by={
 async function gcalRead(url,mo){const from=`${mo}-01`,to=gcMonthEnd(mo);
   if(DEMO)return gcDemo(mo);
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
-  try{const r=await fetch(`${url}?from=${from}&to=${to}&cal=edu`,{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:ac.signal});
+  try{const r=await fetch(`${url}?from=${from}&to=${to}&cal=edu&_=${Date.now()}`,{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:ac.signal});
     if(!r.ok)throw new Error("http");const j=await r.json();
     if(!j||j.ok!==true){const e=new Error(String((j&&j.error)||"bad"));e.code=String((j&&j.error)||"bad");throw e;}
     /* 예전 코드의 웹 앱은 교육부 것을 모르고 다른 캘린더를 내줘요 — 「교육부 것」이라고 적힌 답만 써요 */
