@@ -1925,9 +1925,10 @@ function wkRow(r){const{t,c}=r;const its=allItems(c);const lib=S.songs.length>0;
 function renderWork(m){const on=!DEMO&&!!window.CBWP&&wkTeams().length>0;
   if(S.team&&S.mainView)m.append(h("div",{class:"banner mainback"},h("span",{class:"hint",text:"지금 팀"}),h("b",{text:teamName(S.team)}),h("span",{class:"spacer"}),h("button",{type:"button",class:"btn sm",text:"팀으로 돌아가기",onclick:()=>{S.mainView=false;render();window.scrollTo(0,0);}})));
   if(on&&S.ready&&!S.dbFailed){startShared();wkLoad();const rows=(WK.rows||[]).slice().sort((a,b)=>a.c.date.localeCompare(b.c.date)||ALLT.indexOf(a.t)-ALLT.indexOf(b.t));const t0=todayStr();const up=rows.filter(r=>r.c.date>=t0),old=rows.filter(r=>r.c.date<t0);
-    m.append(h("section",{class:"sheet wk"},h("h2",{},"다가오는 콘티",h("button",{type:"button",class:"btn sm ghost",style:"margin-left:auto",text:"새로 읽기",onclick:()=>{WK.rows=null;wkLoad(true);render();}})),
+    m.append(h("section",{class:"sheet wk"},h("h2",{},"다가오는 콘티",h("span",{class:"row",style:"gap:6px;margin-left:auto"},h("button",{type:"button",class:"btn sm ghost",text:"새로 읽기",onclick:()=>{WK.rows=null;wkLoad(true);render();}}),
+        window.CBWP.canWrite("shema")&&!isLite()?h("button",{type:"button",class:"btn sm",text:"쉐마 새 콘티",onclick:()=>{if(S.team!=="shema")pickTeam("shema");S.mainView=false;newConti();}}):null)),
       !WK.rows?h("p",{class:"hint",text:"콘티를 읽는 중이에요…"}):up.length?h("div",{class:"wk-list"},up.map(wkRow)):h("p",{class:"empty",text:"다가오는 콘티가 아직 없어요."}),
-      WK.rows&&old.length?h("details",{class:"wk-old",open:!!S.wkOld,ontoggle:e=>{S.wkOld=e.currentTarget.open;}},h("summary",{text:`지난주 콘티 ${old.length}개`}),h("div",{class:"wk-list"},old.map(wkRow))):null,
+      WK.rows&&old.length?h("details",{class:"wk-old",open:S.wkOld==null?!up.length:S.wkOld,ontoggle:e=>{S.wkOld=e.currentTarget.open;}},h("summary",{text:`지난주 콘티 ${old.length}개`}),h("div",{class:"wk-list"},old.map(wkRow))):null,
       WK.err?h("p",{class:"hint",style:"color:var(--danger)",text:"일부 팀의 콘티를 읽지 못했어요. 인터넷 연결을 확인하고 「새로 읽기」를 눌러 주세요."}):null));}
   const card=(ti,tx,fn)=>h("button",{type:"button",class:"wk-card",onclick:fn},h("b",{text:ti}),h("span",{text:tx}));
   m.append(h("section",{class:"sheet"},h("h2",{},"콘티 없이 바로 만들기"),h("div",{class:"wk-cards"},
