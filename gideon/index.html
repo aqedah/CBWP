@@ -2462,6 +2462,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .push-how{margin:14px 0}
 :root[data-skin="mb"] .push-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 :root[data-skin="mb"] #ps-url{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+:root[data-skin="mb"] .push-box{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -3271,12 +3272,20 @@ function todoList(){const me=myName();const out=[];const today=todayStr();const 
     S.events.filter(e=>e.kind==="practice"&&e.date>=today&&weekOf(e.date)===d0&&!offWeekOf(e.date)).forEach(e=>{if(!respOf(`pr-${e.id}`,me))out.push({t:`${dLabel(e.date)} 연습에 응답해 주세요`,s:[e.time,e.place].filter(Boolean).join(", "),go:()=>goResp(`pr-${e.id}`)});});
     if(!(pl&&pl.off)&&!respOf(d0,me))out.push({t:`${dLabel(d0)} 예배에 응답해 주세요`,s:"참여할 수 있는지 알려 주세요",go:()=>goResp(d0)});}
   /* 공지 알림: 아직 정하지 않은 기기에 한 번만 권해요(누르면 다시 나오지 않음) */
-  if(me&&pushOn()&&["off","ios"].includes(pushState())&&!store.get("gdn-push-seen",false))out.push({t:"공지 알림을 켜 주세요",s:"급한 공지를 휴대폰 알림으로 받아요",go:()=>{store.set("gdn-push-seen",true);setTab("me");}});
+  if(me&&pushOn()&&["off","ios","chrome"].includes(pushState())&&!store.get("gdn-push-seen",false))out.push({t:"공지 알림을 켜 주세요",s:"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);pushTap(pushState());}});
   const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{S.foldJoin=true;setTab("team");}});
   return out;}
-function todoSheet(){const list=todoList();
-  const x=modal("할 일",h("div",{class:"panel-body"},list.length?h("div",{class:"rows"},list.map(it=>h("button",{type:"button",class:"li mrow",onclick:()=>{x.close();it.go();}},h("div",{class:"body"},h("b",{text:it.t}),it.s?h("span",{text:it.s}):null),h("span",{class:"tail"},icon("next","ic s"))))):
-    h("p",{class:"empty",text:"지금 할 일이 없어요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
+/* 새 공지: 이 기기에서 종을 연 뒤에 다른 사람이 올린 것 (2026-12-24 목사님: 공지가 오면 종에도 떠야 함). 처음 쓰는 기기는 지금부터 세요 */
+const ntSeenKey=()=>`gdn-nt-seen-${(P.uid||myName()||"me")}`;
+const ntMark=()=>store.set(ntSeenKey(),Math.max(Date.now(),...(S.cfg.notices||[]).map(n=>n.at||0)));
+function newNotices(){if(!S.ready||!myName())return[];const at=store.get(ntSeenKey(),null);if(at===null){ntMark();return[];}
+  return noticeList().filter(n=>(n.at||0)>at&&!(n.name&&samePerson(resolveName(n.name),myName())));}
+/* 종: 새 공지 · 할 일 · 이 기기의 공지 알림 켜고 끄기 */
+function todoSheet(){const list=todoList(),news=newNotices();const row=(t,s,go)=>h("button",{type:"button",class:"li mrow",onclick:()=>{x.close();go();}},h("div",{class:"body"},h("b",{text:t}),s?h("span",{text:s}):null),h("span",{class:"tail"},icon("next","ic s")));
+  const pr=list.some(it=>it.push)?null:pushRow(()=>x.close());
+  const x=modal("알림",h("div",{class:"panel-body"},news.length||list.length?h("div",{class:"rows"},news.map(n=>row("새 공지",pushLine(n.text),noticeSheet)),list.map(it=>row(it.t,it.s,it.go))):
+    h("p",{class:"empty",text:"새 공지도 할 일도 없어요."}),pr?h("div",{class:"rows push-box"},pr):null),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);
+  if(news.length){ntMark();renderSoft();}}
 /* 공지 모두 보기 (☰ 메뉴에서) */
 const noticeList=()=>(S.cfg.notices||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.at||0)-(a.at||0));
 /* 공지 한 장: 종 그림, 고정 표, 쓴 사람 얼굴, 「3일 전」 */
@@ -3385,9 +3394,9 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
   const wrap=h("div",{class:"drawer-wrap"},h("div",{class:"dr-scrim",onclick:()=>close()}),panel);
   document.body.append(wrap);document.body.classList.add("dr-open");scrollLock(true);document.addEventListener("keydown",onKey);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{wrap.classList.add("in");panel.focus({preventScroll:true});}));}
-function topBar(){const n=todoList().length;
+function topBar(){const n=todoList().length+newNotices().length;
   return h("header",{class:"topbar"},h("button",{type:"button",class:"tb-brand","aria-label":"기드온미니스트리, 홈으로",onclick:()=>setTab("home")},logoSvg("sym","logo sym"),h("b",{text:"기드온미니스트리"})),
-    h("span",{class:"tb-acts"},h("button",{type:"button",class:"tb-ic","aria-label":n?`할 일 ${n}개 보기`:"할 일 보기",onclick:todoSheet},icon("bell"),n?h("i",{class:"badge",text:String(n)}):null),
+    h("span",{class:"tb-acts"},h("button",{type:"button",class:"tb-ic","aria-label":n?`알림 ${n}개 보기`:"알림 보기",onclick:todoSheet},icon("bell"),n?h("i",{class:"badge",text:String(n)}):null),
       h("button",{type:"button",class:"tb-ic","aria-label":"메뉴 열기",onclick:menuSheet},icon("menu"))));}
 function renderHome(m){const today=todayStr();const me=myName();const mb=meMember();const dorm=!!(mb&&tierOf(mb)==="휴면");
   /* 머리 오른쪽에 지금 누구로 보고 있는지 (누르면 「나」로) */
@@ -5473,7 +5482,6 @@ function renderMe(m){const me=myName();const mb=meMember();const today=todayStr(
       h("span",{class:"ns-b"},h("span",{class:"ns-k",text:kLabel}),h("b",{text:off?"쉬는 주":pos.length?pos.join(", "):isPreacher(wordOf(d),me)?"설교자":!pl?"편성 전":"편성에 없어요"}),
         off&&pl.label?h("span",{text:pl.label}):pl&&!off&&pracText(pl,d)?h("span",{text:`연습 ${pracText(pl,d)}`}):null,note0?h("span",{class:"ns-note",text:note0}):null),
       off?null:h("span",{class:"ns-r"+(r?(r.ok?" yes":" no"):""),text:r?(r.ok?"참여":"불참"):"응답 전"}),icon("next","ic s")));}
-  {const pr=pushRow();if(pr)m.append(pr);}
   /* 2-1. 못 오는 날: 시험 · 여행처럼 미리 아는 날을 적어 두면 편성할 때 리더가 봐요 */
   /* 3. 내 출결 */
   if(me){const full=resolveName(me);const c=attCount(attYearDocs(Y),full);const rate=rateOf(c);const mo=today.slice(0,7);const t=monthTally(attDoc(mo),mo,full);const rule=attRule();const outT=attOutTier(full);const hit=!outT&&(t.late>=rule.late||t.abs>=rule.absent);
@@ -7330,7 +7338,7 @@ function ownModal(){const cont=OWN.phase==="moving";const st=h("p",{class:"hint"
 
 /* =========================================================
    공지 휴대폰 알림 (2026-12-24 목사님: 가입자들에게 긴급 공지를 돌릴 때)
-   · 받는 쪽: 「나」 탭의 「공지 알림 받기」. 기기마다 본인이 켜요. 기기 주소는 gsub/{계정}_{기기} 에 두고 리더 · 목사님만 읽어요
+   · 받는 쪽: 위쪽 종 안의 「공지 알림 받기」. 기기마다 본인이 켜요. 기기 주소는 gsub/{계정}_{기기} 에 두고 리더 · 목사님만 읽어요
    · 보내는 쪽: 공지를 쓸 때 「휴대폰 알림도 보내기」를 켠 때만. 구글로 승인받은 리더와 목사님만
    · 보내는 일은 목사님 구글 계정에 설치한 작은 프로그램(src/push-sender.gs)이 해요. 그 주소와 공개 열쇠는 gpub/push 에
    설치하기 전에는 화면에 아무것도 보이지 않아요. 출석 · 연습 알림으로 넓히지 않아요(자주 울리면 꺼 버려서 급할 때 닿지 않음) */
@@ -7341,8 +7349,10 @@ const pushOn=()=>!DEMO&&!!(PUSH.cfg&&PUSH.cfg.url&&PUSH_KEY.test(PUSH.cfg.key||"
 const pushCan=()=>pushOn()&&ownCap();
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const pushApi=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
-/* 이 기기의 지금 상태: on · off · denied(막아 둠) · ios(홈 화면에 추가해야 됨) · no(안 되는 브라우저) */
-const pushState=()=>!pushApi()?(isIOS()?"ios":"no"):Notification.permission==="denied"?"denied":PUSH.sub&&Notification.permission==="granted"?"on":"off";
+/* 휴대폰 웨일은 켜지기는 하는데 알림이 오지 않아요(2026-12-24 목사님 휴대폰). 카카오톡 안 화면 등 알림이 없는 안드로이드 브라우저와 함께 크롬으로 안내해요 */
+const pushOther=()=>/Android/i.test(navigator.userAgent)&&(/Whale/i.test(navigator.userAgent)||!pushApi());
+/* 이 기기의 지금 상태: on · off · denied(막아 둠) · ios(홈 화면에 추가해야 됨) · chrome(크롬에서 열어야 됨) · no(안 되는 브라우저) */
+const pushState=()=>pushOther()?"chrome":!pushApi()?(isIOS()?"ios":"no"):Notification.permission==="denied"?"denied":PUSH.sub&&Notification.permission==="granted"?"on":"off";
 const pushId=ep=>{let a=5381,b=52711;for(let i=0;i<ep.length;i++){const c=ep.charCodeAt(i);a=(Math.imul(a,33)^c)>>>0;b=(Math.imul(b,31)+c)>>>0;}return `${P.uid}_${a.toString(36)}${b.toString(36)}`;};
 const pushBytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -7355,6 +7365,8 @@ function pushWatch(db){PUSH.cfg=null;PUSH.known=false;PUSH.err=false;PUSH.sub=nu
     ()=>{PUSH.known=true;PUSH.err=true;PUSH.cfg=null;}));}
 /* 앱을 열 때: 이 기기가 켜져 있으면 주소가 바뀌지 않았는지 보고, 바뀌었으면 다시 적어요 */
 async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
+  /* 전에 웨일에서 켜 둔 것은 지워요. 남겨 두면 「알림을 켠 사람」으로 잘못 세요 */
+  if(pushOther()){if(store.get(PUSH_LS,null)){try{const s=await (await pushReg()).pushManager.getSubscription();if(ses!==SES)return;PUSH.sub=s;}catch(e){}await pushTurnOff(true);}return;}
   try{const reg=await pushReg();let s=await reg.pushManager.getSubscription();const was=store.get(PUSH_LS,null);if(ses!==SES)return;
     if(!s&&!(was&&was.uid===P.uid&&Notification.permission==="granted")){PUSH.sub=null;return;}
     /* 다른 계정이 켜 둔 기기이면 그 사람 것을 이어 쓰지 않아요 */
@@ -7376,11 +7388,13 @@ async function pushTurnOff(quiet){const was=store.get(PUSH_LS,null);store.del(PU
   if(was&&was.uid===P.uid)await P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-off",e));if(s)await s.unsubscribe().catch(()=>{});if(!quiet){toast("이 기기의 공지 알림을 껐어요");render();}}
 /* 나가기: 이 기기로 더 오지 않게. 오래 걸리면 기다리지 않아요 */
 const pushLeave=()=>PUSH.sub?Promise.race([pushTurnOff(true),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
-/* 「나」 탭의 한 줄 */
-function pushRow(){if(!pushOn()||!P.uid)return null;const st=pushState();if(st==="no")return null;
-  const sub={on:"켜짐",off:"꺼짐 · 눌러서 켜기",denied:"휴대폰 설정에서 막혀 있어요",ios:"홈 화면에 추가하면 돼요"}[st];
-  return h("button",{type:"button",class:"card nextseat push-row","aria-label":`공지 알림 받기, ${sub}`,onclick:()=>pushTap(st)},h("span",{class:"ns-b"},h("span",{class:"ns-k",text:"공지 알림 받기"}),h("b",{text:sub})),icon("next","ic s"));}
+/* 종 안의 한 줄 */
+function pushRow(shut){if(!pushOn()||!P.uid)return null;const st=pushState();if(st==="no")return null;
+  const sub={on:"켜짐",off:"꺼짐 · 눌러서 켜기",denied:"휴대폰 설정에서 막혀 있어요",ios:"홈 화면에 추가하면 돼요",chrome:"크롬에서 열면 돼요"}[st];
+  return h("button",{type:"button",class:"li mrow push-row","aria-label":`공지 알림 받기, ${sub}`,onclick:()=>{if(shut)shut();pushTap(st);}},h("div",{class:"body"},h("b",{text:"공지 알림 받기"}),h("span",{text:sub})),h("span",{class:"tail"},icon("next","ic s")));}
 function pushTap(st){if(st==="off")return pushTurnOn();
+  if(st==="chrome"){const u=location.host+location.pathname;const x=modal("크롬에서 알림 받기",h("div",{class:"panel-body"},h("p",{text:`${/Whale/i.test(navigator.userAgent)?"휴대폰 웨일은":"지금 연 화면은"} 공지 알림을 받지 못해요. 크롬이나 삼성 인터넷에서 켜 주세요.`}),h("ol",{class:"push-ol",style:"margin-top:12px"},["아래 「크롬으로 열기」를 눌러요. 열리지 않으면 크롬 주소창에 아래 주소를 넣어요.","쓰던 계정으로 들어와요.","화면 위쪽 종을 눌러 「공지 알림 받기」를 눌러요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u})),
+    [h("button",{class:"btn txt",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;}})]);return;}
   if(st==="on"){const x=modal("공지 알림",h("div",{class:"panel-body"},h("p",{text:"이 기기에서 급한 공지를 알림으로 받고 있어요."})),[h("button",{class:"btn txt danger",text:"알림 끄기",onclick:()=>{x.close();pushTurnOff();}}),h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);return;}
   const li=st==="ios"?["사파리에서 이 앱을 열어요.","아래쪽 공유 단추(네모에서 화살표가 올라가는 그림)를 눌러요.","「홈 화면에 추가」를 눌러요.","홈 화면에 생긴 기드온 아이콘으로 열고, 여기서 다시 「공지 알림 받기」를 눌러요."]:isIOS()?["아이폰 「설정」을 열어요.","「알림」에서 「기드온」을 찾아 눌러요.","「알림 허용」을 켜고 앱을 다시 열어요."]:["홈 화면의 기드온 아이콘을 길게 눌러 「앱 정보」를 열어요. (크롬에서 쓰면 주소 왼쪽 그림 → 「권한」)","「알림」을 눌러 허용으로 바꿔요.","앱을 닫았다가 다시 열어요."];
   const x=modal(st==="ios"?"아이폰에서 알림 받기":"막힌 알림 풀기",h("div",{class:"panel-body"},h("ol",{class:"push-ol"},li.map(t=>h("li",{text:t}))),st==="ios"?h("p",{class:"hint",text:"아이폰은 iOS 16.4부터 돼요."}):null),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
@@ -7414,16 +7428,16 @@ function pushCheck(){if(!pushCan())return null;const cb=h("input",{type:"checkbo
 PUSH.got=new Set();
 async function pushWait(id,ms){for(let t=0;t<ms;t+=300){if(PUSH.got.has(id))return true;await new Promise(r=>setTimeout(r,300));}return false;}
 async function pushTest(box){const line=(t,bad)=>{const p=h("p",{class:"hint"+(bad?" err":""),role:"status",text:t});box.append(p);return p;};const id=`test-${uid(6)}`;
-  try{const reg=await pushReg();await reg.showNotification("시험 1번",{body:"이 휴대폰에서 바로 띄운 알림이에요.",tag:"test-1",icon:"icons/icon-192.png",lang:"ko",vibrate:[200,100,200]});line("1번 알림을 이 휴대폰에서 바로 띄웠어요.");}catch(e){console.error(e);line("1번 알림을 띄우지 못했어요. 「나」 탭에서 알림을 껐다가 다시 켜 주세요.",true);return;}
+  try{const reg=await pushReg();await reg.showNotification("시험 1번",{body:"이 휴대폰에서 바로 띄운 알림이에요.",tag:"test-1",icon:"icons/icon-192.png",lang:"ko",vibrate:[200,100,200]});line("1번 알림을 이 휴대폰에서 바로 띄웠어요.");}catch(e){console.error(e);line("1번 알림을 띄우지 못했어요. 위쪽 종에서 알림을 껐다가 다시 켜 주세요.",true);return;}
   const w=line("2번 알림을 인터넷으로 보내는 중이에요.");const r=await pushSend(id,"시험 2번. 인터넷을 거쳐 온 알림이에요.",true);
-  if(r.err||!r.sent){w.textContent=r.err==="auth"?"2번을 보내지 못했어요. 새 보안 규칙이 올라갔는지 확인해 주세요.":r.err?"2번을 보내지 못했어요. 발송기 주소를 확인해 주세요.":"2번을 보내지 못했어요. 「나」 탭에서 알림을 껐다가 다시 켜 주세요.";w.classList.add("err");return;}
+  if(r.err||!r.sent){w.textContent=r.err==="auth"?"2번을 보내지 못했어요. 새 보안 규칙이 올라갔는지 확인해 주세요.":r.err?"2번을 보내지 못했어요. 발송기 주소를 확인해 주세요.":"2번을 보내지 못했어요. 위쪽 종에서 알림을 껐다가 다시 켜 주세요.";w.classList.add("err");return;}
   w.textContent="2번 알림을 보냈어요. 이 화면을 켜 둔 채 도착하는지 보고 있어요.";
   const set=/SamsungBrowser/.test(navigator.userAgent)?"삼성 인터넷":"Chrome";
   if(await pushWait(id,20000)){w.textContent="2번 알림도 이 휴대폰에 도착했어요.";line(isIOS()?"알림이 안 보이면 아이폰 「설정」 → 「알림」 → 「기드온」에서 켜 주세요.":`화면 맨 위를 아래로 쓸어내려 확인해 주세요. 거기에도 없으면 휴대폰 「설정」 → 「애플리케이션」 → 「${set}」(홈 화면 아이콘으로 쓰면 「기드온」) → 「알림」을 켜 주세요. 방해 금지 모드도 확인해 주세요.`);return;}
   /* 2번이 안 왔으면 내용 없이 신호만 보내, 내용 때문에 버려졌는지 길이 막혔는지 가려요 (발송기 2판부터) */
   if((PUSH.cfg.v||1)<2){w.textContent="2번 알림이 이 휴대폰까지 오지 않았어요.";w.classList.add("err");line("발송기 코드를 새것으로 바꿔 주세요. 아래 「설치 순서」의 코드를 복사해 앞서 만든 프로그램에 덮어쓰고 저장한 뒤, 「배포」 → 「배포 관리」 → 연필 → 버전 「새 버전」 → 「배포」를 눌러요. 주소는 그대로예요. 그다음 여기서 「다시 연결」을 눌러 주세요.",true);return;}
   PUSH.got.delete("bare");const r3=await pushSend(`${id}-b`,"",true,true);const got=!r3.err&&r3.sent&&await pushWait("bare",20000);
-  w.textContent="2번 알림이 이 휴대폰까지 오지 않았어요.";w.classList.add("err");line(got?"신호만 보낸 3번은 도착했어요. 알림 내용이 오다가 버려진 것이니 이 화면을 찍어 보내 주세요.":"신호만 보낸 3번도 오지 않았어요. 휴대폰의 절전 모드와 인터넷을 확인하고, 「나」 탭에서 알림을 껐다가 다시 켠 뒤 한 번 더 해 주세요.",true);
+  w.textContent="2번 알림이 이 휴대폰까지 오지 않았어요.";w.classList.add("err");line(got?"신호만 보낸 3번은 도착했어요. 알림 내용이 오다가 버려진 것이니 이 화면을 찍어 보내 주세요.":"신호만 보낸 3번도 오지 않았어요. 휴대폰의 절전 모드와 인터넷을 확인하고, 위쪽 종에서 알림을 껐다가 다시 켠 뒤 한 번 더 해 주세요.",true);
   line(`확인용: ${JSON.stringify(r.codes||{})} ${JSON.stringify(r3.codes||r3.err||{})}`);}
 
 /* ---------- 설치 (목사님만): ☰ → 휴대폰 알림 ---------- */
@@ -7432,10 +7446,10 @@ function pushSetModal(){const on=pushOn();const inp=h("input",{type:"url",id:"ps
   const go=h("button",{class:"btn pri",text:on?"다시 연결":"연결",disabled:PUSH.err||!PUSH.known,onclick:async()=>{const url=inp.value.trim();if(!gcalOkUrl(url)){st.textContent="주소가 「https://script.google.com/macros/s/…/exec」 꼴이어야 해요.";return inp.focus();}
     go.disabled=true;st.textContent="발송기를 확인하는 중이에요.";
     try{const r=await fetch(`${url}?_=${Date.now()}`,{credentials:"omit"}).then(r=>r.json());if(!r||r.app!=="gideon-push"||!PUSH_KEY.test(r.key||""))throw new Error("app");
-      await P.fs.doc("gpub/push").set({team:TEAM,url,key:r.key,v:r.v||1,at:Date.now()});x.clean();x.close();toast("휴대폰 알림을 연결했어요. 「나」 탭에서 이 기기의 알림을 켜 보세요",5200);}
+      await P.fs.doc("gpub/push").set({team:TEAM,url,key:r.key,v:r.v||1,at:Date.now()});x.clean();x.close();toast("휴대폰 알림을 연결했어요. 위쪽 종에서 이 기기의 알림을 켜 보세요",5200);}
     catch(e){console.error(e);go.disabled=false;st.textContent="발송기를 열지 못했어요. 코드를 모두 붙여 넣었는지, 액세스 권한이 「모든 사용자」인지 확인해 주세요.";}}});
   const res=h("div",{class:"push-res"});
-  const test=on?h("button",{type:"button",class:"btn sm",text:"내 기기로 시험 알림 보내기",onclick:async()=>{if(pushState()!=="on"){st.textContent="먼저 「나」 탭에서 이 기기의 「공지 알림 받기」를 켜 주세요.";return;}test.disabled=true;res.replaceChildren();await pushTest(res);test.disabled=false;}}):null;
+  const test=on?h("button",{type:"button",class:"btn sm",text:"내 기기로 시험 알림 보내기",onclick:async()=>{if(pushState()==="chrome")return pushTap("chrome");if(pushState()!=="on"){st.textContent="먼저 위쪽 종에서 이 기기의 「공지 알림 받기」를 켜 주세요.";return;}test.disabled=true;res.replaceChildren();await pushTest(res);test.disabled=false;}}):null;
   const off=on?h("button",{class:"btn txt danger",text:"연결 끊기",onclick:async()=>{try{await P.fs.doc("gpub/push").delete();x.clean();x.close();toast("휴대폰 알림 연결을 끊었어요");}catch(e){st.textContent="끊지 못했어요.";}}}):null;
   const x=modal("휴대폰 알림",h("div",{class:"panel-body"},h("p",{class:"hg-lead",text:on?"연결돼 있어요. 공지를 쓸 때 「휴대폰 알림도 보내기」를 켜면 알림이 가요.":"공지를 팀원 휴대폰에 알림으로 보낼 수 있게 해요. 처음 한 번만 설치해요."}),
       PUSH.err?h("p",{class:"hint err",style:"margin-top:12px",text:"새 보안 규칙이 아직 올라가지 않았어요. 규칙을 먼저 올린 뒤 다시 열어 주세요."}):null,test,res,
