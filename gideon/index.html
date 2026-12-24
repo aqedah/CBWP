@@ -7396,7 +7396,8 @@ async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
   try{const reg=await pushReg();let s=await reg.pushManager.getSubscription();const was=store.get(PUSH_LS,null);if(ses!==SES)return;
     /* 켜 둔 기기인데 알림 허용이 풀렸으면(휴대폰 설정이나 브라우저에서 끔, 2026-12-24 목사님): 받는 기기에서 빼서 「알림을 켠 사람」 수가 맞게 하고,
        종에서 다시 켜 달라고 알려요(was.cut). 허용을 되돌리면 아래에서 저절로 다시 이어져요 */
-    if(Notification.permission!=="granted"){PUSH.sub=null;if(was&&was.uid===P.uid&&!was.cut){store.set(PUSH_LS,{...was,at:0,cut:true});P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-cut",e));}return;}
+    /* 「차단」으로 확실할 때만 받는 기기에서 빼요. 「아직 묻지 않음」으로 읽히는 것은 브라우저마다 달라서 건드리지 않아요 */
+    if(Notification.permission!=="granted"){PUSH.sub=null;if(Notification.permission==="denied"&&was&&was.uid===P.uid&&!was.cut){store.set(PUSH_LS,{...was,at:0,cut:true});P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-cut",e));}return;}
     if(!s&&!(was&&was.uid===P.uid)){PUSH.sub=null;return;}
     /* 다른 계정이 켜 둔 기기이면 그 사람 것을 이어 쓰지 않아요 */
     /* 이때 알림이 말없이 꺼져요(비밀번호로 쓰다가 구글 계정으로 들어오면 계정이 바뀜 — 2026-12-24 2027 리더 폰: 켜 놨다는데 받는 기기에 없었음).
@@ -7407,15 +7408,26 @@ async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
     if(ses!==SES)return;await pushPut(s,was);}
   catch(e){console.warn("push-sync",e);}}
 async function pushPut(s,was){const id=pushId(s.endpoint);const j=!!ownMid();
-  if(!(was&&was.id===id&&was.j===j&&Date.now()-was.at<7*864e5)){await P.fs.doc(`gsub/${id}`).set(pushDoc(s));if(was&&was.id!==id)P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});store.set(PUSH_LS,{uid:P.uid,id,j,at:Date.now()});}
+  /* 앱을 열 때마다(10분에 한 번까지) 다시 적어요. 전에는 7일 동안 다시 적지 않아, 그 사이 문서가 지워지면 화면은 「켜짐」인데 받는 기기에는 없었어요 (2026-12-24 리더 폰) */
+  if(!(was&&was.id===id&&was.j===j&&Date.now()-was.at<6e5)){await P.fs.doc(`gsub/${id}`).set(pushDoc(s));if(was&&was.id!==id)P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});store.set(PUSH_LS,{uid:P.uid,id,j,at:Date.now()});}
   PUSH.sub=s;}
-async function pushTurnOn(){if(PUSH.busy)return;PUSH.busy=true;let ok=false;try{
-    const p=await Notification.requestPermission();if(p!=="granted"){toast(p==="denied"?"알림이 막혀 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요":"알림을 켜지 않았어요",4600);return;}
-    const reg=await pushReg();let s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe();
-    s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});await pushPut(s,null);ok=true;}
-  catch(e){console.error(e);PUSH.sub=null;toast("알림을 켜지 못했어요. 인터넷을 확인하고 앱을 새로 연 뒤 다시 눌러 주세요",4600);}
+/* 켜기. 못 켰으면 어느 단계에서 왜 막혔는지 창으로 보여 줘요 (2026-12-24: 리더 폰에서 다시 켜지지 않는데 이유를 알 길이 없었음 — 전에는 잠깐 뜨는 글 한 줄뿐) */
+async function pushTurnOn(){if(PUSH.busy)return;PUSH.busy=true;let ok=false,step="perm",after=null;try{
+    const p=await Notification.requestPermission();
+    if(p!=="granted")after=p==="denied"?()=>pushTap("denied"):()=>toast("알림을 허용해야 켤 수 있어요. 다시 눌러 「허용」을 골라 주세요",4600);
+    else{step="sw";const reg=await pushReg();step="sub";let s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe().catch(()=>{});
+      const sub=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});
+      /* 끈 직후 다시 켜면 한 번은 안 될 수 있어서 잠깐 쉬고 한 번 더 */
+      try{s=await sub();}catch(e1){console.warn("push-sub",e1);await new Promise(r=>setTimeout(r,1200));s=await sub();}
+      step="save";await pushPut(s,null);ok=true;}}
+  catch(e){console.error(e);PUSH.sub=null;after=()=>pushFail(step,e);}
   finally{PUSH.busy=false;render();}
-  if(ok)pushHello(await pushPing());}
+  if(ok)pushHello(await pushPing());else if(after)after();}
+function pushFail(step,e){const why={sw:"앱이 아직 준비되지 않았어요. 앱을 완전히 닫았다가 다시 연 뒤 눌러 주세요.",
+    sub:`휴대폰이 알림 주소를 내주지 않았어요. 인터넷(와이파이 · 데이터)을 확인하고, ${pushMobile()?`「${pushBrowser()}」 앱을`:"브라우저를"} 최신으로 올린 뒤 다시 눌러 주세요.`,
+    save:"알림 주소를 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}[step]||"다시 눌러 주세요.";
+  const x=modal("알림을 켜지 못했어요",h("div",{class:"panel-body"},h("p",{text:why}),h("p",{class:"hint",style:"margin-top:12px",text:"그래도 안 되면 이 화면을 찍어 리더나 목사님께 보내 주세요."}),
+    h("p",{class:"hint",style:"word-break:break-all",text:`확인용: ${step} · ${String((e&&(e.code||e.name))||"")} · ${String((e&&e.message)||e||"").slice(0,160)}`})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
 async function pushTurnOff(quiet){const was=store.get(PUSH_LS,null);store.del(PUSH_LS);const s=PUSH.sub;PUSH.sub=null;
   if(was&&was.uid===P.uid)await P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-off",e));if(s)await s.unsubscribe().catch(()=>{});if(!quiet){toast("이 기기의 공지 알림을 껐어요");render();}}
 /* 나가기: 이 기기로 더 오지 않게. 오래 걸리면 기다리지 않아요 */
