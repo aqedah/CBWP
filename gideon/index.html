@@ -7399,7 +7399,9 @@ async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
     if(Notification.permission!=="granted"){PUSH.sub=null;if(was&&was.uid===P.uid&&!was.cut){store.set(PUSH_LS,{...was,at:0,cut:true});P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-cut",e));}return;}
     if(!s&&!(was&&was.uid===P.uid)){PUSH.sub=null;return;}
     /* 다른 계정이 켜 둔 기기이면 그 사람 것을 이어 쓰지 않아요 */
-    if(was&&was.uid!==P.uid){if(s)await s.unsubscribe();store.del(PUSH_LS);PUSH.sub=null;return;}
+    /* 이때 알림이 말없이 꺼져요(비밀번호로 쓰다가 구글 계정으로 들어오면 계정이 바뀜 — 2026-12-24 2027 리더 폰: 켜 놨다는데 받는 기기에 없었음).
+       그래서 종의 「공지 알림을 켜 주세요」가 새 계정에 다시 뜨게 해요 */
+    if(was&&was.uid!==P.uid){if(s)await s.unsubscribe();store.del(PUSH_LS);store.del("gdn-push-seen");PUSH.sub=null;return;}
     if(s&&s.options&&s.options.applicationServerKey&&b64u(s.options.applicationServerKey)!==PUSH.cfg.key){await s.unsubscribe();s=null;}
     if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});
     if(ses!==SES)return;await pushPut(s,was);}
@@ -7417,7 +7419,8 @@ async function pushTurnOn(){if(PUSH.busy)return;PUSH.busy=true;let ok=false;try{
 async function pushTurnOff(quiet){const was=store.get(PUSH_LS,null);store.del(PUSH_LS);const s=PUSH.sub;PUSH.sub=null;
   if(was&&was.uid===P.uid)await P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-off",e));if(s)await s.unsubscribe().catch(()=>{});if(!quiet){toast("이 기기의 공지 알림을 껐어요");render();}}
 /* 나가기: 이 기기로 더 오지 않게. 오래 걸리면 기다리지 않아요 */
-const pushLeave=()=>PUSH.sub?Promise.race([pushTurnOff(true),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+/* 나가면 알림도 꺼지니, 다시 들어왔을 때 종에서 한 번 더 권해요 */
+const pushLeave=()=>{if(!PUSH.sub)return Promise.resolve();store.del("gdn-push-seen");return Promise.race([pushTurnOff(true),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});};
 /* 알림이 안 보일 때 볼 곳. 휴대폰 설정에서 브라우저 알림을 꺼 두면 앱에서 켜도 오지 않아요 */
 const pushBrowser=()=>/SamsungBrowser/i.test(navigator.userAgent)?"삼성 인터넷":"Chrome";
 const pushMobile=()=>isIOS()||/Android/i.test(navigator.userAgent);
