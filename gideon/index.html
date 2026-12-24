@@ -2658,6 +2658,14 @@ async function tryInvite(){if(!isGoogle()||P.join||!P.user.email)return;
   try{const ref=P.fs.doc(`invites/${TEAM}_${mailKey(P.user.email)}`);const d=await ref.get();if(!d.exists)return;const v=d.data();
     await P.fs.doc(joinId()).set({team:TEAM,uid:P.uid,name:v.name||"",email:P.user.email,at:Date.now(),status:"ok",level:v.level||"member",memberId:v.memberId||"",by:v.by||"초대",doneAt:Date.now()});
     try{await ref.delete();}catch(e){}}catch(e){console.warn("invite",e);}}
+/* 비밀번호로 들어와 쓰다가 구글 계정을 이은 사람은 신청 화면을 거치지 않아서 승인받은 계정이 없었어요
+   (2026-12-24: 2027 리더가 구글로 들어왔는데 알림 보내기가 안 열림 — 목사님이 멤버 카드에 메일을 적어 초대해야 했고, 「되게 불편하다」고 하심).
+   이제 고른 이름으로 신청을 저절로 올려요. 리더 · 목사님은 종의 「승인 대기」에서 승인만 누르면 돼요.
+   관리자 비밀번호를 넣은 기기(목사님)와 이름을 아직 고르지 않은 기기는 올리지 않아요. 거절된 신청은 문서가 남아 있어서 다시 올리지 않아요 */
+async function autoJoin(){if(DEMO||!isGoogle()||P.join||!canRead()||isAdmin()||!P.user.email)return;const name=String(myName()||"").trim().slice(0,20);if(!name)return;
+  try{await P.auth.currentUser.getIdToken(true);await P.fs.doc(joinId()).set({team:TEAM,uid:P.uid,name,email:P.user.email,at:Date.now(),status:"wait",level:"member"});
+    setTimeout(()=>{try{toast("구글 계정 승인을 신청했어요. 리더가 확인하면 열려요",4600);}catch(e){}},1500);}
+  catch(e){console.warn("auto-join",e);}}
 /* 구글 계정의 이름(이름 고르기를 한 번 하면 다른 기기에서도 그대로) */
 async function loadMyName(){if(DEMO||!isGoogle()||nameFixed()||store.get(LS_NAME,""))return;
   try{const d=await P.fs.doc(`users/${P.uid}`).get();const n=d.exists&&d.data().name;if(n)store.set(LS_NAME,n);}catch(e){}}
@@ -2676,7 +2684,7 @@ async function googleLogin(){await fbInit();const pv=new firebase.auth.GoogleAut
     throw e;}
   await afterLogin(keep);return true;}
 async function afterLogin(keep){const u=P.auth.currentUser;if(!u)return;P.uid=u.uid;P.user=u;
-  for(const k of keep||[])P.keys.add(k);await checkKeys();await watchJoin();await tryInvite();await loadMyName();
+  for(const k of keep||[])P.keys.add(k);await checkKeys();await watchJoin();await tryInvite();await loadMyName();await autoJoin();
   if(canRead()){unsubAll();start();}else render();}
 function fbInit(){if(P.ready)return P.ready;
   P.ready=(async()=>{if(!FB_CFG||!window.firebase)throw new Error("firebase");
@@ -2690,6 +2698,7 @@ function fbInit(){if(P.ready)return P.ready;
     for(const k of store.get("gdn-keys-before",[]))if(KEYS.includes(k))P.keys.add(k);store.del("gdn-keys-before");
     await checkKeys();await watchJoin();await tryInvite();await loadMyName();
     if(!myName()){const n=store.get("cbwp-myname","");if(n)store.set(LS_NAME,n);}
+    await autoJoin();
   })();return P.ready;}
 async function tryKey(key,code,name){if(P.keys.has(key))return true;const ref=P.fs.doc(`unlocks/${P.uid}_${key}`);
   try{await ref.set({uid:P.uid,code,name:name||"",at:Date.now(),team:key});P.keys.add(key);return true;}
@@ -3275,7 +3284,9 @@ function todoList(){const me=myName();const out=[];const today=todayStr();const 
   /* 켜 두었는데 휴대폰 설정 · 브라우저에서 막힌 기기에는 풀 때까지 알려요(받지 않겠다고 하면 그만) */
   if(me&&pushOn()){const st=pushState();if(st!=="on"&&st!=="no"&&(pushCut()||!store.get("gdn-push-seen",false)))
     out.push({t:st==="denied"?"공지 알림이 막혀 있어요":"공지 알림을 켜 주세요",s:st==="denied"?"휴대폰 설정에서 알림을 다시 켜 주세요":"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);pushTap(pushState());}});}
-  const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{S.foldJoin=true;setTab("team");}});
+  const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{S.foldJoin=true;setTab("team");
+    /* 기다리는 사람이 한 명이면 승인 창을 바로 열어요 (2026-12-24 목사님: 승인이 번거로움) */
+    const w=joinsWait();if(w.length===1)approveModal(w[0]);}});
   return out;}
 /* 새 공지: 이 기기에서 종을 연 뒤에 다른 사람이 올린 것 (2026-12-24 목사님: 공지가 오면 종에도 떠야 함). 처음 쓰는 기기는 지금부터 세요 */
 const ntSeenKey=()=>`gdn-nt-seen-${(P.uid||myName()||"me")}`;
