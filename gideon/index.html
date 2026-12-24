@@ -8,7 +8,6 @@
 <meta name="color-scheme" content="light">
 <title>기드온미니스트리</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<script>if(/SamsungBrowser/i.test(navigator.userAgent)){var _m=document.querySelector('link[rel="manifest"]');if(_m)_m.href="manifest-tab.webmanifest?v=1";}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -3310,9 +3309,10 @@ function todoList(){const me=myName();const out=[];const today=todayStr();const 
     if(!(pl&&pl.off)&&!respOf(d0,me))out.push({t:`${dLabel(d0)} 예배에 응답해 주세요`,s:"참여할 수 있는지 알려 주세요",go:()=>goResp(d0)});}
   /* 공지 알림: 아직 정하지 않은 기기에 한 번만 권해요(누르면 다시 나오지 않음) */
   /* 켜 두었는데 휴대폰 설정 · 브라우저에서 막힌 기기에는 풀 때까지 알려요(받지 않겠다고 하면 그만) */
-  /* 삼성 인터넷으로 설치한 앱 안: 알림을 켜 둔 기기에는 풀 때까지 알려요 */
-  if(me&&pushOn()){const st=pushState();if(st!=="on"&&st!=="no"&&(pushCut()||(st==="app"&&store.get("gdn-push",null))||!store.get("gdn-push-seen",false)))
-    out.push({t:st==="app"?"설치한 앱에서는 공지 알림이 안 보여요":st==="denied"?"공지 알림이 막혀 있어요":"공지 알림을 켜 주세요",s:st==="app"?"지우고 삼성 인터넷으로 열어 주세요":st==="denied"?"휴대폰 설정에서 알림을 다시 켜 주세요":"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);pushTap(pushState());}});}
+  /* 삼성 인터넷에서는 알림 켜기를 권하지 않아요. 전에 켜 두었던 기기에만 이제 오지 않는다고 한 번 알려요 */
+  if(me&&pushOn()){const st=pushState();const moved=st==="chrome"&&store.get("gdn-push-moved",false);
+    if(moved||(st!=="on"&&st!=="no"&&!pushSam()&&(pushCut()||!store.get("gdn-push-seen",false))))
+    out.push({t:moved?"여기서는 이제 공지 알림이 오지 않아요":st==="denied"?"공지 알림이 막혀 있어요":"공지 알림을 켜 주세요",s:moved?"알림을 받으려면 크롬에서 켜 주세요":st==="denied"?"휴대폰 설정에서 알림을 다시 켜 주세요":"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);store.del("gdn-push-moved");pushTap(pushState());}});}
   const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{if(canUsers())usersSheet();else{S.foldJoin=true;setTab("team");}}});
   return out;}
 /* 새 공지: 이 기기에서 종을 연 뒤에 다른 사람이 올린 것 (2026-12-24 목사님: 공지가 오면 종에도 떠야 함). 처음 쓰는 기기는 지금부터 세요 */
@@ -3566,13 +3566,12 @@ let INSTALL_EV=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EV=e;});
 /* 안드로이드: 설치한 「기드온」 앱의 알림은 처음에 꺼져 있어서, 켜 주지 않으면 공지 알림이 보이지 않아요 (2026-12-24 목사님 폰) */
 const installNote=()=>{if(DEMO||!/Android/i.test(navigator.userAgent)||typeof pushOn!=="function"||!pushOn())return;
-  if(/SamsungBrowser/i.test(navigator.userAgent)){const x=modal("공지 알림이 보이지 않게 돼요",h("div",{class:"panel-body"},h("p",{text:"삼성 인터넷으로 「기드온」을 앱으로 설치하면 공지 알림이 와도 휴대폰에 보이지 않아요."}),
-    h("p",{style:"margin-top:8px",text:"알림을 받으려면 방금 설치한 「기드온」을 지우고(홈 화면에서 길게 눌러 「설치 삭제」) 삼성 인터넷으로 열어 주세요."})),[h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})]);return;}
+  if(pushState()==="chrome")return;   /* 삼성 인터넷 · 웨일은 알림이 없어요 */
   toast("이제 공지 알림이 「기드온」 이름으로 와요. 안 보이면 휴대폰 설정에서 「기드온」의 알림을 켜 주세요",5200);};
 window.addEventListener("appinstalled",()=>{INSTALL_EV=null;toast("홈 화면에 추가했어요");setTimeout(installNote,900);});
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){return false;}};
 async function addToHome(){
-  if(INSTALL_EV&&!/SamsungBrowser/i.test(navigator.userAgent)){const ev=INSTALL_EV;INSTALL_EV=null;try{await ev.prompt();const r=await ev.userChoice;toast(r&&r.outcome==="accepted"?"홈 화면에 추가했어요":"나중에 다시 ☰ 메뉴에서 추가할 수 있어요");}catch(e){console.warn(e);homeGuide();}return;}
+  if(INSTALL_EV){const ev=INSTALL_EV;INSTALL_EV=null;try{await ev.prompt();const r=await ev.userChoice;toast(r&&r.outcome==="accepted"?"홈 화면에 추가했어요":"나중에 다시 ☰ 메뉴에서 추가할 수 있어요");}catch(e){console.warn(e);homeGuide();}return;}
   homeGuide();}
 function homeGuide(){const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const kakao=/KAKAOTALK/i.test(ua),inApp=inAppBrowser(),sam=/SamsungBrowser/i.test(ua),whale=/Whale/i.test(ua),android=/Android/i.test(ua);
@@ -3581,13 +3580,13 @@ function homeGuide(){const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.t
     steps=[kakao?"아래 「다른 브라우저로 열기」를 눌러요.":"오른쪽 위 메뉴에서 「다른 브라우저로 열기」를 눌러요.","열린 브라우저에서 ☰ 메뉴 → 「홈 화면에 추가」를 다시 눌러요."];}
   else if(ios){lead="아이폰 · 아이패드에서는 사파리(또는 크롬)의 공유 단추로 추가해요.";
     steps=["화면 아래(크롬은 주소창 오른쪽)의 공유 단추(네모에서 위로 화살표)를 눌러요.","목록을 내려 「홈 화면에 추가」를 눌러요.","오른쪽 위 「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
-  else if(sam){lead="삼성 인터넷에서는 바로가기로 추가해요. 누르면 삼성 인터넷으로 열려요.";steps=["화면 아래 ☰(메뉴)를 눌러요.","「현재 페이지 추가」 → 「홈 화면」을 눌러요.","「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
+  else if(sam){lead="삼성 인터넷에서 이렇게 추가해요.";steps=["화면 아래 ☰(메뉴)를 눌러요.","「현재 페이지 추가」 → 「홈 화면」을 눌러요.","「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
   else if(whale){lead="웨일에서 이렇게 추가해요.";steps=["화면 아래(또는 위) ⋯ 메뉴를 눌러요.","「홈 화면에 추가」를 눌러요.","「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
   else if(android){lead="크롬에서 이렇게 추가해요.";steps=["오른쪽 위 ⋮ 메뉴를 눌러요.","「홈 화면에 추가」(또는 「앱 설치」)를 눌러요.","「설치」 · 「추가」를 누르면 홈 화면에 기드온 아이콘이 생겨요."];}
   else{lead="PC에서는 바탕화면 · 작업 표시줄에 앱처럼 둘 수 있어요.";steps=["크롬 · 엣지 주소창 오른쪽 끝의 설치 아이콘(모니터에 아래 화살표)을 눌러요. 없으면 ⋮ 메뉴 → 「저장 및 공유」 → 「앱으로 설치」.","「설치」를 누르면 기드온이 따로 창으로 열려요."];}
   const x=modal("홈 화면에 추가",h("div",{class:"panel-body"},h("p",{class:"hg-lead",text:lead}),h("ol",{class:"hg-steps"},steps.map(t=>h("li",{text:t}))),
       h("p",{class:"hint",text:"한 번 추가해 두면 홈 화면의 기드온 아이콘을 눌러 주소창 없이 앱처럼 열려요."}),
-      sam?h("p",{class:"hint",text:"삼성 인터넷으로 앱처럼 설치하면 공지 알림이 휴대폰에 보이지 않아요. 앱처럼 쓰고 아이콘에 알림 표시도 받으려면 크롬에서 열어 「홈 화면에 추가」를 해 주세요. 크롬에서도 종에서 「공지 알림 받기」를 켜야 해요."}):
+      sam&&typeof pushOn==="function"&&pushOn()?h("p",{class:"hint",text:"공지 알림도 받으려면 크롬에서 열어 추가해 주세요. 삼성 인터넷으로 추가한 앱에는 알림이 오지 않아요."}):
       android&&!kakao&&!inApp&&typeof pushOn==="function"&&pushOn()?h("p",{class:"hint",text:"추가하면 공지 알림이 「기드온」 이름으로 와요. 알림이 보이지 않으면 휴대폰 「설정」 → 「애플리케이션」 → 「기드온」 → 「알림」을 켜 주세요."}):null),
     [sam?h("button",{class:"btn",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${location.host+location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;}}):null,
      kakao?h("button",{class:"btn pri",text:"다른 브라우저로 열기",onclick:()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);}}):h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})].filter(Boolean));}
@@ -7416,12 +7415,12 @@ const pushCan=()=>pushOn()&&(isAdmin()||["team","lead"].includes(joinLevel())||p
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const pushApi=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 /* 휴대폰 웨일은 켜지기는 하는데 알림이 오지 않아요(2026-12-24 목사님 휴대폰). 카카오톡 안 화면 등 알림이 없는 안드로이드 브라우저와 함께 크롬으로 안내해요 */
-const pushOther=()=>/Android/i.test(navigator.userAgent)&&(/Whale/i.test(navigator.userAgent)||!pushApi());
+/* 삼성 인터넷도 여기에 넣어요 (2026-12-24 목사님: 「푸시 기능을 없애고 앱 설치 가능하게」). 앱으로 설치하면 알림이 와도 휴대폰에 보이지 않아서,
+   설치는 열어 두고 알림은 켜지 않아요. 갤럭시에서 알림을 받으려면 크롬(크롬으로 설치한 앱 포함) */
+const pushSam=()=>/SamsungBrowser/i.test(navigator.userAgent);
+const pushOther=()=>/Android/i.test(navigator.userAgent)&&(/Whale/i.test(navigator.userAgent)||pushSam()||!pushApi());
 /* 이 기기의 지금 상태: on · off · denied(막아 둠) · ios(홈 화면에 추가해야 됨) · chrome(크롬에서 열어야 됨) · no(안 되는 브라우저) */
-/* 삼성 인터넷으로 홈 화면에 「앱으로 설치」한 기드온: 알림이 와도 휴대폰에 보이지 않아요. 설치한 앱의 알림을 켜도 안 되고, 지우면 다시 떠요 (2026-12-24 목사님 폰에서 확인).
-   설치해 둔 동안에는 삼성 인터넷으로 열어도 보이지 않는데, 그것은 앱에서 알아챌 수 없어 글로만 알려요 */
-const pushInApp=()=>isStandalone()&&/Android/i.test(navigator.userAgent)&&/SamsungBrowser/i.test(navigator.userAgent);
-const pushState=()=>pushOther()?"chrome":pushInApp()?"app":!pushApi()?(isIOS()?"ios":"no"):Notification.permission==="denied"?"denied":PUSH.sub&&Notification.permission==="granted"?"on":"off";
+const pushState=()=>pushOther()?"chrome":!pushApi()?(isIOS()?"ios":"no"):Notification.permission==="denied"?"denied":PUSH.sub&&Notification.permission==="granted"?"on":"off";
 const pushId=ep=>{let a=5381,b=52711;for(let i=0;i<ep.length;i++){const c=ep.charCodeAt(i);a=(Math.imul(a,33)^c)>>>0;b=(Math.imul(b,31)+c)>>>0;}return `${P.uid}_${a.toString(36)}${b.toString(36)}`;};
 const pushBytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -7434,9 +7433,10 @@ function pushWatch(db){PUSH.cfg=null;PUSH.known=false;PUSH.err=false;PUSH.sub=nu
     ()=>{PUSH.known=true;PUSH.err=true;PUSH.cfg=null;}));}
 /* 앱을 열 때: 이 기기가 켜져 있으면 주소가 바뀌지 않았는지 보고, 바뀌었으면 다시 적어요 */
 async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
-  if(pushInApp())return;   /* 설치한 앱 안에서는 건드리지 않아요(받는 기기는 삼성 인터넷과 같은 것) */
   /* 전에 웨일에서 켜 둔 것은 지워요. 남겨 두면 「알림을 켠 사람」으로 잘못 세요 */
-  if(pushOther()){if(store.get(PUSH_LS,null)){try{const s=await (await pushReg()).pushManager.getSubscription();if(ses!==SES)return;PUSH.sub=s;}catch(e){}await pushTurnOff(true);}return;}
+  if(pushOther()){if(store.get(PUSH_LS,null)){try{const s=await (await pushReg()).pushManager.getSubscription();if(ses!==SES)return;PUSH.sub=s;}catch(e){}await pushTurnOff(true);
+    /* 켜 두고 쓰던 사람은 모르고 지나가지 않게 종에서 한 번 알려요 */
+    store.set("gdn-push-moved",true);renderSoft();}return;}
   try{const reg=await pushReg();let s=await reg.pushManager.getSubscription();const was=store.get(PUSH_LS,null);if(ses!==SES)return;
     /* 켜 둔 기기인데 알림 허용이 풀렸으면(휴대폰 설정이나 브라우저에서 끔, 2026-12-24 목사님): 받는 기기에서 빼서 「알림을 켠 사람」 수가 맞게 하고,
        종에서 다시 켜 달라고 알려요(was.cut). 허용을 되돌리면 아래에서 저절로 다시 이어져요 */
@@ -7485,7 +7485,7 @@ async function pushTurnOn(){if(PUSH.busy){toast("알림을 켜는 중이에요. 
   if(ok)pushHello(await pushPing());else if(after)after();}
 function pushFail(step,e){const slow=!!(e&&e.name==="timeout");const why={perm:"알림을 허용할지 묻는 창이 뜨지 않았어요. 앱을 완전히 닫았다가 다시 연 뒤 눌러 주세요.",
     sw:"앱이 아직 준비되지 않았어요. 앱을 완전히 닫았다가 다시 연 뒤 눌러 주세요.",
-    sub:`휴대폰이 알림 주소를 내주지 않았어요. 구글 알림 서비스와 연결되지 않을 때 그래요. 와이파이를 끄고 데이터로(또는 다른 와이파이로) 바꿔 다시 눌러 주세요. 광고 차단 · VPN · 절전 모드를 쓰고 있으면 잠깐 꺼 주세요.${pushMobile()?` 그래도 안 되면 「${pushBrowser()==="Chrome"?"삼성 인터넷":"Chrome"}」에서 열어 켜 보세요.`:""}`,
+    sub:`휴대폰이 알림 주소를 내주지 않았어요. 구글 알림 서비스와 연결되지 않을 때 그래요. 와이파이를 끄고 데이터로(또는 다른 와이파이로) 바꿔 다시 눌러 주세요. 광고 차단 · VPN · 절전 모드를 쓰고 있으면 잠깐 꺼 주세요.`,
     save:slow?"알림 주소를 저장하는 데 오래 걸려요. 인터넷을 확인하고 앱을 다시 연 뒤 종을 눌러 보세요. 그 사이 저장이 끝났으면 「켜짐」으로 나와요.":"알림 주소를 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}[step]||"다시 눌러 주세요.";
   const x=modal("알림을 켜지 못했어요",h("div",{class:"panel-body"},h("p",{text:why}),h("p",{class:"hint",style:"margin-top:12px",text:"그래도 안 되면 이 화면을 찍어 리더나 목사님께 보내 주세요."}),
     h("p",{class:"hint",style:"word-break:break-all",text:`확인용: ${step} · ${String((e&&(e.code||e.name))||"")} · ${String((e&&e.message)||e||"").slice(0,160)}`})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
@@ -7495,15 +7495,14 @@ async function pushTurnOff(quiet){const was=store.get(PUSH_LS,null);store.del(PU
 /* 나가면 알림도 꺼지니, 다시 들어왔을 때 종에서 한 번 더 권해요 */
 const pushLeave=()=>{if(!PUSH.sub)return Promise.resolve();store.del("gdn-push-seen");return Promise.race([pushTurnOff(true),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});};
 /* 알림이 안 보일 때 볼 곳. 휴대폰 설정에서 브라우저 알림을 꺼 두면 앱에서 켜도 오지 않아요 */
-const pushBrowser=()=>/SamsungBrowser/i.test(navigator.userAgent)?"삼성 인터넷":"Chrome";
+const pushBrowser=()=>"Chrome";
 const pushMobile=()=>isIOS()||/Android/i.test(navigator.userAgent);
 /* 홈 화면에 설치하면(안드로이드) 알림이 「기드온」 앱 이름으로 따로 나가고, 그 앱의 알림은 처음에 꺼져 있어요. 그러면 브라우저로 열어도 알림이 보이지 않아요
    (2026-12-24 목사님 폰: 설치한 뒤로 시험 알림이 「도착」인데 알림창에 없음. 앱에서는 이것을 알아챌 수 없어서 — 알림 목록에는 있다고 나옴 — 글로 안내해요) */
 const pushApp=()=>isStandalone()?"기드온":pushBrowser();
-const pushSam=()=>/SamsungBrowser/i.test(navigator.userAgent);
 const pushWhere=()=>isIOS()?"아이폰 「설정」 → 「알림」 → 「기드온」에서 「알림 허용」을 켜 주세요.":/Android/i.test(navigator.userAgent)?
   (isStandalone()?`휴대폰 「설정」 → 「애플리케이션」 → 「기드온」 → 「알림」을 켜 주세요(처음 설치하면 꺼져 있어요). 목록에 「기드온」이 없으면 「${pushBrowser()}」에서 켜요.`
-    :`휴대폰 「설정」 → 「애플리케이션」 → 「${pushBrowser()}」 → 「알림」을 켜 주세요. ${pushSam()?"홈 화면에 「기드온」을 앱으로 설치해 두었다면 지워 주세요. 설치해 두면 알림이 보이지 않아요.":"홈 화면에 「기드온」을 설치해 두었다면 같은 곳에서 「기드온」의 알림도 켜야 해요(처음 설치하면 꺼져 있어요)."}`)+" 방해 금지 모드도 확인해 주세요."
+    :`휴대폰 「설정」 → 「애플리케이션」 → 「${pushBrowser()}」 → 「알림」을 켜 주세요. 홈 화면에 「기드온」을 설치해 두었다면 같은 곳에서 「기드온」의 알림도 켜야 해요(처음 설치하면 꺼져 있어요).`)+" 방해 금지 모드도 확인해 주세요."
   :"컴퓨터의 알림 설정에서 이 브라우저의 알림을 켜 주세요.";
 /* 띄운 알림이 알림창에 정말 떠 있는지: true 떠 있음 · false 없음 · null 알 수 없음. 띄운 직후에 읽으면 그 알림이 사라질 수 있어서 조금 기다린 뒤에 읽어요 */
 async function pushShown(tags){try{await new Promise(r=>setTimeout(r,1800));const reg=await pushReg();if(!reg.getNotifications)return null;const l=await pushWithin(reg.getNotifications(),6000);return l.some(n=>tags.includes(n.tag));}catch(e){return null;}}
@@ -7516,14 +7515,10 @@ function pushHello(shown){const p1=h("p",{text:shown?`방금 확인 알림을 �
   if(shown&&!isIOS())pushShown(["push-hello"]).then(seen=>{if(seen===false&&p1.isConnected){p1.textContent="확인 알림을 띄웠는데 알림창에 떠 있지 않아요.";p2.classList.add("err");p2.textContent=`방금 직접 지운 것이 아니라면 ${pushMobile()?"휴대폰이":"컴퓨터가"} 알림을 막고 있는 거예요. ${pushWhere()}`;}});}
 /* 종 안의 한 줄 */
 function pushRow(shut){if(!pushOn()||!P.uid)return null;const st=pushState();if(st==="no")return null;
-  const sub={on:"켜짐",off:"꺼짐 · 눌러서 켜기",denied:"휴대폰 설정에서 막혀 있어요",ios:"홈 화면에 추가하면 돼요",chrome:"크롬에서 열면 돼요",app:"설치한 앱에서는 알림이 안 보여요"}[st];
+  const sub={on:"켜짐",off:"꺼짐 · 눌러서 켜기",denied:"휴대폰 설정에서 막혀 있어요",ios:"홈 화면에 추가하면 돼요",chrome:"크롬에서 열면 돼요"}[st];
   return h("button",{type:"button",class:"li mrow push-row","aria-label":`공지 알림 받기, ${sub}`,onclick:()=>{if(shut)shut();pushTap(st);}},h("div",{class:"body"},h("b",{text:"공지 알림 받기"}),h("span",{text:sub})),h("span",{class:"tail"},icon("next","ic s")));}
 function pushTap(st){if(st==="off")return pushTurnOn();
-  if(st==="app"){const u=location.host+location.pathname;const x=modal("설치한 앱에서는 알림이 안 보여요",h("div",{class:"panel-body"},h("p",{text:"삼성 인터넷으로 홈 화면에 설치한 「기드온」 앱에서는 공지 알림이 와도 휴대폰에 보이지 않아요. 설치해 둔 동안에는 삼성 인터넷으로 열어도 보이지 않아요."}),
-      h("ol",{class:"push-ol",style:"margin-top:12px"},["홈 화면의 「기드온」을 길게 눌러 「설치 삭제」를 눌러요.","삼성 인터넷을 열어 아래 주소로 들어와요. 자료와 로그인은 그대로예요.","위쪽 종에서 「공지 알림 받기」가 「켜짐」인지 봐요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u}),
-      h("p",{class:"hint",text:"앱처럼 쓰고 싶으면 크롬에서 열어 설치해 주세요. 크롬으로 설치한 앱은 알림이 「기드온」 이름으로 잘 보이고 아이콘에 표시도 붙어요(2026-12-24 목사님 폰에서 확인). 크롬에서도 종에서 「공지 알림 받기」를 켜야 해요."})),
-      [h("button",{class:"btn txt",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;}})]);return;}
-  if(st==="chrome"){const u=location.host+location.pathname;const x=modal("크롬에서 알림 받기",h("div",{class:"panel-body"},h("p",{text:`${/Whale/i.test(navigator.userAgent)?"휴대폰 웨일은":"지금 연 화면은"} 공지 알림을 받지 못해요. 크롬이나 삼성 인터넷에서 켜 주세요.`}),h("ol",{class:"push-ol",style:"margin-top:12px"},["아래 「크롬으로 열기」를 눌러요. 열리지 않으면 크롬 주소창에 아래 주소를 넣어요.","쓰던 계정으로 들어와요.","화면 위쪽 종을 눌러 「공지 알림 받기」를 눌러요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u})),
+  if(st==="chrome"){const u=location.host+location.pathname;const x=modal("크롬에서 알림 받기",h("div",{class:"panel-body"},h("p",{text:`${/Whale/i.test(navigator.userAgent)?"휴대폰 웨일은":pushSam()?"삼성 인터넷은":"지금 연 화면은"} 공지 알림을 받지 못해요. 크롬에서 켜 주세요.`}),h("ol",{class:"push-ol",style:"margin-top:12px"},["아래 「크롬으로 열기」를 눌러요. 열리지 않으면 크롬 주소창에 아래 주소를 넣어요.","쓰던 계정으로 들어와요.","화면 위쪽 종을 눌러 「공지 알림 받기」를 눌러요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u})),
     [h("button",{class:"btn txt",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;}})]);return;}
   if(st==="on"){const x=modal("공지 알림",h("div",{class:"panel-body"},h("p",{text:"이 기기에서 급한 공지를 알림으로 받고 있어요."}),h("p",{class:"hint",style:"margin-top:12px",text:`알림이 뜨지 않으면 ${pushWhere()}`}),
       (()=>{const b=h("button",{type:"button",class:"btn sm",style:"margin-top:12px",text:"확인 알림 띄워 보기",onclick:async()=>{b.disabled=true;const ok=await pushPing();b.textContent=ok?"띄웠어요. 보이지 않으면 위 설정을 봐 주세요":"띄우지 못했어요. 알림을 껐다가 다시 켜 주세요";
@@ -7600,7 +7595,7 @@ function pushSetModal(){const on=pushOn();const inp=h("input",{type:"url",id:"ps
       await P.fs.doc("gpub/push").set({team:TEAM,url,key:r.key,v:r.v||1,at:Date.now()});x.clean();x.close();toast("휴대폰 알림을 연결했어요. 위쪽 종에서 이 기기의 알림을 켜 보세요",5200);}
     catch(e){console.error(e);go.disabled=false;st.textContent="발송기를 열지 못했어요. 코드를 모두 붙여 넣었는지, 액세스 권한이 「모든 사용자」인지 확인해 주세요.";}}});
   const res=h("div",{class:"push-res"});
-  const test=on?h("button",{type:"button",class:"btn sm",text:"내 기기로 시험 알림 보내기",onclick:async()=>{if(["chrome","app"].includes(pushState()))return pushTap(pushState());if(pushState()!=="on"){st.textContent="먼저 위쪽 종에서 이 기기의 「공지 알림 받기」를 켜 주세요.";return;}test.disabled=true;res.replaceChildren();await pushTest(res);test.disabled=false;}}):null;
+  const test=on?h("button",{type:"button",class:"btn sm",text:"내 기기로 시험 알림 보내기",onclick:async()=>{if(pushState()==="chrome")return pushTap(pushState());if(pushState()!=="on"){st.textContent="먼저 위쪽 종에서 이 기기의 「공지 알림 받기」를 켜 주세요.";return;}test.disabled=true;res.replaceChildren();await pushTest(res);test.disabled=false;}}):null;
   const off=on?h("button",{class:"btn txt danger",text:"연결 끊기",onclick:async()=>{try{await P.fs.doc("gpub/push").delete();x.clean();x.close();toast("휴대폰 알림 연결을 끊었어요");}catch(e){st.textContent="끊지 못했어요.";}}}):null;
   const x=modal("휴대폰 알림",h("div",{class:"panel-body"},h("p",{class:"hg-lead",text:on?"연결돼 있어요. 공지를 쓸 때 「휴대폰 알림도 보내기」를 켜면 알림이 가요.":"공지를 팀원 휴대폰에 알림으로 보낼 수 있게 해요. 처음 한 번만 설치해요."}),
       PUSH.err?h("p",{class:"hint err",style:"margin-top:12px",text:"새 보안 규칙이 아직 올라가지 않았어요. 규칙을 먼저 올린 뒤 다시 열어 주세요."}):null,test,res,
