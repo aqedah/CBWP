@@ -3322,7 +3322,10 @@ function newNotices(){if(!S.ready||!myName())return[];const at=store.get(ntSeenK
    · 아이폰(홈 화면에 추가한 앱) · PC에 설치한 앱: 앱이 숫자를 정해요(setAppBadge). 앱이 닫혀 있을 때 온 공지 알림은 서비스 워커가 올려요
    · 안드로이드: 앱이 숫자를 정할 수 없고, 읽지 않은 공지 알림이 알림창에 남아 있는 동안 휴대폰이 아이콘에 숫자(점)를 붙여요.
      그래서 공지를 확인하면(종을 열면) 알림창의 공지 알림도 치워요 */
-function badgeSync(n){if(DEMO||badgeSync.n===n)return;badgeSync.n=n;try{if(n>0&&navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});else if(!n&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});}catch(e){}}
+function badgeSync(n){if(DEMO||badgeSync.n===n)return;badgeSync.n=n;if(!navigator.setAppBadge)return;
+  try{if(n>0)navigator.setAppBadge(n).catch(()=>{});else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});
+    /* 서비스 워커가 세던 수도 앱의 수로 맞춰요 */
+    if(window.caches)caches.open("badge-gdn").then(c=>c.put("n",new Response(String(n)))).catch(()=>{});}catch(e){}}
 function noticeSeen(){ntMark();badgeSync(0);
   try{if(!DEMO&&"serviceWorker" in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications?r.getNotifications():[]).then(l=>l.forEach(x=>{if(/^notice-/.test(x.tag||""))x.close();})).catch(()=>{});}catch(e){}}
 /* 종: 새 공지 · 할 일 · 이 기기의 공지 알림 켜고 끄기 */
@@ -7432,12 +7435,23 @@ async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
     if(was&&was.uid!==P.uid){if(s)await s.unsubscribe();store.del(PUSH_LS);store.del("gdn-push-seen");PUSH.sub=null;return;}
     if(s&&s.options&&s.options.applicationServerKey&&b64u(s.options.applicationServerKey)!==PUSH.cfg.key){await s.unsubscribe();s=null;}
     if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});
-    if(ses!==SES)return;await pushPut(s,was);}
+    if(ses!==SES)return;
+    try{await pushPut(s,was);}catch(e){if(!(e&&e.code==="push-gone"))throw e;await pushRenew();}}
   catch(e){console.warn("push-sync",e);}}
-async function pushPut(s,was){const id=pushId(s.endpoint);const j=!!ownMid();
-  /* 앱을 열 때마다(10분에 한 번까지) 다시 적어요. 전에는 7일 동안 다시 적지 않아, 그 사이 문서가 지워지면 화면은 「켜짐」인데 받는 기기에는 없었어요 (2026-12-24 리더 폰) */
-  if(!(was&&was.id===id&&was.j===j&&Date.now()-was.at<6e5)){await P.fs.doc(`gsub/${id}`).set(pushDoc(s));if(was&&was.id!==id)P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});store.set(PUSH_LS,{uid:P.uid,id,j,at:Date.now()});}
-  PUSH.sub=s;}
+async function pushPut(s,was){const id=pushId(s.endpoint);const j=!!ownMid();const same=!!(was&&was.id===id&&was.uid===P.uid&&!was.cut);   /* cut: 막혀서 우리가 문서를 지워 둔 기기 — 허용이 돌아오면 같은 주소로 다시 적어요 */
+  if(same)PUSH.sub=s;
+  if(same&&was.j===j&&Date.now()-was.at<6e5)return;
+  /* 이미 적어 둔 기기는 앱을 열 때마다(10분에 한 번까지) 문서가 아직 있는지 확인하며 고쳐 적어요(update).
+     문서가 없어졌으면 — 누가 공지를 보낼 때 알림 서버가 「이 주소는 이제 없다」고 해서 지운 것 — 같은 주소를 또 적어 봐야 다음에 또 지워져요.
+     그래서 「없어졌다」고 알리고(push-gone), 부르는 쪽이 주소를 새로 받아요 (2026-12-24 목사님 폰: 켜짐이고 「보냈어요」인데 오지 않음) */
+  if(same){try{await P.fs.doc(`gsub/${id}`).update(pushDoc(s));}
+    catch(e){if(e&&(e.code==="not-found"||e.code==="permission-denied")){PUSH.sub=null;throw Object.assign(new Error("받는 기기 문서가 없어졌어요"),{code:"push-gone"});}throw e;}}
+  else{await P.fs.doc(`gsub/${id}`).set(pushDoc(s));if(was&&was.id&&was.id!==id)P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});}
+  store.set(PUSH_LS,{uid:P.uid,id,j,at:Date.now()});PUSH.sub=s;}
+/* 알림 주소를 새로 받아 적어요 (예전 주소를 알림 서버가 없앴을 때). 예전 문서는 지워요 */
+async function pushRenew(){const reg=await pushReg();const old=await pushWithin(reg.pushManager.getSubscription(),10000);if(old)await pushWithin(old.unsubscribe(),10000).catch(()=>{});
+  const was=store.get(PUSH_LS,null);const s=await pushWithin(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)}),13000);
+  await pushWithin(pushPut(s,null),15000);if(was&&was.uid===P.uid&&was.id&&was.id!==pushId(s.endpoint))P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});return s;}
 /* 켜기. 못 켰으면 어느 단계에서 왜 막혔는지 창으로 보여 줘요 (2026-12-24: 리더 폰에서 다시 켜지지 않는데 이유를 알 길이 없었음 — 전에는 잠깐 뜨는 글 한 줄뿐).
    단계마다 기다리는 시간을 정해 둬요: 휴대폰이 알림 주소를 내주지 않거나(구글 알림 서비스와 연결이 안 될 때) 저장이 끝나지 않으면 끝없이 기다리게 되고,
    그동안은 다시 눌러도 아무 일도 일어나지 않았어요(리더 폰: 「눌러도 똑같아요」) */
@@ -7502,13 +7516,21 @@ async function pushCall(body){const token=await P.auth.currentUser.getIdToken();
 const pushLine=t=>{const l=String(t||"").split("\n").map(x=>x.trim()).find(Boolean)||"";return l.length>80?l.slice(0,79)+"…":l;};
 /* 돌려주는 것: {sent, fail, n} 또는 {err} */
 async function pushSend(id,text,mine,bare){try{const T=await pushTargets();const use=mine?T.use.filter(x=>x.uid===P.uid):T.use;if(!mine)for(const x of T.gone)P.fs.doc(`gsub/${x.id}`).delete().catch(()=>{});
-    if(!use.length)return{sent:0,fail:0,n:0};const r=await pushCall({id,title:"기드온 공지",body:pushLine(text),only:use.map(x=>x.id),...(bare?{bare:true}:{})});if(!r||!r.ok)return{err:(r&&r.code)||"error"};
-    for(const d of r.dead||[])P.fs.doc(`gsub/${d}`).delete().catch(()=>{});return{sent:r.sent||0,fail:r.fail||0,n:use.length,codes:r.codes};}
+    if(!use.length)return{sent:0,fail:0,n:0};const msg={id,title:"기드온 공지",body:pushLine(text),...(bare?{bare:true}:{})};
+    const r=await pushCall({...msg,only:use.map(x=>x.id)});if(!r||!r.ok)return{err:(r&&r.code)||"error"};
+    /* dead: 알림 서버가 「이 주소는 이제 없다」고 한 기기. 문서를 지워 두면 그 기기가 앱을 열 때 주소를 새로 받아요(pushPut) */
+    const dead=r.dead||[];for(const d of dead)P.fs.doc(`gsub/${d}`).delete().catch(()=>{});let sent=r.sent||0;
+    /* 보내는 이 기기의 주소가 없어졌다고 하면, 그 자리에서 새 주소를 받아 이 기기에 한 번 더 보내요 */
+    const me=store.get(PUSH_LS,null);
+    if(me&&me.uid===P.uid&&dead.includes(me.id)&&pushApi()&&Notification.permission==="granted"){
+      try{PUSH.sub=null;const s2=await pushRenew();const r2=await pushCall({...msg,only:[pushId(s2.endpoint)]});if(r2&&r2.ok)sent+=r2.sent||0;}catch(e){console.warn("push-renew",e);}}
+    return{sent,fail:r.fail||0,dead:dead.length,n:use.length,codes:r.codes};}
   catch(e){console.error(e);return{err:"net"};}}
 /* 공지를 올린 뒤에 보내고 결과를 창으로 알려요. 못 보냈으면 같은 공지로 다시(이미 받은 기기에는 또 가지 않아요) */
 async function pushNotice(n){toast("휴대폰 알림을 보내는 중이에요",2600);const id=`${n.id}-${n.rev||"0"}`;const r=await pushSend(id,n.text);
-  if(!r.err&&!r.fail&&r.n)return toast("휴대폰 알림을 보냈어요",4200);
-  const x=modal("휴대폰 알림",h("div",{class:"panel-body"},h("p",{text:"공지는 올라갔어요."}),h("p",{style:"margin-top:8px",text:r.err==="auth"?"알림은 보내지 못했어요. 구글 계정으로 승인받은 리더 · 임원과 목사님만 보낼 수 있어요.":r.err?"알림은 보내지 못했어요. 인터넷을 확인하고 다시 보내 주세요.":!r.n?"아직 알림을 켠 사람이 없어서 보내지 않았어요.":"일부 기기에는 알림을 보내지 못했어요."}),h("p",{class:"hint",style:"margin-top:12px",text:"급한 공지는 단톡방에도 함께 올려 주세요."})),
+  /* 한 대에도 닿지 않았으면 「보냈어요」라고 하지 않아요 (전에는 주소가 없어진 기기뿐이어도 「보냈어요」라고 했음) */
+  if(!r.err&&!r.fail&&r.sent)return toast("휴대폰 알림을 보냈어요",4200);
+  const x=modal("휴대폰 알림",h("div",{class:"panel-body"},h("p",{text:"공지는 올라갔어요."}),h("p",{style:"margin-top:8px",text:r.err==="auth"?"알림은 보내지 못했어요. 구글 계정으로 승인받은 리더 · 임원과 목사님만 보낼 수 있어요.":r.err?"알림은 보내지 못했어요. 인터넷을 확인하고 다시 보내 주세요.":!r.n?"아직 알림을 켠 사람이 없어서 보내지 않았어요.":!r.sent&&!r.fail?"알림이 닿은 기기가 없어요. 알림을 켜 둔 기기의 주소가 그 사이 바뀌어 있었어요. 받는 사람이 앱을 한 번 열면 다시 이어져요.":"일부 기기에는 알림을 보내지 못했어요."}),h("p",{class:"hint",style:"margin-top:12px",text:"급한 공지는 단톡방에도 함께 올려 주세요."})),
     [r.err!=="auth"&&(r.err||r.fail)?h("button",{class:"btn",text:"다시 보내기",onclick:()=>{x.close();pushNotice(n);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})].filter(Boolean));}
 /* 공지 쓰기 창의 체크 칸. 늘 꺼진 채로 시작해요.
    몇 명이 알림을 켰는지는 보이지 않아요 (2026-12-24 목사님: 누가 안 켰는지 서로 의심하게 됨). 보낸 뒤에도 기기 수를 말하지 않아요 */
