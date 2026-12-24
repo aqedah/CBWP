@@ -3568,8 +3568,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EV=
 const installNote=()=>{if(DEMO||!/Android/i.test(navigator.userAgent)||typeof pushOn!=="function"||!pushOn())return;
   if(/SamsungBrowser/i.test(navigator.userAgent)){const x=modal("공지 알림이 보이지 않게 돼요",h("div",{class:"panel-body"},h("p",{text:"삼성 인터넷으로 「기드온」을 앱으로 설치하면 공지 알림이 와도 휴대폰에 보이지 않아요."}),
     h("p",{style:"margin-top:8px",text:"알림을 받으려면 방금 설치한 「기드온」을 지우고(홈 화면에서 길게 눌러 「설치 삭제」) 삼성 인터넷으로 열어 주세요."})),[h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})]);return;}
-  const x=modal("공지 알림을 받으려면",h("div",{class:"panel-body"},h("p",{text:"홈 화면에 추가하면 알림이 「기드온」 앱 이름으로 나가요. 이 앱의 알림은 처음에 꺼져 있어요."}),
-    h("ol",{class:"push-ol",style:"margin-top:12px"},["휴대폰 「설정」 → 「애플리케이션」 → 「기드온」을 열어요.","「알림」에서 「알림 허용」을 켜요.","앱으로 돌아와 위쪽 종에서 「공지 알림 받기」가 「켜짐」인지 봐요."].map(t=>h("li",{text:t})))),[h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})]);};
+  toast("이제 공지 알림이 「기드온」 이름으로 와요. 안 보이면 휴대폰 설정에서 「기드온」의 알림을 켜 주세요",5200);};
 window.addEventListener("appinstalled",()=>{INSTALL_EV=null;toast("홈 화면에 추가했어요");setTimeout(installNote,900);});
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){return false;}};
 async function addToHome(){
@@ -3588,9 +3587,10 @@ function homeGuide(){const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.t
   else{lead="PC에서는 바탕화면 · 작업 표시줄에 앱처럼 둘 수 있어요.";steps=["크롬 · 엣지 주소창 오른쪽 끝의 설치 아이콘(모니터에 아래 화살표)을 눌러요. 없으면 ⋮ 메뉴 → 「저장 및 공유」 → 「앱으로 설치」.","「설치」를 누르면 기드온이 따로 창으로 열려요."];}
   const x=modal("홈 화면에 추가",h("div",{class:"panel-body"},h("p",{class:"hg-lead",text:lead}),h("ol",{class:"hg-steps"},steps.map(t=>h("li",{text:t}))),
       h("p",{class:"hint",text:"한 번 추가해 두면 홈 화면의 기드온 아이콘을 눌러 주소창 없이 앱처럼 열려요."}),
-      sam?h("p",{class:"hint",text:"「앱으로 설치」는 하지 마세요. 삼성 인터넷으로 앱처럼 설치하면 공지 알림이 휴대폰에 보이지 않아요."}):
-      android&&!kakao&&!inApp&&typeof pushOn==="function"&&pushOn()?h("p",{class:"hint",text:"공지 알림을 받고 있다면, 추가한 뒤 휴대폰 「설정」 → 「애플리케이션」 → 「기드온」 → 「알림」을 켜 주세요. 처음에는 꺼져 있어서 알림이 보이지 않아요."}):null),
-    [kakao?h("button",{class:"btn pri",text:"다른 브라우저로 열기",onclick:()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);}}):h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})]);}
+      sam?h("p",{class:"hint",text:"삼성 인터넷으로 앱처럼 설치하면 공지 알림이 휴대폰에 보이지 않아요. 앱처럼 쓰고 아이콘에 알림 표시도 받으려면 크롬에서 열어 「홈 화면에 추가」를 해 주세요. 크롬에서도 종에서 「공지 알림 받기」를 켜야 해요."}):
+      android&&!kakao&&!inApp&&typeof pushOn==="function"&&pushOn()?h("p",{class:"hint",text:"추가하면 공지 알림이 「기드온」 이름으로 와요. 알림이 보이지 않으면 휴대폰 「설정」 → 「애플리케이션」 → 「기드온」 → 「알림」을 켜 주세요."}):null),
+    [sam?h("button",{class:"btn",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${location.host+location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;}}):null,
+     kakao?h("button",{class:"btn pri",text:"다른 브라우저로 열기",onclick:()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);}}):h("button",{class:"btn pri",text:"알겠어요",onclick:()=>x.close()})].filter(Boolean));}
 
 /* =========================================================
    출석부: 달마다 문서 한 개 (events/att_팀_YYYY-MM, post:"attend") — CBWP 출결 화면과 같은 문서
@@ -7521,7 +7521,8 @@ function pushRow(shut){if(!pushOn()||!P.uid)return null;const st=pushState();if(
 function pushTap(st){if(st==="off")return pushTurnOn();
   if(st==="app"){const u=location.host+location.pathname;const x=modal("설치한 앱에서는 알림이 안 보여요",h("div",{class:"panel-body"},h("p",{text:"삼성 인터넷으로 홈 화면에 설치한 「기드온」 앱에서는 공지 알림이 와도 휴대폰에 보이지 않아요. 설치해 둔 동안에는 삼성 인터넷으로 열어도 보이지 않아요."}),
       h("ol",{class:"push-ol",style:"margin-top:12px"},["홈 화면의 「기드온」을 길게 눌러 「설치 삭제」를 눌러요.","삼성 인터넷을 열어 아래 주소로 들어와요. 자료와 로그인은 그대로예요.","위쪽 종에서 「공지 알림 받기」가 「켜짐」인지 봐요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u}),
-      h("p",{class:"hint",text:"홈 화면에 두고 싶으면 삼성 인터넷 메뉴의 「현재 페이지 추가」 → 「홈 화면」으로 바로가기를 만들어 주세요."})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);return;}
+      h("p",{class:"hint",text:"앱처럼 쓰고 싶으면 크롬에서 열어 설치해 주세요. 크롬으로 설치한 앱은 알림이 「기드온」 이름으로 잘 보이고 아이콘에 표시도 붙어요(2026-12-24 목사님 폰에서 확인). 크롬에서도 종에서 「공지 알림 받기」를 켜야 해요."})),
+      [h("button",{class:"btn txt",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;}})]);return;}
   if(st==="chrome"){const u=location.host+location.pathname;const x=modal("크롬에서 알림 받기",h("div",{class:"panel-body"},h("p",{text:`${/Whale/i.test(navigator.userAgent)?"휴대폰 웨일은":"지금 연 화면은"} 공지 알림을 받지 못해요. 크롬이나 삼성 인터넷에서 켜 주세요.`}),h("ol",{class:"push-ol",style:"margin-top:12px"},["아래 「크롬으로 열기」를 눌러요. 열리지 않으면 크롬 주소창에 아래 주소를 넣어요.","쓰던 계정으로 들어와요.","화면 위쪽 종을 눌러 「공지 알림 받기」를 눌러요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u})),
     [h("button",{class:"btn txt",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;}})]);return;}
   if(st==="on"){const x=modal("공지 알림",h("div",{class:"panel-body"},h("p",{text:"이 기기에서 급한 공지를 알림으로 받고 있어요."}),h("p",{class:"hint",style:"margin-top:12px",text:`알림이 뜨지 않으면 ${pushWhere()}`}),
