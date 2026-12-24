@@ -1605,7 +1605,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .grid3>:first-child{grid-column:1/-1}
 @media (min-width:600px){:root[data-skin="mb"] .grid3{grid-template-columns:1.3fr 1fr 1.2fr}
 :root[data-skin="mb"] .grid3>:first-child{grid-column:auto}}
-:root[data-skin="mb"] button.rs-p{font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+:root[data-skin="mb"] button.rs-p{font:inherit;text-align:left;background:none;border:0;padding:5px 0;cursor:pointer;color:inherit}
 :root[data-skin="mb"] .rs-px{display:block;font-size:11px;color:var(--brand-tx)}
 :root[data-skin="mb"] .notice{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 :root[data-skin="mb"] .nt-h .nt-edit{margin-left:8px;font:inherit;font-size:12.5px;font-weight:700;color:var(--brand-tx);background:none;border:0;padding:0;cursor:pointer}
@@ -3394,7 +3394,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         !isAdmin()&&(canLead()||(mb&&(mb.role==="리더"||/목사|전도사|교역자/.test([mb.title,mb.duty,mb.tierCustom,...(mb.positions||[])].join(" ")))))?item("lock","관리자 비밀번호","목사님만 · 한 번 넣으면 돼요",keyModal):null,
       !DEMO&&!isGoogle()&&me?item("me","내 이름 다시 고르기","처음에 이름을 잘못 골랐을 때",nameModal):null,
       !DEMO&&!isGoogle()?item("me","구글 계정 잇기","다른 기기에서도 같은 계정으로 들어오기",async()=>{try{if(await googleLogin())toast(`${P.user.email||"구글 계정"}과 이었어요`);}catch(e){console.error(e);toast(loginErr(e));}}):null,
-      !DEMO&&isGoogle()?h("p",{class:"dr-c dr-acct",text:`${P.user.email||"구글 계정"}으로 로그인했어요`}):null,
+      !DEMO&&isGoogle()?h("p",{class:"dr-c dr-acct",text:"구글 계정으로 로그인했어요"}):null,
       !isStandalone()?item("plus","홈 화면에 추가","앱처럼 바로 열기",()=>{close();addToHome();}):null,
       DEMO?item("out","로그아웃","체험판에서는 로그인 화면으로 가요",()=>{S.demoGate="login";render();}):item("out","로그아웃","이 기기에서 나가요",async()=>{
         /* 저장하지 못한 출석이 있으면 먼저 알려요 — 나가면 그 체크는 버려요(다음 사람에게 넘어가지 않게, G3) */
