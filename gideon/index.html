@@ -2616,7 +2616,7 @@ const icon=(n,cls="ic")=>{const s=document.createElementNS("http://www.w3.org/20
    비밀번호 종류는 CBWP와 같아요: gideon_member(팀원 · 보기와 참여 응답) · gideon(팀 · 일정 · 출결 쓰기) · gideon_lead(리더) · admin */
 const FB_CFG=window.GDN_FIREBASE_CONFIG||null;
 const KEYS=[TEAM+"_member",TEAM,TEAM+"_lead","admin"];
-const KEY_LABEL={[TEAM+"_member"]:"팀원",[TEAM]:"팀 (일정 쓰기)",[TEAM+"_lead"]:"리더 (출결 체크, 멤버, 수습 기록)",admin:"관리자"};
+const KEY_LABEL={[TEAM+"_member"]:"팀원",[TEAM]:"팀 (일정 · 공지 쓰기)",[TEAM+"_lead"]:"리더 (출결 체크, 멤버, 수습 기록)",admin:"관리자"};
 const LS_KEYS="gdn-unlocks-v1",LS_NAME="gdn-myname";
 const P={keys:new Set(store.get(LS_KEYS,[])),uid:null,fs:null,auth:null,ready:null,user:null,join:null,joinOff:null};
 const has=k=>P.keys.has(k);
@@ -3272,7 +3272,9 @@ function todoList(){const me=myName();const out=[];const today=todayStr();const 
     S.events.filter(e=>e.kind==="practice"&&e.date>=today&&weekOf(e.date)===d0&&!offWeekOf(e.date)).forEach(e=>{if(!respOf(`pr-${e.id}`,me))out.push({t:`${dLabel(e.date)} 연습에 응답해 주세요`,s:[e.time,e.place].filter(Boolean).join(", "),go:()=>goResp(`pr-${e.id}`)});});
     if(!(pl&&pl.off)&&!respOf(d0,me))out.push({t:`${dLabel(d0)} 예배에 응답해 주세요`,s:"참여할 수 있는지 알려 주세요",go:()=>goResp(d0)});}
   /* 공지 알림: 아직 정하지 않은 기기에 한 번만 권해요(누르면 다시 나오지 않음) */
-  if(me&&pushOn()&&["off","ios","chrome"].includes(pushState())&&!store.get("gdn-push-seen",false))out.push({t:"공지 알림을 켜 주세요",s:"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);pushTap(pushState());}});
+  /* 켜 두었는데 휴대폰 설정 · 브라우저에서 막힌 기기에는 풀 때까지 알려요(받지 않겠다고 하면 그만) */
+  if(me&&pushOn()){const st=pushState();if(st!=="on"&&st!=="no"&&(pushCut()||!store.get("gdn-push-seen",false)))
+    out.push({t:st==="denied"?"공지 알림이 막혀 있어요":"공지 알림을 켜 주세요",s:st==="denied"?"휴대폰 설정에서 알림을 다시 켜 주세요":"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);pushTap(pushState());}});}
   const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{S.foldJoin=true;setTab("team");}});
   return out;}
 /* 새 공지: 이 기기에서 종을 연 뒤에 다른 사람이 올린 것 (2026-12-24 목사님: 공지가 오면 종에도 떠야 함). 처음 쓰는 기기는 지금부터 세요 */
@@ -3280,17 +3282,26 @@ const ntSeenKey=()=>`gdn-nt-seen-${(P.uid||myName()||"me")}`;
 const ntMark=()=>store.set(ntSeenKey(),Math.max(Date.now(),...(S.cfg.notices||[]).map(n=>n.at||0)));
 function newNotices(){if(!S.ready||!myName())return[];const at=store.get(ntSeenKey(),null);if(at===null){ntMark();return[];}
   return noticeList().filter(n=>(n.at||0)>at&&!(n.name&&samePerson(resolveName(n.name),myName())));}
+/* 홈 화면 아이콘의 숫자 (2026-12-24 목사님: 확인하지 않은 공지를 아이콘 오른쪽 위에 숫자로). 종의 새 공지 수와 같아요.
+   · 아이폰(홈 화면에 추가한 앱) · PC에 설치한 앱: 앱이 숫자를 정해요(setAppBadge). 앱이 닫혀 있을 때 온 공지 알림은 서비스 워커가 올려요
+   · 안드로이드: 앱이 숫자를 정할 수 없고, 읽지 않은 공지 알림이 알림창에 남아 있는 동안 휴대폰이 아이콘에 숫자(점)를 붙여요.
+     그래서 공지를 확인하면(종을 열면) 알림창의 공지 알림도 치워요 */
+function badgeSync(n){if(DEMO||badgeSync.n===n)return;badgeSync.n=n;try{if(n>0&&navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});else if(!n&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});}catch(e){}}
+function noticeSeen(){ntMark();badgeSync(0);
+  try{if(!DEMO&&"serviceWorker" in navigator)navigator.serviceWorker.ready.then(r=>r.getNotifications?r.getNotifications():[]).then(l=>l.forEach(x=>{if(/^notice-/.test(x.tag||""))x.close();})).catch(()=>{});}catch(e){}}
 /* 종: 새 공지 · 할 일 · 이 기기의 공지 알림 켜고 끄기 */
 function todoSheet(){const list=todoList(),news=newNotices();const row=(t,s,go)=>h("button",{type:"button",class:"li mrow",onclick:()=>{x.close();go();}},h("div",{class:"body"},h("b",{text:t}),s?h("span",{text:s}):null),h("span",{class:"tail"},icon("next","ic s")));
   const pr=list.some(it=>it.push)?null:pushRow(()=>x.close());
   const x=modal("알림",h("div",{class:"panel-body"},news.length||list.length?h("div",{class:"rows"},news.map(n=>row("새 공지",pushLine(n.text),noticeSheet)),list.map(it=>row(it.t,it.s,it.go))):
     h("p",{class:"empty",text:"새 공지도 할 일도 없어요."}),pr?h("div",{class:"rows push-box"},pr):null),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);
-  if(news.length){ntMark();renderSoft();}}
+  if(news.length){noticeSeen();renderSoft();}}
 /* 공지 모두 보기 (☰ 메뉴에서) */
 const noticeList=()=>(S.cfg.notices||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.at||0)-(a.at||0));
 /* 공지 한 장: 종 그림, 고정 표, 쓴 사람 얼굴, 「3일 전」 */
 /* 공지는 리더 · 목사님이 홈의 「공지 쓰기」로 올려요 (워십플래너에서 올린 공지도 같은 자리에 보여요). 공지를 누르면 고치거나 지울 수 있어요 */
-const canNotice=()=>isAdmin()||canLead();
+/* 공지를 쓰는 사람 (2026-12-24 목사님): 담당목사 · 리더 · 인도자 · 부인도자 · 총무(앱 권한 「임원」 이상), 그리고 준비 명단의 다음 해 리더.
+   저장소 규칙도 같아요: 팀 설정은 임원 이상이 쓰고(canTeam), 다음 해 리더는 공지 칸만(nextLeadNotice) */
+const canNotice=()=>isAdmin()||canLead()||canTeam();
 /* 서버의 지금 공지 목록에 내가 바꾼 것만 얹어 저장해요(다른 사람이 그 사이 올린 공지를 지우지 않게, G28).
    돌려주는 것: 실제로 저장한 목록(30개까지) 또는 false. 화면도 이 목록으로 맞춰요(전에는 31번째가 화면에만 남았음, G56) */
 async function saveNotices(list,base,editId){base=base||(S.cfg.notices||[]);let fin=list.slice(0,30);
@@ -3303,7 +3314,7 @@ async function saveNotices(list,base,editId){base=base||(S.cfg.notices||[]);let 
       const pins=fin.filter(x=>x.pin);if(pins.length>1){const keep=pins.slice().sort((a,b)=>(b.edAt||b.at||0)-(a.edAt||a.at||0))[0].id;fin=fin.map(x=>x.pin&&x.id!==keep?{...x,pin:false}:x);}
       fin=fin.slice(0,30);return{notices:fin,updatedAt:Date.now()};},S.cfg);
     if(r==="wait")toast("인터넷이 연결되면 저장돼요");return fin;}
-  catch(e){console.error(e);if(e&&e.code==="gone")return"gone";if(e&&e.code==="session")return false;toast(e&&e.code==="offline"?"인터넷이 연결되지 않아 저장하지 못했어요. 연결한 뒤 다시 눌러 주세요.":`저장하지 못했어요. ${permHelp("리더")}`,4200);return false;}}
+  catch(e){console.error(e);if(e&&e.code==="gone")return"gone";if(e&&e.code==="session")return false;toast(e&&e.code==="offline"?"인터넷이 연결되지 않아 저장하지 못했어요. 연결한 뒤 다시 눌러 주세요.":`저장하지 못했어요. ${permHelp("임원")}`,4200);return false;}}
 function noticeModal(n){let isNew=!n;const ta=h("textarea",{id:"nt-text",rows:"5",placeholder:"예: 이번 주 연습은 토요일 오전 11시, 본당이에요.",value:n?n.text:""});
   const pin=h("input",{type:"checkbox",id:"nt-pin",checked:n?!!n.pin:true});const st=h("p",{class:"hint",role:"status"});
   const save=async()=>{const t=ta.value.trim();if(!t){st.textContent="공지 내용을 써 주세요.";return ta.focus();}
@@ -3394,7 +3405,7 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
   const wrap=h("div",{class:"drawer-wrap"},h("div",{class:"dr-scrim",onclick:()=>close()}),panel);
   document.body.append(wrap);document.body.classList.add("dr-open");scrollLock(true);document.addEventListener("keydown",onKey);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{wrap.classList.add("in");panel.focus({preventScroll:true});}));}
-function topBar(){const n=todoList().length+newNotices().length;
+function topBar(){const nn=newNotices().length;if(S.ready)badgeSync(nn);const n=todoList().length+nn;
   return h("header",{class:"topbar"},h("button",{type:"button",class:"tb-brand","aria-label":"기드온미니스트리, 홈으로",onclick:()=>setTab("home")},logoSvg("sym","logo sym"),h("b",{text:"기드온미니스트리"})),
     h("span",{class:"tb-acts"},h("button",{type:"button",class:"tb-ic","aria-label":n?`알림 ${n}개 보기`:"알림 보기",onclick:todoSheet},icon("bell"),n?h("i",{class:"badge",text:String(n)}):null),
       h("button",{type:"button",class:"tb-ic","aria-label":"메뉴 열기",onclick:menuSheet},icon("menu"))));}
@@ -5415,7 +5426,7 @@ function renderMembers(m){const can=canMembers();const Y0=thisYear();const ros=S
 /* 앱 권한 바꾸기: 팀원 · 임원은 리더도, 리더로 올리고 내리는 일은 목사님만 */
 function lvSelect(jn,mb){const lv=jn.level||"member";const can=canApprove()&&(isAdmin()||lv!=="lead");
   if(!can)return h("p",{class:"hint",text:`앱 권한: ${levelWord(lv)}`});
-  const opts=[["member","팀원 (보기와 응답)"],["team","임원 (일정 쓰기)"],...(isAdmin()?[["lead","리더 (승인, 멤버 고치기)"]]:[])];
+  const opts=[["member","팀원 (보기와 응답)"],["team","임원 (일정 · 공지 쓰기)"],...(isAdmin()?[["lead","리더 (승인, 멤버 고치기)"]]:[])];
   const sel=h("select",{"aria-label":"앱 권한",class:"lvsel"},opts.map(([k,l])=>h("option",{value:k,text:l})));sel.value=lv;
   /* 이 칸은 바꾸자마자 따로 저장돼요 — 창의 「쓰던 내용이 있어요」 경고에 걸리지 않게 창까지 알리지 않아요 (2026-12-21) */
   sel.addEventListener("input",e=>e.stopPropagation());
@@ -5522,7 +5533,7 @@ function keyModal(){const pw=h("input",{type:"password",id:"me-pw",autocomplete:
   pw.addEventListener("keydown",e=>{if(e.key==="Enter")add();});
   const x=modal("비밀번호 · 권한",h("div",{class:"panel-body"},h("div",{class:"field"},h("span",{class:"flab",text:"이 기기에 열려 있는 권한"}),list),
     h("div",{class:"field",style:"margin-bottom:0"},h("label",{for:"me-pw",text:"다른 비밀번호 넣기"}),h("div",{class:"hstack"},pw,h("button",{class:"btn",text:"열기",onclick:add})),st,
-      h("p",{class:"hint",text:"일정 쓰기는 팀 비밀번호, 출결 체크 · 멤버 고치기 · 수습 기록은 리더 비밀번호가 있어야 해요."}))),
+      h("p",{class:"hint",text:"일정 · 공지 쓰기는 팀 비밀번호, 출결 체크 · 멤버 고치기 · 수습 기록은 리더 비밀번호가 있어야 해요."}))),
     [h("button",{class:"btn pri",text:"닫기",onclick:()=>x.dismiss()})]);}
 
 /* ---------- 못 오는 날 (events/avail_팀_blockout 의 resp[이름] = {days:[{from,to,note}]}) ---------- */
@@ -6439,7 +6450,7 @@ function approveModal(j){const linked=new Set((S.joins||[]).filter(x=>x.status==
   const x=modal("들어오기 신청",h("div",{class:"panel-body"},
     h("div",{class:"pf-top"},avatar(j.name,"xl"),h("div",{},h("p",{class:"me-name",text:j.name}),h("p",{class:"hint",text:j.email||""}),h("p",{class:"hint",text:`${ago(j.at)} 신청`}))),
     h("div",{class:"field"},h("label",{for:"ap-who",text:"명단의 누구인가요?"}),who,whoHint,oldBox),tierF,
-    h("div",{class:"field"},h("span",{class:"flab",text:"어떤 권한으로 승인할까요?"}),lv,lvWhy,h("p",{class:"hint",text:isAdmin()?"팀원: 보기와 참여 응답 · 임원(총무 · 인도자): 일정 쓰기까지 · 리더: 팀원 승인, 멤버 고치기까지. 출결 체크는 리더만 해요.":"팀원: 보기와 참여 응답 · 임원(총무 · 인도자): 일정 쓰기까지. 리더는 목사님이 정해요. 출결 체크는 리더만 해요."})),st),[no,ok]);}
+    h("div",{class:"field"},h("span",{class:"flab",text:"어떤 권한으로 승인할까요?"}),lv,lvWhy,h("p",{class:"hint",text:isAdmin()?"팀원: 보기와 참여 응답 · 임원(총무 · 인도자): 일정 · 공지 쓰기까지 · 리더: 팀원 승인, 멤버 고치기까지. 출결 체크는 리더만 해요.":"팀원: 보기와 참여 응답 · 임원(총무 · 인도자): 일정 · 공지 쓰기까지. 리더는 목사님이 정해요. 출결 체크는 리더만 해요."})),st),[no,ok]);}
 
 /* =========================================================
    이번 주 콘티(셋리스트): 인도자가 카톡방에 올린 글을 그대로 붙여 넣으면 홈 그림 오른쪽에 곡 순서가 떠요.
@@ -7346,7 +7357,11 @@ const PUSH={cfg:null,err:false,known:false,sub:null,busy:false,seen:false};
 const PUSH_GS="/* 기드온 공지 알림 발송기 (Google Apps Script 에 붙여 넣는 코드)\n   · 알림에 쓰는 열쇠는 처음 열 때 이 프로젝트 안에서 저절로 만들어지고 밖으로 나가지 않아요\n   · 보내기는 기드온 앱에서 리더 · 목사님이 누를 때만 돼요. 보낸 사람의 로그인 표로 저장소를 읽어 보고, 저장소가 막으면 보내지 않아요 */\nvar PROJECT = 'cbwp-9b169';\nvar APP = 'https://aqedah.github.io/CBWP/gideon/';\nvar HOSTS = /^https:\\/\\/([a-z0-9.-]+\\.)?(fcm\\.googleapis\\.com|push\\.apple\\.com|push\\.services\\.mozilla\\.com|notify\\.windows\\.com)\\//;\n\nfunction doGet() { return out_({ ok: true, app: 'gideon-push', v: 2, key: b64_(pub_(key_())) }); }\n\nfunction doPost(e) {\n  try {\n    var q = JSON.parse(e.postData.contents);\n    if (!q.token || !q.id || !q.title) return out_({ ok: false, code: 'bad' });\n    var r = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/gsub?pageSize=300',\n      { headers: { Authorization: 'Bearer ' + q.token }, muteHttpExceptions: true });\n    if (r.getResponseCode() !== 200) return out_({ ok: false, code: 'auth' });\n    var only = {}; (q.only || []).forEach(function (x) { only[x] = 1; });\n    var subs = (JSON.parse(r.getContentText()).documents || []).map(function (d) {\n      var f = d.fields || {}, s = function (k) { return (f[k] && f[k].stringValue) || ''; };\n      return { id: d.name.split('/').pop(), ep: s('ep'), p: s('p'), a: s('a') };\n    }).filter(function (x) { return only[x.id] && HOSTS.test(x.ep); });\n    return out_(send_(subs, q));\n  } catch (err) { console.error(err); return out_({ ok: false, code: 'error' }); }\n}\n\nfunction send_(subs, q) {\n  var lock = LockService.getScriptLock(); lock.waitLock(25000);\n  try {\n    /* 같은 공지를 다시 눌러도 이미 받은 기기에는 또 보내지 않아요 (6시간) */\n    var cache = CacheService.getScriptCache(), ck = 'n_' + String(q.id).slice(0, 100), done = JSON.parse(cache.get(ck) || '{}');\n    var todo = subs.filter(function (s) { return !done[hash_(s.id)]; }), d = key_(), k = b64_(pub_(d)), jwt = {}, dead = [], codes = {}, fail = 0, sent = subs.length - todo.length;\n    var body = utf8_(JSON.stringify({ t: String(q.title).slice(0, 60), b: String(q.body || '').slice(0, 300), id: String(q.id) }));\n    for (var i = 0; i < todo.length; i += 20) {\n      var part = [], reqs = [];   /* bare: 내용 없이 신호만 보내 보기 (시험용) */\n      todo.slice(i, i + 20).forEach(function (s) {\n        try {\n          var aud = s.ep.match(/^https:\\/\\/[^\\/]+/)[0]; jwt[aud] = jwt[aud] || jwt_(aud, d);\n          var rq = { url: s.ep, method: 'post', muteHttpExceptions: true, headers: { Authorization: 'vapid t=' + jwt[aud] + ', k=' + k, TTL: '86400', Urgency: 'high' } };\n          if (!q.bare) { rq.payload = Utilities.newBlob(Array.from(encrypt_(s, body), function (b) { return b > 127 ? b - 256 : b; }), 'application/octet-stream'); rq.contentType = 'application/octet-stream'; rq.headers['Content-Encoding'] = 'aes128gcm'; }\n          reqs.push(rq);\n          part.push(s);\n        } catch (err) { console.warn(err); dead.push(s.id); }\n      });\n      if (!reqs.length) continue;\n      var res; try { res = UrlFetchApp.fetchAll(reqs); } catch (err) { console.error(err); fail += part.length; continue; }\n      res.forEach(function (x, j) {\n        var c = x.getResponseCode(); codes[c] = (codes[c] || 0) + 1;\n        if (c >= 200 && c < 300) { sent++; done[hash_(part[j].id)] = 1; } else if (c === 404 || c === 410) dead.push(part[j].id); else { fail++; console.warn(c, x.getContentText().slice(0, 200)); }\n      });\n      cache.put(ck, JSON.stringify(done), 21600);\n    }\n    return { ok: true, sent: sent, dead: dead, fail: fail, codes: codes };\n  } finally { lock.releaseLock(); }\n}\n\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction key_() {\n  var p = PropertiesService.getScriptProperties(), h = p.getProperty('KEY'); if (h) return big_(h);\n  var lock = LockService.getScriptLock(); lock.waitLock(20000);\n  try { h = p.getProperty('KEY'); if (!h) { h = hex_(scalar_()); p.setProperty('KEY', h); } return big_(h); } finally { lock.releaseLock(); }\n}\n\n/* ---------- 바이트 ---------- */\nfunction big_(h) { return BigInt('0x' + h); }\nfunction hex_(n) { var h = n.toString(16); while (h.length < 64) h = '0' + h; return h; }\nfunction n2b_(n) { var h = hex_(n), o = new Uint8Array(32); for (var i = 0; i < 32; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; }\nfunction b2n_(b) { var h = ''; for (var i = 0; i < b.length; i++) h += ('0' + b[i].toString(16)).slice(-2); return big_(h || '0'); }\nfunction cat_() { var l = 0, i, o; for (i = 0; i < arguments.length; i++) l += arguments[i].length; o = new Uint8Array(l); l = 0; for (i = 0; i < arguments.length; i++) { o.set(arguments[i], l); l += arguments[i].length; } return o; }\nfunction utf8_(s) { var e = unescape(encodeURIComponent(s)), o = new Uint8Array(e.length); for (var i = 0; i < e.length; i++) o[i] = e.charCodeAt(i); return o; }\nvar B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';\nfunction b64_(b) { var s = ''; for (var i = 0; i < b.length; i += 3) { var v = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0); s += B64[v >> 18] + B64[(v >> 12) & 63] + (i + 1 < b.length ? B64[(v >> 6) & 63] : '') + (i + 2 < b.length ? B64[v & 63] : ''); } return s; }\nfunction unb64_(s) { s = s.replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); var o = [], v = 0, n = 0; for (var i = 0; i < s.length; i++) { v = (v << 6) | B64.indexOf(s[i]); n += 6; if (n >= 8) { n -= 8; o.push((v >> n) & 255); v &= (1 << n) - 1; } } return new Uint8Array(o); }\nfunction hash_(s) { return b64_(sha_(utf8_(s))).slice(0, 10); }\nfunction rand_(n) { var s = ''; for (var i = 0; i < 4; i++) s += Utilities.getUuid(); return sha_(utf8_(s)).slice(0, n); }\nfunction scalar_() { for (;;) { var k = b2n_(rand_(32)); if (k > Z0 && k < N) return k; } }\n\n/* ---------- SHA-256 · HMAC ---------- */\nvar K_ = (function () { var k = [], n = 2; while (k.length < 64) { for (var p = true, i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) k.push(n); n++; } return k; })();\nfunction root_(n, e) { var N1 = BigInt(n) << BigInt(32 * e), lo = BigInt(0), hi = BigInt(1) << BigInt(40), one = BigInt(1); while (lo < hi) { var m = (lo + hi + one) >> one, q = m; for (var i = 1; i < e; i++) q *= m; if (q <= N1) lo = m; else hi = m - one; } return Number(lo & BigInt(4294967295)); }\nvar H0 = K_.slice(0, 8).map(function (p) { return root_(p, 2); }), KK = K_.map(function (p) { return root_(p, 3); });\nfunction sha_(m) {\n  var l = m.length, t = new Uint8Array(((l + 8 >> 6) + 1) * 64), h = H0.slice(), w = [], i, j; t.set(m); t[l] = 128;\n  for (i = 0; i < 4; i++) t[t.length - 1 - i] = (l * 8 >>> (8 * i)) & 255;\n  var r = function (x, n) { return (x >>> n) | (x << (32 - n)); };\n  for (i = 0; i < t.length; i += 64) {\n    for (j = 0; j < 16; j++) w[j] = (t[i + j * 4] << 24) | (t[i + j * 4 + 1] << 16) | (t[i + j * 4 + 2] << 8) | t[i + j * 4 + 3];\n    for (; j < 64; j++) { var a = w[j - 15], b = w[j - 2]; w[j] = (w[j - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[j - 7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10))) | 0; }\n    var v = h.slice();\n    for (j = 0; j < 64; j++) {\n      var t1 = (v[7] + (r(v[4], 6) ^ r(v[4], 11) ^ r(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + KK[j] + w[j]) | 0, t2 = ((r(v[0], 2) ^ r(v[0], 13) ^ r(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]))) | 0;\n      v = [(t1 + t2) | 0, v[0], v[1], v[2], (v[3] + t1) | 0, v[4], v[5], v[6]];\n    }\n    h = h.map(function (x, z) { return (x + v[z]) | 0; });\n  }\n  var o = new Uint8Array(32); h.forEach(function (x, z) { o[z * 4] = x >>> 24; o[z * 4 + 1] = x >>> 16; o[z * 4 + 2] = x >>> 8; o[z * 4 + 3] = x; }); return o;\n}\nfunction hmac_(k, m) { if (k.length > 64) k = sha_(k); var i = new Uint8Array(64).fill(54), o = new Uint8Array(64).fill(92); k.forEach(function (b, j) { i[j] ^= b; o[j] ^= b; }); return sha_(cat_(o, sha_(cat_(i, m)))); }\nfunction hkdf_(salt, ikm, info, n) { return hmac_(hmac_(salt, ikm), cat_(info, [1])).slice(0, n); }\n\n/* ---------- P-256 ---------- */\nvar Z0 = BigInt(0), Z1 = BigInt(1), Z2 = BigInt(2), Z3 = BigInt(3), Z4 = BigInt(4), Z8 = BigInt(8);\nvar P = big_('ffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), N = big_('ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'), B = big_('5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b');\nvar G = [big_('6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), big_('4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];\nfunction m_(a, n) { var r = a % n; return r < Z0 ? r + n : r; }\nfunction inv_(a, n) { var x = m_(a, n), y = n, u = Z1, v = Z0; while (x > Z1) { var q = y / x, t = y - q * x; y = x; x = t; t = v - q * u; v = u; u = t; } return m_(u, n); }\nfunction dbl_(p) { if (p[2] === Z0) return p; var d = m_(p[2] * p[2], P), g = m_(p[1] * p[1], P), b = m_(p[0] * g, P), a = m_(Z3 * (p[0] - d) * (p[0] + d), P), x = m_(a * a - Z8 * b, P); return [x, m_(a * (Z4 * b - x) - Z8 * g * g, P), m_(Z2 * p[1] * p[2], P)]; }\nfunction add_(p, q) { if (p[2] === Z0) return [q[0], q[1], Z1]; var z = m_(p[2] * p[2], P), u = m_(q[0] * z, P), s = m_(q[1] * z * p[2], P), h = m_(u - p[0], P), r = m_(s - p[1], P); if (h === Z0) return r === Z0 ? dbl_(p) : [Z1, Z1, Z0]; var hh = m_(h * h, P), hc = m_(h * hh, P), v = m_(p[0] * hh, P), x = m_(r * r - hc - Z2 * v, P); return [x, m_(r * (v - x) - p[1] * hc, P), m_(p[2] * h, P)]; }\nfunction mul_(k, q) { var r = [Z1, Z1, Z0], b = k.toString(2); for (var i = 0; i < b.length; i++) { r = dbl_(r); if (b[i] === '1') r = add_(r, q); } var z = inv_(r[2], P), z2 = m_(z * z, P); return [m_(r[0] * z2, P), m_(r[1] * z2 * z, P)]; }\nfunction raw_(p) { return cat_([4], n2b_(p[0]), n2b_(p[1])); }\nfunction pub_(d) { return raw_(mul_(d, G)); }\nfunction point_(b) { if (b.length !== 65 || b[0] !== 4) throw new Error('key'); var x = b2n_(b.slice(1, 33)), y = b2n_(b.slice(33)); if (x >= P || y >= P || m_(y * y - (x * x * x - Z3 * x + B), P) !== Z0) throw new Error('curve'); return [x, y]; }\nfunction jwt_(aud, d) {\n  var h = b64_(utf8_('{\"typ\":\"JWT\",\"alg\":\"ES256\"}')) + '.' + b64_(utf8_(JSON.stringify({ aud: aud, exp: Math.floor(Date.now() / 1000) + 43200, sub: APP })));\n  var z = b2n_(sha_(utf8_(h))), k, r, s; do { k = scalar_(); r = m_(mul_(k, G)[0], N); s = m_(inv_(k, N) * (z + r * d), N); } while (r === Z0 || s === Z0);\n  return h + '.' + b64_(cat_(n2b_(r), n2b_(s)));\n}\n\n/* ---------- AES-128-GCM ---------- */\nvar SB = (function () { var s = [], p = 1, q = 1; do { p = (p ^ (p << 1) ^ (p & 128 ? 27 : 0)) & 255; q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9; var x = q ^ (q << 1 | q >> 7) ^ (q << 2 | q >> 6) ^ (q << 3 | q >> 5) ^ (q << 4 | q >> 4); s[p] = (x ^ 99) & 255; } while (p !== 1); s[0] = 99; return s; })();\nfunction ks_(k) { var w = Array.from(k), rc = 1; for (var i = 16; i < 176; i += 4) { var t = w.slice(i - 4, i); if (i % 16 === 0) { t = [SB[t[1]] ^ rc, SB[t[2]], SB[t[3]], SB[t[0]]]; rc = (rc << 1) ^ (rc & 128 ? 283 : 0); } for (var j = 0; j < 4; j++) w[i + j] = w[i + j - 16] ^ t[j]; } return w; }\nfunction aes_(w, b) {\n  var s = Array.from(b, function (x, i) { return x ^ w[i]; }), x2 = function (a) { return ((a << 1) ^ (a & 128 ? 27 : 0)) & 255; };\n  for (var r = 1; r <= 10; r++) {\n    var t = []; for (var i = 0; i < 16; i++) t[i] = SB[s[(i + 4 * (i % 4)) % 16]];\n    if (r < 10) for (i = 0; i < 16; i += 4) { var a = t.slice(i, i + 4), e = a[0] ^ a[1] ^ a[2] ^ a[3]; for (var j = 0; j < 4; j++) t[i + j] = a[j] ^ e ^ x2(a[j] ^ a[(j + 1) % 4]); }\n    s = t.map(function (x, z) { return x ^ w[r * 16 + z]; });\n  } return s;\n}\nfunction gcm_(key, iv, data) {\n  var w = ks_(key), H = b2n_(aes_(w, new Uint8Array(16))), R = BigInt('0xe1000000000000000000000000000000'), o = new Uint8Array(data.length), y = Z0;\n  var ctr = function (n) { return aes_(w, cat_(iv, [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255])); };\n  var gm = function (x) { var z = Z0, v = H; for (var i = 127; i >= 0; i--) { if ((x >> BigInt(i)) & Z1) z ^= v; v = v & Z1 ? (v >> Z1) ^ R : v >> Z1; } return z; };\n  for (var i = 0; i < data.length; i += 16) { var s = ctr(i / 16 + 2), bl = new Uint8Array(16); for (var j = 0; j < 16 && i + j < data.length; j++) bl[j] = o[i + j] = data[i + j] ^ s[j]; y = gm(y ^ b2n_(bl)); }\n  y = gm(y ^ BigInt(data.length * 8)); var tg = n2b_(y).slice(16), s1 = ctr(1); return cat_(o, tg.map(function (b, z) { return b ^ s1[z]; }));\n}\n/* 받는 기기만 풀 수 있게 잠가요 (웹 표준 RFC 8291) */\nfunction encrypt_(s, body) {\n  var ua = unb64_(s.p), q = point_(ua), d = scalar_(), as = pub_(d), salt = rand_(16);\n  var ikm = hkdf_(unb64_(s.a), n2b_(mul_(d, q)[0]), cat_(utf8_('WebPush: info\\0'), ua, as), 32);\n  var ck = hkdf_(salt, ikm, utf8_('Content-Encoding: aes128gcm\\0'), 16), nc = hkdf_(salt, ikm, utf8_('Content-Encoding: nonce\\0'), 12);\n  return cat_(salt, [0, 0, 16, 0, 65], as, gcm_(ck, nc, cat_(body, [2])));\n}\n";
 const PUSH_KEY=/^[A-Za-z0-9_-]{87}$/;
 const pushOn=()=>!DEMO&&!!(PUSH.cfg&&PUSH.cfg.url&&PUSH_KEY.test(PUSH.cfg.key||""));
-const pushCan=()=>pushOn()&&ownCap();
+/* 알림을 보낼 수 있는 사람 (2026-12-24 목사님: 공지를 쓰는 사람 — 담당목사 · 리더 · 인도자 · 부인도자 · 총무, 그리고 2027 리더):
+   목사님, 개인 구글 계정으로 승인받은 리더 · 임원, 준비 명단의 다음 해 리더(승인받은 계정이 명단의 리더와 같은 사람).
+   여럿이 함께 쓰는 비밀번호로는 못 보내요. 저장소 규칙의 gNotify 와 같은 조건이에요 */
+const pushNext=()=>{try{const r=((S.cfg||{}).rosters||{})[String(+todayStr().slice(0,4)+1)];return !!(r&&r.draft&&r.leaderMemberId&&r.leaderMemberId===ownMid());}catch(e){return false;}};
+const pushCan=()=>pushOn()&&(isAdmin()||["team","lead"].includes(joinLevel())||pushNext());
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const pushApi=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 /* 휴대폰 웨일은 켜지기는 하는데 알림이 오지 않아요(2026-12-24 목사님 휴대폰). 카카오톡 안 화면 등 알림이 없는 안드로이드 브라우저와 함께 크롬으로 안내해요 */
@@ -7368,7 +7383,10 @@ async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
   /* 전에 웨일에서 켜 둔 것은 지워요. 남겨 두면 「알림을 켠 사람」으로 잘못 세요 */
   if(pushOther()){if(store.get(PUSH_LS,null)){try{const s=await (await pushReg()).pushManager.getSubscription();if(ses!==SES)return;PUSH.sub=s;}catch(e){}await pushTurnOff(true);}return;}
   try{const reg=await pushReg();let s=await reg.pushManager.getSubscription();const was=store.get(PUSH_LS,null);if(ses!==SES)return;
-    if(!s&&!(was&&was.uid===P.uid&&Notification.permission==="granted")){PUSH.sub=null;return;}
+    /* 켜 둔 기기인데 알림 허용이 풀렸으면(휴대폰 설정이나 브라우저에서 끔, 2026-12-24 목사님): 받는 기기에서 빼서 「알림을 켠 사람」 수가 맞게 하고,
+       종에서 다시 켜 달라고 알려요(was.cut). 허용을 되돌리면 아래에서 저절로 다시 이어져요 */
+    if(Notification.permission!=="granted"){PUSH.sub=null;if(was&&was.uid===P.uid&&!was.cut){store.set(PUSH_LS,{...was,at:0,cut:true});P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-cut",e));}return;}
+    if(!s&&!(was&&was.uid===P.uid)){PUSH.sub=null;return;}
     /* 다른 계정이 켜 둔 기기이면 그 사람 것을 이어 쓰지 않아요 */
     if(was&&was.uid!==P.uid){if(s)await s.unsubscribe();store.del(PUSH_LS);PUSH.sub=null;return;}
     if(s&&s.options&&s.options.applicationServerKey&&b64u(s.options.applicationServerKey)!==PUSH.cfg.key){await s.unsubscribe();s=null;}
@@ -7378,16 +7396,27 @@ async function pushSync(){if(!pushOn()||!pushApi()||!P.uid)return;const ses=SES;
 async function pushPut(s,was){const id=pushId(s.endpoint);const j=!!ownMid();
   if(!(was&&was.id===id&&was.j===j&&Date.now()-was.at<7*864e5)){await P.fs.doc(`gsub/${id}`).set(pushDoc(s));if(was&&was.id!==id)P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});store.set(PUSH_LS,{uid:P.uid,id,j,at:Date.now()});}
   PUSH.sub=s;}
-async function pushTurnOn(){if(PUSH.busy)return;PUSH.busy=true;try{
+async function pushTurnOn(){if(PUSH.busy)return;PUSH.busy=true;let ok=false;try{
     const p=await Notification.requestPermission();if(p!=="granted"){toast(p==="denied"?"알림이 막혀 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요":"알림을 켜지 않았어요",4600);return;}
     const reg=await pushReg();let s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe();
-    s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});await pushPut(s,null);toast("이 기기에서 공지 알림을 받아요",3200);}
+    s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});await pushPut(s,null);ok=true;}
   catch(e){console.error(e);PUSH.sub=null;toast("알림을 켜지 못했어요. 인터넷을 확인하고 앱을 새로 연 뒤 다시 눌러 주세요",4600);}
-  finally{PUSH.busy=false;render();}}
+  finally{PUSH.busy=false;render();}
+  if(ok)pushHello(await pushPing());}
 async function pushTurnOff(quiet){const was=store.get(PUSH_LS,null);store.del(PUSH_LS);const s=PUSH.sub;PUSH.sub=null;
   if(was&&was.uid===P.uid)await P.fs.doc(`gsub/${was.id}`).delete().catch(e=>console.warn("push-off",e));if(s)await s.unsubscribe().catch(()=>{});if(!quiet){toast("이 기기의 공지 알림을 껐어요");render();}}
 /* 나가기: 이 기기로 더 오지 않게. 오래 걸리면 기다리지 않아요 */
 const pushLeave=()=>PUSH.sub?Promise.race([pushTurnOff(true),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+/* 알림이 안 보일 때 볼 곳. 휴대폰 설정에서 브라우저 알림을 꺼 두면 앱에서 켜도 오지 않아요 */
+const pushBrowser=()=>/SamsungBrowser/i.test(navigator.userAgent)?"삼성 인터넷":"Chrome";
+const pushMobile=()=>isIOS()||/Android/i.test(navigator.userAgent);
+const pushWhere=()=>isIOS()?"아이폰 「설정」 → 「알림」 → 「기드온」에서 「알림 허용」을 켜 주세요.":/Android/i.test(navigator.userAgent)?`휴대폰 「설정」 → 「애플리케이션」 → 「${pushBrowser()}」${isStandalone()?"(없으면 「기드온」)":""} → 「알림」을 켜 주세요. 방해 금지 모드도 확인해 주세요.`:"컴퓨터의 알림 설정에서 이 브라우저의 알림을 켜 주세요.";
+const pushCut=()=>{const w=store.get(PUSH_LS,null);return !!(w&&w.cut&&w.uid===P.uid);};
+/* 이 기기에서 바로 띄우는 확인 알림(인터넷을 거치지 않음). 이것이 안 보이면 휴대폰이 막고 있는 것 */
+async function pushPing(){try{const reg=await pushReg();await reg.showNotification("기드온 공지 알림",{body:"급한 공지가 올라오면 이렇게 알려 드려요.",tag:"push-hello",icon:"icons/icon-192.png",lang:"ko",vibrate:[200,100,200]});return true;}catch(e){console.warn("push-ping",e);return false;}}
+function pushHello(shown){const x=modal("공지 알림을 켰어요",h("div",{class:"panel-body"},
+    h("p",{text:shown?`방금 확인 알림을 하나 띄웠어요. ${pushMobile()?"화면 맨 위를 아래로 쓸어내리면 보여요.":"화면 구석에 잠깐 떠요."}`:"급한 공지가 올라오면 이 기기로 알려 드려요."}),
+    h("p",{class:"hint",style:"margin-top:12px",text:`${shown?"보이지 않으면":"알림이 오지 않으면"} ${pushMobile()?"휴대폰이":"컴퓨터가"} 알림을 막고 있는 거예요. ${pushWhere()}`})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
 /* 종 안의 한 줄 */
 function pushRow(shut){if(!pushOn()||!P.uid)return null;const st=pushState();if(st==="no")return null;
   const sub={on:"켜짐",off:"꺼짐 · 눌러서 켜기",denied:"휴대폰 설정에서 막혀 있어요",ios:"홈 화면에 추가하면 돼요",chrome:"크롬에서 열면 돼요"}[st];
@@ -7395,16 +7424,20 @@ function pushRow(shut){if(!pushOn()||!P.uid)return null;const st=pushState();if(
 function pushTap(st){if(st==="off")return pushTurnOn();
   if(st==="chrome"){const u=location.host+location.pathname;const x=modal("크롬에서 알림 받기",h("div",{class:"panel-body"},h("p",{text:`${/Whale/i.test(navigator.userAgent)?"휴대폰 웨일은":"지금 연 화면은"} 공지 알림을 받지 못해요. 크롬이나 삼성 인터넷에서 켜 주세요.`}),h("ol",{class:"push-ol",style:"margin-top:12px"},["아래 「크롬으로 열기」를 눌러요. 열리지 않으면 크롬 주소창에 아래 주소를 넣어요.","쓰던 계정으로 들어와요.","화면 위쪽 종을 눌러 「공지 알림 받기」를 눌러요."].map(t=>h("li",{text:t}))),h("p",{class:"hint",style:"user-select:all;word-break:break-all",text:u})),
     [h("button",{class:"btn txt",text:"닫기",onclick:()=>x.close()}),h("button",{class:"btn pri",text:"크롬으로 열기",onclick:()=>{location.href=`intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;}})]);return;}
-  if(st==="on"){const x=modal("공지 알림",h("div",{class:"panel-body"},h("p",{text:"이 기기에서 급한 공지를 알림으로 받고 있어요."})),[h("button",{class:"btn txt danger",text:"알림 끄기",onclick:()=>{x.close();pushTurnOff();}}),h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);return;}
-  const li=st==="ios"?["사파리에서 이 앱을 열어요.","아래쪽 공유 단추(네모에서 화살표가 올라가는 그림)를 눌러요.","「홈 화면에 추가」를 눌러요.","홈 화면에 생긴 기드온 아이콘으로 열고, 여기서 다시 「공지 알림 받기」를 눌러요."]:isIOS()?["아이폰 「설정」을 열어요.","「알림」에서 「기드온」을 찾아 눌러요.","「알림 허용」을 켜고 앱을 다시 열어요."]:["홈 화면의 기드온 아이콘을 길게 눌러 「앱 정보」를 열어요. (크롬에서 쓰면 주소 왼쪽 그림 → 「권한」)","「알림」을 눌러 허용으로 바꿔요.","앱을 닫았다가 다시 열어요."];
-  const x=modal(st==="ios"?"아이폰에서 알림 받기":"막힌 알림 풀기",h("div",{class:"panel-body"},h("ol",{class:"push-ol"},li.map(t=>h("li",{text:t}))),st==="ios"?h("p",{class:"hint",text:"아이폰은 iOS 16.4부터 돼요."}):null),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
+  if(st==="on"){const x=modal("공지 알림",h("div",{class:"panel-body"},h("p",{text:"이 기기에서 급한 공지를 알림으로 받고 있어요."}),h("p",{class:"hint",style:"margin-top:12px",text:`알림이 뜨지 않으면 ${pushWhere()}`}),
+      (()=>{const b=h("button",{type:"button",class:"btn sm",style:"margin-top:12px",text:"확인 알림 띄워 보기",onclick:async()=>{b.disabled=true;const ok=await pushPing();b.textContent=ok?"띄웠어요. 보이지 않으면 위 설정을 봐 주세요":"띄우지 못했어요. 알림을 껐다가 다시 켜 주세요";}});return b;})()),[h("button",{class:"btn txt danger",text:"알림 끄기",onclick:()=>{x.close();pushTurnOff();}}),h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);return;}
+  const li=st==="ios"?["사파리에서 이 앱을 열어요.","아래쪽 공유 단추(네모에서 화살표가 올라가는 그림)를 눌러요.","「홈 화면에 추가」를 눌러요.","홈 화면에 생긴 기드온 아이콘으로 열고, 여기서 다시 「공지 알림 받기」를 눌러요."]:isIOS()?["아이폰 「설정」을 열어요.","「알림」에서 「기드온」을 찾아 눌러요.","「알림 허용」을 켜고 앱을 다시 열어요."]:/Android/i.test(navigator.userAgent)?[`휴대폰 「설정」 → 「애플리케이션」 → 「${pushBrowser()}」${isStandalone()?"(없으면 「기드온」)":""} → 「알림」을 열어 「알림 허용」을 켜요.`,`같은 화면의 「알림 카테고리」에 ${location.host} 가 있으면 그것도 켜요.`,`그래도 막혀 있으면 ${pushBrowser()} 메뉴의 「설정」에서 사이트 알림에 ${location.host} 가 차단돼 있는지 봐요.`,"앱으로 돌아와 종을 다시 눌러요."]:["주소창 왼쪽의 그림(자물쇠)을 눌러요.","「알림」을 허용으로 바꿔요.","컴퓨터의 알림 설정에서 이 브라우저의 알림도 켜져 있는지 봐요.","이 화면을 새로 고쳐요."];
+  const x=modal(st==="ios"?"아이폰에서 알림 받기":"막힌 알림 풀기",h("div",{class:"panel-body"},h("ol",{class:"push-ol"},li.map(t=>h("li",{text:t}))),st==="ios"?h("p",{class:"hint",text:"아이폰은 iOS 16.4부터 돼요."}):h("p",{class:"hint",text:"알림이 막혀 있는 동안에는 급한 공지를 알림으로 받지 못해요."})),[st==="denied"&&pushCut()?h("button",{class:"btn txt",text:"받지 않기",onclick:()=>{x.close();pushTurnOff();}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
+/* 설정을 바꾸고 앱으로 돌아오면 바로 다시 살펴요(켜 둔 적이 있는 기기만) */
+if(!DEMO)document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.ready&&!PUSH.busy&&pushOn()&&store.get(PUSH_LS,null))pushSync().finally(()=>renderSoft());});
 
 /* ---------- 보내기 ---------- */
-/* 보낼 기기: 지금 승인된 사람의 기기와, 비밀번호로 들어온 기기. 내보낸 사람의 기기는 빼고 지워요 */
-async function pushTargets(){const s=await P.fs.collection("gsub").where("team","==",TEAM).get({source:"server"});const ok=new Map((S.joins||[]).filter(j=>j.status==="ok").map(j=>[j.uid,j.memberId]));
-  const all=s.docs.map(d=>({id:d.id,...d.data()}));const use=all.filter(x=>ok.has(x.uid)||!x.j);const gone=all.filter(x=>!use.includes(x));
-  return{use,gone,people:new Set(use.map(x=>ok.get(x.uid)||x.uid)).size};}
-const pushTotal=()=>S.members.filter(m=>tierOf(m)!=="휴면").length;
+/* 보낼 기기: 지금 승인된 사람의 기기와, 비밀번호로 들어온 기기. 내보낸 사람의 기기는 빼고 지워요.
+   가려내는 일은 신청 목록을 다 받은 리더 · 목사님이 보낼 때만 해요. 임원 · 다음 해 리더는 그 목록을 읽지 못하고 리더도 아직 받는 중일 수 있는데,
+   빈 목록으로 가려내면 모든 기기를 「내보낸 사람」으로 보고 지워 버려요. 그때는 가려내지 않고 켜 둔 기기 모두에게 보내요 */
+async function pushTargets(){const s=await P.fs.collection("gsub").where("team","==",TEAM).get({source:"server"});const all=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(!(leadCap()&&subJoins.ready))return{use:all,gone:[]};
+  const ok=new Set((S.joins||[]).filter(j=>j.status==="ok").map(j=>j.uid));const use=all.filter(x=>ok.has(x.uid)||!x.j);return{use,gone:all.filter(x=>!use.includes(x))};}
 async function pushCall(body){const token=await P.auth.currentUser.getIdToken();const c=new AbortController();const t=setTimeout(()=>c.abort(),60000);
   try{const r=await fetch(PUSH.cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token,...body}),signal:c.signal,credentials:"omit"});return await r.json();}finally{clearTimeout(t);}}
 const pushLine=t=>{const l=String(t||"").split("\n").map(x=>x.trim()).find(Boolean)||"";return l.length>80?l.slice(0,79)+"…":l;};
@@ -7415,13 +7448,13 @@ async function pushSend(id,text,mine,bare){try{const T=await pushTargets();const
   catch(e){console.error(e);return{err:"net"};}}
 /* 공지를 올린 뒤에 보내고 결과를 창으로 알려요. 못 보냈으면 같은 공지로 다시(이미 받은 기기에는 또 가지 않아요) */
 async function pushNotice(n){toast("휴대폰 알림을 보내는 중이에요",2600);const id=`${n.id}-${n.rev||"0"}`;const r=await pushSend(id,n.text);
-  if(!r.err&&!r.fail&&r.n)return toast(`휴대폰 알림을 기기 ${r.sent}대에 보냈어요`,4200);
-  const x=modal("휴대폰 알림",h("div",{class:"panel-body"},h("p",{text:"공지는 올라갔어요."}),h("p",{style:"margin-top:8px",text:r.err==="auth"?"알림은 보내지 못했어요. 구글로 승인받은 리더나 목사님만 보낼 수 있어요.":r.err?"알림은 보내지 못했어요. 인터넷을 확인하고 다시 보내 주세요.":!r.n?"아직 알림을 켠 사람이 없어서 보내지 않았어요.":`기기 ${r.sent}대에 보냈고 ${r.fail}대에는 보내지 못했어요.`}),h("p",{class:"hint",style:"margin-top:12px",text:"급한 공지는 단톡방에도 함께 올려 주세요."})),
+  if(!r.err&&!r.fail&&r.n)return toast("휴대폰 알림을 보냈어요",4200);
+  const x=modal("휴대폰 알림",h("div",{class:"panel-body"},h("p",{text:"공지는 올라갔어요."}),h("p",{style:"margin-top:8px",text:r.err==="auth"?"알림은 보내지 못했어요. 구글 계정으로 승인받은 리더 · 임원과 목사님만 보낼 수 있어요.":r.err?"알림은 보내지 못했어요. 인터넷을 확인하고 다시 보내 주세요.":!r.n?"아직 알림을 켠 사람이 없어서 보내지 않았어요.":"일부 기기에는 알림을 보내지 못했어요."}),h("p",{class:"hint",style:"margin-top:12px",text:"급한 공지는 단톡방에도 함께 올려 주세요."})),
     [r.err!=="auth"&&(r.err||r.fail)?h("button",{class:"btn",text:"다시 보내기",onclick:()=>{x.close();pushNotice(n);}}):null,h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})].filter(Boolean));}
-/* 공지 쓰기 창의 체크 칸. 늘 꺼진 채로 시작해요 */
-function pushCheck(){if(!pushCan())return null;const cb=h("input",{type:"checkbox",id:"nt-push"});const st=h("p",{class:"hint push-n",text:"알림을 켠 사람을 세는 중이에요."});
-  pushTargets().then(t=>{st.textContent=t.people?`팀원 ${pushTotal()}명 가운데 ${t.people}명이 알림을 켰어요. 나머지는 단톡방으로 알려 주세요. 잠긴 화면에도 첫 줄이 보여요.`:"아직 알림을 켠 사람이 없어요.";}).catch(()=>{st.textContent="알림을 켠 사람 수를 읽지 못했어요.";});
-  return{cb,el:h("div",{class:"push-chk"},h("label",{class:"chk",for:"nt-push"},cb,h("span",{text:"휴대폰 알림도 보내기 (급할 때만)"})),st)};}
+/* 공지 쓰기 창의 체크 칸. 늘 꺼진 채로 시작해요.
+   몇 명이 알림을 켰는지는 보이지 않아요 (2026-12-24 목사님: 누가 안 켰는지 서로 의심하게 됨). 보낸 뒤에도 기기 수를 말하지 않아요 */
+function pushCheck(){if(!pushCan())return null;const cb=h("input",{type:"checkbox",id:"nt-push"});
+  return{cb,el:h("div",{class:"push-chk"},h("label",{class:"chk",for:"nt-push"},cb,h("span",{text:"휴대폰 알림도 보내기 (급할 때만)"})))};}
 
 /* 시험 알림: 어디서 막히는지 스스로 가려내요.
    1번은 이 휴대폰이 바로 띄우고(인터넷을 거치지 않음), 2번은 실제 공지와 같은 길로 보내요. 2번이 도착하면 서비스 워커가 알려 줘요(PUSH.got) */

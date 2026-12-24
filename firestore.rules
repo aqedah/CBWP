@@ -26,6 +26,16 @@ service cloud.firestore {
         && request.resource.data.rosters[y].get('draft', false) == true
         && request.resource.data.rosters[y].get('leaderMemberId', '') == resource.data.rosters[y].leaderMemberId;
     }
+    // 다음 해 준비 명단의 리더는 공지(notices)도 올리고 고칠 수 있음 (2026-12-24). 공지 말고 다른 칸은 못 바꿈
+    function nextLeadNotice(team) {
+      let y = string(request.time.year() + 1);
+      return joined(team, ['member', 'team', 'lead'])
+        && resource != null && ('rosters' in resource.data) && (y in resource.data.rosters)
+        && resource.data.rosters[y].get('draft', false) == true
+        && resource.data.rosters[y].get('leaderMemberId', '') != ''
+        && resource.data.rosters[y].leaderMemberId == get(joinPath(team)).data.get('memberId', '-')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notices', 'updatedAt']);
+    }
     function canLead(team) { return signedIn() && (hasUnlock(team + '_lead') || hasUnlock('admin') || joined(team, ['lead'])); }
     // 교회 공용(곡 · 악보): 보기는 팀원도, 고치기는 팀 비밀번호
     function canSharedRead() { return signedIn() && (hasUnlock('any') || hasUnlock('anyread') || hasUnlock('admin')); }
@@ -128,6 +138,9 @@ service cloud.firestore {
       return gJoined() && gMid() != '-' && t.get('rosters', {}).get(y, {}).get('draft', false) == true
         && t.get('rosters', {}).get(y, {}).get('leaderMemberId', '') == gMid();
     }
+    // 공지 알림을 보내는 사람 (2026-12-24): 관리자, 개인 구글 계정으로 승인받은 리더 · 임원(인도자 · 부인도자 · 총무), 준비 명단의 다음 해 리더
+    // (여럿이 쓰는 비밀번호로는 못 보내요)
+    function gNotify() { return signedIn() && (hasUnlock('admin') || joined('gideon', ['team', 'lead']) || gNextLead()); }
     function gTeam() { return request.resource.data.team == 'gideon'; }
 
     match /gmig/{id} { allow read: if canRead('gideon'); allow write: if signedIn() && hasUnlock('admin'); }
@@ -144,13 +157,13 @@ service cloud.firestore {
       allow create, update: if (gLead() || (gJoined() && gMid() == mid) || gNextLead()) && gTeam() && request.resource.data.keys().hasOnly(['team', 'n', 'b', 'updatedAt']);
       allow delete: if gLead();
     }
-    // 공지 휴대폰 알림: 발송기 주소(관리자만 바꿈)와 알림을 켠 기기(본인이 적고, 리더 · 관리자만 모아 읽음)
+    // 공지 휴대폰 알림: 발송기 주소(관리자만 바꿈)와 알림을 켠 기기(본인이 적고, 알림을 보내는 사람만 모아 읽음)
     match /gpub/{id} { allow read: if canRead('gideon'); allow write: if signedIn() && hasUnlock('admin'); }
     match /gsub/{id} {
-      allow read: if gLead();
+      allow read: if gNotify();
       allow create, update: if canRead('gideon') && id.matches(request.auth.uid + '_[a-z0-9]{4,30}') && request.resource.data.uid == request.auth.uid && gTeam()
         && request.resource.data.keys().hasOnly(['team', 'uid', 'ep', 'p', 'a', 'j', 'at']) && request.resource.data.ep is string && request.resource.data.ep.size() < 1000;
-      allow delete: if gLead() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow delete: if gNotify() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
     }
     // 옮기기 전 원본 보관: 관리자만
     match /gbak/{id} { allow read, write: if signedIn() && hasUnlock('admin'); }
@@ -168,7 +181,7 @@ service cloud.firestore {
     function gProb() { return resource == null ? ('probation' in request.resource.data) : request.resource.data.diff(resource.data).affectedKeys().hasAny(['probation']); }
     match /teams/{team} {
       allow read: if canRead(team);
-      allow create, update: if (canTeam(team) || nextLeadDraft(team)) && (team != 'gideon' || !gProb() || hasUnlock('admin') || !gMoved());
+      allow create, update: if (canTeam(team) || nextLeadDraft(team) || nextLeadNotice(team)) && (team != 'gideon' || !gProb() || hasUnlock('admin') || !gMoved());
       allow delete: if canTeam(team);
     }
 

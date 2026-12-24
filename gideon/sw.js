@@ -1,6 +1,6 @@
 /* 오프라인: 앱은 인터넷이 될 때마다 새로 받고(네트워크 먼저), 글꼴 · 아이콘 · 도구는 한 번 받은 것을 계속 써요.
    팀 자료는 Firestore가 따로 기기에 보관해요. */
-const V="gdn-v11";
+const V="gdn-v12";
 const SHELL=["./","index.html","manifest.webmanifest","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png"];
 /* 저장소 도구(Firebase): 처음 설치할 때 함께 받아 둬요. 전에는 설치 전에 읽은 도구가 보관되지 않아, 설치 직후 인터넷이 끊기면 앱이 안 열렸어요 (GPT 2차 G47) */
 const EXT=["app","auth","firestore"].map(x=>"https://www.gstatic.com/firebasejs/10.14.1/firebase-"+x+"-compat.js");
@@ -14,7 +14,9 @@ self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{};}catch(_){}
   /* 열려 있는 앱에 「도착했다」고 알려요(시험 알림이 어디서 막히는지 가려내려고) */
   const tell=()=>self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({got:d.id||"bare"}))).catch(()=>{});
-  e.waitUntil(tell().then(()=>self.registration.showNotification(d.t||"기드온 공지",{body:d.b||"새 공지가 있어요. 눌러서 확인해 주세요.",tag:"notice-"+(d.id||"n"),icon:"icons/icon-192.png",lang:"ko",vibrate:[200,100,200]})));});
+  e.waitUntil(tell().then(()=>self.registration.showNotification(d.t||"기드온 공지",{body:d.b||"새 공지가 있어요. 눌러서 확인해 주세요.",tag:"notice-"+(d.id||"n"),icon:"icons/icon-192.png",lang:"ko",vibrate:[200,100,200]}))
+    /* 아이콘 숫자(아이폰 · PC에 설치한 앱): 알림창에 남아 있는 공지 알림 수. 시험 알림은 세지 않아요. 앱을 열면 앱이 「확인하지 않은 공지」 수로 다시 맞춰요 */
+    .then(()=>d.id&&!/^test-/.test(d.id)&&self.navigator&&self.navigator.setAppBadge?self.registration.getNotifications().then(l=>self.navigator.setAppBadge(l.filter(n=>/^notice-(?!test-)/.test(n.tag||"")).length||1)).catch(()=>self.navigator.setAppBadge().catch(()=>{})):0));});
 self.addEventListener("notificationclick",e=>{e.notification.close();const root=self.registration.scope;
   e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{const c=cs.find(c=>c.url.startsWith(root)&&!/[?&]demo=/.test(c.url));if(c){c.postMessage({go:"home"});return c.focus();}return self.clients.openWindow(root+"#home");}));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("gdn-")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
