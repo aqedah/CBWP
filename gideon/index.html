@@ -2463,6 +2463,30 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .push-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 :root[data-skin="mb"] #ps-url{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
 :root[data-skin="mb"] .push-box{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
+:root[data-skin="mb"] .users .us-h{margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--ink)}
+:root[data-skin="mb"] .us-w{background:var(--sun-wash,#FFF7DB);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+:root[data-skin="mb"] .us-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+:root[data-skin="mb"] .us-top b{font-size:15px}
+:root[data-skin="mb"] .us-mail,:root[data-skin="mb"] .us-when{font-size:12.5px;color:var(--mute);word-break:break-all}
+:root[data-skin="mb"] .us-f{display:flex;align-items:center;gap:10px;margin-top:8px}
+:root[data-skin="mb"] .us-f .flab{flex:none;width:76px;margin:0}
+:root[data-skin="mb"] .us-f select{flex:1;min-width:0}
+:root[data-skin="mb"] .us-lv{display:flex;gap:6px;flex-wrap:wrap}
+:root[data-skin="mb"] .us-lv .opt{min-height:36px;padding:0 14px}
+:root[data-skin="mb"] .us-acts{display:flex;gap:8px;align-items:center;margin-top:10px}
+:root[data-skin="mb"] .us-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--rule)}
+:root[data-skin="mb"] .us-ok .us-r:first-child{border-top:0}
+:root[data-skin="mb"] .us-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+:root[data-skin="mb"] .us-n{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:root[data-skin="mb"] .us-me{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--brand-wash);color:var(--brand-tx)}
+:root[data-skin="mb"] .us-lvt{font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] .us-rc{flex:none;display:flex;align-items:center;gap:4px}
+:root[data-skin="mb"] .us-rc .us-sel{flex:none;width:auto;min-width:84px}
+:root[data-skin="mb"] .us-pre{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+:root[data-skin="mb"] .us-pre summary{cursor:pointer;display:flex;flex-direction:column;gap:2px}
+:root[data-skin="mb"] .us-pre summary span{font-size:12.5px;color:var(--mute)}
+:root[data-skin="mb"] .us-pf{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+:root[data-skin="mb"] .us-inv{margin-top:6px}
 </style>
 </head>
 <body>
@@ -2663,7 +2687,10 @@ async function tryInvite(){if(!isGoogle()||P.join||!P.user.email)return;
    이제 고른 이름으로 신청을 저절로 올려요. 리더 · 목사님은 종의 「승인 대기」에서 승인만 누르면 돼요.
    관리자 비밀번호를 넣은 기기(목사님)와 이름을 아직 고르지 않은 기기는 올리지 않아요. 거절된 신청은 문서가 남아 있어서 다시 올리지 않아요 */
 async function autoJoin(){if(DEMO||!isGoogle()||P.join||!canRead()||isAdmin()||!P.user.email)return;const name=String(myName()||"").trim().slice(0,20);if(!name)return;
-  try{await P.auth.currentUser.getIdToken(true);await P.fs.doc(joinId()).set({team:TEAM,uid:P.uid,name,email:P.user.email,at:Date.now(),status:"wait",level:"member"});
+  try{await P.auth.currentUser.getIdToken(true);
+    /* 방금 미리 승인으로 만들어졌거나 이미 있는 신청은 건드리지 않아요 */
+    const d0=await P.fs.doc(joinId()).get();if(d0.exists)return;
+    await P.fs.doc(joinId()).set({team:TEAM,uid:P.uid,name,email:P.user.email,at:Date.now(),status:"wait",level:"member"});
     setTimeout(()=>{try{toast("구글 계정 승인을 신청했어요. 리더가 확인하면 열려요",4600);}catch(e){}},1500);}
   catch(e){console.warn("auto-join",e);}}
 /* 구글 계정의 이름(이름 고르기를 한 번 하면 다른 기기에서도 그대로) */
@@ -2937,8 +2964,8 @@ function subJoins(){if(DEMO||subJoins.on||!P.fs||!leadCap())return;subJoins.on=t
      신청만 받고 초대를 아직 못 받은 채 명단에서 빼면 초대가 남았어요 (GPT 2차 G7 · G9). 하나가 끊기면 둘 다 끊고 다음에 다시 시작해요 */
   const stop=()=>{for(const f of offs.splice(0))try{f();}catch(e){}subJoins.on=false;subJoins.ready=false;S.joins=[];S.invites=[];};subJoins.stop=stop;
   const both=()=>{subJoins.ready=gotJ&&gotI;};
-  offs.push(P.fs.collection("joins").where("team","==",TEAM).onSnapshot(s=>{S.joins=s.docs.map(d=>({id:d.id,...d.data()}));gotJ=true;both();renderSoft();},e=>{console.warn("joins",e);stop();renderSoft();}));
-  offs.push(P.fs.collection("invites").where("team","==",TEAM).onSnapshot(s=>{S.invites=s.docs.map(d=>({id:d.id,...d.data()}));gotI=true;both();renderSoft();},e=>{console.warn("invites",e);stop();renderSoft();}));}
+  offs.push(P.fs.collection("joins").where("team","==",TEAM).onSnapshot(s=>{S.joins=s.docs.map(d=>({id:d.id,...d.data()}));gotJ=true;both();renderSoft();usRepaint();},e=>{console.warn("joins",e);stop();renderSoft();}));
+  offs.push(P.fs.collection("invites").where("team","==",TEAM).onSnapshot(s=>{S.invites=s.docs.map(d=>({id:d.id,...d.data()}));gotI=true;both();renderSoft();usRepaint();},e=>{console.warn("invites",e);stop();renderSoft();}));}
 function leadSubs(){if(DEMO)return;ownSubs();if(leadCap())subJoins();else if(subJoins.on&&subJoins.stop)subJoins.stop();}
 
 /* ---------- 멤버 ---------- */
@@ -3284,9 +3311,7 @@ function todoList(){const me=myName();const out=[];const today=todayStr();const 
   /* 켜 두었는데 휴대폰 설정 · 브라우저에서 막힌 기기에는 풀 때까지 알려요(받지 않겠다고 하면 그만) */
   if(me&&pushOn()){const st=pushState();if(st!=="on"&&st!=="no"&&(pushCut()||!store.get("gdn-push-seen",false)))
     out.push({t:st==="denied"?"공지 알림이 막혀 있어요":"공지 알림을 켜 주세요",s:st==="denied"?"휴대폰 설정에서 알림을 다시 켜 주세요":"급한 공지를 휴대폰 알림으로 받아요",push:true,go:()=>{store.set("gdn-push-seen",true);pushTap(pushState());}});}
-  const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{S.foldJoin=true;setTab("team");
-    /* 기다리는 사람이 한 명이면 승인 창을 바로 열어요 (2026-12-24 목사님: 승인이 번거로움) */
-    const w=joinsWait();if(w.length===1)approveModal(w[0]);}});
+  const n=canApprove()?joinsWait().length:0;if(n)out.push({t:`승인 대기 ${n}명`,s:"들어오기 신청을 확인해 주세요",go:()=>{if(canUsers())usersSheet();else{S.foldJoin=true;setTab("team");}}});
   return out;}
 /* 새 공지: 이 기기에서 종을 연 뒤에 다른 사람이 올린 것 (2026-12-24 목사님: 공지가 오면 종에도 떠야 함). 처음 쓰는 기기는 지금부터 세요 */
 const ntSeenKey=()=>`gdn-nt-seen-${(P.uid||myName()||"me")}`;
@@ -3393,6 +3418,8 @@ function menuSheet(){if(document.querySelector(".drawer-wrap"))return;const me=m
         /* 사용 가이드: 체험판에서 직접 눌러 보며 익혀요(실제 자료는 건드리지 않음). 체험판 안에서는 고르는 창을 바로 열어요 */
         item("play","사용 가이드","체험판에서 눌러 보며 익히기",()=>{if(DEMO)guidePick();else location.href=guideHref();}),
         canWord()?item("sched","설교 계획 작업대",isPC()?"주일 본문과 제목":"주일 본문 · 제목 고치기",()=>openPlan()):null,
+        /* 사용자 승인: 기다리는 사람 · 승인된 사람 · 이메일로 미리 승인을 한곳에서 (리더 · 목사님) */
+        canUsers()?item("team","사용자 승인",(n=>n?`승인 대기 ${n}명`:"구글 계정 승인 · 미리 승인")(joinsWait().length),usersSheet):null,
         isAdmin()&&!DEMO&&OWN.phase!=="new"?item("attend","출결 자료 옮기기",OWN.phase==="moving"?"옮기다 멈췄어요. 이어서 해 주세요":"팀원 기기에 자기 기록만 내려가게",ownModal):null,
         isAdmin()&&!DEMO?item("bell","휴대폰 알림",pushOn()?"연결됨 · 공지를 알림으로 보내요":"급한 공지를 팀원 휴대폰으로",pushSetModal):null,
         isAdmin()?item("attend","교육부 캘린더",gcalOn()?"연결됨 · 일정에 함께 보여요":"구글 캘린더 일정 읽어 오기",gcalModalSet):null),
@@ -7411,21 +7438,27 @@ async function pushPut(s,was){const id=pushId(s.endpoint);const j=!!ownMid();
   /* 앱을 열 때마다(10분에 한 번까지) 다시 적어요. 전에는 7일 동안 다시 적지 않아, 그 사이 문서가 지워지면 화면은 「켜짐」인데 받는 기기에는 없었어요 (2026-12-24 리더 폰) */
   if(!(was&&was.id===id&&was.j===j&&Date.now()-was.at<6e5)){await P.fs.doc(`gsub/${id}`).set(pushDoc(s));if(was&&was.id!==id)P.fs.doc(`gsub/${was.id}`).delete().catch(()=>{});store.set(PUSH_LS,{uid:P.uid,id,j,at:Date.now()});}
   PUSH.sub=s;}
-/* 켜기. 못 켰으면 어느 단계에서 왜 막혔는지 창으로 보여 줘요 (2026-12-24: 리더 폰에서 다시 켜지지 않는데 이유를 알 길이 없었음 — 전에는 잠깐 뜨는 글 한 줄뿐) */
-async function pushTurnOn(){if(PUSH.busy)return;PUSH.busy=true;let ok=false,step="perm",after=null;try{
-    const p=await Notification.requestPermission();
+/* 켜기. 못 켰으면 어느 단계에서 왜 막혔는지 창으로 보여 줘요 (2026-12-24: 리더 폰에서 다시 켜지지 않는데 이유를 알 길이 없었음 — 전에는 잠깐 뜨는 글 한 줄뿐).
+   단계마다 기다리는 시간을 정해 둬요: 휴대폰이 알림 주소를 내주지 않거나(구글 알림 서비스와 연결이 안 될 때) 저장이 끝나지 않으면 끝없이 기다리게 되고,
+   그동안은 다시 눌러도 아무 일도 일어나지 않았어요(리더 폰: 「눌러도 똑같아요」) */
+function pushWithin(p,ms){return Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Object.assign(new Error("기다려도 답이 없어요"),{name:"timeout"})),ms))]);}
+async function pushTurnOn(){if(PUSH.busy){toast("알림을 켜는 중이에요. 잠시만 기다려 주세요",2600);return;}PUSH.busy=true;let ok=false,step="perm",after=null;
+  /* 켜는 동안 창을 띄워 둬요: 길면 30초쯤 걸리는데 아무것도 안 보이면 안 눌린 줄 알아요 (리더 폰 화면 녹화) */
+  const wait=modal("공지 알림",h("div",{class:"panel-body"},h("p",{role:"status",text:"알림을 켜는 중이에요. 길면 30초쯤 걸려요."})),[]);try{
+    const p=await pushWithin(Notification.requestPermission(),60000);
     if(p!=="granted")after=p==="denied"?()=>pushTap("denied"):()=>toast("알림을 허용해야 켤 수 있어요. 다시 눌러 「허용」을 골라 주세요",4600);
-    else{step="sw";const reg=await pushReg();step="sub";let s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe().catch(()=>{});
-      const sub=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)});
+    else{step="sw";const reg=await pushReg();step="sub";let s=await pushWithin(reg.pushManager.getSubscription(),10000);if(s)await pushWithin(s.unsubscribe(),10000).catch(()=>{});
+      const sub=()=>pushWithin(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH.cfg.key)}),13000);
       /* 끈 직후 다시 켜면 한 번은 안 될 수 있어서 잠깐 쉬고 한 번 더 */
       try{s=await sub();}catch(e1){console.warn("push-sub",e1);await new Promise(r=>setTimeout(r,1200));s=await sub();}
-      step="save";await pushPut(s,null);ok=true;}}
+      step="save";await pushWithin(pushPut(s,null),15000);ok=true;}}
   catch(e){console.error(e);PUSH.sub=null;after=()=>pushFail(step,e);}
-  finally{PUSH.busy=false;render();}
+  finally{PUSH.busy=false;try{wait.close();}catch(e){}render();}
   if(ok)pushHello(await pushPing());else if(after)after();}
-function pushFail(step,e){const why={sw:"앱이 아직 준비되지 않았어요. 앱을 완전히 닫았다가 다시 연 뒤 눌러 주세요.",
-    sub:`휴대폰이 알림 주소를 내주지 않았어요. 인터넷(와이파이 · 데이터)을 확인하고, ${pushMobile()?`「${pushBrowser()}」 앱을`:"브라우저를"} 최신으로 올린 뒤 다시 눌러 주세요.`,
-    save:"알림 주소를 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}[step]||"다시 눌러 주세요.";
+function pushFail(step,e){const slow=!!(e&&e.name==="timeout");const why={perm:"알림을 허용할지 묻는 창이 뜨지 않았어요. 앱을 완전히 닫았다가 다시 연 뒤 눌러 주세요.",
+    sw:"앱이 아직 준비되지 않았어요. 앱을 완전히 닫았다가 다시 연 뒤 눌러 주세요.",
+    sub:`휴대폰이 알림 주소를 내주지 않았어요. 구글 알림 서비스와 연결되지 않을 때 그래요. 와이파이를 끄고 데이터로(또는 다른 와이파이로) 바꿔 다시 눌러 주세요. 광고 차단 · VPN · 절전 모드를 쓰고 있으면 잠깐 꺼 주세요.${pushMobile()?` 그래도 안 되면 「${pushBrowser()==="Chrome"?"삼성 인터넷":"Chrome"}」에서 열어 켜 보세요.`:""}`,
+    save:slow?"알림 주소를 저장하는 데 오래 걸려요. 인터넷을 확인하고 앱을 다시 연 뒤 종을 눌러 보세요. 그 사이 저장이 끝났으면 「켜짐」으로 나와요.":"알림 주소를 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}[step]||"다시 눌러 주세요.";
   const x=modal("알림을 켜지 못했어요",h("div",{class:"panel-body"},h("p",{text:why}),h("p",{class:"hint",style:"margin-top:12px",text:"그래도 안 되면 이 화면을 찍어 리더나 목사님께 보내 주세요."}),
     h("p",{class:"hint",style:"word-break:break-all",text:`확인용: ${step} · ${String((e&&(e.code||e.name))||"")} · ${String((e&&e.message)||e||"").slice(0,160)}`})),[h("button",{class:"btn pri",text:"닫기",onclick:()=>x.close()})]);}
 async function pushTurnOff(quiet){const was=store.get(PUSH_LS,null);store.del(PUSH_LS);const s=PUSH.sub;PUSH.sub=null;
@@ -7517,6 +7550,93 @@ function pushSetModal(){const on=pushOn();const inp=h("input",{type:"url",id:"ps
         h("li",{text:"오른쪽 위 「배포」 → 「새 배포」를 누르고, 톱니바퀴에서 「웹 앱」을 골라요."}),h("li",{text:"실행 사용자는 「나」, 액세스 권한은 「모든 사용자」로 두고 「배포」를 눌러요."}),h("li",{text:"「액세스 승인」이 나오면 내 계정을 골라 허용해요. 「확인하지 않은 앱」이라고 나오면 「고급」 → 「이동」을 눌러요. 직접 만든 프로그램이라 나오는 안내예요."}),h("li",{text:"나온 웹 앱 주소를 복사해 아래에 붙여 넣고 「연결」을 눌러요."}))),
       h("div",{class:"field"},h("label",{for:"ps-url",text:"발송기 주소"}),inp),st),[off,go].filter(Boolean),{guard:true});}
 if(!DEMO&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.got)PUSH.got.add(e.data.got);if(e.data&&e.data.go==="home"&&S.ready)setTab("home");});
+
+/* =========================================================
+   사용자 승인 (2026-12-24 목사님: 교적부 앱처럼 한곳에서 — 기다리는 사람 · 승인된 사람 · 이메일로 미리 승인)
+   ☰ 메뉴와 종의 「승인 대기」에서 열어요. 리더와 목사님만 봐요. 리더로 올리고 내리는 일은 목사님만 해요.
+   자료는 그대로예요: 신청 · 승인은 joins, 미리 승인은 invites (멤버 카드의 「구글 메일로 미리 초대」와 같은 것).
+   명단에 새로 넣는 승인 · 계정을 바꾸는 승인처럼 확인할 것이 있는 경우는 예전의 승인 창(approveModal)으로 넘겨요.
+   ========================================================= */
+/* 신청 · 초대 목록을 읽을 수 있는 사람 (이름만 다음 해 리더인 사람은 목록을 못 읽어서 빠져요) */
+const canUsers=()=>DEMO?canApprove():leadCap();
+const usRepaint=()=>{try{if(S.usSheet)S.usSheet();}catch(e){console.warn("users",e);}};
+/* 이미 명단에 있는 사람으로 승인: 그 사람이 명단에 있고 신청이 아직 「기다림」일 때만 (읽기와 쓰기를 한 번에) */
+async function usApprove(j,id,level){const appr={status:"ok",level,memberId:id,by:approver(),doneAt:Date.now()};const roleFix=level==="lead"?{role:"리더",duty:"",updatedAt:Date.now()}:null;
+  if(DEMO||!P.fs||!P.fs.runTransaction){if(roleFix)await DB.update(`members/${id}`,roleFix);await DB.update("joins/"+j.id,appr);return "ok";}
+  const mref=P.fs.doc("members/"+id),jref=P.fs.doc("joins/"+j.id);let res="ok";
+  await P.fs.runTransaction(async t=>{res="ok";const m=await t.get(mref);if(!m.exists){res="memgone";return;}
+    const jd=await t.get(jref);const js=(jd.exists&&jd.data())||null;if(!js||(js.status||"wait")!=="wait"){res="taken";return;}
+    if(roleFix)t.update(mref,roleFix);t.update(jref,appr);});
+  return res;}
+function usersSheet(){if(!canUsers())return;const pick=new Map();const st=h("p",{class:"hint",role:"status"});
+  const lvOpts=()=>[["member","팀원"],["team","임원"],...(isAdmin()?[["lead","리더"]]:[])];
+  const nameOf=j=>{const m=j.memberId&&S.members.find(x=>x.id===j.memberId);return m?m.name:(j.name||"");};
+  const linkedIds=()=>new Set((S.joins||[]).filter(x=>x.status==="ok").map(x=>x.memberId));
+  const cands=linked=>[...S.members].sort((a,b)=>(linked.has(a.id)-linked.has(b.id))||tierRank(a)-tierRank(b)||a.name.localeCompare(b.name,"ko"));
+  const lvFor=mb=>mb&&needsTeamLv(mb)?"team":"member";
+  const lvBtns=(cur,set,label)=>h("div",{class:"opts us-lv",role:"group","aria-label":label},lvOpts().map(([k,l])=>h("button",{type:"button",class:"opt","aria-pressed":String(cur===k),text:l,onclick:()=>set(k)})));
+  /* 1. 기다리는 사람 */
+  const waitBox=h("div",{class:"us-wait"});
+  const waitRow=j=>{const linked=linkedIds();const same=nameTaken(j.name);const s=pick.get(j.id)||pick.set(j.id,{who:same?same.id:"+",level:null,picked:false}).get(j.id);
+    if(s.who!=="+"&&!S.members.some(m=>m.id===s.who))s.who=same?same.id:"+";
+    const mb=S.members.find(m=>m.id===s.who);if(!s.picked||(s.level==="lead"&&!isAdmin()))s.level=lvFor(mb);
+    const who=h("select",{class:"us-who","aria-label":`${j.name} 님은 명단의 누구인가요?`},[h("option",{value:"+",text:`명단에 새로 넣기 (${j.name})`}),...cands(linked).map(m=>h("option",{value:m.id,text:`${m.name} (${tierLabel(m)})${linked.has(m.id)?" · 다른 계정으로 쓰는 중":""}`}))]);who.value=s.who;
+    who.addEventListener("change",()=>{s.who=who.value;paint();});
+    /* 명단에 새로 넣거나, 이미 다른 계정이 쓰는 사람이면 확인할 것이 있어서 자세한 승인 창으로 */
+    const simple=s.who!=="+"&&!linked.has(s.who);const note=h("p",{class:"hint",role:"status",text:simple?"":s.who==="+"?"명단에 없는 사람이면 「승인」을 눌러 다음 창에서 구분을 정해요.":"이 사람은 다른 구글 계정으로 쓰고 있어요. 「승인」을 눌러 다음 창에서 확인해요."});
+    const ok=h("button",{type:"button",class:"btn pri sm",text:"승인",onclick:async()=>{if(!simple)return approveModal(j);ok.disabled=true;
+      try{const r=await usApprove(j,s.who,s.level);
+        if(r==="ok"){pick.delete(j.id);toast(`${j.name} 님을 ${levelTo(s.level)} 승인했어요`);render();paint();return;}
+        note.textContent=r==="memgone"?"고른 사람이 그 사이 명단에서 지워졌어요. 다시 골라 주세요.":"이 신청은 그 사이 다른 기기에서 처리됐거나 취소됐어요.";ok.disabled=false;if(r==="memgone"){s.who="+";}}
+      catch(e){console.error(e);ok.disabled=false;note.textContent="승인하지 못했어요. 인터넷 연결을 확인해 주세요.";}}});
+    let armed=false;const no=h("button",{type:"button",class:"btn txt danger sm",text:"거절",onclick:async()=>{if(!armed){armed=true;no.textContent="정말 거절할까요?";setTimeout(()=>{armed=false;no.textContent="거절";},3000);return;}
+      try{await DB.update("joins/"+j.id,{status:"no",by:approver(),doneAt:Date.now()});pick.delete(j.id);toast(`${j.name} 님의 신청을 거절했어요`);render();paint();}catch(e){console.error(e);note.textContent="저장하지 못했어요.";}}});
+    return h("div",{class:"us-w","data-join":j.id},h("div",{class:"us-top"},h("b",{text:j.name}),h("span",{class:"us-mail",text:j.email||""}),h("span",{class:"us-when",text:`${ago(j.at)} 신청`})),
+      h("div",{class:"us-f"},h("span",{class:"flab",text:"명단의 누구"}),who),
+      h("div",{class:"us-f"},h("span",{class:"flab",text:"권한"}),lvBtns(s.level,k=>{s.level=k;s.picked=true;paint();},`${j.name} 님 권한`)),
+      note,h("div",{class:"us-acts"},ok,no));};
+  /* 2. 승인된 사람 */
+  const okBox=h("div",{class:"us-ok"});
+  const okRow=j=>{const lv=j.level||"member";const mine=DEMO?samePerson(nameOf(j),myName()):j.uid===P.uid;const can=!mine&&(isAdmin()||lv!=="lead");const nm=nameOf(j);
+    let ctl=null,out=null;
+    if(can){const sel=h("select",{class:"lvsel us-sel","aria-label":`${nm} 님 권한`},lvOpts().map(([k,l])=>h("option",{value:k,text:l})));sel.value=lv;
+      sel.addEventListener("change",async()=>{try{await DB.update("joins/"+j.id,{level:sel.value,by:approver(),doneAt:Date.now()});toast(`${nm} 님의 권한을 ${levelTo(sel.value)} 바꿨어요`);render();paint();}catch(e){console.error(e);sel.value=lv;toast("바꾸지 못했어요");}});ctl=sel;
+      let armed=false;out=h("button",{type:"button",class:"btn txt danger sm",text:"내보내기",onclick:async()=>{if(!armed){armed=true;out.textContent="정말요?";setTimeout(()=>{armed=false;out.textContent="내보내기";},3000);return;}
+        try{await DB.update("joins/"+j.id,{status:"no",by:approver(),doneAt:Date.now()});toast(`${nm} 님을 앱에서 내보냈어요. 명단에는 그대로 있어요`,3600);render();paint();}catch(e){console.error(e);toast("내보내지 못했어요");}}});}
+    return h("div",{class:"us-r"},h("div",{class:"us-rb"},h("span",{class:"us-n"},h("b",{text:nm}),mine?h("i",{class:"us-me",text:"나"}):null,can?null:h("span",{class:"us-lvt",text:levelWord(lv)})),h("span",{class:"us-mail",text:j.email||""})),
+      can?h("div",{class:"us-rc"},ctl,out):null);};
+  /* 3. 이메일로 미리 승인 — 아직 들어와 보지 않은 사람 (칸은 한 번만 만들어서, 목록이 새로 와도 쓰던 글이 지워지지 않아요) */
+  const pre={level:"member",picked:false};const mail=h("input",{type:"email",id:"us-mail",placeholder:"구글 계정 이메일",autocomplete:"off",inputmode:"email"});
+  const preWho=h("select",{id:"us-prewho","aria-label":"명단의 누구인가요?"});const preLv=h("div",{});const preSt=h("p",{class:"hint",role:"status"});const invBox=h("div",{class:"us-inv"});
+  const drawPreLv=()=>preLv.replaceChildren(lvBtns(pre.level,k=>{pre.level=k;pre.picked=true;drawPreLv();},"미리 승인할 권한"));
+  const fillWho=()=>{const cur=preWho.value;const linked=linkedIds();preWho.replaceChildren(h("option",{value:"",text:"명단에서 고르기"}),...cands(linked).map(m=>h("option",{value:m.id,text:`${m.name} (${tierLabel(m)})${linked.has(m.id)?" · 이미 들어와 있음":""}`})));preWho.value=[...preWho.options].some(o=>o.value===cur)?cur:"";};
+  preWho.addEventListener("change",()=>{const mb=S.members.find(m=>m.id===preWho.value);if(!pre.picked)pre.level=mb&&mb.role==="리더"&&isAdmin()?"lead":lvFor(mb);drawPreLv();});
+  const preBtn=h("button",{type:"button",class:"btn sm",text:"미리 승인",onclick:async()=>{const e=mailKey(mail.value);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){preSt.textContent="메일 주소를 확인해 주세요.";return mail.focus();}
+    const mb=S.members.find(m=>m.id===preWho.value);if(!mb){preSt.textContent="명단에서 누구인지 골라 주세요.";return preWho.focus();}
+    const had=(S.joins||[]).find(j=>mailKey(j.email)===e);
+    if(had){preSt.textContent=had.status==="wait"?"이 메일로 이미 신청이 와 있어요. 위의 「승인을 기다리는 사람」에서 승인해 주세요.":had.status==="ok"?"이 메일은 이미 승인돼 있어요.":"이 메일은 전에 거절했거나 내보낸 계정이에요. 그 사람이 앱에서 「다시 신청하기」를 누르면 위에 올라와요.";return;}
+    const id=`${TEAM}_${e}`;const cur=inviteOf(mb);const body={team:TEAM,email:e,level:pre.level,memberId:mb.id,name:mb.name,by:approver(),at:Date.now()};preBtn.disabled=true;
+    try{if(cur&&cur.id!==id){if(DEMO)S.invites=S.invites.filter(v=>v.id!==cur.id);else await DB.del("invites/"+cur.id);}
+      if(DEMO)S.invites=[...(S.invites||[]).filter(v=>v.id!==id),{id,...body}];else await DB.set("invites/"+id,body);
+      preSt.textContent=`${mb.name} 님을 미리 승인했어요. 그 메일로 로그인하면 ${levelTo(pre.level)} 바로 들어와요.`;mail.value="";preWho.value="";pre.picked=false;pre.level="member";drawPreLv();paint();}
+    catch(err){console.error(err);preSt.textContent="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";}
+    preBtn.disabled=false;}});
+  const preFold=h("details",{class:"us-pre"},h("summary",{},h("b",{text:"이메일로 미리 승인하기"}),h("span",{text:"아직 들어와 보지 않은 사람"})),
+    h("div",{class:"us-pf"},mail,preWho,preLv,h("div",{class:"us-acts"},preBtn),preSt,invBox));
+  const invRow=v=>{const del=h("button",{type:"button",class:"btn txt danger sm",text:"취소",onclick:async()=>{try{if(DEMO)S.invites=S.invites.filter(z=>z.id!==v.id);else await DB.del("invites/"+v.id);paint();}catch(e){console.error(e);toast("취소하지 못했어요");}}});
+    return h("div",{class:"us-r"},h("div",{class:"us-rb"},h("span",{class:"us-n"},h("b",{text:v.name||""}),h("span",{class:"us-lvt",text:levelWord(v.level)})),h("span",{class:"us-mail",text:v.email||""})),h("div",{class:"us-rc"},del));};
+  const hWait=h("h3",{class:"us-h"}),hOk=h("h3",{class:"us-h"});const body=h("div",{class:"panel-body users"},
+    h("p",{class:"hint",text:"구글 계정으로 들어오는 사람을 승인해요. 내보내면 그 계정은 바로 앱을 볼 수 없어요."}),hWait,waitBox,hOk,okBox,preFold,st);
+  let painted=false;
+  const paint=()=>{if(!body.isConnected&&painted){S.usSheet=null;return;}
+    const ready=DEMO||subJoins.ready;st.textContent=ready?"":"목록을 받는 중이에요.";
+    const wait=ready?joinsWait():[];const okL=ready?(S.joins||[]).filter(j=>j.status==="ok").sort((a,b)=>({lead:0,team:1,member:2})[a.level||"member"]-({lead:0,team:1,member:2})[b.level||"member"]||nameOf(a).localeCompare(nameOf(b),"ko")):[];
+    for(const k of [...pick.keys()])if(!wait.some(j=>j.id===k))pick.delete(k);
+    hWait.textContent=`승인을 기다리는 사람 ${wait.length}`;waitBox.replaceChildren(...(wait.length?wait.map(waitRow):[h("p",{class:"hint",text:ready?"기다리는 사람이 없어요.":""})]));
+    hOk.textContent=`승인된 사람 ${okL.length}`;okBox.replaceChildren(...okL.map(okRow));
+    fillWho();const inv=(S.invites||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+    invBox.replaceChildren(...(inv.length?[h("p",{class:"flab",text:`미리 승인해 둔 사람 ${inv.length}`}),...inv.map(invRow)]:[]));};
+  const x=modal("사용자 승인",body,[h("button",{class:"btn pri",text:"닫기",onclick:()=>{S.usSheet=null;x.dismiss();}})]);drawPreLv();paint();painted=true;S.usSheet=paint;}
 
 /* =========================================================
    체험판 (?demo): 가상의 팀 자료로 모든 화면을 둘러봐요. 실제 저장소에는 연결하지 않고, 고친 내용은 이 창에서만 남아요.
