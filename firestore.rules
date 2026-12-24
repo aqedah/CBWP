@@ -144,6 +144,14 @@ service cloud.firestore {
       allow create, update: if (gLead() || (gJoined() && gMid() == mid) || gNextLead()) && gTeam() && request.resource.data.keys().hasOnly(['team', 'n', 'b', 'updatedAt']);
       allow delete: if gLead();
     }
+    // 공지 휴대폰 알림: 발송기 주소(관리자만 바꿈)와 알림을 켠 기기(본인이 적고, 리더 · 관리자만 모아 읽음)
+    match /gpub/{id} { allow read: if canRead('gideon'); allow write: if signedIn() && hasUnlock('admin'); }
+    match /gsub/{id} {
+      allow read: if gLead();
+      allow create, update: if canRead('gideon') && id.matches(request.auth.uid + '_[a-z0-9]{4,30}') && request.resource.data.uid == request.auth.uid && gTeam()
+        && request.resource.data.keys().hasOnly(['team', 'uid', 'ep', 'p', 'a', 'j', 'at']) && request.resource.data.ep is string && request.resource.data.ep.size() < 1000;
+      allow delete: if gLead() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+    }
     // 옮기기 전 원본 보관: 관리자만
     match /gbak/{id} { allow read, write: if signedIn() && hasUnlock('admin'); }
 
