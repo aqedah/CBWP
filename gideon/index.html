@@ -4339,9 +4339,9 @@ function yBulkModal(y){const all=yItems(y).slice().sort(itSort);const pick=new S
     [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:false});paint();}
 function svcName(ds){const w=typeof wordOf==="function"?wordOf(ds):null;return w&&typeof svcOf==="function"?svcOf(w):"";}
 /* ---------- 하루에 걸린 것 모으기 (주간 · 월간이 함께 씀) ---------- */
-/* 기본 연습(토요일 오전 10:30)은 달력에 띄우지 않아요 (2026-12-30 목사님). 날짜나 시간이 다르면 띄우고, 장소만 다른 것은 기본으로 봐요.
+/* 기본 연습(토요일 오전 10:30)은 달력에 띄우지 않아요 (2026-12-30 목사님). 날짜나 시간이 다르면 띄우고, 장소만 다르거나 시간이 비어 있는 토요일 연습도 기본으로 봐요.
    달력 칸 · 달 목록 · 홈 날짜 띠에서만 빼요. 날짜를 누르면 나오는 그날 일정과 주간, 응답 줄에는 그대로 있어요 */
-const basePrac=x=>x.type==="ev"&&x.e.kind==="practice"&&!x.e.kindName&&/^10:30/.test(x.e.time||"")&&evEnd(x.e)===x.e.date&&parseD(x.e.date).getDay()===6;
+const basePrac=x=>x.type==="ev"&&x.e.kind==="practice"&&!x.e.kindName&&/^(10:30|$)/.test(x.e.time||"")&&evEnd(x.e)===x.e.date&&parseD(x.e.date).getDay()===6;
 const calItems=(ds,withService=false)=>dayItems(ds,withService).filter(x=>!basePrac(x));
 const weekStartOf=ds=>{const d=parseD(ds);d.setDate(d.getDate()-d.getDay());return ymd(d);};
 function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
