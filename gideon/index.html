@@ -113,7 +113,7 @@ body.locked #bnav{display:none}body.locked{padding-bottom:0}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.yes{background:var(--green);border-color:var(--green);color:var(--green-ink)}
 .btn.no{background:var(--seal-wash);border-color:var(--seal);color:var(--seal)}
-input[type=text],input[type=email],input[type=password],input[type=search],input[type=date],select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px}
+input[type=text],input[type=email],input[type=password],input[type=search],input[type=date],input[type=time],select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink)}
 textarea{min-height:96px;resize:vertical;line-height:1.5}
 .hstack>input,.hstack>select{flex:1;min-width:120px;width:auto}
@@ -693,7 +693,7 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .li .duo .btn{min-height:36px;border-radius:10px;font-size:14px}
 :root[data-skin="mb"] .opt,:root[data-skin="mb"] .cat{border:0;border-radius:10px;background:var(--fill);color:var(--ink2);font-size:14px}
 :root[data-skin="mb"] .opt[aria-pressed=true],:root[data-skin="mb"] .cat[aria-pressed=true]{background:var(--sel);color:var(--sel-on)}
-:root[data-skin="mb"] input[type=text],:root[data-skin="mb"] input[type=password],:root[data-skin="mb"] input[type=search],:root[data-skin="mb"] input[type=date],:root[data-skin="mb"] select,:root[data-skin="mb"] textarea{border:1.5px solid transparent;border-radius:12px;background:var(--fill)}
+:root[data-skin="mb"] input[type=text],:root[data-skin="mb"] input[type=password],:root[data-skin="mb"] input[type=search],:root[data-skin="mb"] input[type=date],:root[data-skin="mb"] input[type=time],:root[data-skin="mb"] select,:root[data-skin="mb"] textarea{border:1.5px solid transparent;border-radius:12px;background:var(--fill)}
 :root[data-skin="mb"] input:focus,:root[data-skin="mb"] select:focus,:root[data-skin="mb"] textarea:focus{border-color:var(--brand);background:var(--paper)}
 :root[data-skin="mb"] .seg2{border:0;border-radius:10px;background:var(--paper)}
 :root[data-skin="mb"] .seg2 button[aria-pressed=true]{background:var(--sel);color:var(--sel-on)}
@@ -895,8 +895,8 @@ label.btn{cursor:pointer}
 :root[data-skin="mb"] .duo .btn.yes::before,:root[data-skin="mb"] .duo .btn.no::before,:root[data-skin="mb"] .week .duo .btn.yes::before,:root[data-skin="mb"] .week .rrow .duo .btn.yes::before{content:"";flex:none;width:14px;height:14px;background:var(--check) center/contain no-repeat}
 :root[data-skin="mb"] .duo .btn.no::before{background-image:var(--check-w)}
 :root[data-skin="mb"] .rrow .duo .btn{gap:5px}
-:root[data-skin="mb"] input[type=text],:root[data-skin="mb"] input[type=email],:root[data-skin="mb"] input[type=password],:root[data-skin="mb"] input[type=search],:root[data-skin="mb"] input[type=date],:root[data-skin="mb"] select,:root[data-skin="mb"] textarea{background:var(--paper);border:1px solid var(--rule)}
-:root[data-skin="mb"] input[type=text]:focus,:root[data-skin="mb"] input[type=email]:focus,:root[data-skin="mb"] input[type=password]:focus,:root[data-skin="mb"] input[type=search]:focus,:root[data-skin="mb"] input[type=date]:focus,:root[data-skin="mb"] select:focus,:root[data-skin="mb"] textarea:focus{border-color:var(--brand);outline:2px solid var(--brand-wash);outline-offset:0}
+:root[data-skin="mb"] input[type=text],:root[data-skin="mb"] input[type=email],:root[data-skin="mb"] input[type=password],:root[data-skin="mb"] input[type=search],:root[data-skin="mb"] input[type=date],:root[data-skin="mb"] input[type=time],:root[data-skin="mb"] select,:root[data-skin="mb"] textarea{background:var(--paper);border:1px solid var(--rule)}
+:root[data-skin="mb"] input[type=text]:focus,:root[data-skin="mb"] input[type=email]:focus,:root[data-skin="mb"] input[type=password]:focus,:root[data-skin="mb"] input[type=search]:focus,:root[data-skin="mb"] input[type=date]:focus,:root[data-skin="mb"] input[type=time]:focus,:root[data-skin="mb"] select:focus,:root[data-skin="mb"] textarea:focus{border-color:var(--brand);outline:2px solid var(--brand-wash);outline-offset:0}
 :root[data-skin="mb"] .opt,:root[data-skin="mb"] .cat{background:var(--paper);border:1px solid var(--rule);color:var(--ink2)}
 :root[data-skin="mb"] .opt[aria-pressed=true],:root[data-skin="mb"] .cat[aria-pressed=true]{border-color:var(--sel)}
 :root[data-skin="mb"] .views{background:#E3E7EC}
@@ -3292,7 +3292,7 @@ function bdayImport(){let map=null;
 const calSpanText=today=>{const a=weekStartOf(today),z=addDays(a,34);const m1=+a.slice(5,7),m2=+z.slice(5,7);return m1===m2?`${m1}월`:`${m1}월 ~ ${m2}월`;};
 function homeCal(today){const start=weekStartOf(today);
   const grid=h("div",{class:"cal mini",role:"grid","aria-label":"이번 주부터 다섯 주 달력"},WDAY.map((w,i)=>h("div",{class:"cal-wd"+(i===0?" sun":""),text:w})));
-  const cells=Array.from({length:35},(_,i)=>{const ds=addDays(start,i);return{ds,items:dayItems(ds,false)};});const bars=calBars(cells);
+  const cells=Array.from({length:35},(_,i)=>{const ds=addDays(start,i);return{ds,items:calItems(ds)};});const bars=calBars(cells);
   for(let i=0;i<35;i++){const ds=cells[i].ds;const d=parseD(ds);const hol=HOLIDAYS[ds];const past=ds<today;const items=cells[i].items;const first=d.getDate()===1;
     grid.append(h("button",{type:"button",class:"cd"+(past?" out":"")+(ds===today?" today":"")+(d.getDay()===0||hol?" red":""),"aria-label":`${fmtDate(ds)}${ds===today?", 오늘":""}${hol?", "+hol:""}, 일정 ${items.length}개`,onclick:()=>dayModal(ds)},
       h("b",{class:first?"mo":null,text:first?`${d.getMonth()+1}/1`:String(d.getDate())}),
@@ -3518,7 +3518,7 @@ function renderHome(m){const today=todayStr();const me=myName();const mb=meMembe
     const lb=lineupBand(dv);if(BAND_IN){lb.classList.add("in");wc.classList.add("has-band");wc.append(lb);}else m.append(lb);}
 
   /* 앞으로 7일 날짜 띠: 오늘부터 다음 주일까지 한 줄로 (누르면 그날 일정) */
-  m.append(h("div",{class:"wk7 tw",role:"group","aria-label":"앞으로 7일"},Array.from({length:7},(_,i)=>{const d=addDays(today,i);const items=dayItems(d);const hol=HOLIDAYS[d];const dw=parseD(d).getDay();
+  m.append(h("div",{class:"wk7 tw",role:"group","aria-label":"앞으로 7일"},Array.from({length:7},(_,i)=>{const d=addDays(today,i);const items=calItems(d,true);const hol=HOLIDAYS[d];const dw=parseD(d).getDay();
     return h("button",{type:"button",class:"w7"+(i===0?" today":"")+(dw===0||hol?" red":"")+(d===d0?" sun":"")+(items.length?" has":""),"aria-label":`${fmtDate(d)}${i===0?", 오늘":""}, 일정 ${items.length}개`,onclick:()=>dayModal(d)},
       h("span",{text:i===0?"오늘":WDAY[dw]}),h("b",{text:String(+d.slice(8))}),h("i",{},items.slice(0,3).map(x=>h("u",{class:barKind(x),style:x.type==="plan"?`--c:${x.color}`:null}))));})));
   /* 3. 참석 여부: 연습 · 예배 응답과 예배 응답 현황 (흰 면 하나) */
@@ -4305,6 +4305,10 @@ function yBulkModal(y){const all=yItems(y).slice().sort(itSort);const pick=new S
     [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),go],{guard:false});paint();}
 function svcName(ds){const w=typeof wordOf==="function"?wordOf(ds):null;return w&&typeof svcOf==="function"?svcOf(w):"";}
 /* ---------- 하루에 걸린 것 모으기 (주간 · 월간이 함께 씀) ---------- */
+/* 기본 연습(토요일 오전 10:30)은 달력에 띄우지 않아요 (2026-12-30 목사님). 날짜나 시간이 다르면 띄우고, 장소만 다른 것은 기본으로 봐요.
+   달력 칸 · 달 목록 · 홈 날짜 띠에서만 빼요. 날짜를 누르면 나오는 그날 일정과 주간, 응답 줄에는 그대로 있어요 */
+const basePrac=x=>x.type==="ev"&&x.e.kind==="practice"&&/^10:30/.test(x.e.time||"")&&evEnd(x.e)===x.e.date&&parseD(x.e.date).getDay()===6;
+const calItems=(ds,withService=false)=>dayItems(ds,withService).filter(x=>!basePrac(x));
 const weekStartOf=ds=>{const d=parseD(ds);d.setDate(d.getDate()-d.getDay());return ymd(d);};
 function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
   /* 지난해에 시작해 올해로 이어지는 계획(송구영신 등)도 넣어요 */
@@ -4432,7 +4436,7 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
   /* 고른 날: 누른 날(이 달), 없으면 이 달이 이번 달일 때 오늘 */
   const sel=S.mSel&&S.mSel.slice(0,7)===mo?S.mSel:today.slice(0,7)===mo?today:"";
   const grid=h("div",{class:"cal",role:"grid","aria-label":`${Y}년 ${M}월 달력`},WDAY.map((w,i)=>h("div",{class:"cal-wd"+(i===0?" sun":""),text:w})));
-  const cells=Array.from({length:rows*7},(_,i)=>{const d=new Date(Y,M-1,1-first.getDay()+i);const ds=ymd(d);const out=d.getMonth()!==M-1;return{d,ds,out,items:out?[]:dayItems(ds,false)};});const bars=calBars(cells);
+  const cells=Array.from({length:rows*7},(_,i)=>{const d=new Date(Y,M-1,1-first.getDay()+i);const ds=ymd(d);const out=d.getMonth()!==M-1;return{d,ds,out,items:out?[]:calItems(ds)};});const bars=calBars(cells);
   for(let i=0;i<rows*7;i++){const{d,ds,out,items}=cells[i];const hol=HOLIDAYS[ds];
     grid.append(h("button",{type:"button",class:"cd"+(out?" out":"")+(ds===today?" today":"")+(ds===sel?" sel":"")+(d.getDay()===0||hol?" red":""),"aria-pressed":String(ds===sel),"aria-label":`${fmtDate(ds)}${hol?", "+hol:""}, 일정 ${items.length}개`,
       onclick:()=>{S.sdate=ds;S.mSel=ds;render();setTimeout(()=>{const p=document.querySelector(".msel");if(p&&p.getBoundingClientRect().bottom>innerHeight)p.scrollIntoView({block:"nearest",behavior:"smooth"});},40);}},
@@ -4454,7 +4458,7 @@ function renderMonth(m){const today=todayStr();const mo=sdate().slice(0,7);const
   /* 여러 날 이어지는 일정은 첫날에 한 줄로 묶어요(왼쪽 날짜에 「02.12~13」). 지난달에 시작한 일정은 1일에. 전에는 날마다 되풀이해서 목록이 너무 길었어요 (2026-12-22 목사님) */
   const spanOf=x=>x.type==="plan"?[x.it.date,itEnd(x.it)]:x.type==="ev"?[x.e.date,evEnd(x.e)]:x.type==="gcal"?[x.g.d,x.g.e||x.g.d]:null;
   const days=[];for(let d=1;d<=dim;d++){const ds=`${mo}-${pad(d)}`;const one=[],many=new Map();
-    for(const x of dayItems(ds,false)){const sp=spanOf(x);if(!sp||sp[1]<=sp[0]){one.push(x);continue;}if(sp[0]<ds&&d>1)continue;
+    for(const x of calItems(ds)){const sp=spanOf(x);if(!sp||sp[1]<=sp[0]){one.push(x);continue;}if(sp[0]<ds&&d>1)continue;
       const inMo=sp[0]===ds&&sp[1].slice(0,7)===mo;const k=inMo?sp[1]:"";const rg=`${md(sp[0])}~${md(sp[1])}`;
       const y2=inMo?{...x,sub:String(x.sub||"").split(", ").filter(t=>t!==rg).join(", ")}:x;many.set(k,[...(many.get(k)||[]),y2]);}
     if(one.length)days.push([ds,one,""]);for(const[e,items]of many)days.push([ds,items,e]);}
