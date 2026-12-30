@@ -3073,7 +3073,7 @@ const kv=pairs=>h("dl",{class:"kv"},pairs.filter(p=>p&&p[1]).map(([k,v])=>[h("dt
    홈: 이번 주일(내 자리 · 응답) · 다음 응답 · 공지 · 일정 · 바로가기
    ========================================================= */
 const EVKINDS={practice:"찬양 연습",group:"소모임",service:"예배",custom:"직접 입력",etc:"기타"};
-const evKindName=e=>e.kind==="custom"?(e.kindName||"일정"):EVKINDS[e.kind]||"일정";
+const evKindName=e=>e.kind==="custom"?(e.kindName||"일정"):e.kind==="practice"&&e.kindName?e.kindName:EVKINDS[e.kind]||"일정";
 const evEnd=e=>e.endDate&&e.endDate>e.date?e.endDate:e.date;
 const evSpan=e=>evEnd(e)!==e.date?`${md(e.date)}~${md(evEnd(e))}`:"";
 const planOf=d=>S.posts.find(p=>p.id===`plan_${TEAM}_${d}`)||null;
@@ -3212,7 +3212,41 @@ function eventModal(e){
     e.memo?h("p",{class:"note",style:"margin-top:12px",text:e.memo}):null,
     /* 불참 사유는 본인과 리더 · 목사님만 (홈의 예배 응답과 같은 기준) */
     e.kind==="practice"?respLine(`pr-${e.id}`,`${md(e.date)} 연습`,()=>m.close()):null),
-    [h("button",{class:"btn pri",text:"닫기",onclick:()=>m.dismiss()})]);}
+    /* 연습은 이 창에서 바로 고쳐요 (2026-12-30 목사님). 편성을 짜는 사람과 일정을 쓰는 사람만 */
+    e.kind==="practice"&&(canPlan()||canTeam())?[h("button",{class:"btn",text:"닫기",onclick:()=>m.dismiss()}),h("button",{class:"btn pri",text:"고치기",onclick:()=>{m.close();pracEdit(e);}})]:
+      [h("button",{class:"btn pri",text:"닫기",onclick:()=>m.dismiss()})]);}
+/* 연습 고치기: 종류 · 날짜 · 시간 · 장소 (2026-12-30 목사님).
+   종류를 바꿔도 자료의 kind 는 practice 그대로 두고 이름(title · kindName)만 바꿔요. 그래야 참여 · 불참 응답과 그 주 편성에 그대로 이어져요.
+   날짜는 편성 창과 같이 그 주(월~주일) 안에서만. 바꾼 칸만 보내고, 그 주 편성에 적힌 연습 안내도 함께 맞춰요 */
+const PRAC_NAMES=["찬양 연습","리허설","파트 연습"];
+function pracEdit(e){const d=weekOf(e.date),min=addDays(d,-6);const nm0=e.kindName||PRAC_NAMES[0];const known=PRAC_NAMES.includes(nm0);
+  const kd=h("select",{id:"pe-kind",value:known?nm0:"+",onchange:()=>{kn.hidden=kd.value!=="+";if(!kn.hidden)kn.focus();x.touch();}},[...PRAC_NAMES.map(t=>h("option",{value:t,text:t})),h("option",{value:"+",text:"직접 입력"})]);
+  const kn=h("input",{type:"text",id:"pe-name",maxlength:"20",placeholder:"예: 연합 연습","aria-label":"종류 직접 입력",value:known?"":nm0,hidden:known});
+  const pd=h("input",{type:"date",id:"pe-d",min,max:d,value:e.date}),pt=h("input",{type:"time",id:"pe-t",value:e.time||""}),pp=h("input",{type:"text",id:"pe-p",placeholder:"장소",value:e.place||""});
+  const st=h("p",{class:"hint",role:"status"});const gate=teamGate("연습을");const f=(id,t,...c)=>h("div",{class:"field"},h("label",{for:id,text:t}),...c);
+  const labOf=v=>`${dLabel(v.date)}${v.time?` ${v.time}`:""}${v.place?`, ${v.place}`:""}`;
+  const save=async()=>{const name=kd.value==="+"?kn.value.trim():kd.value;if(!name){st.textContent="종류를 적어 주세요.";return kn.focus();}
+    if(!pd.value||pd.value<min||pd.value>d){st.textContent=`날짜는 그 주(${md(min)} ~ ${md(d)}) 안에서 골라 주세요.`;return pd.focus();}
+    const now=Date.now();const ch={};if(name!==nm0){ch.title=name;ch.kindName=name===PRAC_NAMES[0]?"":name;}
+    if(pd.value!==e.date)ch.date=pd.value;if(pt.value!==(e.time||""))ch.time=pt.value;if(pp.value.trim()!==(e.place||""))ch.place=pp.value.trim();
+    if(!Object.keys(ch).length){x.clean();return x.close();}
+    const when="date" in ch||"time" in ch||"place" in ch;const pl=planOf(d);
+    /* 편성에 적힌 연습이 이 연습일 때만 편성도 맞춰요(한 주에 연습이 둘이면 다른 연습일 수 있어요) */
+    const mine=(at,o)=>pracAll(d).length<2||!!(at&&at.date===o.date&&(at.time||"")===(o.time||"")&&(at.place||"")===(o.place||""));
+    const bodyE=o=>({...ch,updatedAt:now,...(ch.date&&ch.date!==o.date?{movedAt:now}:{})});const next=o=>({date:ch.date||o.date,time:"time" in ch?ch.time:(o.time||""),place:"place" in ch?ch.place:(o.place||"")});
+    btn.disabled=true;st.textContent="저장하는 중이에요.";x.hold(true);let read=false;
+    try{if(DEMO){const o={...e};const v=next(o);const fix=when&&pl&&mine(pl.practiceAt,o);await DB.update(`events/${e.id}`,bodyE(o));if(fix)await DB.update(`events/${pl.id}`,{practiceAt:v,practice:labOf(v),updatedAt:now});}
+      else{const er=P.fs.doc(`events/${e.id}`),pr=P.fs.doc(`events/${planId(d)}`);
+        /* 서버의 지금 일정을 읽고 고쳐요. 그 사이 지워졌거나 다른 주로 옮겨졌으면 아무것도 쓰지 않아요 */
+        await P.fs.runTransaction(async t=>{read=false;const es=await t.get(er);const o=es.exists?es.data()||{}:{};if(o.kind!=="practice"||!o.date||weekOf(o.date)!==d)throw Object.assign(new Error("moved"),{code:"moved"});
+          const ps=when&&pl?await t.get(pr):null;read=true;t.update(er,bodyE(o));
+          if(ps&&ps.exists&&mine((ps.data()||{}).practiceAt,o)){const v=next(o);t.update(pr,{practiceAt:v,practice:labOf(v),updatedAt:now});}});}
+      x.hold(false);x.clean();x.close();toast(`${name} 일정을 고쳤어요. 팀원들에게 바로 보여요`,3200);render();}
+    catch(err){console.error(err);x.hold(false);btn.disabled=!!gate;
+      st.textContent=err&&(err.code==="moved"||(err.code==="permission-denied"&&!read))?"이 연습이 그 사이 다른 기기에서 지워지거나 다른 주로 옮겨졌어요. 창을 닫았다가 다시 열어 확인해 주세요.":`저장하지 못했어요. 인터넷이 되는지 확인해 주세요. 계속 안 되면 ${permHelp("임원")}`;}};
+  const btn=h("button",{class:"btn pri",text:"저장",disabled:!!gate,onclick:save});
+  const x=modal("연습 고치기",h("div",{class:"panel-body"},gate,f("pe-kind","종류",kd,kn),f("pe-d","날짜",pd),f("pe-t","시간",pt),f("pe-p","장소",pp),st),
+    [h("button",{class:"btn",text:"닫기",onclick:()=>x.dismiss()}),btn],{guard:true});}
 
 /* 이번 달 생일: 팀 탭에 한 줄로 */
 /* 생일: 휴면이 아닌 사람 가운데 생일을 적어 둔 사람 */
@@ -4307,7 +4341,7 @@ function svcName(ds){const w=typeof wordOf==="function"?wordOf(ds):null;return w
 /* ---------- 하루에 걸린 것 모으기 (주간 · 월간이 함께 씀) ---------- */
 /* 기본 연습(토요일 오전 10:30)은 달력에 띄우지 않아요 (2026-12-30 목사님). 날짜나 시간이 다르면 띄우고, 장소만 다른 것은 기본으로 봐요.
    달력 칸 · 달 목록 · 홈 날짜 띠에서만 빼요. 날짜를 누르면 나오는 그날 일정과 주간, 응답 줄에는 그대로 있어요 */
-const basePrac=x=>x.type==="ev"&&x.e.kind==="practice"&&/^10:30/.test(x.e.time||"")&&evEnd(x.e)===x.e.date&&parseD(x.e.date).getDay()===6;
+const basePrac=x=>x.type==="ev"&&x.e.kind==="practice"&&!x.e.kindName&&/^10:30/.test(x.e.time||"")&&evEnd(x.e)===x.e.date&&parseD(x.e.date).getDay()===6;
 const calItems=(ds,withService=false)=>dayItems(ds,withService).filter(x=>!basePrac(x));
 const weekStartOf=ds=>{const d=parseD(ds);d.setDate(d.getDate()-d.getDay());return ymd(d);};
 function dayItems(ds,withService=true){const y=+ds.slice(0,4);const out=[];
