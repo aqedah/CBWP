@@ -2969,7 +2969,7 @@ function subJoins(){if(DEMO||subJoins.on||!P.fs||!leadCap())return;subJoins.on=t
 function leadSubs(){if(DEMO)return;ownSubs();if(leadCap())subJoins();else if(subJoins.on&&subJoins.stop)subJoins.stop();}
 
 /* ---------- 멤버 ---------- */
-const TIERS=["정회원","준회원","임시","게스트","휴면","직접입력"];
+const TIERS=["정회원","준회원","게스트","휴면","직접입력"];   /* 「임시」는 「게스트」로 합쳤어요 (2026-12-30 목사님). 자료에 임시로 남아 있어도 tierOf 가 게스트로 읽어요 */
 /* 맡는 자리: 교역자 → 인도자 → 부인도자 → 싱어 → 세션(영어 이름의 알파벳순: Acoustic, Bass, Drum, Electric, Keys, Piano). PPT · 음향은 고르는 목록에서 뺐어요 */
 const POSITIONS=["교역자","인도자","부인도자","싱어","어쿠스틱","베이스","드럼","일렉","메인건반","세컨건반"];
 const POS_HIDE=["PPT","음향"];
@@ -2978,14 +2978,14 @@ const POS_EN={"어쿠스틱":"acoustic","어쿠스틱기타":"acoustic","통기�
 const posRank=p=>{const i=POS_HEAD.indexOf(p);if(i>=0)return[0,String(i)];if(POS_EN[p])return[1,POS_EN[p]];return[2,p];};
 const sortPos=a=>[...new Set(a||[])].sort((x,y)=>{const[a1,a2]=posRank(x),[b1,b2]=posRank(y);return a1-b1||a2.localeCompare(b2,"ko");});
 const TITLES=["목사","전도사","장로","권사","집사","청년"];
-const tierOf=mb=>({"정규":"정회원","수습":"준회원"})[mb&&mb.tier]||(mb&&mb.tier)||"정회원";
+const tierOf=mb=>({"정규":"정회원","수습":"준회원","임시":"게스트"})[mb&&mb.tier]||(mb&&mb.tier)||"정회원";
 const tierLabel=mb=>tierOf(mb)==="직접입력"?((mb&&mb.tierCustom)||"직접입력"):tierOf(mb);
 const tierRank=mb=>{const i=TIERS.indexOf(tierOf(mb));return tierOf(mb)==="휴면"?99:i<0?50:i;};
 /* 역할은 리더 · 총무뿐 (2026-12-16 목사님: 「역할에 서기와 회계는 없습니다」 — 회칙 13차 임원단: 리더 · 총무 · 인도자 · 부인도자). 그 밖은 「직접 쓰기」 */
 const ROLES=["리더","총무"];
 const roleText=mb=>mb.role==="직접입력"||mb.role==="담당자"?(mb.duty||"역할"):mb.role;
 /* 임원 표시는 정회원만 (2026-12-16, 목사님 — 「리더 · 인도자 · 부인도자 · 총무에 파란 바탕. 단, 정회원에 한한다」).
-   준회원 · 임시 · 휴면 · 게스트는 역할(리더 · 총무)이나 자리(인도자 · 부인도자)가 적혀 있어도 알약 · 파란 바탕을 보이지 않아요.
+   준회원 · 게스트 · 휴면은 역할(리더 · 총무)이나 자리(인도자 · 부인도자)가 적혀 있어도 알약 · 파란 바탕을 보이지 않아요.
    자료(role · positions)는 그대로 두고 화면에서만 가리므로, 구분을 정회원으로 바꾸면 저절로 다시 보여요. 앱 권한(리더 승인 등)은 이것과 상관없이 그대로 */
 const OFFICER_ROLES=["리더","총무"],OFFICER_POS=["인도자","부인도자"];
 const isFull=mb=>!!mb&&tierOf(mb)==="정회원";
@@ -3181,7 +3181,7 @@ function noModal(title,k,r,what){const pd0=prDate(k);
     /* 저장된 때에만 닫아요. 날짜가 바뀌어 저장하지 않은 때("moved")는 적은 사유를 남겨 둬요 — 전에는 성공으로 보고 닫아서 글이 사라졌어요 (GPT 3차 G82) */
     if(okd===true){m.clean();m.close();}else if(okd==="moved"){err.textContent="날짜가 바뀌어서 저장하지 않았어요. 적은 사유는 그대로 있어요. 창을 닫고 바뀐 날짜를 확인한 뒤 다시 응답해 주세요.";}else{err.textContent="응답을 보내지 못했어요. 다시 보내 주세요.";}};
   ni.addEventListener("keydown",e=>{if(e.key==="Enter")go();});ni.addEventListener("input",()=>m.touch&&m.touch());
-  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,err,h("p",{class:"hint",style:"margin-top:8px",text:"사유는 비워도 돼요. 적으면 리더와, 편성을 짜는 인도자 · 부인도자가 함께 봐요. 개인적인 내용은 적지 마세요."})),
+  const m=modal(`${title} 불참`,h("div",{class:"panel-body"},h("label",{class:"flab",for:"av-note",style:"display:block;margin-bottom:6px",text:"불참 사유 (선택)"}),ni,err),
     was?[h("button",{class:"btn",text:"응답 취소",onclick:()=>{m.close();clearAvail(k,what,pd0);}}),h("button",{class:"btn pri",text:"사유 고치기",onclick:go})]:
       [h("button",{class:"btn",text:"닫기",onclick:()=>m.dismiss()}),h("button",{class:"btn pri",text:"불참으로 응답하기",onclick:go})],{guard:true});if(!was)setTimeout(()=>ni.focus(),60);}
 /* 종의 할 일에서 누르면 홈의 그 응답 줄로 데려가서 잠깐 표시해요 */
@@ -3613,14 +3613,14 @@ function sundaysOf(mo){const[y,m]=mo.split("-").map(Number);const out=[];const d
    출석부에 따로 적지 않고 읽을 때 합쳐요(poff). 편성에서 쉬는 주를 풀면 출석부도 저절로 풀려요 */
 function attDates(doc,mo){const base=doc&&doc.dates&&doc.dates.length?doc.dates.slice().sort((a,b)=>a.d.localeCompare(b.d)):sundaysOf(mo).map(d=>({d,label:""}));
   return base.map(x=>{if(x.off||typeof planOf!=="function")return x;const p=planOf(x.d);return p&&p.off?{...x,off:true,label:x.label||p.label||"",poff:true}:x;});}
-/* 출결 집계에서 빼는 구분: 준회원 · 임시 · 휴면 (2026-12-14 준회원 · 임시도 따로 빼기, 목사님). 명단 맨 아래에 구분마다 묶어 둬요 */
-const ATT_OUT=["준회원","임시","휴면"];
+/* 출결 집계에서 빼는 구분: 준회원 · 게스트 · 휴면 (2026-12-14 목사님, 2026-12-30 임시를 게스트로 합침). 명단 맨 아래에 구분마다 묶어 둬요 */
+const ATT_OUT=["준회원","게스트","휴면"];
 /* 명단에 없는 이름(빠진 사람 · 옛 기록)과 게스트도 집계에서 빼요. 전에는 명단에 없으면 정회원처럼 세어서,
    지난 기록만 남은 게스트 · 빠진 사람이 수습 대상과 출석률에 들어갔어요 (GPT 1차 G20, 2026-12-21) */
-const attOutTier=n=>{const mb=S.members.find(x=>x.name===n)||S.members.find(x=>samePerson(x.name,n));if(!mb)return "명단 밖";const t=tierOf(mb);return ATT_OUT.includes(t)||t==="게스트"?t:"";};
-const attOutWord=t=>({준회원:"준회원이라",임시:"임시라",휴면:"휴면이라",게스트:"게스트라","명단 밖":"명단에 없어서"})[t]||`${t}라`;
+const attOutTier=n=>{const mb=S.members.find(x=>x.name===n)||S.members.find(x=>samePerson(x.name,n));if(!mb)return "명단 밖";const t=tierOf(mb);return ATT_OUT.includes(t)?t:"";};
+const attOutWord=t=>({준회원:"준회원이라",휴면:"휴면이라",게스트:"게스트라","명단 밖":"명단에 없어서"})[t]||`${t}라`;
 function attPeople(doc){const rk=mb=>{const t=tierOf(mb);const o=ATT_OUT.indexOf(t);return o>=0?1000+o:tierRank(mb);};
-  const mem=S.members.filter(mb=>tierOf(mb)!=="게스트").sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name,"ko")).map(mb=>mb.name);const extra=new Set();
+  const mem=S.members.slice().sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name,"ko")).map(mb=>mb.name);const extra=new Set();
   if(doc)for(const day of Object.values(doc.marks||{}))for(const n of Object.keys(day))if(!mem.some(x=>samePerson(x,n))&&![...extra].some(x=>samePerson(x,n)))extra.add(n);
   const main=mem.filter(n=>!attOutTier(n)),out=mem.filter(n=>attOutTier(n));
   return [...main,...[...extra].sort((a,b)=>a.localeCompare(b,"ko")),...out];}
@@ -3920,8 +3920,8 @@ function renderBook(m){const today=todayStr();if(!S.attMonth)S.attMonth=today.sl
   const tbl=h("table",{class:"reg"},h("thead",{},h("tr",{},h("th",{rowspan:"2",text:"이름"}),act.map(x=>h("th",{colspan:"2",class:"dh d0",text:dnum(x.d)})),h("th",{rowspan:"2",text:"지각"}),h("th",{rowspan:"2",text:"무단"}),h("th",{rowspan:"2",class:"memo",text:"비고"})),
       h("tr",{},act.flatMap(()=>[h("th",{class:"d0",text:"연습"}),h("th",{text:"주일"})]))),
     h("tbody",{},rows.flatMap((n,ri)=>{const t=monthTally(doc,mo,n);const ot=attOutTier(n);const hit=!ot&&(t.late>=rule.late||t.abs>=rule.absent);
-      /* 준회원 · 임시 · 휴면은 구분 줄 아래에 (집계에서 빼요) */
-      const gr=can&&ot&&!rows.slice(0,ri).some(x=>attOutTier(x))?h("tr",{class:"reg-grp"},h("td",{colspan:String(4+act.length*2),text:"준회원 · 임시 · 휴면 — 집계에서 빼요"})):null;
+      /* 준회원 · 게스트 · 휴면은 구분 줄 아래에 (집계에서 빼요) */
+      const gr=can&&ot&&!rows.slice(0,ri).some(x=>attOutTier(x))?h("tr",{class:"reg-grp"},h("td",{colspan:String(4+act.length*2),text:"준회원 · 게스트 · 휴면 — 집계에서 빼요"})):null;
       const note=(doc.notes||{})[n]||Object.entries(doc.notes||{}).find(([k])=>samePerson(k,n))?.[1]||"";
       const mine=samePerson(n,myName());return [gr,h("tr",{class:(hit?"hit":"")+(mine?" me":""),id:mine?"reg-me":null},h("th",{},n,mine?h("span",{class:"mc-me",text:"나"}):null),act.flatMap(x=>[0,1].map(i=>h("td",{class:i?"c":"c d0"},glyph(val(x.d,n,i))))),
         h("td",{class:"n"+(ot?" out":""),text:t.late||""}),h("td",{class:"n"+(ot?" out":""),text:t.abs||""}),h("td",{class:"memo",text:note}))];}).filter(Boolean)));
@@ -4020,7 +4020,7 @@ function renderCheck(m,opt){opt=opt||{};const today=todayStr();if(!S.attMonth)S.
     !lead&&mine?h("p",{class:"mine"+(hit.includes(mine)?" hit":"")},h("b",{text:`${mine.n} 님`}),`은 ${M}월에 지각 ${mine.late}회, 무단결석 ${mine.abs}회예요. ${hit.includes(mine)?"수습 대상이에요.":"수습 대상이 아니에요."}`):null,
     !all&&!mine&&meN&&attOutTier(meN)?h("p",{class:"mine",text:`${meN} 님은 ${attOutWord(attOutTier(meN))} 수습 셈에서 빠져요.`}):
     !all&&!mine?h("p",{class:"empty",text:me?`${M}월 내 출결 기록이 아직 없어요.`:"이름을 고르면 내 기록이 보여요."}):null,
-    h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (준회원 · 임시 · 휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
+    h("p",{class:"hint",text:`${all?`출결 대상 ${tally.length}명 (준회원 · 게스트 · 휴면은 빼요). `:"내 기록만 보여요. "}지각 ${rule.late}회 또는 무단결석 ${rule.absent}회면 수습 대상이에요.`}));
   top.classList.add("card","ck-top");if(!opt.noTop)m.append(top);
   /* 2. 수습 대상과 지각 · 무단결석이 있는 사람 */
   const ppl=sec(`${M}월 수습 대상`,doc?`${hit.length}명`:"",
@@ -4030,7 +4030,7 @@ function renderCheck(m,opt){opt=opt||{};const today=todayStr();if(!S.attMonth)S.
   ppl.classList.add("card","ck-people");if(all)m.append(ppl);else if(mine&&(mine.late||mine.abs)){const mc=sec("내 지각 · 무단결석",null,kase(mine,hit.includes(mine)));mc.classList.add("card","ck-people");m.append(mc);}
   /* 3. 수습 시작하기 (리더만): 대상 바로 아래, 기록보다 앞 */
   const cnt={};for(const p of list){const n=resolveName(p.name);cnt[n]=(cnt[n]||0)+1;}
-  const act=S.members.filter(mb=>!["게스트",...ATT_OUT].includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  const act=S.members.filter(mb=>!ATT_OUT.includes(tierOf(mb))).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
   /* 새 수습 시작하기는 진행 중인 수습 아래로 (매주 쓰는 것을 위에, 2026-12-20 사용성 감수) */
   let startEl=null;
   if(lead){const nameSel=h("select",{id:"pb-name","aria-label":"이름"},[...hit.map(x=>x.n),...act.map(mb=>mb.name).filter(n=>!hit.some(x=>x.n===n))].map(n=>h("option",{value:n,text:n})));
@@ -4051,7 +4051,7 @@ function renderCheck(m,opt){opt=opt||{};const today=todayStr();if(!S.attMonth)S.
     const st=sec("새 수습 시작하기","4주 동안 매주 한 번 체크",h("div",{class:"form"},h("div",{class:"grid2"},nameSel,fromIn),noteIn,
       warn,dateErr,h("button",{class:"btn pri",text:"수습 시작",onclick:async()=>{const n=nameSel.value;if(!n){dateErr.textContent="이름을 골라 주세요.";return nameSel.focus();}
         /* 저장 직전에 한 번 더: 화면이 다시 그려지기 전에 그 사람이 명단에서 빠졌을 수 있어요 */
-        if(!S.members.some(mb=>mb.name===n&&!["게스트",...ATT_OUT].includes(tierOf(mb)))){dateErr.textContent=`${n} 님이 그 사이 명단에서 빠졌어요. 이름을 다시 골라 주세요.`;S.pbDraft={n:"",f:"",t:""};return render();}
+        if(!S.members.some(mb=>mb.name===n&&!ATT_OUT.includes(tierOf(mb)))){dateErr.textContent=`${n} 님이 그 사이 명단에서 빠졌어요. 이름을 다시 골라 주세요.`;S.pbDraft={n:"",f:"",t:""};return render();}
         if(running(n)){paintWarn();return;}
         if(!fromIn.value){dateErr.textContent="수습을 시작하는 날짜를 골라 주세요.";return fromIn.focus();}dateErr.textContent="";
         const body={id:uid(6),name:n,from:fromIn.value,to:"",checks:[false,false,false,false],note:noteIn.value.trim()};const keepDr={n,f:fromIn.value,t:noteIn.value};S.pbDraft=null;const ses=SES;
@@ -7741,7 +7741,7 @@ function demoInit(){const now=new Date(),Y=now.getFullYear(),today=todayStr();
   const hash=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return (x>>>0)/4294967296;};
   const M=(name,tier,positions,role="",title="")=>({id:"m"+uid(5),team:TEAM,name,tier,positions,role,title,duty:"",tierNote:""});
   S.members=[M("김하늘","정회원",["인도자","싱어"],"리더"),M("이서준","정회원",["메인건반"],"총무"),M("박지우","정회원",["싱어"]),M("최민서","정회원",["싱어"]),M("정도윤","정회원",["드럼"]),M("강예린","정회원",["베이스"]),
-    M("윤시우","정회원",["일렉"]),M("임채원","정회원",["세컨건반"]),M("한지호","정회원",["어쿠스틱","싱어"]),M("오수아","준회원",["싱어"]),M("서은우","준회원",["PPT"]),M("권나윤","임시",["음향"]),M("조하준","휴면",["싱어"]),M("문가은","게스트",["싱어"])];
+    M("윤시우","정회원",["일렉"]),M("임채원","정회원",["세컨건반"]),M("한지호","정회원",["어쿠스틱","싱어"]),M("오수아","준회원",["싱어"]),M("서은우","준회원",["PPT"]),M("권나윤","게스트",["음향"]),M("조하준","휴면",["싱어"]),M("문가은","게스트",["싱어"])];
   /* 생일 예시: 이번 달에 둘, 나머지는 다른 달 */
   {const mo=today.slice(5,7);const dd=+today.slice(8);const pick=(n,b)=>{const x=S.members.find(mb=>mb.name===n);if(x)x.birthday=b;};
     pick("박지우",`${mo}-${pad(Math.min(28,dd+3))}`);pick("임채원",`${mo}-${pad(dd>20?Math.max(1,dd-9):24)}`);pick("김하늘","03-14");pick("이서준","08-02");pick("최민서","05-21");pick("강예린","10-09");}
@@ -7849,7 +7849,7 @@ const GUIDES={
       {t:"곡 순서를 눌러 보세요",x:"카드 안의 콘티를 누르면 곡마다 설명과 인도자의 한마디가 보여요.",sel:()=>gdQ("#main .word .word-set"),done:()=>!!gdModal(/콘티/),ok:"연습할 때 이 창을 보면 돼요.",auto(){const b=gdQ("#main .word .word-set");if(b)b.click();}},
       {pre:()=>closeAllModals(),t:"올 수 있으면 「참여」",x:"예배 줄의 「참여」를 눌러 보세요. 응답은 줄마다 따로 표시돼요.",keep:true,sel:()=>gdQ("#main .week .rrow.sv"),done:()=>{const r=respOf(gdD0(),myName());return !!(r&&r.ok);},ok:"파랗게 체크되면 끝이에요. 한 번 더 누르면 취소돼요.",auto:()=>setAvail(gdD0(),true,"","예배")},
       {t:"못 오게 되면 「불참」",x:"사정은 누구에게나 있어요. 미리 알려 주면 인도자가 준비하기 쉬워져요. 방금 누른 예배 줄에서 「불참」을 누르고 「불참으로 응답하기」까지 눌러 보세요. 사유는 안 적어도 돼요.",
-        sel:()=>gdModal(/불참/)?gdQ(".modal .panel-f .btn.pri"):gdQ("#main .week .rrow.sv"),done:()=>{const r=respOf(gdD0(),myName());return !!(r&&!r.ok)&&!gdModal(/불참/);},ok:"사유는 비워도 돼요. 개인적인 내용은 적지 마세요.",auto:()=>{closeAllModals();return setAvail(gdD0(),false,"","예배");}},
+        sel:()=>gdModal(/불참/)?gdQ(".modal .panel-f .btn.pri"):gdQ("#main .week .rrow.sv"),done:()=>{const r=respOf(gdD0(),myName());return !!(r&&!r.ok)&&!gdModal(/불참/);},ok:"불참으로 응답했어요. 올 수 있게 되면 「참여」를 누르면 돼요.",auto:()=>{closeAllModals();return setAvail(gdD0(),false,"","예배");}},
       {pre:()=>closeAllModals(),t:"미리 아는 날은 한 번만 적어 두세요",x:"시험이나 여행처럼 미리 아는 날은 「못 오는 날」에 한 번 적어 두면, 그 기간은 매번 누르지 않아도 돼요.",sel:()=>gdQ("#main .nx-bo")},
       {t:"메뉴는 홈만 알아도 충분해요",x:"출결은 내 출석 기록, 일정은 달력, 팀은 명단과 회칙, 나는 내 사진과 생일이에요. 필요한 날에만 열어 보면 돼요.",sel:()=>gdQ("#bnav")}]},
   /* ── 인도자: 편성 짜기 · 콘티 올리기 ── */
