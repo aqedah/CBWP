@@ -313,7 +313,7 @@ table.reg thead th.ok{color:var(--green)}table.reg thead th.late{color:var(--lat
 .pv{margin-top:8px}.pv .li{min-height:48px;padding:8px 0}
 .badlines{margin:10px 0 0;padding:10px 12px 10px 28px;border-radius:10px;background:var(--seal-wash);font-size:13px;display:flex;flex-direction:column;gap:4px}.badlines b{color:var(--seal)}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:12px 0}
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:calc(100vw - 40px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:10px;font-size:14px;font-weight:600;width:max-content;max-width:min(calc(100vw - 32px),640px);text-align:center;word-break:keep-all}.toast>span{display:inline-block;text-wrap:balance}
 mark{background:#ffe45c;color:#15191b;border-radius:2px}
 @media (prefers-reduced-motion:reduce){.panel,.mk.pop{animation:none}}
 
@@ -2568,7 +2568,8 @@ const normName=n=>(n||"").replace(/\s+/g,"");
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=(n=10)=>{const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s;};
 /* 알림은 한 번에 하나만: 새 알림이 오면 앞의 것을 바꿔요 */
-function toast(msg,ms=2600){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=h("div",{class:"toast",role:"status",text:msg});document.body.append(t);setTimeout(()=>t.remove(),ms);}
+function toast(msg,ms=2600){document.querySelectorAll(".toast").forEach(x=>x.remove());/* 한 줄로 보여 주고, 너비가 모자라면 문장 단위로 줄을 바꿔요 (2027-01-01 목사님). 날짜의 점에서는 끊지 않게 한글 뒤의 마침표만 봐요 */
+  const t=h("div",{class:"toast",role:"status"});String(msg).replace(/([가-힣][.!?][)」]*)\s+/g,"$1\n").split("\n").forEach((x,i)=>t.append(i?" ":"",h("span",{text:x})));document.body.append(t);setTimeout(()=>t.remove(),ms);}
 /* 휴대폰에서 자판이 올라와도 뜨는 창의 제목과 완료 단추가 보이게: 보이는 높이를 CSS에 알려 줘요 */
 if(window.visualViewport){const vv=window.visualViewport;const fit=()=>{const r=document.documentElement;r.style.setProperty("--vvh",vv.height+"px");r.style.setProperty("--vvt",vv.offsetTop+"px");};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit();}
 /* 뜨는 창. guard를 켠 입력창은 쓰던 내용이 있으면 바깥 · 닫기(✕) · Esc 어디를 눌러도 「버리고 닫을까요?」를 한 번 물어봐요
