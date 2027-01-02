@@ -5340,6 +5340,7 @@ function nameBox(){const inp=h("input",{type:"text",id:"my-name",placeholder:"�
     if(window.CBWP&&window.CBWP.setName)await window.CBWP.setName(v);else S.meName=v;toast(`${v} 님으로 저장했어요`);render();}}));}
 /* ===== 패치 내역 전광판: 홈 맨 위에 새로 바뀐 것을 한 줄씩 돌려 보여 줘요 · 누르면 전체 목록 ===== */
 const PATCH_NOTES=[
+  ["2027-01-02","🛠 가사 PPT 템플릿에 「글자 상자 안 맞춤」(PPT 텍스트 맞춤: 위쪽 · 중간 · 아래쪽)을 따로 둠 · 템플릿 창 미리보기도 PPT 파일과 같은 자리에"],
   ["2027-01-02","🛠 가사 PPT 템플릿: 「글자 위치」를 가운데로 바꿔 저장했는데 PPT 파일에서는 올린 PPT처럼 아래로 나오던 것 고침 — 미리보기와 PPT 파일이 같은 위치로 나와요"],
   ["2026-12-22","CBWP가 「악보와 PPT 작업실」로 바뀌었어요. 열면 다가오는 콘티가 팀에 상관없이 모여 있고, 「악보」 「PPT」를 바로 눌러요. 멤버 · 나 화면은 뺐고 이름과 기기 연결은 설정에 있어요"],
   ["2026-12-14","📰 청년부 주보(CBSR)용 공개 칸: 기드온 주일마다 날짜 · 예배 · 본문 · 제목 · 설교자만 bulletin/gideon_날짜 에 따로 둬요 · 기드온 설교 계획이나 콘티를 고치면 저절로 같이 고쳐져요 (곡 · 메모 · 이름은 안 넣어요)"],
@@ -6222,7 +6223,7 @@ async function exportLyricsPpt(c,tplOverride,skipAsk,opts={}){S.lastPptExport=Da
         if(!cfg.titleSlide&&!slides.length)txt(s,pptName(it.title),{y:H*.35,h:H*.3,fontSize:cfg.size,valign:"middle"});
         slides.forEach((lines,i)=>{const sl=(i===0&&!cfg.titleSlide)?s:pp.addSlide();if(sl!==s){sl.background=back;n++;}
           if(lines.isTitle){if(cfg.titleSlide)putTitle(sl,it);else txt(sl,pptName(it.title),{y:H*.35,h:H*.3,fontSize:cfg.size,valign:"middle"});return;}
-          const bottom=cfg.valign==="bottom";const bx=tplBox(cfg);txt(sl,lines.join("\n"),bx?{x:bx.x*W,y:bx.y*H,w:bx.w*W,h:bx.h*H,fontSize:cfg.size,valign:lines.length===1?"middle":tplVA(cfg),lineSpacingMultiple:cfg.lnSpc||1.15}:{y:bottom?H*.62:H*.12,h:bottom?H*.32:H*.76,fontSize:cfg.size,valign:lines.length===1?"middle":(bottom?"bottom":"middle"),lineSpacingMultiple:cfg.lnSpc||1.15});});
+          const bottom=cfg.valign==="bottom";const bx=tplBox(cfg);txt(sl,lines.join("\n"),bx?{x:bx.x*W,y:bx.y*H,w:bx.w*W,h:bx.h*H,fontSize:cfg.size,valign:lines.length===1?"middle":tplVA(cfg),lineSpacingMultiple:cfg.lnSpc||1.15}:{y:bottom?H*.62:H*.12,h:bottom?H*.32:H*.76,fontSize:cfg.size,valign:lines.length===1?"middle":tplVA(cfg),lineSpacingMultiple:cfg.lnSpc||1.15});});
         st.textContent=`슬라이드 ${n}장 만드는 중…`;}
       let blob=await pp.write({outputType:"blob"});if(cfg.titleSlide&&cfg.titleGrad)blob=await gradTitles(blob,cfg.titleGrad,GMARK);
       if(S.pptLyricFont&&cfg.font===S.pptLyricFont){st.textContent="글꼴 파일을 넣는 중…";blob=await maybeEmbed(blob,cfg.font,!!(cfg.bold||cfg.titleBold));}const fname=`${teamName(c.team||S.team)}_가사_${c.date||"날짜미정"}.pptx`;md.close();
@@ -6241,15 +6242,12 @@ async function exportLyricsPpt(c,tplOverride,skipAsk,opts={}){S.lastPptExport=Da
   const msg=h("p",{text:"아래 곡은 가사가 없어서 제목 장만 들어가요. 「가사 넣기」를 눌러 바로 넣을 수 있어요."});
   const lm=modal("가사가 없는 곡이 있어요",h("div",{class:"panel-body"},msg,h("ul",{class:"duplist",style:"display:flex;flex-direction:column;gap:6px"},rows)),[h("button",{class:"btn",text:"취소",onclick:()=>lm.close()}),okBtn]);}
 /* team template: background (image or taken from a .pptx), colors, font, size, lines per slide */
-function pptTemplateModal(tpl){if(tpl&&tpl.isTrusted!==undefined)tpl=null;if(!tpl){setTab("ppt");return;}const can=S.canWrite&&!!S.db;const cfg={...PPT_DEF,...tpl};
-  const prev=h("div",{class:"pptprev"});const ttl=h("div",{class:"pp-t"});
-  const draw=async()=>{prev.style.aspectRatio=cfg.ratio==="4:3"?"4/3":"16/9";prev.style.background=cfg.bgColor;prev.style.backgroundSize="cover";prev.style.backgroundPosition="center";
-    if(cfg.bgId){const u=await getImg(cfg.bgId);if(u)prev.style.backgroundImage=`url("${u}")`;}else prev.style.backgroundImage="none";
-    prev.style.justifyContent=cfg.valign==="bottom"?"flex-end":"center";
-    ensureWebFont(cfg.font);ttl.style.color=cfg.color;ttl.style.fontFamily=`"${cfg.font}",sans-serif`;ttl.style.fontWeight=cfg.bold||boldName(cfg.font)?"700":"400";ttl.style.fontSize=`${(cfg.size*(cfg.ratio==="4:3"?.139:.139)).toFixed(2)}cqw`;ttl.style.textShadow=cfg.shadow?"1px 2px 4px rgba(0,0,0,.6)":"none";
-    ttl.textContent=["주 품에 품으소서","능력의 팔로 덮으소서","주의 이름을 높이며","그 사랑 노래하네"].slice(0,cfg.lines).join("\n");
+function pptTemplateModal(tpl){if(tpl&&tpl.isTrusted!==undefined)tpl=null;if(!tpl){setTab("ppt");return;}const can=S.canWrite&&!!S.db;const cfg={...PPT_DEF,...tpl};cfg.vanchor=tplAnch(cfg);
+  const prev=h("div",{class:"tplone",style:"max-width:560px;width:100%;margin:0 auto"});
+  /* 미리보기는 PPT 파일과 같은 그림(글자 상자 위치 · 상자 안 맞춤까지) */
+  const draw=async()=>{ensureWebFont(cfg.font);prev.replaceChildren(tplPreview(cfg,["주 품에 품으소서","능력의 팔로 덮으소서","주의 이름을 높이며","그 사랑 노래하네"]));
     tprev.replaceChildren(...(cfg.titleSlide?[h("div",{class:"hint",text:"곡 제목 장"}),tplPreview(cfg,["태산을 넘어 험곡에 가도"],"title")]:[]));};
-  prev.append(ttl);const tprev=h("div",{class:"tplone"});
+  const tprev=h("div",{class:"tplone"});
   const DK=["titleDeco","titleGrad","titleDecoKind","titleBox","titleAlign","titleAnchor","titleColor","titleShadow","titleSize"];const orig={};for(const k of DK)if(cfg[k]!==undefined)orig[k]=clone(cfg[k]);
   const decoSel=h("select",{id:"pp-deco",onchange:e=>{const v=e.target.value;for(const k of DK)delete cfg[k];
       if(v==="note"){const H=cfg.slideH||(cfg.ratio==="4:3"?7.5:5.625);Object.assign(cfg,NOTE_DECO(),{titleSize:Math.round(40*H/7.5)});}
@@ -6288,6 +6286,7 @@ function pptTemplateModal(tpl){if(tpl&&tpl.isTrusted!==undefined)tpl=null;if(!tp
       fld("pp-size","글자 크기",sizeIn),
       fld("pp-lines","한 장에 줄 수",sel("pp-lines","lines",[[1,"1줄"],[2,"2줄"],[3,"3줄"],[4,"4줄"]])),
       fld("pp-valign","글자 위치",sel("pp-valign","valign",[["middle","가운데"],["bottom","아래 (자막처럼)"]])),
+      fld("pp-vanchor","글자 상자 안 맞춤 (PPT 텍스트 맞춤)",sel("pp-vanchor","vanchor",[["t","위쪽"],["ctr","중간"],["b","아래쪽"]])),
       fld("pp-ratio","화면 비율",sel("pp-ratio","ratio",[["16:9","16:9 (와이드)"],["4:3","4:3"]])),
       fld("pp-title","곡 제목 장",sel("pp-title","titleSlide",[[true,"곡마다 제목 장 넣기"],[false,"넣지 않기"]])),
       fld("pp-deco","제목 장 꾸밈",decoSel),
@@ -6296,7 +6295,7 @@ function pptTemplateModal(tpl){if(tpl&&tpl.isTrusted!==undefined)tpl=null;if(!tp
   const nameIn=h("input",{type:"text",id:"pp-name",value:cfg.name||"",placeholder:"예: 주일 2부, 오후 찬양",oninput:e=>{cfg.name=e.target.value;}});
   const wt=new Set(cfg.wtypes||[]);const wtBox=h("div",{class:"pchips"},WTYPES.filter(w=>w!=="직접쓰기").map(w=>h("button",{type:"button",class:"lchip"+(wt.has(w)?" ok":""),text:w,onclick:e=>{wt.has(w)?wt.delete(w):wt.add(w);e.currentTarget.classList.toggle("ok");}})));
   body.prepend(h("div",{class:"grid"},fld("pp-name","템플릿 이름",nameIn)),h("div",{class:"field"},h("label",{text:"이 모양을 쓰는 예배 (콘티의 예배 종류에 맞춰 저절로 골라져요)"}),wtBox),
-    cfg.box?h("p",{class:"hint",text:"글자 상자 위치·크기는 올린 PPT 그대로 써요. 「글자 위치」를 바꾸면 그 설정이 대신 쓰여요."}):null);
+    cfg.box?h("p",{class:"hint",text:"글자 상자 위치·크기는 올린 PPT 그대로 써요. 「글자 위치」를 바꾸면 그 설정이 대신 쓰여요. 「글자 상자 안 맞춤」은 PPT의 텍스트 맞춤(위쪽 · 중간 · 아래쪽)이에요."}):null);
   const md=modal("가사 PPT 템플릿",body,[h("button",{class:"btn",text:"닫기",onclick:()=>md.close()}),
     can?h("button",{class:"btn primary",text:"템플릿 저장",onclick:async()=>{if(cfg.box&&!tplBox(cfg)){delete cfg.box;delete cfg.boxValign;cfg.anchor=cfg.valign==="bottom"?"b":"ctr";}cfg.wtypes=[...wt];cfg.name=(cfg.name||"").trim()||"이름 없는 템플릿";if(!cfg.id)cfg.id=uid(6);
       const list=pptTpls().filter(t=>t.id!==cfg.id).map(t=>({...t,wtypes:(t.wtypes||[]).filter(w=>!wt.has(w))}));list.push({...cfg});
@@ -6328,7 +6327,7 @@ async function tplFromPptx(file){await loadScript(JSZIP_URL);const zip=await win
       align:{ctr:"center",l:"left",r:"right",just:"center"}[(xx.match(/<a:pPr[^>]*algn="(\w+)"/)||[])[1]]||"center",anchor:(xx.match(/<a:bodyPr[^>]*anchor="(\w+)"/)||[])[1]||"ctr",
       lnSpc:((xx.match(/<a:lnSpc><a:spcPct val="(\d+)"/)||[])[1]||0)/100000||1,shadow:/outerShdw/.test(xx)};};
   const st=styleOf(x);const out={...st,font:st.font||"맑은 고딕",box:boxOf(sample),lines:Math.min(4,Math.max(1,mode(lyr.map(s=>s.shapes[0].paras.reduce((n,p)=>n+p.lines,0)))||2)),
-    slideW:CX/914400,slideH:CY/914400,ratio:CX/CY<1.5?"4:3":"16:9",titleSlide:ttl.length>0,valign:(st.anchor==="b"?"bottom":"middle"),boxValign:(st.anchor==="b"?"bottom":"middle")};
+    slideW:CX/914400,slideH:CY/914400,ratio:CX/CY<1.5?"4:3":"16:9",titleSlide:ttl.length>0,valign:(st.anchor==="b"?"bottom":"middle"),boxValign:(st.anchor==="b"?"bottom":"middle"),vanchor:(["t","b"].includes(st.anchor)?st.anchor:"ctr")};
   if(ttl.length){const tsh=ttl[0].shapes[0];const ts=styleOf(tsh.xml);out.titleBox=boxOf(tsh);out.titleSize=ts.size;out.titleAnchor=ts.anchor;out.titleAlign=ts.align;out.titleBold=ts.bold;out.titleShadow=ts.shadow;if(ts.font)out.titleFont=ts.font;
     const rpr=(tsh.xml.match(/<a:rPr[^>]*>[\s\S]*?<\/a:rPr>/)||[""])[0];const gf=(rpr.match(/<a:gradFill>[\s\S]*?<\/a:gradFill>/)||[""])[0];
     if(gf){const stops=[...gf.matchAll(/<a:gs pos="(\d+)">([\s\S]*?)<\/a:gs>/g)].map(m=>({pos:+m[1]/100000,hex:(ooxClr(m[2])||{hex:"FFFFFF"}).hex})).sort((a,b)=>a.pos-b.pos);
@@ -6521,7 +6520,9 @@ const boldName=n=>/bold|볼드|\sB$|[^A-Z]B$/i.test(String(n||"").trim());
 /* 가사 글자 자리: 올린 PPT의 글자 상자는 그 PPT의 위아래 정렬(boxValign)과 「글자 위치」가 같을 때만 써요.
    「글자 위치」를 바꾸면 PPT 상자·정렬 대신 그 설정대로(가운데 = 화면 가운데, 아래 = 자막처럼) — 미리보기와 PPT 파일이 같게 (2027-01-02) */
 const tplBox=t=>{if(!t||!t.box)return null;const bv=t.boxValign||(t.anchor==="b"?"bottom":"middle");return (t.valign||"middle")===bv?t.box:null;};
-const tplVA=t=>t.valign==="bottom"?"bottom":(t.anchor==="t"&&tplBox(t)?"top":"middle");
+/* 글자 상자 안 세로 맞춤(PPT의 「텍스트 맞춤」 위쪽 · 중간 · 아래쪽): 템플릿 창에서 고른 것(vanchor)이 먼저. 안 골랐으면 올린 PPT 상자의 맞춤, 상자가 없으면 「글자 위치」대로 (2027-01-02) */
+const tplAnch=t=>(t&&t.vanchor)||(tplBox(t)?(t.anchor||"ctr"):(t&&t.valign==="bottom"?"b":"ctr"));
+const tplVA=t=>({t:"top",b:"bottom"})[tplAnch(t)]||"middle";
 function tplPreview(t,lines,kind){ensureWebFont(t.font);ensureWebFont(t.titleFont);const ar=t.slideW&&t.slideH?t.slideW/t.slideH:(t.ratio==="4:3"?4/3:16/9);
   const box=h("div",{class:"tpv"});box.style.aspectRatio=String(ar);box.style.background=t.bgColor||"#000";
   if(t.bgId)getImg(t.bgId).then(u=>{if(u){box.style.backgroundImage=`url("${u}")`;}});else if(t.bgPreview)box.style.backgroundImage=`url("${t.bgPreview}")`;
