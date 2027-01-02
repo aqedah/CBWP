@@ -5340,6 +5340,7 @@ function nameBox(){const inp=h("input",{type:"text",id:"my-name",placeholder:"�
     if(window.CBWP&&window.CBWP.setName)await window.CBWP.setName(v);else S.meName=v;toast(`${v} 님으로 저장했어요`);render();}}));}
 /* ===== 패치 내역 전광판: 홈 맨 위에 새로 바뀐 것을 한 줄씩 돌려 보여 줘요 · 누르면 전체 목록 ===== */
 const PATCH_NOTES=[
+  ["2027-01-02","🛠 가사 PPT 템플릿: 「글자 위치」를 가운데로 바꿔 저장했는데 PPT 파일에서는 올린 PPT처럼 아래로 나오던 것 고침 — 미리보기와 PPT 파일이 같은 위치로 나와요"],
   ["2026-12-22","CBWP가 「악보와 PPT 작업실」로 바뀌었어요. 열면 다가오는 콘티가 팀에 상관없이 모여 있고, 「악보」 「PPT」를 바로 눌러요. 멤버 · 나 화면은 뺐고 이름과 기기 연결은 설정에 있어요"],
   ["2026-12-14","📰 청년부 주보(CBSR)용 공개 칸: 기드온 주일마다 날짜 · 예배 · 본문 · 제목 · 설교자만 bulletin/gideon_날짜 에 따로 둬요 · 기드온 설교 계획이나 콘티를 고치면 저절로 같이 고쳐져요 (곡 · 메모 · 이름은 안 넣어요)"],
   ["2026-12-10","✂️ CBWP를 가볍게: 팀은 쉐마 · 좋은만남의축제 · 기드온(백업 · 참고용, 메인은 기드온 전용 앱)만 · 콘티는 ① 찬양 → ② 악보 → ③ 공유 (+ PPT) · 말씀 · 묵상 · 참여자 · 편성 · 출결 · 결산 · 회칙은 뺐어요 (예전 자료는 그대로) · 홈은 다가오는 콘티 · 지난 콘티만"],
@@ -6221,7 +6222,7 @@ async function exportLyricsPpt(c,tplOverride,skipAsk,opts={}){S.lastPptExport=Da
         if(!cfg.titleSlide&&!slides.length)txt(s,pptName(it.title),{y:H*.35,h:H*.3,fontSize:cfg.size,valign:"middle"});
         slides.forEach((lines,i)=>{const sl=(i===0&&!cfg.titleSlide)?s:pp.addSlide();if(sl!==s){sl.background=back;n++;}
           if(lines.isTitle){if(cfg.titleSlide)putTitle(sl,it);else txt(sl,pptName(it.title),{y:H*.35,h:H*.3,fontSize:cfg.size,valign:"middle"});return;}
-          const bottom=cfg.valign==="bottom";const bx=cfg.box;txt(sl,lines.join("\n"),bx?{x:bx.x*W,y:bx.y*H,w:bx.w*W,h:bx.h*H,fontSize:cfg.size,valign:lines.length===1?"middle":(VA[cfg.anchor]||(bottom?"bottom":"middle")),lineSpacingMultiple:cfg.lnSpc||1.15}:{y:bottom?H*.62:H*.12,h:bottom?H*.32:H*.76,fontSize:cfg.size,valign:lines.length===1?"middle":(bottom?"bottom":"middle"),lineSpacingMultiple:cfg.lnSpc||1.15});});
+          const bottom=cfg.valign==="bottom";const bx=tplBox(cfg);txt(sl,lines.join("\n"),bx?{x:bx.x*W,y:bx.y*H,w:bx.w*W,h:bx.h*H,fontSize:cfg.size,valign:lines.length===1?"middle":tplVA(cfg),lineSpacingMultiple:cfg.lnSpc||1.15}:{y:bottom?H*.62:H*.12,h:bottom?H*.32:H*.76,fontSize:cfg.size,valign:lines.length===1?"middle":(bottom?"bottom":"middle"),lineSpacingMultiple:cfg.lnSpc||1.15});});
         st.textContent=`슬라이드 ${n}장 만드는 중…`;}
       let blob=await pp.write({outputType:"blob"});if(cfg.titleSlide&&cfg.titleGrad)blob=await gradTitles(blob,cfg.titleGrad,GMARK);
       if(S.pptLyricFont&&cfg.font===S.pptLyricFont){st.textContent="글꼴 파일을 넣는 중…";blob=await maybeEmbed(blob,cfg.font,!!(cfg.bold||cfg.titleBold));}const fname=`${teamName(c.team||S.team)}_가사_${c.date||"날짜미정"}.pptx`;md.close();
@@ -6297,7 +6298,7 @@ function pptTemplateModal(tpl){if(tpl&&tpl.isTrusted!==undefined)tpl=null;if(!tp
   body.prepend(h("div",{class:"grid"},fld("pp-name","템플릿 이름",nameIn)),h("div",{class:"field"},h("label",{text:"이 모양을 쓰는 예배 (콘티의 예배 종류에 맞춰 저절로 골라져요)"}),wtBox),
     cfg.box?h("p",{class:"hint",text:"글자 상자 위치·크기는 올린 PPT 그대로 써요. 「글자 위치」를 바꾸면 그 설정이 대신 쓰여요."}):null);
   const md=modal("가사 PPT 템플릿",body,[h("button",{class:"btn",text:"닫기",onclick:()=>md.close()}),
-    can?h("button",{class:"btn primary",text:"템플릿 저장",onclick:async()=>{if(cfg.valign!==tpl.valign){delete cfg.box;}cfg.wtypes=[...wt];cfg.name=(cfg.name||"").trim()||"이름 없는 템플릿";if(!cfg.id)cfg.id=uid(6);
+    can?h("button",{class:"btn primary",text:"템플릿 저장",onclick:async()=>{if(cfg.box&&!tplBox(cfg)){delete cfg.box;delete cfg.boxValign;cfg.anchor=cfg.valign==="bottom"?"b":"ctr";}cfg.wtypes=[...wt];cfg.name=(cfg.name||"").trim()||"이름 없는 템플릿";if(!cfg.id)cfg.id=uid(6);
       const list=pptTpls().filter(t=>t.id!==cfg.id).map(t=>({...t,wtypes:(t.wtypes||[]).filter(w=>!wt.has(w))}));list.push({...cfg});
       if(await saveTpls(list,teamCfg().pptDefault||cfg.id)){md.close();toast("템플릿을 저장했어요");render();}}}):null]);
   draw();}
@@ -6327,7 +6328,7 @@ async function tplFromPptx(file){await loadScript(JSZIP_URL);const zip=await win
       align:{ctr:"center",l:"left",r:"right",just:"center"}[(xx.match(/<a:pPr[^>]*algn="(\w+)"/)||[])[1]]||"center",anchor:(xx.match(/<a:bodyPr[^>]*anchor="(\w+)"/)||[])[1]||"ctr",
       lnSpc:((xx.match(/<a:lnSpc><a:spcPct val="(\d+)"/)||[])[1]||0)/100000||1,shadow:/outerShdw/.test(xx)};};
   const st=styleOf(x);const out={...st,font:st.font||"맑은 고딕",box:boxOf(sample),lines:Math.min(4,Math.max(1,mode(lyr.map(s=>s.shapes[0].paras.reduce((n,p)=>n+p.lines,0)))||2)),
-    slideW:CX/914400,slideH:CY/914400,ratio:CX/CY<1.5?"4:3":"16:9",titleSlide:ttl.length>0,valign:(st.anchor==="b"?"bottom":"middle")};
+    slideW:CX/914400,slideH:CY/914400,ratio:CX/CY<1.5?"4:3":"16:9",titleSlide:ttl.length>0,valign:(st.anchor==="b"?"bottom":"middle"),boxValign:(st.anchor==="b"?"bottom":"middle")};
   if(ttl.length){const tsh=ttl[0].shapes[0];const ts=styleOf(tsh.xml);out.titleBox=boxOf(tsh);out.titleSize=ts.size;out.titleAnchor=ts.anchor;out.titleAlign=ts.align;out.titleBold=ts.bold;out.titleShadow=ts.shadow;if(ts.font)out.titleFont=ts.font;
     const rpr=(tsh.xml.match(/<a:rPr[^>]*>[\s\S]*?<\/a:rPr>/)||[""])[0];const gf=(rpr.match(/<a:gradFill>[\s\S]*?<\/a:gradFill>/)||[""])[0];
     if(gf){const stops=[...gf.matchAll(/<a:gs pos="(\d+)">([\s\S]*?)<\/a:gs>/g)].map(m=>({pos:+m[1]/100000,hex:(ooxClr(m[2])||{hex:"FFFFFF"}).hex})).sort((a,b)=>a.pos-b.pos);
@@ -6517,13 +6518,17 @@ function ensureWebFont(name){name=String(name||"").replace(/"/g,"").trim();if(!n
   if(!m){if(/^[A-Za-z0-9 ]+$/.test(name)){const l=document.createElement("link");l.rel="stylesheet";l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g,"+")}:wght@400;700&display=swap`;document.head.append(l);}return;}
   const st=document.createElement("style");st.textContent=`@font-face{font-family:"${name}";src:local("${name}"),url("${m[1]}") format("woff");font-display:swap}`;document.head.append(st);}
 const boldName=n=>/bold|볼드|\sB$|[^A-Z]B$/i.test(String(n||"").trim());
+/* 가사 글자 자리: 올린 PPT의 글자 상자는 그 PPT의 위아래 정렬(boxValign)과 「글자 위치」가 같을 때만 써요.
+   「글자 위치」를 바꾸면 PPT 상자·정렬 대신 그 설정대로(가운데 = 화면 가운데, 아래 = 자막처럼) — 미리보기와 PPT 파일이 같게 (2027-01-02) */
+const tplBox=t=>{if(!t||!t.box)return null;const bv=t.boxValign||(t.anchor==="b"?"bottom":"middle");return (t.valign||"middle")===bv?t.box:null;};
+const tplVA=t=>t.valign==="bottom"?"bottom":(t.anchor==="t"&&tplBox(t)?"top":"middle");
 function tplPreview(t,lines,kind){ensureWebFont(t.font);ensureWebFont(t.titleFont);const ar=t.slideW&&t.slideH?t.slideW/t.slideH:(t.ratio==="4:3"?4/3:16/9);
   const box=h("div",{class:"tpv"});box.style.aspectRatio=String(ar);box.style.background=t.bgColor||"#000";
   if(t.bgId)getImg(t.bgId).then(u=>{if(u){box.style.backgroundImage=`url("${u}")`;}});else if(t.bgPreview)box.style.backgroundImage=`url("${t.bgPreview}")`;
-  const isT=kind==="title";const b=(isT?(t.titleBox||{x:.04,y:.35,w:.92,h:.3}):null)||t.box||(t.valign==="bottom"?{x:.04,y:.62,w:.92,h:.32}:{x:.04,y:.12,w:.92,h:.76});
+  const isT=kind==="title";const b=(isT?(t.titleBox||{x:.04,y:.35,w:.92,h:.3}):null)||tplBox(t)||(t.valign==="bottom"?{x:.04,y:.62,w:.92,h:.32}:{x:.04,y:.12,w:.92,h:.76});
   const tx=h("div",{class:"tpv-t",text:isT?lines.join(" "):lines.slice(0,kind==="lyric"?99:(t.lines||2)).join("\n")});
   Object.assign(tx.style,{left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%",color:t.color,fontFamily:`"${t.font}",sans-serif`,fontWeight:t.bold||boldName(t.font)?"700":"400",
-    fontSize:`${((isT?(t.titleSize||Math.round(t.size*1.15)):t.size)/(t.slideH?t.slideH*72:405)*100).toFixed(2)}cqh`,color:isT?(t.titleColor||t.color):t.color,textAlign:t.align||"center",justifyContent:!isT&&(lines||[]).length===1?"center":({t:"flex-start",b:"flex-end"}[isT?(t.titleAnchor||"ctr"):t.anchor]||(t.valign==="bottom"?"flex-end":"center")),
+    fontSize:`${((isT?(t.titleSize||Math.round(t.size*1.15)):t.size)/(t.slideH?t.slideH*72:405)*100).toFixed(2)}cqh`,color:isT?(t.titleColor||t.color):t.color,textAlign:t.align||"center",justifyContent:!isT&&(lines||[]).length===1?"center":(isT?({t:"flex-start",b:"flex-end"}[t.titleAnchor||"ctr"]||"center"):({top:"flex-start",bottom:"flex-end"}[tplVA(t)]||"center")),
     lineHeight:String(1.15*(t.lnSpc||1)),textShadow:t.shadow?"1px 2px 4px rgba(0,0,0,.6)":"none"});
   if(isT&&t.titleGrad){Object.assign(tx.style,{backgroundImage:gradCss(t.titleGrad),webkitBackgroundClip:"text",backgroundClip:"text",color:"transparent",webkitTextFillColor:"transparent",textShadow:"none"});tx.style.setProperty("-webkit-background-clip","text");}
   if(isT){Object.assign(tx.style,{fontFamily:`"${t.titleFont||t.font}",sans-serif`,fontWeight:(t.titleBold??t.bold)||boldName(t.titleFont||t.font)?"700":"400",textAlign:t.titleAlign||t.align||"center"});if(t.titleShadow===false)tx.style.textShadow="none";
@@ -6556,7 +6561,7 @@ function renderPpt(m){const can=S.canWrite&&!!S.db;const list=pptTpls();const de
     h("div",{class:"row"},h("b",{text:tplShort(t)}),t.id===defId?h("span",{class:"tag",text:"기본"}):null),
     h("div",{class:"hint",text:(t.wtypes||[]).length?`쓰는 예배: ${t.wtypes.join(", ")}`:"쓰는 예배: (정하지 않음 · 기본일 때 모든 예배)"}),
     t.kind==="full"?h("div",{class:"hint"},h("div",{style:"color:var(--ink);font-weight:600",text:`가사 글꼴 ${t.font||"-"} · ${t.size||"-"}pt · 한 장 ${t.lines||"-"}줄${(()=>{const f=t._ft||t;return t.titleSlide&&f.titleSize?` · 곡 제목 ${f.titleFont||t.font} ${f.titleSize}pt`:"";})()}`}),h("b",{text:"예배 전체 틀"}),` · ${(t.full||{}).slides||"?"}장 · 찬양 자리 ${((t.full||{}).slots||[]).map(slotLbl).join(", ")||"-"} · `,(()=>{const sp=h("span",{text:"파일 확인 중…"});fullBlobOf(t).then(b=>{sp.textContent=b?"이 기기에 파일 있음":"이 기기에 파일 없음 (만들 때 골라요)";});return sp;})()):
-    h("div",{class:"hint",text:`${t.font} · ${t.size}pt · 한 장 ${t.lines}줄${t.titleSlide?" · 곡 제목 장":""}${t.box?" · 글자 위치 PPT 그대로":""}`}),
+    h("div",{class:"hint",text:`${t.font} · ${t.size}pt · 한 장 ${t.lines}줄${t.titleSlide?" · 곡 제목 장":""}${tplBox(t)?" · 글자 위치 PPT 그대로":""}`}),
     t.kind==="full"?h("div",{class:"row"},h("button",{class:"btn sm primary",text:"⬇ 틀 파일 받기 (.pptx)",title:"서버에 보관한 예배 전체 틀 PPT를 내 컴퓨터로 받아요",onclick:async e=>{const b=e.currentTarget;b.disabled=true;const t0=b.textContent;b.textContent="받는 중…";
       try{const blob=await fullBlobOf(t);if(!blob)toast("서버에 틀 파일이 없어요. 「틀 파일 다시 넣기」로 올려 주세요",4000);else if(await saveBlob(blob,`${(t.name||"예배 전체 틀").replace(/[\\/:*?"<>|]/g,"")}.pptx`))toast("틀 파일을 저장했어요");}catch(err){console.error(err);toast("받지 못했어요");}b.disabled=false;b.textContent=t0;}})):null,
     can?h("div",{class:"row"},t.kind==="full"?h("button",{class:"btn sm",text:"틀 파일 다시 넣기",onclick:()=>pickFullFile(t,()=>{toast("틀 파일을 서버와 이 기기에 넣었어요");render();})}):h("button",{class:"btn sm",text:"고치기",onclick:()=>pptTemplateModal(t)}),t.id!==defId?h("button",{class:"btn sm",text:"기본으로",onclick:async()=>{if(await saveTpls(pptTpls(),t.id)){toast("기본 템플릿으로 정했어요");render();}}}):null,
