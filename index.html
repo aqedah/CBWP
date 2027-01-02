@@ -372,6 +372,8 @@ body.has-bnav.fb-pad .totop{bottom:calc(142px + env(safe-area-inset-bottom,0px))
 .pptprev{flex:none;container-type:inline-size;width:100%;max-width:560px;margin:0 auto;border-radius:8px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:5% 6%;box-sizing:border-box;overflow:hidden}
 .pptprev .pp-t{white-space:pre-line;text-align:center;line-height:1.35}
 .btn.hasly{border-color:var(--ok);color:var(--ok)}
+.lyc-slot{display:contents}.btn.lyc-chip{border-color:var(--warn);color:var(--warn);font-weight:700}.lyc-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lyc-mini{background:none;border:0;padding:0;font:inherit;font-size:.68rem;color:var(--warn);text-decoration:underline;cursor:pointer}.lyc-card{display:block}.lyc-k{font-size:.75rem;font-weight:700;color:var(--muted);margin:2px 0}.lyc-crop{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}.lyc-t{font-size:1.1rem;line-height:1.6;overflow-wrap:anywhere}.lyc-t mark{background:color-mix(in srgb,var(--warn) 28%,transparent);color:inherit;border-radius:3px;padding:0 2px}.lyc-t mark.gap{background:none;color:var(--warn);font-weight:800}
 a.btn{text-decoration:none}
 .sbadges{gap:6px}.sbadge{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--line);background:var(--soft);color:var(--ink2);font-family:inherit;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 button.sbadge{cursor:pointer}.sbadge.ok{border-color:color-mix(in srgb,var(--ok) 55%,transparent);color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--sheet))}.sbadge.no{color:var(--muted);border-style:dashed}
@@ -1543,7 +1545,7 @@ async function setContiStatus(c,to){let p;const now=Date.now();
 async function finalizeConti(){if(!S.db)return toast("팀 저장소에 연결되어야 확정할 수 있어요");
   if(!S.curId||S.dirty){await saveConti();if(!S.curId||S.dirty)return toast("먼저 저장을 마쳐 주세요");}
   const km=allItems(S.cur).filter(it=>SCORE_SECS.some(([k])=>(S.cur[k]||[]).includes(it))&&keyMismatch(it));
-  askConfirm("콘티를 확정할까요?",[km.length?h("p",{class:"banner warn",text:`⚠ Key와 악보 조성이 다른 곡: ${km.map(it=>`${it.title} (Key ${it.key} · 악보 ${scoreKeyOf(it)})`).join(", ")} — 맞는 악보인지 한 번 더 봐 주세요.`}):null,h("p",{text:"확정하면 이 콘티는 잠겨서 고칠 수 없어요. 팀원에게는 최종 콘티로 보여요."}),h("p",{class:"hint",text:"고칠 일이 생기면 작성자가 「확정 풀기」를 누르면 돼요. 고친 뒤 다시 확정하면 「고친 뒤 다시 확정」 표시가 남아요."})],"콘티 확정",async()=>{
+  askConfirm("콘티를 확정할까요?",[km.length?h("p",{class:"banner warn",text:`⚠ Key와 악보 조성이 다른 곡: ${km.map(it=>`${it.title} (Key ${it.key} · 악보 ${scoreKeyOf(it)})`).join(", ")} — 맞는 악보인지 한 번 더 봐 주세요.`}):null,lycLine(S.cur),h("p",{text:"확정하면 이 콘티는 잠겨서 고칠 수 없어요. 팀원에게는 최종 콘티로 보여요."}),h("p",{class:"hint",text:"고칠 일이 생기면 작성자가 「확정 풀기」를 누르면 돼요. 고친 뒤 다시 확정하면 「고친 뒤 다시 확정」 표시가 남아요."})],"콘티 확정",async()=>{
     const snap=contiSnap(S.cur);const p={status:"final",finalAt:Date.now(),finalCount:(S.cur.finalCount||0)+1,updatedAt:Date.now(),finalSnap:snap,finalDiff:S.cur.finalSnap?contiDiff(S.cur.finalSnap,snap):[]};
     try{clearTimeout(autoT);await S.db.doc(`contis/${S.curId}`).update(p);Object.assign(S.cur,p);S.dirty=false;saveDraft();toast("확정했어요 🔒 이제 연습 영상과 공지를 마무리하세요",3500);if(S.tab==="write"||S.tab==="sheet")S.tab="share";render();
       setTimeout(()=>{const f=$("#finishPanel");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});},120);}catch(e){console.error(e);toast("확정하지 못했어요");}});}
@@ -2417,7 +2419,7 @@ function updMini(){const c=S.cur;if(!c)return;const all=allItems(c),n=all.length
       const row=h("div",{class:"cm-sec"},h("span",{class:"cm-lab",text:l}));
       if(!arr.length)row.append(h("span",{class:"hint",text:"없음"}));
       else row.append(h("div",{class:"cm-list"},arr.map((it,i)=>{no++;const km=k!=="special"&&keyMismatch(it);return h("div",{class:"cm-itw"},h("button",{type:"button",class:"cm-it",title:"이 곡으로 가기",onclick:()=>jumpToItem(k,i)},
-        h("span",{class:"cm-no",text:String(no)}),h("span",{class:"cm-t",text:it.title||"(제목 없음)"}),it.key?h("span",{class:"cm-k"+(km?" mis":""),title:km?`악보는 ${scoreKeyOf(it)}예요`:"",text:it.key}):null,km?h("span",{class:"cm-warn",text:`악보 ${scoreKeyOf(it)}`}):null,(it.pages||[]).length?null:h("span",{class:"cm-warn",text:"악보 없음"})),durInput(it,ed));})));
+        h("span",{class:"cm-no",text:String(no)}),h("span",{class:"cm-t",text:it.title||"(제목 없음)"}),it.key?h("span",{class:"cm-k"+(km?" mis":""),title:km?`악보는 ${scoreKeyOf(it)}예요`:"",text:it.key}):null,km?h("span",{class:"cm-warn",text:`악보 ${scoreKeyOf(it)}`}):null,(it.pages||[]).length?lycMini(it):h("span",{class:"cm-warn",text:"악보 없음"})),durInput(it,ed));})));
       box.append(row);}
     if(!n)box.append(h("div",{class:"hint",text:"아직 곡이 없어요."}));else box.append(timeBox(c,ed));});}
 function jumpToItem(k,i){if(S.tab!=="write")return;if(S.setWT)S.setWT("songs");
@@ -2860,7 +2862,7 @@ function renderSheet(m){const c=fixConti(S.cur);const editable=curEditable();ini
     const go=i=>{S.sheetTab=i;draw();const hd=document.querySelector("header.top");const hh=hd&&getComputedStyle(hd).position!=="static"?hd.offsetHeight:0;const y=box.getBoundingClientRect().top+scrollY-hh-8;if(y<scrollY)window.scrollTo({top:y});};
     const tabs=h("div",{class:"sh-tabs",role:"tablist"});setTimeout(()=>{const on=tabs.querySelector(".on");if(on)tabs.scrollLeft=on.offsetLeft-tabs.clientWidth/2+on.offsetWidth/2;},0);
     box.append(h("div",{class:"sh-tabrow"},tabs));tabs.append(...items.map(({it,no},i)=>h("button",{type:"button",role:"tab","aria-selected":String(i===ti),class:"sh-tab"+(i===ti?" on":""),title:it.title,onclick:()=>go(i)},
-      h("span",{class:"sh-tabno",text:circ(no)}),h("span",{class:"sh-tabt",text:it.title}),(it.pages||[]).length?null:h("span",{class:"sh-tabwarn",title:"악보 없음",text:"!"}))));
+      h("span",{class:"sh-tabno",text:circ(no)}),h("span",{class:"sh-tabt",text:it.title}),(it.pages||[]).length?lycTab(it):h("span",{class:"sh-tabwarn",title:"악보 없음",text:"!"}))));
     for(const{it,k,l,no}of items.slice(ti,ti+1)){const song=S.songs.find(x=>x.id===it.songId);const cur=vers(song).find(v=>v.vid===it.verId);
       const thumbs=h("div",{class:"sh-thumbs"},(it.pages||[]).map((p,pi)=>{const im=h("img",{alt:`${it.title} 악보 ${pi+1}쪽`,loading:"lazy"});getImg(p.imgId).then(u=>{if(u)im.src=u;});
         return h("button",{type:"button",class:"sh-thumb",title:"눌러서 악보에 표시 (형광펜 · 구간)",disabled:!editable,onclick:()=>edit()},im,(it.pages||[]).length>1?h("span",{class:"hint",text:`${pi+1}쪽`}):null);}));
@@ -2875,7 +2877,7 @@ function renderSheet(m){const c=fixConti(S.cur);const editable=curEditable();ini
         h("div",{class:"sh-split"},h("div",{class:"sh-left"},
           (it.pages||[]).length?thumbs:h("div",{class:"vw-noscore",text:"이 곡은 악보가 아직 없어요. 「악보 선택」에서 고르거나 올려 주세요."}),
           h("div",{class:"row",style:"gap:6px;flex-wrap:wrap"},h("button",{class:"btn sm primary",disabled:!editable,text:"악보 선택",onclick:()=>openScorePicker(it,song,k)}),
-            h("button",{class:"btn sm",disabled:!editable||!(it.pages||[]).length,text:"✏️ 악보에 표시 (형광펜 · 구간)",onclick:edit}))),
+            h("button",{class:"btn sm",disabled:!editable||!(it.pages||[]).length,text:"✏️ 악보에 표시 (형광펜 · 구간)",onclick:edit}),lycChip(it))),
           h("div",{class:"sh-right"},flowBox(it,song,k))),
         h("div",{class:"row",style:"gap:6px"},h("button",{type:"button",class:"btn sm",disabled:ti===0,text:"← 앞 곡",onclick:()=>go(ti-1)}),h("span",{class:"spacer"}),
           h("button",{type:"button",class:"btn sm primary",disabled:ti>=items.length-1,text:"다음 곡 →",onclick:()=>go(ti+1)})));if(editable)fileDropOn(shc,f=>uploadScoreForItem(it,song,k,f),"여기에 놓으면 이 곡 악보로 넣어요");box.append(shc);}
@@ -3737,7 +3739,7 @@ function renderSetlist(key){if(S.tab==="sheet"&&renderSheet.redraw){renderSheet.
       h("div",{class:"body"},titleRow(it,song,key),
         h("div",{class:"meta"},keyIn,scoreInfo,
           h("button",{class:"btn sm primary",text:"악보 선택",onclick:()=>openScorePicker(it,song,key)}),
-          h("button",{class:"btn sm"+(lyricsOf(it).trim()?" hasly":""),text:it.lyMerged?"가사 · 앞 곡에 이어서":(it.lyHere||"").trim()?"가사 ✓ 이 콘티":lyricsOf(it).trim()?(lyVerName(it)?`가사 ✓ ${lyVerName(it)}`:"가사 ✓"):"가사",title:(it.lyHere||"").trim()?"이 콘티에만 쓰는 가사예요 (라이브러리 가사는 그대로)":"PPT에 들어갈 가사",onclick:()=>lyricsModal(it,()=>renderSetlist(key))}),
+          h("button",{class:"btn sm"+(lyricsOf(it).trim()?" hasly":""),text:it.lyMerged?"가사 · 앞 곡에 이어서":(it.lyHere||"").trim()?"가사 ✓ 이 콘티":lyricsOf(it).trim()?(lyVerName(it)?`가사 ✓ ${lyVerName(it)}`:"가사 ✓"):"가사",title:(it.lyHere||"").trim()?"이 콘티에만 쓰는 가사예요 (라이브러리 가사는 그대로)":"PPT에 들어갈 가사",onclick:()=>lyricsModal(it,()=>renderSetlist(key))}),lycChip(it),
           h("span",{class:"spacer"}),
           h("button",{class:"btn sm ghost danger","aria-label":"빼기",text:"빼기",onclick:()=>{arr.splice(i,1);markDirty();renderSetlist(key);}})),
         flowLines(it).length?h("div",{class:"wflow",title:"악보 편집에서 정한 진행 순서 · 악보 맨 위에 찍혀요"},h("span",{class:"wflow-lab",text:"진행 순서"}),h("span",{class:"wflow-v",text:flowOneLine(it)})):null,
@@ -5599,6 +5601,90 @@ function refRows1(r){const rows=[];for(let ch=r.ch;ch<=Math.max(r.ch,r.ch2);ch++
     for(let v=from;v<=Math.min(to,vs.length);v++)rows.push([ch,v,vs[v-1],r.b]);}return rows;}
 /* 카톡 글에서 날짜 · 예배 · 본문 · 제목 · 설교자 · 설교 후 찬양 뽑기 */
 const WT_ALIAS=[[/3\s*주\s*기도회|좋은\s*만남/,"좋은만남의축제"],[/송구\s*영신/,"송구영신예배"],[/특별\s*새벽/,"특별새벽기도회"],[/금요\s*기도/,"금요기도회"]];
+/* ===== 🔎 악보와 가사가 다른 곳 알리기 =====
+   콘티 곡의 악보 그림에서 가사 줄을 읽어, 우리 가사와 다른 말이 있으면 알려만 줘요 (고치지는 않아요).
+   잘못 읽은 것을 거르려고: ① 같은 줄을 크기를 바꿔 두 번 읽어 똑같이 읽힌 것만 ② 읽은 말이 라이브러리 다른 찬양 가사에도 나오는 말일 때만 알려요.
+   읽은 결과는 이 기기에만 둬요 (같은 악보를 다시 읽지 않게) */
+const LYC={ver:1,mem:new Map(),q:[],busy:false,w:null,dead:false,grams:null,gramN:0};
+const lycNk=s=>String(s||"").replace(/\(?후렴\)?|아멘/g,"").replace(/[^가-힣]/g,"");
+/* 라이브러리 모든 가사에 나오는 두 글자 묶음 */
+function lycGrams(){if(LYC.grams&&LYC.gramN===S.songs.length)return LYC.grams;const g=new Map();for(const s of S.songs)for(const l of String(s.lyrics||"").split("\n")){const k=lycNk(l);for(let i=0;i+2<=k.length;i++){const b=k.slice(i,i+2);let e=g.get(b);if(!e)g.set(b,e=new Set());if(e.size<3)e.add(s.id);}}
+  LYC.grams=g;LYC.gramN=S.songs.length;return g;}
+/* 모양이 거의 같아 기계가 자주 헷갈리는 글자 (섬·성, 라·랴, 나·다 …) */
+function lycLike(a,b){if(!a||!b||a.length!==b.length)return false;const J=c=>{const n=c.charCodeAt(0)-44032;return[Math.floor(n/588),Math.floor(n%588/28),n%28];};const P=[["2,3","6,7","6,11","11,18","12,14","0,15"],["0,2","4,6","8,12","13,17"],["16,21","4,8","8,26","19,22","22,23"]];
+  for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;const x=J(a[i]),y=J(b[i]);const df=[0,1,2].filter(k=>x[k]!==y[k]);if(df.length!==1)return false;const k=df[0];if(!P[k].includes(Math.min(x[k],y[k])+","+Math.max(x[k],y[k])))return false;}return true;}
+/* 줄 x를 가사 A 안에서 가장 잘 맞는 자리에 맞대기 → [읽은 글자|null, 가사 글자|null, 가사 자리] */
+function lycAlign(x,A){const m=x.length,n=A.length,W=n+1,D=new Uint16Array((m+1)*W);for(let i=1;i<=m;i++){D[i*W]=i;for(let j=1;j<=n;j++)D[i*W+j]=Math.min(D[(i-1)*W+j-1]+(x[i-1]===A[j-1]?0:1),D[(i-1)*W+j]+1,D[i*W+j-1]+1);}
+  let b=0;for(let j=1;j<=n;j++)if(D[m*W+j]<D[m*W+b]||(D[m*W+j]===D[m*W+b]&&x[m-1]!==A[b-1]&&D[(m-1)*W+j-1]+1===D[m*W+j]&&j===b+1))b=j;
+  const ops=[];let i=m,j=b;while(i>0){const c=D[i*W+j];if(j>0&&c===D[(i-1)*W+j-1]+(x[i-1]===A[j-1]?0:1)){ops.push([x[i-1],A[j-1],j-1]);i--;j--;}else if(c===D[(i-1)*W+j]+1){ops.push([x[i-1],null,j]);i--;}else{ops.push([null,A[j-1],j-1]);j--;}}
+  ops.reverse();return{d:D[m*W+b],ops};}
+/* 악보 그림 한 장 읽기: 가사 줄마다 두 번 읽은 글자와 자리 */
+async function lycWorker(){if(LYC.w)return LYC.w;await loadScript(OCR_URL);LYC.w=await window.Tesseract.createWorker("kor",1,{langPath:OCR_LANG,gzip:true});return LYC.w;}
+async function lycRead(imgId){const key="lyc"+LYC.ver+"-"+imgId;if(LYC.mem.has(imgId))return LYC.mem.get(imgId);try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c){LYC.mem.set(imgId,c);return c;}}catch(e){}
+  const u=await getImg(imgId);if(!u)return[];const im=await loadImg(u);const W=im.naturalWidth,H=im.naturalHeight;const k=Math.max(1,Math.min(3,2400/W));
+  const cv=(sx,sy,sw,sh,z,pad)=>{const c=document.createElement("canvas");c.width=Math.round(sw*z)+pad*2;c.height=Math.round(sh*z)+pad*2;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(im,sx,sy,sw,sh,pad,pad,sw*z,sh*z);return c;};
+  const w=await lycWorker();await w.setParameters({tessedit_pageseg_mode:"6"});const r=await w.recognize(cv(0,0,W,H,k,0));const rows=[];
+  await w.setParameters({tessedit_pageseg_mode:"7"});
+  for(const l of r.data.lines||[]){const a=lycNk(l.text);if(a.length<6)continue;const b=l.bbox;const x=b.x0/k,y=b.y0/k,ww=(b.x1-b.x0)/k,hh=(b.y1-b.y0)/k;if(hh>H*.12)continue;
+    const z=Math.min(5,Math.max(1.5,64/Math.max(8,hh)));const r2=await w.recognize(cv(Math.max(0,x-4),Math.max(0,y-2),Math.min(W-x+4,ww+8),hh+4,z,16));
+    rows.push({a,b:lycNk(r2.data.text),x:+(x/W).toFixed(4),y:+(y/H).toFixed(4),w:+(ww/W).toFixed(4),h:+(hh/H).toFixed(4),c:Math.round(l.confidence)});}
+  LYC.mem.set(imgId,rows);try{localStorage.setItem(key,JSON.stringify(rows));}catch(e){try{Object.keys(localStorage).filter(x=>/^lyc\d/.test(x)).slice(0,60).forEach(x=>localStorage.removeItem(x));localStorage.setItem(key,JSON.stringify(rows));}catch(_){}}
+  return rows;}
+/* 읽은 줄과 가사를 맞대어 다른 말만 고르기 */
+function lycDiff(rows,lyrics){const src=[];let A="";String(lyrics||"").split("\n").forEach((l,li)=>{const t=l.replace(/\(?후렴\)?|아멘/g,x=>" ".repeat(x.length));for(let i=0;i<t.length;i++)if(/[가-힣]/.test(t[i])){A+=t[i];src.push([li,i]);}});
+  if(A.length<10)return{diffs:[],read:0,miss:0};const G=lycGrams();const L=String(lyrics).split("\n");const seen=new Set();const diffs=[];let read=0,miss=0;
+  const groups=x=>{const al=lycAlign(x,A);const o=al.ops;const g=[];let cur=null;o.forEach((p,i)=>{if(p[0]===p[1]){cur=null;return;}if(!cur){cur={s:i,e:i};g.push(cur);}else cur.e=i;});
+    return{d:al.d,o,g:g.map(z=>{const seg=o.slice(z.s,z.e+1);return{s:z.s,e:z.e,r:seg.map(p=>p[0]||"").join(""),l:seg.map(p=>p[1]||"").join(""),at:seg[0][2]};})};};
+  const once=t=>t.replace(/(.{3,})\1$/,"$1");   /* 메아리(따라 부르는 말)는 한 번만 */
+  for(const row of rows){const ra=once(row.a),rb=once(row.b);const x=groups(ra);if(x.d/ra.length>.35){if(row.c>=70&&ra.length>=8)miss++;continue;}read++;if(!x.g.length)continue;const y=groups(rb);if(y.d/Math.max(1,rb.length)>.35)continue;
+    for(const g of x.g){const n=x.o.length;
+      if(g.s===0&&!g.l||g.e===n-1&&!g.l)continue;                         /* 줄 끝에 붙은 자투리 글자 */
+      if(g.e===n-1&&g.r.length<2&&(ra.length<10||(src[g.at+1]&&src[g.at]&&src[g.at+1][0]===src[g.at][0])||!src[g.at]))continue;   /* 줄 끝 한 글자는 가사도 거기서 줄이 끝날 때만 */
+      if(g.e===n-1&&g.r.length<2&&g.at&&src[g.at-1]&&src[g.at-1][0]!==src[g.at][0])continue;
+      if(lycLike(g.r,g.l))continue;
+      if(g.s<2&&g.r.length<2||g.r.length>6||g.l.length>6)continue;
+      if((x.d-Math.max(g.r.length,g.l.length))/ra.length>.15)continue;   /* 손글씨처럼 잘 안 읽히는 줄은 믿지 않아요 */
+      if(!g.r&&g.l.length===1&&!"이을를은는의에도나가로".includes(g.l))continue;   /* 한 글자를 빠뜨리고 읽은 것 */
+      if(!g.r&&g.l.length>1&&x.d>g.l.length)continue;
+      if(!y.g.some(h=>h.at===g.at&&h.r===g.r&&h.l===g.l))continue;        /* 두 번 다 똑같이 읽힌 것만 */
+      const lf=x.o.slice(Math.max(0,g.s-1),g.s).map(p=>p[0]||"").join(""),rt=x.o.slice(g.e+1,g.e+2).map(p=>p[0]||"").join("");const word=lf+g.r+rt;let ok=word.length>=2;
+      for(let i=0;i+2<=word.length&&ok;i++){const e=G.get(word.slice(i,i+2));if(!e||e.size<2)ok=false;}   /* 찬양에 나오는 말인지 */
+      if(!ok)continue;
+      const p=src[Math.min(g.at,src.length-1)],q=src[Math.min(g.at+Math.max(1,g.l.length)-1,src.length-1)];const k=g.at+"|"+g.r;if(seen.has(k))continue;seen.add(k);
+      diffs.push({row,score:x.o.map(p=>p[0]||"").join(""),sr:[x.o.slice(0,g.s).filter(p=>p[0]).length,g.r.length],li:p[0],ly:L[p[0]],lr:[p[1],q[0]===p[0]?q[1]-p[1]+1:1],r:g.r,l:g.l});}}
+  return{diffs,read,miss,other:read<3?false:miss>read};}
+/* 콘티 곡 하나: 지금 쓰는 악보와 지금 쓰는 가사를 맞대요 */
+const lycIds=it=>(it&&it.pages||[]).map(p=>p.imgId).filter(Boolean);
+const lycKnown=it=>{const ids=lycIds(it);return ids.length>0&&ids.every(id=>LYC.mem.has(id));};
+const lycHush=it=>{const t=lycIds(it).join(",")+"|"+lycNk(lyricsOf(it));let x=5381;for(let i=0;i<t.length;i++)x=((x*33)^t.charCodeAt(i))>>>0;return"lych-"+x.toString(36);};
+function lycOf(it){if(!lycKnown(it)||!lyricsOf(it).trim())return null;const k=lycHush(it);if(it&&LYC.res&&LYC.res.has(k))return LYC.res.get(k);
+  const rows=lycIds(it).flatMap(id=>LYC.mem.get(id).map(r=>({...r,img:id})));const d=lycDiff(rows,lyricsOf(it));d.key=k;let off=false;try{off=!!localStorage.getItem(k);}catch(e){}d.off=off;(LYC.res=LYC.res||new Map()).set(k,d);return d;}
+const lycN=it=>{const d=lycOf(it);return !d||d.off?0:d.other?1:d.diffs.length;};
+const lycText=it=>{const d=lycOf(it);return d&&d.other?"악보와 가사가 많이 달라요":`악보와 가사가 다른 곳 ${lycN(it)}곳`;};
+/* 표시 자리: 다 읽히면 저절로 나타나요 */
+function lycChip(it){const el=h("span",{class:"lyc-slot","data-lyc":"1"});const draw=()=>{const n=lycN(it);el.replaceChildren(...(n?[h("button",{type:"button",class:"btn sm lyc-chip",title:"눌러서 어디가 다른지 보기",onclick:e=>{e.stopPropagation();lycModal(it);}},`⚠ ${lycText(it)}`)]:[]));};
+  el._lyc=draw;draw();lycAsk([it]);return el;}
+function lycTab(it){const el=h("span",{class:"lyc-slot","data-lyc":"1"});el._lyc=()=>el.replaceChildren(...(lycN(it)?[h("span",{class:"sh-tabwarn",title:lycText(it),text:"≠"})]:[]));el._lyc();return el;}
+function lycMini(it){const el=h("span",{class:"lyc-slot","data-lyc":"1"});el._lyc=()=>el.replaceChildren(...(lycN(it)?[h("button",{type:"button",class:"cm-warn lyc-mini",title:lycText(it),text:"가사 다름",onclick:()=>lycModal(it)})]:[]));el._lyc();lycAsk([it]);return el;}
+/* 콘티 전체 한 줄 (PPT 만들기 · 미리보기) */
+function lycLine(c){const el=h("div",{class:"lyc-slot","data-lyc":"1"});const its=()=>allItems(c);const draw=()=>{const bad=its().filter(it=>lycN(it));el.replaceChildren(...(bad.length?[h("div",{class:"banner warn lyc-line"},h("b",{text:"악보와 가사가 다른 곡이 있어요 "}),...bad.map(it=>h("button",{type:"button",class:"btn sm lyc-chip",onclick:e=>{e.stopPropagation();lycModal(it);}},it.title)))]:[]));};
+  el._lyc=draw;draw();lycAsk(its());return el;}
+const lycDraw=()=>document.querySelectorAll("[data-lyc]").forEach(e=>{try{e._lyc&&e._lyc();}catch(x){}});
+/* 뒤에서 한 장씩 조용히 읽기: 콘티를 쓸 수 있는 사람의 PC · 태블릿에서만 (읽는 도구가 커서 휴대폰은 쉬어요) */
+const lycCan=()=>S.canWrite&&!!S.db&&!LYC.dead&&Math.min(screen.width,screen.height)>=600;
+function lycAsk(its){if(!lycCan())return;for(const it of its){if(!lyricsOf(it).trim())continue;for(const id of lycIds(it))if(!LYC.mem.has(id)&&!LYC.q.includes(id))LYC.q.push(id);}if(LYC.q.length&&!LYC.busy){LYC.busy=true;setTimeout(lycRun,1500);}}
+async function lycRun(){let bad=0;while(LYC.q.length){const id=LYC.q[0];try{await lycRead(id);}catch(e){console.warn("악보 글자 읽기",e);LYC.mem.set(id,[]);if(++bad>=3||!LYC.w){LYC.dead=true;LYC.q=[];break;}}LYC.q=LYC.q.filter(x=>x!==id);lycDraw();await new Promise(r=>setTimeout(r,60));}
+  LYC.busy=false;const w=LYC.w;LYC.w=null;if(w)try{await w.terminate();}catch(e){}}
+function lycModal(it){const d=lycOf(it);if(!d)return;const list=h("div",{class:"cards"});
+  const mark=(t,a,n)=>n>0?[t.slice(0,a),h("mark",{text:t.slice(a,a+n)}),t.slice(a+n)]:[t.slice(0,a),h("mark",{class:"gap",text:"∨"}),t.slice(a)];
+  for(const x of d.diffs){const cv=h("canvas",{class:"lyc-crop",role:"img","aria-label":"악보에서 그 줄"});
+    getImg(x.row.img).then(u=>u&&loadImg(u)).then(im=>{if(!im)return;const W=im.naturalWidth,H=im.naturalHeight,r=x.row;const px=.02*W,py=r.h*H*.45;const sx=Math.max(0,r.x*W-px),sy=Math.max(0,r.y*H-py),sw=Math.min(W-sx,r.w*W+px*2),sh=Math.min(H-sy,r.h*H+py*2);const z=Math.min(3,Math.max(1,1100/sw));cv.width=sw*z;cv.height=sh*z;cv.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);}).catch(()=>{});
+    list.append(h("div",{class:"card lyc-card"},h("div",{class:"lyc-k",text:"악보"}),cv,h("div",{class:"lyc-k",text:"우리 가사"}),h("div",{class:"lyc-t"},...mark(x.ly,x.lr[0],x.l?x.lr[1]:0)),
+      h("div",{class:"hint",text:!x.l?`악보에는 「${x.r}」가 더 있어요`:!x.r?`악보에는 「${x.l}」가 없어요`:`악보 「${x.r}」 · 가사 「${x.l}」`})));}
+  const md=modal(`악보와 가사가 달라요 · ${it.title}`,h("div",{class:"panel-body"},
+    h("p",{class:"hint",style:"margin:0 0 8px",text:d.other?"이 악보의 가사가 우리 가사와 많이 달라요. 다른 곡 악보이거나 다른 번역일 수 있어요.":"부르는 사람은 악보를, 회중은 화면을 봐요. 어느 쪽으로 부를지 확인해 주세요. 악보를 기계로 읽은 것이라 드물게 틀릴 수 있어요."}),list),
+    [h("button",{class:"btn ghost",text:"확인했어요 · 표시 끄기",title:"이 악보와 이 가사 그대로면 이 기기에서 다시 알리지 않아요. 악보나 가사를 바꾸면 다시 살펴봐요",onclick:()=>{try{localStorage.setItem(d.key,"1");}catch(e){}d.off=true;md.close();lycDraw();}}),h("span",{class:"spacer"}),
+     h("button",{class:"btn",text:"가사 열기",onclick:()=>{md.close();lyricsModal(it,()=>{lycDraw();render();});}}),h("button",{class:"btn primary",text:"닫기",onclick:()=>md.close()})]);}
 /* 사진에서 읽은 글: 한 글자씩 띄어 읽힌 것을 붙여요 (찬 양 해 → 찬양해) */
 function tidyOcr(t){return String(t||"").split("\n").map(line=>{const tk=line.trim().split(/\s+/);const out=[];let buf="";
     for(const w of tk){if(/^[가-힣]$/.test(w)){buf+=w;continue;}if(buf){if(/^[가-힣]/.test(w)){out.push(buf+w);buf="";continue;}out.push(buf);buf="";}out.push(w);}if(buf)out.push(buf);return out.join(" ");}).join("\n");}
@@ -6624,6 +6710,7 @@ function renderPptMake(m){const T=S.pmTab||"conti";
   m.append(h("div",{class:"sheet"},h("h2",{},"가사 PPT 만들기",h("span",{class:"sub",text:"미리 보고 받아요 · 템플릿은 예배 종류에 맞춰 저절로"})),
     h("p",{class:"hint",style:"margin:-4px 0 10px"},"템플릿과 가사 모으기는 ",h("a",{href:"#",onclick:e=>{e.preventDefault();setTab("ppt");},text:"라이브러리 → 가사 라이브러리"}),"에서 해요."),
     cur?row(cur,"",true):null,
+    cur?lycLine(cur):null,
     cur?h("details",{class:"pmothers",open:!!S.pmOthers,ontoggle:e=>{S.pmOthers=e.currentTarget.open;}},h("summary",{text:`다른 콘티로 만들기 (${cs.length}개)`}),h("div",{class:"cards"},cs.map(c=>row(c)))):h("div",{class:"cards"},cs.map(c=>row(c))),
     !cur&&!cs.length?h("div",{class:"empty",text:"콘티가 없어요."}):null,
     !showAll&&pastAll.length>6?h("button",{class:"btn sm ghost",style:"margin-top:8px",text:`지난 콘티 더 보기 (${pastAll.length-6}개)`,onclick:()=>{S.pmAll=true;render();}}):null));}
@@ -6848,7 +6935,7 @@ function previewLyricsPpt(c,prefer){if(!c)return;S.afterTplSave=null;const items
         h("div",{class:"hint",text:"가사가 없으면 제목 장만 들어가요."})):null].filter(Boolean));
     grid.replaceChildren(...slides.map((sl,i)=>h("div",{class:"pptcell"+(sl.kind==="title"?" t":"")},tplPreview(tv,sl.lines,sl.kind),h("span",{class:"hint",text:`${i+1}${sl.kind==="title"?" · 제목":""}`}))));}
   draw();syncEmbed();if(lyFont)fontPreviewLoad(lyFont);
-  const md=modal(`가사 PPT 미리보기 · ${fmtDate(c.date)} ${wtypeOf(c)}`,h("div",{class:"panel-body"},h("div",{class:"row"},h("span",{class:"hint",text:"템플릿"}),sel,can&&!DEMO?h("label",{class:"btn sm filebtn",title:"예배 PPT를 올려 새 템플릿을 만들어요. 가사 라이브러리에도 함께 들어가요"},"+ 템플릿 추가",h("input",{type:"file",accept:".pptx",onchange:e=>{const f=e.target.files[0];e.target.value="";if(!f)return;md.close();S.afterTplSave=id=>previewLyricsPpt(c,id);addTplFromFile(f);}})):null,decoLbl,deco,saveBtn,memBtn,memHint),h("div",{class:"row",style:"margin-top:6px"},h("span",{class:"hint",text:"글꼴 (제목 · 가사)"}),fontSel,fontIn,fontDl,
+  const md=modal(`가사 PPT 미리보기 · ${fmtDate(c.date)} ${wtypeOf(c)}`,h("div",{class:"panel-body"},lycLine(c),h("div",{class:"row"},h("span",{class:"hint",text:"템플릿"}),sel,can&&!DEMO?h("label",{class:"btn sm filebtn",title:"예배 PPT를 올려 새 템플릿을 만들어요. 가사 라이브러리에도 함께 들어가요"},"+ 템플릿 추가",h("input",{type:"file",accept:".pptx",onchange:e=>{const f=e.target.files[0];e.target.value="";if(!f)return;md.close();S.afterTplSave=id=>previewLyricsPpt(c,id);addTplFromFile(f);}})):null,decoLbl,deco,saveBtn,memBtn,memHint),h("div",{class:"row",style:"margin-top:6px"},h("span",{class:"hint",text:"글꼴 (제목 · 가사)"}),fontSel,fontIn,fontDl,
       h("button",{type:"button",class:"btn sm",text:"🔍 글꼴 찾기",title:"구글 무료 한글 글꼴 · 직접 올린 글꼴에서 골라요",onclick:()=>fontPickModal(n=>{const inList=LYRIC_FONTS.includes(n);fontSel.value=inList?n:"__custom";fontIn.hidden=inList;if(!inList)fontIn.value=n;setFont(n);})})),
     h("div",{class:"row",style:"gap:6px;margin-top:4px"},h("label",{class:"row hint",style:"gap:6px"},embedCb,"🔤 글꼴 파일도 PPT 안에 넣기 (글꼴이 없는 컴퓨터에서도 그 모양으로)"),embedInfo),fullBox,info,grid),
     [h("button",{class:"btn",text:"닫기",onclick:()=>md.close()}),h("button",{class:"btn primary",text:"⬇ PPT 받기",onclick:()=>{md.close();S.pptLyricFont=lyFont;if(base.kind==="full")return exportFullPpt(curC(),base,fmap);exportLyricsPpt(c,lyFont?withFont(tpl):(tpl&&(tpl.id||deco.value!=="keep")?tpl:null),true);}})],"editor");}
